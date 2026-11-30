@@ -9,7 +9,8 @@ import { Stepper } from "../components/Stepper";
 import { MealCard } from "../components/MealCard";
 import { GroceryRow } from "../components/GroceryRow";
 import { InsightCard } from "../components/InsightCard";
-import { OptionCard } from "../components/OptionCard";
+import { ScoreboardCard, type CompareSide } from "../components/ScoreboardCard";
+import { compareMeals } from "../lib/compareMeals";
 import { SourceLabel } from "../components/SourceLabel";
 import { AllergenNote } from "../components/AllergenNote";
 import { IconSearch } from "../components/icons";
@@ -28,7 +29,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export function Preview() {
   const [servings, setServings] = useState(2);
   const [checked, setChecked] = useState(false);
-  const [selected, setSelected] = useState<"original" | "pick">("pick");
+  const [selected, setSelected] = useState<CompareSide>("swap");
   const [salmon, tofu] = meals;
 
   return (
@@ -101,21 +102,14 @@ export function Preview() {
         </div>
       </Section>
 
-      <Section title="Card/Option">
-        <div className="w-80">
-          <OptionCard
-            meal={salmon}
-            eyebrow="The original · Highest protein"
-            selected={selected === "original"}
-            onSelect={() => setSelected("original")}
-          />
-        </div>
-        <div className="w-80">
-          <OptionCard
-            meal={tofu}
-            eyebrow="Mimi pick · Save $1.90"
-            selected={selected === "pick"}
-            onSelect={() => setSelected("pick")}
+      <Section title="Card/Scoreboard">
+        <div className="w-full max-w-[358px]">
+          <ScoreboardCard
+            original={salmon}
+            swap={tofu}
+            comparison={compareMeals(salmon, tofu)}
+            selected={selected}
+            onSelect={setSelected}
           />
         </div>
       </Section>

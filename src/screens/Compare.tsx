@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { OptionCard } from "../components/OptionCard";
+import { ScoreboardCard, type CompareSide } from "../components/ScoreboardCard";
 import { Button } from "../components/Button";
-import { SourceLabel } from "../components/SourceLabel";
 import { LoadingView, EmptyView, ErrorView } from "../components/StateViews";
-import { IconSparkle } from "../components/icons";
 import { mealRepository } from "../data/repository";
 import { compareMeals } from "../lib/compareMeals";
 import { useAppState } from "../state/AppState";
@@ -18,7 +16,7 @@ export function Compare() {
   const [status, setStatus] = useState<Status>("loading");
   const [original, setOriginal] = useState<Meal | null>(null);
   const [swap, setSwap] = useState<Meal | null>(null);
-  const [selected, setSelected] = useState<"original" | "pick">("pick");
+  const [selected, setSelected] = useState<CompareSide>("swap");
 
   useEffect(() => {
     if (!currentMealId) {
@@ -81,57 +79,37 @@ export function Compare() {
   const chosen = selected === "original" ? original : swap;
 
   return (
-    <div className="flex flex-col gap-5 px-5 pt-[max(16px,env(safe-area-inset-top))]">
-      <span className="w-fit rounded-pill bg-surface-accent px-3 py-1.5 text-eyebrow text-accent">
-        Goal · Keep protein high
-      </span>
-
-      <h1 className="text-title text-ink">Two good ways to eat</h1>
-
-      <div className="flex flex-col gap-3">
-        <OptionCard
-          meal={original}
-          eyebrow="The original · Highest protein"
-          selected={selected === "original"}
-          onSelect={() => setSelected("original")}
-        />
-        <OptionCard
-          meal={swap}
-          eyebrow={`Mimi pick · Save $${comparison.priceSavingsUsd.toFixed(2)}`}
-          selected={selected === "pick"}
-          onSelect={() => setSelected("pick")}
-        />
+    <div className="flex flex-col gap-4 px-4 pt-[max(16px,env(safe-area-inset-top))]">
+      <div className="flex flex-col gap-1.5 px-1">
+        <span className="w-fit rounded-pill bg-surface-accent px-3 py-1.5 text-eyebrow text-accent">
+          Goal · Keep protein high
+        </span>
+        <h1 className="text-title mt-1.5 text-ink">Here’s the math.</h1>
       </div>
 
-      <div className="rounded-card border border-accent/15 bg-surface-accent px-4 py-5 shadow-card">
-        <p className="flex items-center gap-1.5 text-eyebrow text-accent">
-          <IconSparkle className="size-3" />
-          Why Mimi chose this
-        </p>
-        <p className="text-heading mt-2 text-ink">
-          Swap {original.name.toLowerCase()} for {swap.name.toLowerCase()} and keep{" "}
-          <span className="text-accent">{comparison.proteinRetainedPct}% of the protein</span>, for{" "}
-          <span className="text-savings">{comparison.priceSavingsPct}% less</span>
-        </p>
-        <p className="text-body-sm mt-1.5 text-ink-muted">
-          ${comparison.priceSavingsUsd.toFixed(2)} saved
-          {comparison.extraMinutes !== 0
-            ? `, at ${comparison.extraMinutes > 0 ? "+" : ""}${comparison.extraMinutes} min`
-            : ", in the same time"}
-          .
-        </p>
+      <ScoreboardCard
+        original={original}
+        swap={swap}
+        comparison={comparison}
+        selected={selected}
+        onSelect={setSelected}
+      />
+
+      <div className="grid grid-cols-2 gap-3 px-1">
+        <p className="border-l-2 border-line pl-2.5 text-body-sm text-ink-muted">{original.note}</p>
+        <p className="border-l-2 border-accent pl-2.5 text-body-sm text-ink">{swap.note}</p>
       </div>
 
-      <Button
-        onClick={() => {
-          setChosenMealId(chosen.id);
-          navigate("/list");
-        }}
-      >
-        Choose {chosen.name}
-      </Button>
-
-      <SourceLabel text={original.priceSource} className="pb-2" />
+      <div className="sticky -bottom-6 z-10 -mx-4 -mb-6 bg-gradient-to-t from-bg from-70% to-bg/0 px-4 pb-4 pt-6">
+        <Button
+          onClick={() => {
+            setChosenMealId(chosen.id);
+            navigate("/list");
+          }}
+        >
+          Choose {chosen.name}
+        </Button>
+      </div>
     </div>
   );
 }
