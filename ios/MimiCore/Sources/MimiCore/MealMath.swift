@@ -1,0 +1,78 @@
+import Foundation
+
+/// Rounds half away from zero, matching how the percentages read to a person.
+func roundedInt(_ value: Double) -> Int {
+    Int(value.rounded(.toNearestOrAwayFromZero))
+}
+
+/// Compares a candidate swap against an original meal, per serving.
+public func compareMeals(_ original: Meal, _ swap: Meal) -> MealComparison {
+    let savingsCents = original.priceCentsPerServing - swap.priceCentsPerServing
+    return MealComparison(
+        proteinRetainedPct: roundedInt(swap.proteinG / original.proteinG * 100),
+        priceSavingsPct: roundedInt(Double(savingsCents) / Double(original.priceCentsPerServing) * 100),
+        priceSavingsCents: savingsCents,
+        extraMinutes: swap.timeMinutes - original.timeMinutes
+    )
+}
+
+/// Scales nutrition, price and ingredient quantities to a number of servings (minimum 1).
+public func scaleMeal(_ meal: Meal, servings: Int) -> ScaledMeal {
+    let n = max(1, servings)
+    return ScaledMeal(
+        meal: meal,
+        servings: n,
+        proteinG: meal.proteinG * Double(n),
+        kcal: meal.kcal * n,
+        priceCents: meal.priceCentsPerServing * n,
+        ingredients: meal.ingredients.map {
+            ScaledIngredient(ingredient: $0, quantity: $0.quantityPerServing * Double(n), priceCents: $0.priceCentsPerServing * n)
+        }
+    )
+}
+
+/// Builds one grocery list for several meals at a serving count. Ingredients
+/// with the same name and unit merge into one row; the total is the sum of the rows.
+public func buildList(_ meals: [Meal], servings: Int) -> GroceryList {
+    var order: [String] = []
+    var rows: [String: GroceryRow] = [:]
+
+    for meal in meals {
+        for item in scaleMeal(meal, servings: servings).ingredients {
+            let name = item.ingredient.name
+            let unit = item.ingredient.unit
+            let key = "\(name.trimmingCharacters(in: .whitespaces).lowercased())|\(unit.trimmingCharacters(in: .whitespaces).lowercased())"
+            if let existing = rows[key] {
+                rows[key] = GroceryRow(
+                    id: key, name: existing.name, unit: existing.unit,
+                    quantity: existing.quantity + item.quantity,
+                    priceCents: existing.priceCents + item.priceCents
+                )
+            } else {
+                order.append(key)
+                rows[key] = GroceryRow(id: key, name: name, unit: unit, quantity: item.quantity, priceCents: item.priceCents)
+            }
+        }
+    }
+
+    let ordered = order.compactMap { rows[$0] }
+    return GroceryList(rows: ordered, totalCents: ordered.reduce(0) { $0 + $1.priceCents })
+}
+
+public let minimumProteinRetainedPct = 70
+
+/// The best swap for a meal: keeps at least 70% of the protein and costs less,
+/// preferring the biggest saving, then the most protein kept. Nil if none qualifies.
+public func rankSwaps(for meal: Meal, among candidates: [Meal], goal: Goal = .protein) -> Meal? {
+    candidates
+        .filter { $0.id != meal.id }
+        .map { (meal: $0, comparison: compareMeals(meal, $0)) }
+        .filter { $0.comparison.proteinRetainedPct >= minimumProteinRetainedPct && $0.comparison.priceSavingsCents > 0 }
+        .sorted {
+            if $0.comparison.priceSavingsCents != $1.comparison.priceSavingsCents {
+                return $0.comparison.priceSavingsCents > $1.comparison.priceSavingsCents
+            }
+            return $0.comparison.proteinRetainedPct > $1.comparison.proteinRetainedPct
+        }
+        .first?.meal
+}

@@ -1,0 +1,291 @@
+import SwiftUI
+import MimiCore
+
+/// Card/Scoreboard: both meals in one nutrition-label-style table.
+/// Tapping a meal's column header selects it; the mint band follows the selection.
+struct ScoreboardCard: View {
+    let original: Meal
+    let swap: Meal
+    let comparison: MealComparison
+    @Binding var selected: CompareSide
+
+    private var rows: [ScoreRow] { scoreboardRows(original, swap) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Compare facts")
+                    .mimiText(.heading)
+                    .foregroundStyle(Color.mimiInk)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text("Per serving")
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiInkMuted)
+            }
+            .padding(.horizontal, Space.lg)
+            .padding(.top, Space.lg)
+            .padding(.bottom, 10)
+
+            table
+                .padding(.horizontal, Space.sm)
+
+            legend
+                .padding(.horizontal, Space.sm)
+
+            verdict
+        }
+        .background(Color.mimiSurface)
+        .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                .strokeBorder(Color.mimiLine.opacity(0.6))
+        )
+        .cardShadow()
+    }
+
+    // MARK: Table
+
+    private var table: some View {
+        Grid(horizontalSpacing: 0, verticalSpacing: 0) {
+            GridRow(alignment: .bottom) {
+                headerLabel("Bowl", alignment: .leading)
+                header(for: .original, meal: original, who: "Original")
+                header(for: .swap, meal: swap, who: "Mimi’s pick")
+                headerLabel("Trade", alignment: .trailing)
+            }
+
+            ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
+                GridRow {
+                    labelCell(row, isFirst: index == 0)
+                    valueCell(row, side: .original, isFirst: index == 0, isLast: index == rows.count - 1)
+                    valueCell(row, side: .swap, isFirst: index == 0, isLast: index == rows.count - 1)
+                    deltaCell(row, isFirst: index == 0)
+                }
+            }
+        }
+    }
+
+    private func band(_ side: CompareSide, top: Bool = false, bottom: Bool = false) -> some View {
+        UnevenRoundedRectangle(
+            topLeadingRadius: top ? 14 : 0,
+            bottomLeadingRadius: bottom ? 14 : 0,
+            bottomTrailingRadius: bottom ? 14 : 0,
+            topTrailingRadius: top ? 14 : 0,
+            style: .continuous
+        )
+        .fill(selected == side ? Color.mimiSurfaceAccent : Color.clear)
+    }
+
+    private func headerLabel(_ text: String, alignment: Alignment) -> some View {
+        Text(text)
+            .mimiText(.eyebrow)
+            .foregroundStyle(Color.mimiInkMuted)
+            .padding(.horizontal, 6)
+            .padding(.bottom, 10)
+            .gridColumnAlignment(alignment == .trailing ? .trailing : .leading)
+    }
+
+    private func header(for side: CompareSide, meal: Meal, who: String) -> some View {
+        let isSelected = selected == side
+        return Button {
+            selected = side
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                MealPhotoView(meal: meal, monogramSize: 22)
+                    .frame(width: 44, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+                    .padding(side == .swap ? 3 : 0)
+                    .overlay {
+                        if side == .swap {
+                            RoundedRectangle(cornerRadius: Radius.sm + 3, style: .continuous)
+                                .strokeBorder(Color.mimiAccent, lineWidth: 2)
+                        }
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        if isSelected {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(Color.mimiOnDark)
+                                .frame(width: 20, height: 20)
+                                .background(Color.mimiAccent, in: Circle())
+                                .overlay(Circle().strokeBorder(Color.mimiSurfaceAccent, lineWidth: 2))
+                                .offset(x: 6, y: 6)
+                        }
+                    }
+                Text(who)
+                    .mimiText(.eyebrow)
+                    .foregroundStyle(side == .swap ? Color.mimiAccent : Color.mimiInkMuted)
+                Text(meal.name)
+                    .font(.custom("Inter-SemiBold", size: 13, relativeTo: .footnote))
+                    .foregroundStyle(Color.mimiInk)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 8)
+            .padding(.top, 6)
+            .padding(.bottom, 10)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .background(band(side, top: true))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(who): \(meal.name)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityHint("Selects this meal for your list")
+    }
+
+    private func rule(isFirst: Bool) -> some View {
+        Rectangle()
+            .fill(isFirst ? Color.mimiInk : Color.mimiLine)
+            .frame(height: isFirst ? 6 : 1)
+    }
+
+    private func labelCell(_ row: ScoreRow, isFirst: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(row.label)
+                .mimiText(.eyebrow)
+                .foregroundStyle(Color.mimiInk)
+            Text(row.unit)
+                .font(.custom("Inter-Regular", size: 12, relativeTo: .caption))
+                .foregroundStyle(Color.mimiInkMuted)
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, Space.md)
+        .frame(maxHeight: .infinity, alignment: .leading)
+        .overlay(alignment: .top) { rule(isFirst: isFirst) }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func valueCell(_ row: ScoreRow, side: CompareSide, isFirst: Bool, isLast: Bool) -> some View {
+        let value = side == .original ? row.originalValue : row.swapValue
+        let fraction = side == .original ? row.originalBar : row.swapBar
+        let wins = (row.better == .original && side == .original) || (row.better == .swap && side == .swap)
+
+        return VStack(alignment: .leading, spacing: Space.sm) {
+            HStack(alignment: .firstTextBaseline, spacing: 2) {
+                Text(value)
+                    .font(.custom("Fraunces-SemiBold", size: 22, relativeTo: .title2))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.mimiInk)
+                if !row.valueUnit.isEmpty {
+                    Text(row.valueUnit)
+                        .font(.custom("Inter-Medium", size: 12, relativeTo: .caption))
+                        .foregroundStyle(Color.mimiInkMuted)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .overlay(alignment: .topTrailing) {
+                if wins {
+                    Circle()
+                        .fill(Color.mimiHighlight)
+                        .frame(width: 6, height: 6)
+                        .overlay(Circle().stroke(Color.mimiHighlight.opacity(0.25), lineWidth: 4))
+                        .offset(x: 10, y: 2)
+                }
+            }
+
+            Capsule()
+                .fill(side == .swap ? Color.mimiAccent.opacity(0.15) : Color.mimiLine)
+                .frame(height: 4)
+                .overlay(alignment: .leading) {
+                    GeometryReader { proxy in
+                        Capsule()
+                            .fill(side == .swap ? Color.mimiAccent : Color.mimiInkMuted)
+                            .frame(width: proxy.size.width * fraction)
+                    }
+                }
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, Space.md)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(band(side, bottom: isLast))
+        .overlay(alignment: .top) { rule(isFirst: isFirst) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(row.label), \(side == .original ? original.name : swap.name): \(value)\(row.valueUnit.isEmpty ? "" : " \(row.valueUnit)")\(wins ? ", better" : "")")
+    }
+
+    private func deltaCell(_ row: ScoreRow, isFirst: Bool) -> some View {
+        let tone: Color
+        switch row.tone {
+        case .accent: tone = .mimiAccent
+        case .ink: tone = .mimiInk
+        case .savings: tone = .mimiSavings
+        }
+        return VStack(alignment: .trailing, spacing: 0) {
+            Text(row.delta)
+                .font(.custom("Fraunces-SemiBold", size: 20, relativeTo: .title3))
+                .foregroundStyle(tone)
+            Text(row.deltaCaption)
+                .font(.custom("Inter-Regular", size: 12, relativeTo: .caption))
+                .foregroundStyle(Color.mimiInkMuted)
+        }
+        .lineLimit(1)
+        .fixedSize()
+        .padding(.horizontal, 6)
+        .padding(.vertical, Space.md)
+        .frame(maxHeight: .infinity, alignment: .trailing)
+        .overlay(alignment: .top) { rule(isFirst: isFirst) }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Legend and verdict
+
+    private var legend: some View {
+        HStack(spacing: 6) {
+            Text(original.priceSource)
+            Spacer(minLength: Space.sm)
+            Circle().fill(Color.mimiHighlight).frame(width: 6, height: 6)
+            Text("Better in this row")
+        }
+        .font(.custom("Inter-Regular", size: 12, relativeTo: .caption))
+        .foregroundStyle(Color.mimiInkMuted)
+        .padding(.horizontal, 6)
+        .padding(.vertical, Space.md)
+        .overlay(alignment: .top) { rule(isFirst: true) }
+        .padding(.top, 6)
+    }
+
+    private var proteinKept: Text {
+        Text("\(comparison.proteinRetainedPct)% of the protein")
+            .foregroundStyle(Color.mimiSurfaceAccent)
+            .bold()
+    }
+
+    private var savedPct: Text {
+        Text("\(comparison.priceSavingsPct)% less")
+            .foregroundStyle(Color.mimiHighlight)
+            .bold()
+    }
+
+    private var verdict: some View {
+        HStack(alignment: .bottom, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Why Mimi chose this")
+                    .mimiText(.eyebrow)
+                    .foregroundStyle(Color.mimiHighlight)
+                Text("Swap \(original.name.lowercased()) for \(swap.name.lowercased()) and keep \(proteinKept), for \(savedPct).")
+                    .mimiText(.body)
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.9))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(Format.money(comparison.priceSavingsCents))
+                    .mimiText(.data)
+                    .foregroundStyle(Color.mimiHighlight)
+                Text("saved")
+                    .font(.custom("Inter-Regular", size: 12, relativeTo: .caption))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.7))
+            }
+            .padding(.leading, 14)
+            .overlay(alignment: .leading) {
+                Rectangle().fill(Color.mimiOnDark.opacity(0.15)).frame(width: 1)
+            }
+        }
+        .padding(.horizontal, Space.xl)
+        .padding(.vertical, 18)
+        .background(Color.mimiSurfaceInverse)
+    }
+}

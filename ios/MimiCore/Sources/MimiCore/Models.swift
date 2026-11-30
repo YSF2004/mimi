@@ -1,0 +1,116 @@
+import Foundation
+
+public enum Goal: String, Sendable {
+    case protein, budget, speed
+}
+
+public enum MealTag: String, CaseIterable, Sendable {
+    case highProtein = "high-protein"
+    case quick
+    case under8 = "under-8"
+
+    public var label: String {
+        switch self {
+        case .highProtein: return "High protein"
+        case .quick: return "Quick"
+        case .under8: return "Under $8"
+        }
+    }
+}
+
+/// A meal's picture: a bundled photo, or a two-color gradient tile for meals
+/// that have no real photography (never a stand-in photo of a different dish).
+public enum MealPhoto: Hashable, Sendable {
+    case asset(String)
+    case gradient(fromHex: UInt32, toHex: UInt32)
+}
+
+public struct Ingredient: Identifiable, Hashable, Sendable {
+    public let id: String
+    public let name: String
+    /// Quantity for one serving of the meal.
+    public let quantityPerServing: Double
+    public let unit: String
+    /// Price contribution for one serving, in US cents.
+    public let priceCentsPerServing: Int
+
+    public init(id: String, name: String, quantityPerServing: Double, unit: String, priceCentsPerServing: Int) {
+        self.id = id
+        self.name = name
+        self.quantityPerServing = quantityPerServing
+        self.unit = unit
+        self.priceCentsPerServing = priceCentsPerServing
+    }
+}
+
+public struct Meal: Identifiable, Hashable, Sendable {
+    public let id: String
+    public let name: String
+    public let description: String
+    public let photo: MealPhoto
+    public let tags: Set<MealTag>
+    public let timeMinutes: Int
+    public let proteinG: Double
+    public let kcal: Int
+    /// Price for one serving, in US cents.
+    public let priceCentsPerServing: Int
+    public let ingredients: [Ingredient]
+    /// Short note shown under the comparison, e.g. "Best when recovery is the priority."
+    public let note: String
+    public let priceSource: String
+
+    public init(
+        id: String, name: String, description: String, photo: MealPhoto, tags: Set<MealTag>,
+        timeMinutes: Int, proteinG: Double, kcal: Int, priceCentsPerServing: Int,
+        ingredients: [Ingredient], note: String, priceSource: String
+    ) {
+        self.id = id
+        self.name = name
+        self.description = description
+        self.photo = photo
+        self.tags = tags
+        self.timeMinutes = timeMinutes
+        self.proteinG = proteinG
+        self.kcal = kcal
+        self.priceCentsPerServing = priceCentsPerServing
+        self.ingredients = ingredients
+        self.note = note
+        self.priceSource = priceSource
+    }
+}
+
+public struct ScaledIngredient: Identifiable, Hashable, Sendable {
+    public let ingredient: Ingredient
+    public let quantity: Double
+    public let priceCents: Int
+    public var id: String { ingredient.id }
+}
+
+public struct ScaledMeal: Hashable, Sendable {
+    public let meal: Meal
+    public let servings: Int
+    public let proteinG: Double
+    public let kcal: Int
+    public let priceCents: Int
+    public let ingredients: [ScaledIngredient]
+}
+
+public struct GroceryRow: Identifiable, Hashable, Sendable {
+    public let id: String
+    public let name: String
+    public let unit: String
+    public let quantity: Double
+    public let priceCents: Int
+}
+
+public struct GroceryList: Hashable, Sendable {
+    public let rows: [GroceryRow]
+    public let totalCents: Int
+}
+
+public struct MealComparison: Hashable, Sendable {
+    public let proteinRetainedPct: Int
+    public let priceSavingsPct: Int
+    public let priceSavingsCents: Int
+    public let extraMinutes: Int
+}

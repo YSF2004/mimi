@@ -1,0 +1,117 @@
+import SwiftUI
+import MimiCore
+
+/// The leaf from the logo, drawn on a 32-unit grid like the brand SVG.
+private struct LeafShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = rect.width / 32
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * s, y: rect.minY + y * s) }
+        var path = Path()
+        path.move(to: p(8.5, 23.5))
+        path.addCurve(to: p(24, 8.5), control1: p(8.5, 14.5), control2: p(14, 8.5))
+        path.addCurve(to: p(8.5, 23.5), control1: p(24, 18.5), control2: p(18.5, 24.5))
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct VeinShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = rect.width / 32
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + 9 * s, y: rect.minY + 23 * s))
+        path.addLine(to: CGPoint(x: rect.minX + 18.5 * s, y: rect.minY + 13.5 * s))
+        return path
+    }
+}
+
+struct LogoMark: View {
+    var size: CGFloat = 32
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 10 / 32, style: .continuous)
+                .fill(Color.mimiAccent)
+            LeafShape().fill(Color.mimiOnDark)
+            VeinShape().stroke(Color.mimiAccent, style: StrokeStyle(lineWidth: 1.6 * size / 32, lineCap: .round))
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The "mimi" lockup: leaf mark plus lowercase Fraunces wordmark.
+struct Logo: View {
+    var size: CGFloat = 32
+
+    var body: some View {
+        HStack(spacing: Space.sm) {
+            LogoMark(size: size)
+            Text("mimi")
+                .font(.custom("Fraunces-SemiBold", size: size))
+                .tracking(-size * 0.03)
+                .foregroundStyle(Color.mimiInk)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("mimi")
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A meal's photo, or a two-color monogram tile for meals without real photography.
+/// Fills whatever frame the caller gives it.
+struct MealPhotoView: View {
+    let meal: Meal
+    var monogramSize: CGFloat = 40
+
+    var body: some View {
+        Color.clear
+            .overlay {
+                switch meal.photo {
+                case .asset(let name):
+                    Image(name)
+                        .resizable()
+                        .scaledToFill()
+                case .gradient(let from, let to):
+                    LinearGradient(
+                        colors: [Color(hex: from), Color(hex: to)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                    .overlay {
+                        Text(String(meal.name.prefix(1)))
+                            .font(.custom("Fraunces-SemiBold", size: monogramSize))
+                            .foregroundStyle(Color.mimiOnDark.opacity(0.9))
+                    }
+                }
+            }
+            .clipped()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(meal.name)
+            .accessibilityAddTraits(.isImage)
+    }
+}
+
+/// The required "Sample prices · <date>" disclosure. Fixture prices are never shown as live.
+struct SourceLabel: View {
+    var text: String = samplePriceSource
+
+    var body: some View {
+        Text(text)
+            .mimiText(.bodySmall)
+            .foregroundStyle(Color.mimiInkMuted)
+    }
+}
+
+/// Mimi never claims anything about allergens, diets or health outcomes.
+struct AllergenNote: View {
+    var body: some View {
+        Label {
+            Text("Check labels for allergens.")
+        } icon: {
+            Image(systemName: "exclamationmark.triangle")
+        }
+        .mimiText(.bodySmall)
+        .foregroundStyle(Color.mimiInkMuted)
+    }
+}

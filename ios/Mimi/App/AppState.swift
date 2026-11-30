@@ -1,0 +1,107 @@
+import SwiftUI
+import Observation
+import MimiCore
+
+enum AppTab: Hashable {
+    case discover, compare, list, saved
+}
+
+/// Opens a meal's detail page from any tab's navigation stack.
+struct MealRoute: Hashable {
+    let mealId: String
+}
+
+/// Shared app state. Everything except the selected tab persists across launches.
+@Observable
+final class AppState {
+    var selectedTab: AppTab = .discover
+
+    var servings: Int { didSet { save() } }
+    /// The meal being looked at: the "original" on the Compare screen.
+    var currentMealId: String? { didSet { save() } }
+    /// The meal picked on Compare; the grocery list is built from it.
+    var chosenMealId: String? { didSet { save() } }
+    var checkedRowIds: Set<String> { didSet { save() } }
+    var savedMealIds: [String] { didSet { save() } }
+
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let storageKey = "mimi.app-state.v1"
+
+    private struct Snapshot: Codable {
+        var servings: Int
+        var currentMealId: String?
+        var chosenMealId: String?
+        var checkedRowIds: [String]
+        var savedMealIds: [String]
+    }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let snapshot = defaults.data(forKey: "mimi.app-state.v1")
+            .flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) }
+        servings = snapshot?.servings ?? 1
+        currentMealId = snapshot?.currentMealId
+        chosenMealId = snapshot?.chosenMealId
+        checkedRowIds = Set(snapshot?.checkedRowIds ?? [])
+        savedMealIds = snapshot?.savedMealIds ?? []
+    }
+
+    func open(_ mealId: String) {
+        currentMealId = mealId
+    }
+
+    func compare(_ mealId: String) {
+        currentMealId = mealId
+        selectedTab = .compare
+    }
+
+    func choose(_ mealId: String) {
+        chosenMealId = mealId
+        selectedTab = .list
+    }
+
+    func toggleChecked(_ rowId: String) {
+        if checkedRowIds.contains(rowId) {
+            checkedRowIds.remove(rowId)
+        } else {
+            checkedRowIds.insert(rowId)
+        }
+    }
+
+    func isSaved(_ mealId: String) -> Bool {
+        savedMealIds.contains(mealId)
+    }
+
+    func toggleSaved(_ mealId: String) {
+        if let index = savedMealIds.firstIndex(of: mealId) {
+            savedMealIds.remove(at: index)
+        } else {
+            savedMealIds.append(mealId)
+        }
+    }
+
+    private func save() {
+        let snapshot = Snapshot(
+            servings: servings,
+            currentMealId: currentMealId,
+            chosenMealId: chosenMealId,
+            checkedRowIds: Array(checkedRowIds),
+            savedMealIds: savedMealIds
+        )
+        if let data = try? JSONEncoder().encode(snapshot) {
+            defaults.set(data, forKey: storageKey)
+        }
+    }
+}
+
+private struct MealRepositoryKey: EnvironmentKey {
+    static let defaultValue: any MealRepository = LocalMealRepository()
+}
+
+extension EnvironmentValues {
+    /// The data source screens read from. Swap in a live-pricing repository here later.
+    var mealRepository: any MealRepository {
+        get { self[MealRepositoryKey.self] }
+        set { self[MealRepositoryKey.self] = newValue }
+    }
+}
