@@ -6,7 +6,7 @@ import { useAppState } from "../state/AppState";
 
 export function Saved() {
   const navigate = useNavigate();
-  const { savedMealIds, setCurrentMealId } = useAppState();
+  const { savedMealIds, setCurrentMealId, toggleSaved } = useAppState();
   const savedMeals = meals.filter((meal) => savedMealIds.includes(meal.id));
 
   return (
@@ -28,6 +28,8 @@ export function Saved() {
                 setCurrentMealId(selected.id);
                 navigate(`/meal/${selected.id}`);
               }}
+              saved
+              onToggleSave={(m) => toggleSaved(m.id)}
             />
           ))}
         </div>

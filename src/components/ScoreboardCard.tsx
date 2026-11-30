@@ -33,7 +33,7 @@ export function ScoreboardCard({ original, swap, comparison, selected, onSelect 
   const rows = scoreboardRows(original, swap);
   const sides: Array<{ side: CompareSide; meal: Meal; who: string; column: number }> = [
     { side: "original", meal: original, who: "Original", column: 2 },
-    { side: "swap", meal: swap, who: "Mimi’s pick", column: 3 },
+    { side: "swap", meal: swap, who: "Swap", column: 3 },
   ];
 
   return (
@@ -61,11 +61,16 @@ export function ScoreboardCard({ original, swap, comparison, selected, onSelect 
               key={side}
               type="button"
               aria-pressed={isSelected}
-              aria-label={`${who}: ${meal.name}${isSelected ? ", selected" : ""}`}
+              aria-label={`${side === "swap" ? "Mimi’s pick, swap" : who}: ${meal.name}${isSelected ? ", selected" : ""}`}
               onClick={() => onSelect(side)}
-              className="relative z-10 flex min-h-[44px] flex-col items-start gap-1.5 rounded-[14px] px-2 pb-2.5 pt-1.5 text-left"
+              className="relative z-10 flex min-h-[44px] flex-col items-start gap-1.5 rounded-[14px] px-2 pb-2.5 pt-10 text-left"
               style={at(column, 1)}
             >
+              {side === "swap" && (
+                <span className="text-eyebrow absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-pill bg-accent px-2 py-0.5 text-on-dark">
+                  Mimi’s pick
+                </span>
+              )}
               <span className="relative">
                 <MealPhoto
                   photo={meal.photo}

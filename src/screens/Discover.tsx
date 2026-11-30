@@ -21,7 +21,7 @@ const INITIAL_VISIBLE = 6;
 
 export function Discover() {
   const navigate = useNavigate();
-  const { setCurrentMealId } = useAppState();
+  const { setCurrentMealId, isSaved, toggleSaved } = useAppState();
   const [query, setQuery] = useState("");
   const [activeTags, setActiveTags] = useState<Set<string>>(new Set());
   const [showAll, setShowAll] = useState(false);
@@ -43,6 +43,7 @@ export function Discover() {
   }, [query, activeTags, featured.id]);
 
   const visible = showAll ? filtered : filtered.slice(0, INITIAL_VISIBLE);
+  const isFiltering = activeTags.size > 0 || query.trim().length > 0;
 
   function toggleTag(tag: string) {
     setActiveTags((prev) => {
@@ -112,35 +113,42 @@ export function Discover() {
         </span>
       </button>
 
-      <div className="flex flex-col gap-1.5">
-        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter meals">
-          {FILTERS.map(({ tag, label }) => (
-            <Chip key={tag} selected={activeTags.has(tag)} onClick={() => toggleTag(tag)}>
-              {label}
-            </Chip>
-          ))}
-        </div>
-        {activeTags.size > 0 && (
-          <button
-            type="button"
-            onClick={() => setActiveTags(new Set())}
-            className="text-label min-h-[44px] w-fit self-end text-ink-muted underline-offset-2 hover:underline"
-          >
-            Clear filters
-          </button>
-        )}
+      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter meals">
+        {FILTERS.map(({ tag, label }) => (
+          <Chip key={tag} selected={activeTags.has(tag)} onClick={() => toggleTag(tag)}>
+            {label}
+          </Chip>
+        ))}
       </div>
 
-      <div className="flex items-center justify-between">
-        <h2 className="text-heading text-ink">For tonight</h2>
-        {filtered.length > INITIAL_VISIBLE && (
-          <button
-            type="button"
-            onClick={() => setShowAll((v) => !v)}
-            className="text-label min-h-[44px] text-accent"
-          >
-            {showAll ? "Show less" : "See all"}
-          </button>
+      <div className="flex flex-col">
+        <div className="flex items-center justify-between">
+          <h2 className="text-heading text-ink">For tonight</h2>
+          {filtered.length > INITIAL_VISIBLE && (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              className="text-label min-h-[44px] text-accent"
+            >
+              {showAll ? "Show less" : "See all"}
+            </button>
+          )}
+        </div>
+        {isFiltering && filtered.length > 0 && (
+          <div className="flex items-center gap-2" aria-live="polite">
+            <p className="text-body-sm text-ink-muted">
+              {filtered.length} meal{filtered.length === 1 ? "" : "s"} match
+            </p>
+            {activeTags.size > 0 && (
+              <button
+                type="button"
+                onClick={() => setActiveTags(new Set())}
+                className="text-body-sm min-h-[44px] font-semibold text-accent"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
         )}
       </div>
 
@@ -160,7 +168,13 @@ export function Discover() {
       ) : (
         <div className="grid grid-cols-2 gap-x-3.5 gap-y-5 pb-4">
           {visible.map((meal) => (
-            <MealCard key={meal.id} meal={meal} onSelect={openMeal} />
+            <MealCard
+              key={meal.id}
+              meal={meal}
+              onSelect={openMeal}
+              saved={isSaved(meal.id)}
+              onToggleSave={(m) => toggleSaved(m.id)}
+            />
           ))}
         </div>
       )}
