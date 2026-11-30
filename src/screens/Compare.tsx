@@ -4,6 +4,7 @@ import { OptionCard } from "../components/OptionCard";
 import { Button } from "../components/Button";
 import { SourceLabel } from "../components/SourceLabel";
 import { LoadingView, EmptyView, ErrorView } from "../components/StateViews";
+import { IconSparkle } from "../components/icons";
 import { mealRepository } from "../data/repository";
 import { compareMeals } from "../lib/compareMeals";
 import { useAppState } from "../state/AppState";
@@ -102,12 +103,18 @@ export function Compare() {
         />
       </div>
 
-      <div className="rounded-card bg-surface-accent px-4 py-4">
-        <p className="text-eyebrow text-accent">Why Mimi chose this</p>
-        <p className="text-body mt-1.5 text-ink">
+      <div className="rounded-card border border-accent/15 bg-surface-accent px-4 py-5 shadow-card">
+        <p className="flex items-center gap-1.5 text-eyebrow text-accent">
+          <IconSparkle className="size-3" />
+          Why Mimi chose this
+        </p>
+        <p className="text-heading mt-2 text-ink">
           Swap {original.name.toLowerCase()} for {swap.name.toLowerCase()} and keep{" "}
-          <strong>{comparison.proteinRetainedPct}%</strong> of the protein, for{" "}
-          <strong>{comparison.priceSavingsPct}% less</strong> (${comparison.priceSavingsUsd.toFixed(2)} saved)
+          <span className="text-accent">{comparison.proteinRetainedPct}% of the protein</span>, for{" "}
+          <span className="text-savings">{comparison.priceSavingsPct}% less</span>
+        </p>
+        <p className="text-body-sm mt-1.5 text-ink-muted">
+          ${comparison.priceSavingsUsd.toFixed(2)} saved
           {comparison.extraMinutes !== 0
             ? `, at ${comparison.extraMinutes > 0 ? "+" : ""}${comparison.extraMinutes} min`
             : ", in the same time"}

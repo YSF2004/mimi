@@ -112,12 +112,23 @@ export function Discover() {
         </span>
       </button>
 
-      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter meals">
-        {FILTERS.map(({ tag, label }) => (
-          <Chip key={tag} selected={activeTags.has(tag)} onClick={() => toggleTag(tag)}>
-            {label}
-          </Chip>
-        ))}
+      <div className="flex flex-col gap-1.5">
+        <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter meals">
+          {FILTERS.map(({ tag, label }) => (
+            <Chip key={tag} selected={activeTags.has(tag)} onClick={() => toggleTag(tag)}>
+              {label}
+            </Chip>
+          ))}
+        </div>
+        {activeTags.size > 0 && (
+          <button
+            type="button"
+            onClick={() => setActiveTags(new Set())}
+            className="text-label min-h-[44px] w-fit self-end text-ink-muted underline-offset-2 hover:underline"
+          >
+            Clear filters
+          </button>
+        )}
       </div>
 
       <div className="flex items-center justify-between">
@@ -134,9 +145,18 @@ export function Discover() {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="text-body py-8 text-center text-ink-muted">
-          Nothing matches yet — try another search or fewer filters.
-        </p>
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p className="text-body text-ink-muted">Nothing matches yet — try another search or fewer filters.</p>
+          {activeTags.size > 0 && (
+            <button
+              type="button"
+              onClick={() => setActiveTags(new Set())}
+              className="text-label min-h-[44px] px-4 text-accent"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
       ) : (
         <div className="grid grid-cols-2 gap-x-3.5 gap-y-5 pb-4">
           {visible.map((meal) => (

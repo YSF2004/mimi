@@ -1,5 +1,6 @@
 import type { Meal } from "../data/types";
 import { MealPhoto } from "./MealPhoto";
+import { IconCircle, IconCircleCheck } from "./icons";
 
 type OptionCardProps = {
   meal: Meal;
@@ -24,13 +25,14 @@ export function OptionCard({ meal, eyebrow, selected, onSelect }: OptionCardProp
       <div className="flex items-start gap-3">
         <MealPhoto photo={meal.photo} name={meal.name} className="size-12 shrink-0 rounded-sm" />
         <div className="min-w-0 flex-1">
-          <p
-            className={`text-eyebrow truncate ${selected ? "text-highlight" : "text-accent"}`}
-          >
-            {eyebrow}
-          </p>
+          <p className={`text-eyebrow ${selected ? "text-highlight" : "text-accent"}`}>{eyebrow}</p>
           <p className="text-heading truncate">{meal.name}</p>
         </div>
+        {selected ? (
+          <IconCircleCheck className="size-[22px] shrink-0 text-highlight" />
+        ) : (
+          <IconCircle className="size-[22px] shrink-0 text-ink-muted/40" />
+        )}
       </div>
       <div className="flex items-baseline justify-between gap-2">
         <p className={`text-body-sm ${selected ? "text-on-dark/80" : "text-ink-muted"}`}>
