@@ -80,7 +80,7 @@ export function Preview() {
       <Section title="Row/Grocery">
         <div className="w-80">
           <GroceryRow
-            row={{ id: "1", name: "Salmon fillet", unit: "g", quantity: 300, price: 4.85 }}
+            row={{ id: "1", name: "Salmon fillet", unit: "g", quantity: 300, price: 4.85, aisle: "Meat & fish" }}
             checked={checked}
             onToggle={() => setChecked((v) => !v)}
           />

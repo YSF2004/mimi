@@ -1,3 +1,5 @@
+import type { Aisle } from "./aisles";
+
 export type Goal = "protein" | "budget" | "speed";
 
 export interface Ingredient {
@@ -38,6 +40,7 @@ export interface GroceryRow {
   unit: string;
   quantity: number;
   price: number;
+  aisle: Aisle;
 }
 
 export interface GroceryList {

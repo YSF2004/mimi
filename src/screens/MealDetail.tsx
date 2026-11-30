@@ -67,18 +67,21 @@ export function MealDetail() {
   const comparison = swap ? compareMeals(meal, swap) : null;
 
   return (
-    <div className="flex flex-col gap-5 px-5 pt-[max(16px,env(safe-area-inset-top))]">
-      <header className="flex items-center justify-between">
-        <ButtonIcon icon={<IconChevronLeft className="size-5" />} label="Back" onClick={() => navigate(-1)} />
-        <ButtonIcon
-          icon={<IconHeart className={`size-5 ${isSaved(meal.id) ? "fill-accent text-accent" : ""}`} />}
-          label={isSaved(meal.id) ? "Remove from saved" : "Save this meal"}
-          onClick={() => toggleSaved(meal.id)}
-        />
-      </header>
+    <>
+      <div className="relative h-[300px] w-full shrink-0">
+        <MealPhoto photo={meal.photo} name={meal.name} priority className="absolute inset-0 size-full" />
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-surface-inverse/45 to-transparent" />
+        <header className="absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-[max(16px,env(safe-area-inset-top))]">
+          <ButtonIcon icon={<IconChevronLeft className="size-5" />} label="Back" onClick={() => navigate(-1)} />
+          <ButtonIcon
+            icon={<IconHeart className={`size-5 ${isSaved(meal.id) ? "fill-accent text-accent" : ""}`} />}
+            label={isSaved(meal.id) ? "Remove from saved" : "Save this meal"}
+            onClick={() => toggleSaved(meal.id)}
+          />
+        </header>
+      </div>
 
-      <MealPhoto photo={meal.photo} name={meal.name} priority className="h-56 w-full rounded-card shadow-card" />
-
+      <div className="relative -mt-6 flex flex-col gap-5 rounded-t-card bg-bg px-5 pt-6">
       <div className="flex flex-col gap-1.5">
         <h1 className="text-title text-ink">{meal.name}</h1>
         <p className="text-body text-ink-muted">{meal.description}</p>
@@ -111,19 +114,44 @@ export function MealDetail() {
         />
       )}
 
-      <Button
-        onClick={() => {
-          setCurrentMealId(meal.id);
-          navigate("/compare");
-        }}
-      >
-        Compare both meals
-      </Button>
+      {swap && (
+        <Button
+          onClick={() => {
+            setCurrentMealId(meal.id);
+            navigate("/compare");
+          }}
+        >
+          Compare both meals
+        </Button>
+      )}
+
+      <section aria-labelledby="ingredients-heading" className="flex flex-col">
+        <div className="flex items-baseline justify-between">
+          <h2 id="ingredients-heading" className="text-heading text-ink">
+            Ingredients
+          </h2>
+          <p className="text-body-sm text-ink-muted">
+            For {servings} serving{servings === 1 ? "" : "s"}
+          </p>
+        </div>
+        <ul className="mt-2 rounded-card border border-line bg-surface px-4">
+          {scaled.ingredients.map((ingredient) => (
+            <li key={ingredient.id} className="flex items-baseline justify-between gap-3 border-b border-line py-3 last:border-b-0">
+              <span className="text-body min-w-0 truncate text-ink">{ingredient.name}</span>
+              <span className="text-body-sm shrink-0 text-ink-muted">
+                {ingredient.quantity}
+                {ingredient.unit}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className="flex flex-col gap-1 pb-2">
         <SourceLabel text={meal.priceSource} />
         <AllergenNote />
       </div>
-    </div>
+      </div>
+    </>
   );
 }

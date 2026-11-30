@@ -113,6 +113,15 @@ export function IconChevronLeft(props: IconProps) {
   );
 }
 
+export function IconShare(props: IconProps) {
+  return (
+    <svg {...base("0 0 20 20", 1.6)} {...props}>
+      <path d="M10 12.5V3M6.5 6.5 10 3l3.5 3.5" />
+      <path d="M6 9.5H5a1.5 1.5 0 0 0-1.5 1.5v5A1.5 1.5 0 0 0 5 17.5h10a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 15 9.5h-1" />
+    </svg>
+  );
+}
+
 export function IconAlert(props: IconProps) {
   return (
     <svg {...base("0 0 22 22", 1.65)} {...props}>

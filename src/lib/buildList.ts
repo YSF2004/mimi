@@ -1,4 +1,5 @@
 import type { GroceryList, GroceryRow, Meal } from "../data/types";
+import { AISLES, aisleFor, type Aisle } from "../data/aisles";
 import { scaleMeal } from "./scaleMeal";
 import { round2 } from "./round";
 
@@ -27,6 +28,7 @@ export function buildList(meals: Meal[], servings: number): GroceryList {
           unit: ingredient.unit,
           quantity: ingredient.quantity,
           price: ingredient.price,
+          aisle: aisleFor(ingredient.name),
         });
       }
     }
@@ -36,4 +38,16 @@ export function buildList(meals: Meal[], servings: number): GroceryList {
   const total = round2(rows.reduce((sum, row) => sum + row.price, 0));
 
   return { rows, total };
+}
+
+export interface AisleGroup {
+  aisle: Aisle;
+  rows: GroceryRow[];
+}
+
+/** Groups rows by store aisle in walking order, dropping empty aisles. */
+export function groupByAisle(rows: GroceryRow[]): AisleGroup[] {
+  return AISLES.map((aisle) => ({ aisle, rows: rows.filter((row) => row.aisle === aisle) })).filter(
+    (group) => group.rows.length > 0,
+  );
 }
