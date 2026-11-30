@@ -51,7 +51,7 @@ struct ScoreboardCard: View {
             GridRow(alignment: .bottom) {
                 headerLabel("Bowl", alignment: .leading)
                 header(for: .original, meal: original, who: "Original")
-                header(for: .swap, meal: swap, who: "Mimi’s pick")
+                header(for: .swap, meal: swap, who: "Swap")
                 headerLabel("Trade", alignment: .trailing)
             }
 
@@ -122,14 +122,26 @@ struct ScoreboardCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 8)
-            .padding(.top, 6)
+            .padding(.top, 40)
             .padding(.bottom, 10)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .overlay(alignment: .top) {
+                if side == .swap {
+                    Text("Mimi’s pick")
+                        .mimiText(.eyebrow)
+                        .foregroundStyle(Color.mimiOnDark)
+                        .padding(.horizontal, Space.sm)
+                        .padding(.vertical, 2)
+                        .background(Color.mimiAccent, in: Capsule())
+                        .fixedSize()
+                        .padding(.top, Space.sm)
+                }
+            }
             .background(band(side, top: true))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(who): \(meal.name)")
+        .accessibilityLabel(side == .swap ? "Mimi’s pick, swap: \(meal.name)" : "\(who): \(meal.name)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityHint("Selects this meal for your list")
     }

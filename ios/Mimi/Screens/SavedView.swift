@@ -57,6 +57,12 @@ struct SavedView: View {
                                 MealCardContent(meal: meal)
                             }
                             .buttonStyle(.plain)
+                            .overlay(alignment: .topTrailing) {
+                                SaveHeartButton(mealName: meal.name, isSaved: true) {
+                                    appState.toggleSaved(meal.id)
+                                }
+                                .padding(2)
+                            }
                         }
                     }
                 }

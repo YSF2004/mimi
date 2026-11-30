@@ -3,6 +3,7 @@ import MimiCore
 
 struct DiscoverView: View {
     @Environment(\.mealRepository) private var repository
+    @Environment(AppState.self) private var appState
 
     @State private var phase: LoadPhase<[Meal]> = .loading
     @State private var attempt = 0
@@ -40,6 +41,7 @@ struct DiscoverView: View {
         let featured = meals.first { $0.id == Fixtures.featuredMealId }
         let filtered = filter(meals, excluding: featured?.id)
         let visible = showAll ? filtered : Array(filtered.prefix(initialVisible))
+        let isFiltering = !activeTags.isEmpty || !query.trimmingCharacters(in: .whitespaces).isEmpty
 
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
@@ -76,17 +78,32 @@ struct DiscoverView: View {
 
                 filterChips
 
-                HStack {
-                    Text("For tonight")
-                        .mimiText(.heading)
-                        .foregroundStyle(Color.mimiInk)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    if filtered.count > initialVisible {
-                        Button(showAll ? "Show less" : "See all") { showAll.toggle() }
-                            .mimiText(.label)
-                            .foregroundStyle(Color.mimiAccent)
-                            .frame(minHeight: 44)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        Text("For tonight")
+                            .mimiText(.heading)
+                            .foregroundStyle(Color.mimiInk)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer()
+                        if filtered.count > initialVisible {
+                            Button(showAll ? "Show less" : "See all") { showAll.toggle() }
+                                .mimiText(.label)
+                                .foregroundStyle(Color.mimiAccent)
+                                .frame(minHeight: 44)
+                        }
+                    }
+                    if isFiltering && !filtered.isEmpty {
+                        HStack(spacing: Space.sm) {
+                            Text("\(filtered.count) meal\(filtered.count == 1 ? "" : "s") match")
+                                .mimiText(.bodySmall)
+                                .foregroundStyle(Color.mimiInkMuted)
+                            if !activeTags.isEmpty {
+                                Button("Clear filters") { activeTags.removeAll() }
+                                    .font(.custom("Inter-SemiBold", size: 13, relativeTo: .footnote))
+                                    .foregroundStyle(Color.mimiAccent)
+                                    .frame(minHeight: 44)
+                            }
+                        }
                     }
                 }
 
@@ -103,6 +120,12 @@ struct DiscoverView: View {
                                 MealCardContent(meal: meal)
                             }
                             .buttonStyle(.plain)
+                            .overlay(alignment: .topTrailing) {
+                                SaveHeartButton(mealName: meal.name, isSaved: appState.isSaved(meal.id)) {
+                                    appState.toggleSaved(meal.id)
+                                }
+                                .padding(2)
+                            }
                         }
                     }
                 }
@@ -144,25 +167,17 @@ struct DiscoverView: View {
     }
 
     private var filterChips: some View {
-        VStack(alignment: .trailing, spacing: Space.xs) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: Space.sm) {
-                    ForEach(MealTag.allCases, id: \.self) { tag in
-                        ChipButton(title: tag.label, isSelected: activeTags.contains(tag)) {
-                            if activeTags.contains(tag) {
-                                activeTags.remove(tag)
-                            } else {
-                                activeTags.insert(tag)
-                            }
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: Space.sm) {
+                ForEach(MealTag.allCases, id: \.self) { tag in
+                    ChipButton(title: tag.label, isSelected: activeTags.contains(tag)) {
+                        if activeTags.contains(tag) {
+                            activeTags.remove(tag)
+                        } else {
+                            activeTags.insert(tag)
                         }
                     }
                 }
-            }
-            if !activeTags.isEmpty {
-                Button("Clear filters") { activeTags.removeAll() }
-                    .mimiText(.label)
-                    .foregroundStyle(Color.mimiInkMuted)
-                    .frame(minHeight: 44)
             }
         }
     }

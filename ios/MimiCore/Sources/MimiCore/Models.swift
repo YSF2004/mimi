@@ -101,6 +101,7 @@ public struct GroceryRow: Identifiable, Hashable, Sendable {
     public let unit: String
     public let quantity: Double
     public let priceCents: Int
+    public let aisle: Aisle
 }
 
 public struct GroceryList: Hashable, Sendable {

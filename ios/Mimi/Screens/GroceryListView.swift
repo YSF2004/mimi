@@ -58,6 +58,7 @@ struct GroceryListView: View {
         // Compare totals built the same way, so both are sums of real rows.
         let originalTotal = original.map { buildList([$0], servings: servings).totalCents }
         let savings = originalTotal.map { $0 - list.totalCents }
+        let itemsLeft = list.rows.filter { !appState.checkedRowIds.contains($0.id) }.count
 
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
@@ -105,15 +106,27 @@ struct GroceryListView: View {
                 .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
                 .accessibilityElement(children: .combine)
 
-                VStack(spacing: 0) {
-                    ForEach(Array(list.rows.enumerated()), id: \.element.id) { index, row in
-                        if index > 0 { Divider().overlay(Color.mimiLine) }
-                        GroceryRowView(
-                            row: row,
-                            isChecked: appState.checkedRowIds.contains(row.id),
-                            onToggle: { appState.toggleChecked(row.id) }
-                        )
+                HStack {
+                    Text(itemsLeft == 0 ? "All items checked" : "\(itemsLeft) of \(list.rows.count) items left")
+                        .mimiText(.label)
+                        .foregroundStyle(Color.mimiInk)
+                    Spacer()
+                    ShareLink(
+                        item: listShareText(meal: chosen, servings: servings, list: list),
+                        subject: Text("Mimi list: \(chosen.name)")
+                    ) {
+                        Label("Share list", systemImage: "square.and.arrow.up")
+                            .mimiText(.label)
+                            .foregroundStyle(Color.mimiInk)
+                            .padding(.horizontal, Space.lg)
+                            .frame(minHeight: 44)
+                            .background(Color.mimiSurface, in: Capsule())
+                            .overlay(Capsule().strokeBorder(Color.mimiLine))
                     }
+                }
+
+                ForEach(groupByAisle(list.rows)) { group in
+                    aisleSection(group)
                 }
 
                 VStack(alignment: .leading, spacing: Space.xs) {
@@ -125,5 +138,40 @@ struct GroceryListView: View {
             .padding(.top, Space.sm)
             .padding(.bottom, Space.xxl)
         }
+    }
+
+    private func aisleSection(_ group: AisleGroup) -> some View {
+        let left = group.rows.filter { !appState.checkedRowIds.contains($0.id) }.count
+
+        return VStack(spacing: 0) {
+            HStack {
+                Text(group.aisle.rawValue)
+                    .mimiText(.eyebrow)
+                    .foregroundStyle(Color.mimiInk)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text(left == 0 ? "Done" : "\(left) left")
+                    .mimiText(.eyebrow)
+                    .foregroundStyle(left == 0 ? Color.mimiAccent : Color.mimiSavings)
+                    .padding(.horizontal, Space.sm)
+                    .padding(.vertical, 2)
+                    .background(left == 0 ? Color.mimiSurfaceAccent : Color.mimiHighlight.opacity(0.15), in: Capsule())
+            }
+            .padding(.top, Space.md)
+            .padding(.bottom, Space.xs)
+
+            ForEach(Array(group.rows.enumerated()), id: \.element.id) { index, row in
+                if index > 0 { Divider().overlay(Color.mimiLine) }
+                GroceryRowView(
+                    row: row,
+                    isChecked: appState.checkedRowIds.contains(row.id),
+                    onToggle: { appState.toggleChecked(row.id) }
+                )
+            }
+        }
+        .padding(.horizontal, Space.lg)
+        .padding(.bottom, Space.xs)
+        .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
     }
 }

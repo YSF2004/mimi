@@ -46,11 +46,15 @@ public func buildList(_ meals: [Meal], servings: Int) -> GroceryList {
                 rows[key] = GroceryRow(
                     id: key, name: existing.name, unit: existing.unit,
                     quantity: existing.quantity + item.quantity,
-                    priceCents: existing.priceCents + item.priceCents
+                    priceCents: existing.priceCents + item.priceCents,
+                    aisle: existing.aisle
                 )
             } else {
                 order.append(key)
-                rows[key] = GroceryRow(id: key, name: name, unit: unit, quantity: item.quantity, priceCents: item.priceCents)
+                rows[key] = GroceryRow(
+                    id: key, name: name, unit: unit, quantity: item.quantity,
+                    priceCents: item.priceCents, aisle: aisleFor(name)
+                )
             }
         }
     }

@@ -10,6 +10,11 @@ struct MealDetailView: View {
     @State private var phase: LoadPhase<(meal: Meal, swap: Meal?)?> = .loading
     @State private var attempt = 0
 
+    private var hasHero: Bool {
+        if case .loaded(.some) = phase { return true }
+        return false
+    }
+
     var body: some View {
         Group {
             switch phase {
@@ -25,13 +30,16 @@ struct MealDetailView: View {
         }
         .mimiScreen()
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
+        // Back button and heart sit on the photo once it shows, so they go cream.
+        .tint(hasHero ? Color.mimiOnDark : Color.mimiAccent)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     appState.toggleSaved(mealId)
                 } label: {
                     Image(systemName: appState.isSaved(mealId) ? "heart.fill" : "heart")
-                        .foregroundStyle(Color.mimiAccent)
+                        .foregroundStyle(hasHero ? Color.mimiOnDark : Color.mimiAccent)
                 }
                 .accessibilityLabel(appState.isSaved(mealId) ? "Remove from saved" : "Save this meal")
             }
@@ -57,12 +65,19 @@ struct MealDetailView: View {
         let scaled = scaleMeal(meal, servings: appState.servings)
 
         return ScrollView {
-            VStack(alignment: .leading, spacing: Space.xl) {
+            VStack(spacing: -Radius.card) {
                 MealPhotoView(meal: meal, monogramSize: 72)
-                    .frame(height: 224)
-                    .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                    .cardShadow()
+                    .frame(height: 300)
+                    .overlay(alignment: .top) {
+                        LinearGradient(
+                            colors: [Color.mimiSurfaceInverse.opacity(0.45), Color.mimiSurfaceInverse.opacity(0)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .frame(height: 120)
+                    }
 
+            VStack(alignment: .leading, spacing: Space.xl) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(meal.name)
                         .mimiText(.title)
@@ -122,13 +137,58 @@ struct MealDetailView: View {
                         .buttonStyle(PrimaryButtonStyle())
                 }
 
+                ingredientsSection(scaled)
+
                 VStack(alignment: .leading, spacing: Space.xs) {
                     SourceLabel(text: meal.priceSource)
                     AllergenNote()
                 }
             }
             .padding(.horizontal, Space.xl)
+            .padding(.top, Space.xxl)
             .padding(.bottom, Space.xxl)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                Color.mimiBg,
+                in: UnevenRoundedRectangle(topLeadingRadius: Radius.card, topTrailingRadius: Radius.card, style: .continuous)
+            )
+            }
+        }
+        .ignoresSafeArea(edges: .top)
+    }
+
+    private func ingredientsSection(_ scaled: ScaledMeal) -> some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Ingredients")
+                    .mimiText(.heading)
+                    .foregroundStyle(Color.mimiInk)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text("For \(scaled.servings) serving\(scaled.servings == 1 ? "" : "s")")
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiInkMuted)
+            }
+            VStack(spacing: 0) {
+                ForEach(Array(scaled.ingredients.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 { Divider().overlay(Color.mimiLine) }
+                    HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+                        Text(item.ingredient.name)
+                            .mimiText(.body)
+                            .foregroundStyle(Color.mimiInk)
+                            .lineLimit(1)
+                        Spacer()
+                        Text(Format.quantity(item.quantity, unit: item.ingredient.unit))
+                            .mimiText(.bodySmall)
+                            .foregroundStyle(Color.mimiInkMuted)
+                    }
+                    .padding(.vertical, Space.md)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(.horizontal, Space.lg)
+            .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
         }
     }
 }

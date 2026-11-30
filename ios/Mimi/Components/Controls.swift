@@ -11,17 +11,50 @@ struct MealCardContent: View {
                 .frame(height: 112)
                 .frame(maxWidth: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+                .overlay(alignment: .bottomLeading) {
+                    Text(Format.money(meal.priceCentsPerServing))
+                        .mimiText(.label)
+                        .monospacedDigit()
+                        .foregroundStyle(Color.mimiInk)
+                        .padding(.horizontal, Space.sm)
+                        .padding(.vertical, 2)
+                        .background(Color.mimiSurface.opacity(0.95), in: Capsule())
+                        .padding(Space.sm)
+                }
             Text(meal.name)
                 .mimiText(.label)
                 .foregroundStyle(Color.mimiInk)
                 .lineLimit(1)
-            Text("\(Format.number(meal.proteinG))g protein · \(Format.money(meal.priceCentsPerServing))")
+            Text("\(Format.number(meal.proteinG))g protein · \(meal.timeMinutes) min")
                 .mimiText(.bodySmall)
                 .foregroundStyle(Color.mimiInkMuted)
                 .lineLimit(1)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Save heart laid over a meal photo: a 32pt circle inside a 44pt tap area.
+struct SaveHeartButton: View {
+    let mealName: String
+    let isSaved: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: isSaved ? "heart.fill" : "heart")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(isSaved ? Color.mimiAccent : Color.mimiInk)
+                .frame(width: 32, height: 32)
+                .background(Color.mimiSurface.opacity(0.95), in: Circle())
+                .cardShadow()
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isSaved ? "Remove \(mealName) from saved" : "Save \(mealName)")
+        .accessibilityAddTraits(isSaved ? .isSelected : [])
     }
 }
 
