@@ -14,6 +14,7 @@ struct TonightView: View {
     /// True while the card is flying off, so a second swipe can't double-commit.
     @State private var isFlying = false
     @State private var compare: CompareRoute?
+    @State private var showAbout = false
 
     private let commitDistance: CGFloat = 110
 
@@ -36,6 +37,9 @@ struct TonightView: View {
         .toolbarBackground(Color.mimiSurface, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
         .navigationDestination(item: $compare) { CompareView(originalId: $0.originalId) }
+        .sheet(isPresented: $showAbout) {
+            NavigationStack { AboutView() }
+        }
         .sensoryFeedback(.success, trigger: appState.ledger.entries.count)
         .sensoryFeedback(.selection, trigger: index)
     }
@@ -206,6 +210,7 @@ struct TonightView: View {
                     Button("See the full comparison", systemImage: "list.bullet.rectangle") {
                         compare = CompareRoute(originalId: pair.original.id)
                     }
+                    Button("About mimi", systemImage: "info.circle") { showAbout = true }
                     Toggle(isOn: Binding(get: { appState.soundsOn }, set: { appState.soundsOn = $0 })) {
                         Label("Sounds", systemImage: "speaker.wave.2")
                     }

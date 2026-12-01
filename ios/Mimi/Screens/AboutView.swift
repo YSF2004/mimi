@@ -1,0 +1,128 @@
+import SwiftUI
+import MimiCore
+
+/// Where Mimi's numbers come from, what it doesn't claim, and credits. Opened from Tonight's menu.
+struct AboutView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "–"
+        let build = info?["CFBundleVersion"] as? String ?? "–"
+        return "Version \(short) (\(build))"
+    }
+
+    var body: some View {
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: Space.md) {
+                    HStack(alignment: .bottom, spacing: Space.md) {
+                        TomatoMark(size: 56)
+                        Logo(size: 40)
+                    }
+                    Text("Same craving, a smarter version.")
+                        .mimiText(.body)
+                        .foregroundStyle(Color.mimiInkMuted)
+                    Text(version)
+                        .mimiText(.receipt)
+                        .foregroundStyle(Color.mimiInkMuted)
+                }
+                .padding(.vertical, Space.sm)
+                .listRowBackground(Color.clear)
+            }
+
+            section("Prices", [
+                "Staples like chicken breast, rice, eggs, beans and ground beef use U.S. city average retail prices from the Bureau of Labor Statistics (Average Price Data), for \(USAveragePrices.periodLabel), via FRED at the Federal Reserve Bank of St. Louis.",
+                "Everything else uses sample prices, labelled as such. Prices are estimates, not live store prices.",
+                "Prices you enter stay on this iPhone.",
+            ])
+            section("Photos", [
+                "Meal photos are illustrations generated with AI, to show the dish. They are not photos of the exact recipe.",
+            ])
+            section("Nutrition and allergens", [
+                "Protein and calories are estimates from standard ingredient values. Mimi doesn't give medical or dietary advice.",
+                "Foods to skip is a preference, not an allergy filter. Check labels for allergens.",
+            ])
+            section("Privacy", [
+                "No account, no ads, no tracking. Your swaps, saved meals, list and prices are stored only on this iPhone.",
+            ])
+
+            Section {
+                ForEach(fonts, id: \.file) { font in
+                    NavigationLink {
+                        LicenseView(title: font.name, file: font.file)
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(font.name).mimiText(.body).foregroundStyle(Color.mimiInk)
+                            Text("SIL Open Font License 1.1").mimiText(.bodySmall).foregroundStyle(Color.mimiInkMuted)
+                        }
+                    }
+                    .mimiRow()
+                }
+                Text("Sounds were made for Mimi.")
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiInkMuted)
+                    .mimiRow()
+            } header: {
+                MimiSectionHeader("Credits")
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .background(Color.mimiBg)
+        .navigationTitle("About")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done") { dismiss() }
+            }
+        }
+    }
+
+    private let fonts: [(name: String, file: String)] = [
+        ("Fraunces", "OFL-Fraunces"),
+        ("Inter", "OFL-Inter"),
+        ("IBM Plex Mono", "OFL-IBMPlexMono"),
+    ]
+
+    private func section(_ title: String, _ lines: [String]) -> some View {
+        Section {
+            ForEach(lines, id: \.self) { line in
+                Text(line)
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .mimiRow()
+            }
+        } header: {
+            MimiSectionHeader(title)
+        }
+    }
+}
+
+/// A bundled license file, shown as plain text.
+private struct LicenseView: View {
+    let title: String
+    let file: String
+
+    var body: some View {
+        ScrollView {
+            Text(licenseText)
+                .font(.custom("IBMPlexMono-Medium", size: 12, relativeTo: .footnote))
+                .foregroundStyle(Color.mimiInk)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Space.xl)
+                .textSelection(.enabled)
+        }
+        .background(Color.mimiBg)
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var licenseText: String {
+        guard
+            let url = Bundle.main.url(forResource: file, withExtension: "txt"),
+            let text = try? String(contentsOf: url, encoding: .utf8)
+        else { return "SIL Open Font License 1.1 — https://openfontlicense.org" }
+        return text
+    }
+}
