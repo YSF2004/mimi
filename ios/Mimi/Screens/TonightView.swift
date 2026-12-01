@@ -15,6 +15,7 @@ struct TonightView: View {
     @State private var isFlying = false
     @State private var compare: CompareRoute?
     @State private var showAbout = false
+    @State private var showMonth = false
     /// First-run hint: a pill plus a little demo nudge of the receipt.
     @State private var showHint = false
     @State private var touched = false
@@ -32,7 +33,8 @@ struct TonightView: View {
             if pairs.isEmpty {
                 EmptyStateView(title: "No swaps tonight", message: "Every meal is already its best version.")
             } else {
-                content(pairs[index % pairs.count])
+                // Starts on today's pick (the same one the widget shows); "Another swap" moves on from there.
+                content(pairs[(tonightsIndex(count: pairs.count, on: .now) + index) % pairs.count])
             }
         }
         .background(Color.mimiSurfaceInverse.ignoresSafeArea())
@@ -42,6 +44,9 @@ struct TonightView: View {
         .navigationDestination(item: $compare) { CompareView(originalId: $0.originalId) }
         .sheet(isPresented: $showAbout) {
             NavigationStack { AboutView() }
+        }
+        .sheet(isPresented: $showMonth) {
+            NavigationStack { MonthReceiptView() }
         }
         .task { await runSwipeHint() }
         .sensoryFeedback(.success, trigger: appState.ledger.entries.count)
@@ -82,7 +87,11 @@ struct TonightView: View {
 
                 let summary = appState.ledger.summary(today: .now)
                 if summary.swapCount > 0 {
-                    LedgerStrip(summary: summary)
+                    Button { showMonth = true } label: {
+                        LedgerStrip(summary: summary)
+                    }
+                    .buttonStyle(MimiPressStyle())
+                    .accessibilityHint("Opens this month's savings receipt")
                 }
 
                 if showHint {
@@ -266,6 +275,17 @@ struct TonightView: View {
                     Button("See the full comparison", systemImage: "list.bullet.rectangle") {
                         compare = CompareRoute(originalId: pair.original.id)
                     }
+                    let planned = appState.weekPlan.contains(pair.swap.id)
+                    Button(
+                        planned ? "In this week’s plan" : "Add to this week",
+                        systemImage: planned ? "checkmark.circle" : "calendar.badge.plus"
+                    ) {
+                        if appState.addToWeek(pair.swap.id, replacing: pair.original.id) {
+                            SoundEffects.shared.play(.pop)
+                        }
+                    }
+                    .disabled(planned || appState.weekPlan.isFull)
+                    Button("My month’s receipt", systemImage: "doc.plaintext") { showMonth = true }
                     Button("About mimi", systemImage: "info.circle") { showAbout = true }
                     Toggle(isOn: Binding(get: { appState.soundsOn }, set: { appState.soundsOn = $0 })) {
                         Label("Sounds", systemImage: "speaker.wave.2")

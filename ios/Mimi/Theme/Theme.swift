@@ -222,5 +222,11 @@ enum MimiAppearance {
         tabs.compactInlineLayoutAppearance = item
         UITabBar.appearance().standardAppearance = tabs
         UITabBar.appearance().scrollEdgeAppearance = tabs
+
+        let segments = UISegmentedControl.appearance()
+        segments.selectedSegmentTintColor = UIColor(hex: 0xC8381F)
+        segments.backgroundColor = surface
+        segments.setTitleTextAttributes([.font: font("Inter-SemiBold", 13, .footnote), .foregroundColor: UIColor(hex: 0xFFF4E6)], for: .selected)
+        segments.setTitleTextAttributes([.font: font("Inter-Medium", 13, .footnote), .foregroundColor: ink], for: .normal)
     }
 }

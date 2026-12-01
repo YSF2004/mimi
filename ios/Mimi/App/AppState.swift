@@ -1,6 +1,11 @@
 import SwiftUI
 import Observation
 import MimiCore
+import WidgetKit
+
+enum ListMode: Hashable {
+    case tonight, week
+}
 
 enum AppTab: Hashable {
     case tonight, browse, list
@@ -29,7 +34,7 @@ final class AppState {
     var checkedRowIds: Set<String> { didSet { save() } }
     var savedMealIds: [String] { didSet { save() } }
     /// Every swap the person chose, for the "saved so far" total and the streak.
-    var ledger: SwapLedger { didSet { save() } }
+    var ledger: SwapLedger { didSet { save(); syncWidget() } }
     /// Whether we've already offered the daily reminder (offered once, after the first swap).
     var reminderOffered: Bool { didSet { save() } }
     /// Whether the person has seen (or used) the swipe hint on Tonight.
@@ -37,7 +42,7 @@ final class AppState {
     /// Shows the one-time reminder offer; not persisted.
     var showReminderOffer = false
     /// Goal and foods to skip, set in onboarding. Nil until the person finishes it.
-    var preferences: Preferences? { didSet { save() } }
+    var preferences: Preferences? { didSet { save(); syncWidget() } }
     /// Interface sounds (receipt print, stamp, tick, pop). On by default; the silent switch still wins.
     var soundsOn: Bool {
         didSet {
@@ -51,7 +56,12 @@ final class AppState {
     var showPreferences = false
 
     /// Prices the person entered for ingredients ("$3.49 for a dozen eggs"). Stored on this device only.
-    var userPrices: UserPrices { didSet { save() } }
+    var userPrices: UserPrices { didSet { save(); syncWidget() } }
+    /// Dinners planned for the week, shopped for on one combined list.
+    var weekPlan: WeekPlan { didSet { save() } }
+    var weekCheckedRowIds: Set<String> { didSet { save() } }
+    /// Which list the List tab shows; not persisted.
+    var listMode: ListMode = .tonight
 
     var effectivePreferences: Preferences { preferences ?? .standard }
 
@@ -79,6 +89,8 @@ final class AppState {
         var reminderOffered: Bool?
         var preferences: Preferences?
         var userPrices: UserPrices?
+        var weekPlan: WeekPlan?
+        var weekCheckedRowIds: [String]?
         var soundsOn: Bool?
         var swipeHintSeen: Bool?
     }
@@ -98,7 +110,10 @@ final class AppState {
         userPrices = snapshot?.userPrices ?? UserPrices()
         soundsOn = snapshot?.soundsOn ?? true
         swipeHintSeen = snapshot?.swipeHintSeen ?? false
+        weekPlan = snapshot?.weekPlan ?? WeekPlan()
+        weekCheckedRowIds = Set(snapshot?.weekCheckedRowIds ?? [])
         SoundEffects.shared.isEnabled = soundsOn
+        syncWidget()
     }
 
     /// Records a chosen swap; after the first one, offers the daily reminder once.
@@ -142,6 +157,37 @@ final class AppState {
         }
     }
 
+    /// Adds a dinner to this week's plan. False if it's already there or the week is full.
+    @discardableResult
+    func addToWeek(_ mealId: String, replacing originalId: String) -> Bool {
+        weekPlan.add(mealId, replacing: originalId)
+    }
+
+    func toggleWeekChecked(_ rowId: String) {
+        if weekCheckedRowIds.contains(rowId) {
+            weekCheckedRowIds.remove(rowId)
+        } else {
+            weekCheckedRowIds.insert(rowId)
+        }
+    }
+
+    /// The month's savings receipt, from the person's own swaps.
+    func monthReceiptNow() -> MonthReceipt {
+        monthReceipt(ledger: ledger, meals: meals, month: .now)
+    }
+
+    /// Hands the widget what it needs (goal, skips, prices, this month's savings) and refreshes it.
+    private func syncWidget() {
+        let month = monthReceiptNow()
+        SharedStore.write(WidgetSnapshot(
+            preferences: effectivePreferences,
+            userPrices: userPrices,
+            savedThisMonthCents: month.totalSavedCents,
+            swapsThisMonth: month.swapCount
+        ))
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     private func save() {
         let snapshot = Snapshot(
             servings: servings,
@@ -154,7 +200,9 @@ final class AppState {
             preferences: preferences,
             userPrices: userPrices,
             soundsOn: soundsOn,
-            swipeHintSeen: swipeHintSeen
+            swipeHintSeen: swipeHintSeen,
+            weekPlan: weekPlan,
+            weekCheckedRowIds: Array(weekCheckedRowIds)
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: storageKey)

@@ -20,6 +20,12 @@ targets:
       - path: Mimi
     dependencies:
       - package: MimiCore
+      - target: MimiWidget
+    entitlements:
+      path: Mimi/Mimi.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.ysf2004.mimi
     info:
       path: Mimi/Info.plist
       properties:
@@ -39,6 +45,10 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.ysf2004.mimi
+            CFBundleURLSchemes:
+              - mimi
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ysf2004.mimi
@@ -46,6 +56,45 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
+  MimiWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: MimiWidget
+      # Shared with the app: brand theme, logo and photos, wordmark, tomato, assets and fonts.
+      - path: Mimi/Theme/Theme.swift
+      - path: Mimi/Components/Brand.swift
+      - path: Mimi/Components/WordmarkShapes.swift
+      - path: Mimi/Components/TomatoMark.swift
+      - path: Mimi/Resources/Assets.xcassets
+      - path: Mimi/Resources/Fonts
+    dependencies:
+      - package: MimiCore
+    entitlements:
+      path: MimiWidget/MimiWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.ysf2004.mimi
+    info:
+      path: MimiWidget/Info.plist
+      properties:
+        CFBundleDisplayName: mimi
+        UIAppFonts:
+          - Fraunces-SemiBold.ttf
+          - Fraunces-SoftBlack.ttf
+          - Inter-Regular.ttf
+          - Inter-Medium.ttf
+          - Inter-SemiBold.ttf
+          - IBMPlexMono-Medium.ttf
+          - IBMPlexMono-SemiBold.ttf
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ysf2004.mimi.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 schemes:
   Mimi:
     build:

@@ -221,6 +221,24 @@ struct MealDetailView: View {
                 }
                 .buttonStyle(PrimaryButtonStyle(tone: .ink))
                 .padding(.top, Space.sm)
+
+                let planned = appState.weekPlan.contains(meal.id)
+                Button {
+                    if appState.addToWeek(meal.id, replacing: meal.id) {
+                        SoundEffects.shared.play(.pop)
+                    }
+                } label: {
+                    Label(
+                        planned ? "In this week’s plan" : "Add to this week",
+                        systemImage: planned ? "checkmark.circle.fill" : "calendar.badge.plus"
+                    )
+                    .mimiText(.label)
+                    .foregroundStyle(planned ? Color.mimiAccent : Color.mimiAction)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(MimiPressStyle())
+                .disabled(planned || appState.weekPlan.isFull)
+                .sensoryFeedback(.success, trigger: planned) { _, now in now }
             }
         }
     }

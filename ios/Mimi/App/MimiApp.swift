@@ -42,13 +42,23 @@ struct RootView: View {
             .tag(AppTab.browse)
 
             NavigationStack {
-                GroceryListView()
+                ListTabView()
                     .withMealDetailDestination()
             }
             .tabItem { Label("List", systemImage: "checklist") }
             .tag(AppTab.list)
         }
         .environment(\.mealZoomNamespace, mealZoom)
+        // Widget taps and links: mimi://tonight, mimi://week
+        .onOpenURL { url in
+            switch url.host {
+            case "week":
+                appState.listMode = .week
+                appState.selectedTab = .list
+            default:
+                appState.selectedTab = .tonight
+            }
+        }
         .sheet(isPresented: $appState.showList) {
             NavigationStack {
                 GroceryListView()

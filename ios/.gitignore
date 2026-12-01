@@ -7,3 +7,5 @@ DerivedData/
 xcuserdata/
 .build/
 .swiftpm/
+MimiWidget/Info.plist
+*.entitlements
