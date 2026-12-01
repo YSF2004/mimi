@@ -27,6 +27,10 @@ SERIES = {
     "cheddar": ("APU0000710212", 453.6, None),        # natural, per lb
     "beansDried": ("APU0000714233", 453.6, None),     # any type, per lb
     "tomatoes": ("APU0000712311", 453.6, None),       # field grown, per lb
+    "groundBeef": ("APU0000703112", 453.6, None),     # 100% beef, per lb
+    "porkChops": ("APU0000FD3101", 453.6, None),      # all pork chops, per lb
+    "potatoes": ("APU0000712112", 453.6, None),       # white, per lb
+    "romaine": ("APU0000FL2101", 453.6, None),        # romaine lettuce, per lb
 }
 
 FRED = "https://fred.stlouisfed.org/graph/fredgraph"

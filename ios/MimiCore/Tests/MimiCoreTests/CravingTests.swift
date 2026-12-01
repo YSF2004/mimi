@@ -16,11 +16,16 @@ final class CravingTests: XCTestCase {
     func testHeadlineSwapsUnderSaveTheMost() {
         let expected = [
             "miso-salmon-bowl": "sesame-tofu-bowl",
-            "chicken-fajita-bowl": "black-bean-burrito-bowl",
+            "chicken-fajita-bowl": "black-bean-tacos",
             "turkey-chili": "three-bean-chili",
             "greek-chicken-salad": "chickpea-egg-greek-salad",
             "shrimp-stir-fry": "egg-fried-rice",
-            "beef-steak-bowl": "chimichurri-chicken-bowl",
+            "beef-steak-bowl": "pork-chop-dinner",
+            "classic-cheeseburger": "black-bean-burger",
+            "spaghetti-bolognese": "lentil-bolognese",
+            "butter-chicken": "red-lentil-dal",
+            "steak-and-eggs": "breakfast-burrito",
+            "chicken-tortilla-soup": "chicken-noodle-soup",
         ]
         for (original, swap) in expected {
             XCTAssertEqual(rankSwaps(for: meal(original), among: Fixtures.meals)?.id, swap, original)

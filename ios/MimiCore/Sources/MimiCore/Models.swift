@@ -38,7 +38,8 @@ public enum MealTag: String, CaseIterable, Sendable {
 /// What someone is in the mood for. A swap must stay in the same family,
 /// so "same craving, smarter version" holds: a rice bowl for a rice bowl, chili for chili.
 public enum Craving: String, CaseIterable, Sendable {
-    case japaneseBowl, texMex, chiliStew, greekSalad, wok, steakNight, grainBowl, other
+    case japaneseBowl, texMex, chiliStew, greekSalad, wok, steakNight, grainBowl
+    case pasta, curry, burger, breakfast, soup, other
 
     /// Reads inside a sentence: "Craving a Japanese-style bowl?"
     public var phrase: String {
@@ -50,6 +51,11 @@ public enum Craving: String, CaseIterable, Sendable {
         case .wok: return "a stir fry"
         case .steakNight: return "steak night"
         case .grainBowl: return "a grain bowl"
+        case .pasta: return "pasta night"
+        case .curry: return "a curry"
+        case .burger: return "a burger"
+        case .breakfast: return "breakfast for dinner"
+        case .soup: return "a bowl of soup"
         case .other: return "something good"
         }
     }

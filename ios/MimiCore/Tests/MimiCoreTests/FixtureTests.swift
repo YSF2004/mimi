@@ -16,12 +16,29 @@ final class FixtureTests: XCTestCase {
         XCTAssertEqual(Set(Fixtures.meals.map(\.id)).count, Fixtures.meals.count)
     }
 
-    func testEveryMealHasAPhoto() {
-        for meal in Fixtures.meals {
-            guard case .asset(let name) = meal.photo else {
-                return XCTFail("\(meal.name) has no photo")
-            }
-            XCTAssertTrue(name.hasPrefix("photo-"), meal.name)
+    func testPhotosNameAnAssetOrUseThePlaceholder() {
+        let withPhotos = Fixtures.meals.filter {
+            if case .asset(let name) = $0.photo { return name.hasPrefix("photo-") }
+            return false
+        }
+        XCTAssertGreaterThanOrEqual(withPhotos.count, 18, "the original meals keep their photos")
+    }
+
+    func testSeedsAtLeast50MealsAcrossEveryCraving() {
+        XCTAssertGreaterThanOrEqual(Fixtures.meals.count, 50)
+        for craving in Craving.allCases where craving != .other {
+            let family = Fixtures.meals.filter { $0.craving == craving }
+            XCTAssertGreaterThanOrEqual(family.count, 2, "\(craving) needs a swap partner")
+            XCTAssertTrue(
+                family.contains { rankSwaps(for: $0, among: Fixtures.meals) != nil },
+                "\(craving) has no meal with a valid swap"
+            )
+        }
+    }
+
+    func testEveryIngredientHasAnAisle() {
+        for item in Fixtures.meals.flatMap(\.ingredients) {
+            XCTAssertNotEqual(aisleFor(item.name), .other, "\(item.name) has no aisle")
         }
     }
 

@@ -7,6 +7,7 @@ public enum Aisle: String, CaseIterable, Hashable, Sendable {
     case dairyEggs = "Dairy & eggs"
     case grains = "Grains & pasta"
     case pantry = "Pantry"
+    case frozen = "Frozen"
     case other = "Other"
 }
 
@@ -27,6 +28,17 @@ private let aisleByName: [String: Aisle] = [
     "ginger-soy sauce": .pantry, "soy sauce": .pantry, "sesame oil": .pantry,
     "tahini dressing": .pantry, "pumpkin seeds": .pantry,
     "teriyaki sauce": .pantry, "sesame seeds": .pantry, "pinto beans": .pantry,
+    "ahi tuna": .meatFish, "ground beef": .meatFish, "pork chop": .meatFish,
+    "parmesan": .dairyEggs, "greek yogurt": .dairyEggs, "butter": .dairyEggs, "heavy cream": .dairyEggs,
+    "dried pasta": .grains, "corn tortilla": .grains, "burger bun": .grains, "bread slice": .grains,
+    "breadcrumbs": .grains,
+    "potatoes": .produce, "romaine": .produce, "cabbage": .produce, "zucchini": .produce,
+    "green beans": .produce, "lemon wedge": .produce,
+    "frozen spinach": .frozen, "frozen peas": .frozen,
+    "canned tuna": .pantry, "green lentils": .pantry, "crushed tomatoes": .pantry, "marinara": .pantry,
+    "chicken broth": .pantry, "vegetable broth": .pantry, "chipotle in adobo": .pantry,
+    "curry powder": .pantry, "green curry paste": .pantry, "olive oil": .pantry, "pesto": .pantry,
+    "mayo": .pantry, "ketchup": .pantry, "mustard": .pantry,
 ]
 
 /// The store aisle an ingredient is usually found in.

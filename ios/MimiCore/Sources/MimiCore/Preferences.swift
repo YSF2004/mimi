@@ -22,11 +22,16 @@ public enum FoodGroup: String, CaseIterable, Codable, Hashable, Sendable {
     /// Lowercased ingredient names that belong to this group.
     public var ingredientNames: Set<String> {
         switch self {
-        case .fishSeafood: return ["salmon fillet", "shrimp"]
-        case .redMeatPork: return ["sirloin steak", "char siu bits"]
-        case .poultry: return ["chicken breast", "chicken thigh", "ground turkey"]
-        case .dairy: return ["shredded cheese", "sour cream", "cheddar", "feta"]
-        case .eggs: return ["eggs"]
+        // Thai curry pastes usually contain shrimp paste.
+        case .fishSeafood: return ["salmon fillet", "shrimp", "ahi tuna", "canned tuna", "green curry paste"]
+        case .redMeatPork: return ["sirloin steak", "char siu bits", "ground beef", "pork chop"]
+        case .poultry: return ["chicken breast", "chicken thigh", "ground turkey", "chicken broth"]
+        // Pesto is made with parmesan.
+        case .dairy: return [
+            "shredded cheese", "sour cream", "cheddar", "feta", "parmesan", "greek yogurt",
+            "butter", "heavy cream", "pesto",
+        ]
+        case .eggs: return ["eggs", "mayo"]
         }
     }
 

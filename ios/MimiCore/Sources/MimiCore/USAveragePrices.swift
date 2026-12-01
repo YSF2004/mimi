@@ -33,6 +33,22 @@ public enum USAveragePrices {
             seriesId: "APU0000712311", title: "Tomatoes, Field Grown (Cost per Pound/453.6 Grams)",
             period: "2026-10", dollars: 2.084, perGrams: 453.6
         )
+        public static let groundBeef = USAveragePrice(
+            seriesId: "APU0000703112", title: "Ground Beef, 100% Beef (Cost per Pound/453.6 Grams)",
+            period: "2026-10", dollars: 6.755, perGrams: 453.6
+        )
+        public static let porkChops = USAveragePrice(
+            seriesId: "APU0000FD3101", title: "All Pork Chops (Cost per Pound/453.6 Grams)",
+            period: "2026-10", dollars: 4.176, perGrams: 453.6
+        )
+        public static let potatoes = USAveragePrice(
+            seriesId: "APU0000712112", title: "Potatoes, White (Cost per Pound/453.6 Grams)",
+            period: "2026-10", dollars: 0.99, perGrams: 453.6
+        )
+        public static let romaine = USAveragePrice(
+            seriesId: "APU0000FL2101", title: "Lettuce, Romaine (Cost per Pound/453.6 Grams)",
+            period: "2026-10", dollars: 3.49, perGrams: 453.6
+        )
     }
 
     public static let all: [USAveragePrice] = [
@@ -43,5 +59,9 @@ public enum USAveragePrices {
         Series.cheddar,
         Series.beansDried,
         Series.tomatoes,
+        Series.groundBeef,
+        Series.porkChops,
+        Series.potatoes,
+        Series.romaine,
     ]
 }

@@ -302,5 +302,552 @@ public enum Fixtures {
             ],
             note: "Steak-night flavors with chicken.", craving: .steakNight
         ),
+        Meal(
+            id: "ahi-poke-bowl", name: "Ahi poke bowl",
+            description: "Cubed ahi tuna over rice with cucumber, avocado, edamame and soy.",
+            photo: .gradient(fromHex: 0xB23A48, toHex: 0xF28F8F), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 15, proteinG: 48, kcal: 600,
+            ingredients: [
+                ing("ahi-tuna-ahi-poke-bowl", "Ahi tuna", 140, "g", 560),
+                usAvg("cooked-rice-ahi-poke-bowl", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
+                ing("cucumber-ahi-poke-bowl", "Cucumber", 60, "g", 25),
+                ing("avocado-ahi-poke-bowl", "Avocado", 0.5, "", 55),
+                ing("edamame-ahi-poke-bowl", "Edamame", 50, "g", 36),
+                ing("soy-sauce-ahi-poke-bowl", "Soy sauce", 1, "tbsp", 15),
+                ing("sesame-seeds-ahi-poke-bowl", "Sesame seeds", 1, "tsp", 30),
+            ],
+            note: "Restaurant poke, made at home.", craving: .japaneseBowl
+        ),
+        Meal(
+            id: "gyudon-beef-bowl", name: "Gyudon beef bowl",
+            description: "Thin-sliced beef simmered with onion and soy over rice, with a soft egg.",
+            photo: .gradient(fromHex: 0x7A3B1E, toHex: 0xD9925B), tags: [.highProtein, .under8],
+            timeMinutes: 25, proteinG: 44, kcal: 560,
+            ingredients: [
+                usAvg("sirloin-steak-gyudon-beef-bowl", "Sirloin steak", 150, "g", US.sirloinSteak),
+                usAvg("cooked-rice-gyudon-beef-bowl", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
+                ing("onion-gyudon-beef-bowl", "Onion", 40, "g", 13),
+                ing("soy-sauce-gyudon-beef-bowl", "Soy sauce", 1, "tbsp", 15),
+                ing("scallion-gyudon-beef-bowl", "Scallion", 1, "", 10),
+                usAvg("eggs-gyudon-beef-bowl", "Eggs", 1, "", US.eggs),
+            ],
+            note: "Comfort food with serious protein.", craving: .japaneseBowl
+        ),
+        Meal(
+            id: "carne-asada-tacos", name: "Carne asada tacos",
+            description: "Seared sirloin in corn tortillas with onion, salsa and lime.",
+            photo: .gradient(fromHex: 0x8C2F1B, toHex: 0xE2774A), tags: [.highProtein, .under8],
+            timeMinutes: 25, proteinG: 36, kcal: 400,
+            ingredients: [
+                usAvg("sirloin-steak-carne-asada-tacos", "Sirloin steak", 150, "g", US.sirloinSteak),
+                ing("corn-tortilla-carne-asada-tacos", "Corn tortilla", 3, "", 30),
+                ing("onion-carne-asada-tacos", "Onion", 30, "g", 10),
+                ing("salsa-carne-asada-tacos", "Salsa", 2, "tbsp", 40),
+                ing("lime-wedge-carne-asada-tacos", "Lime wedge", 1, "", 10),
+            ],
+            note: "Taco night at its best.", craving: .texMex
+        ),
+        Meal(
+            id: "chicken-tinga-tacos", name: "Chicken tinga tacos",
+            description: "Chicken thigh simmered in chipotle tomato sauce, in corn tortillas.",
+            photo: .gradient(fromHex: 0xA8431F, toHex: 0xF2A65A), tags: [.highProtein, .under8],
+            timeMinutes: 30, proteinG: 35, kcal: 420,
+            ingredients: [
+                ing("chicken-thigh-chicken-tinga-tacos", "Chicken thigh", 150, "g", 216),
+                ing("corn-tortilla-chicken-tinga-tacos", "Corn tortilla", 3, "", 30),
+                ing("crushed-tomatoes-chicken-tinga-tacos", "Crushed tomatoes", 100, "g", 23),
+                ing("onion-chicken-tinga-tacos", "Onion", 30, "g", 10),
+                ing("chipotle-in-adobo-chicken-tinga-tacos", "Chipotle in adobo", 1, "tbsp", 25),
+                ing("lime-wedge-chicken-tinga-tacos", "Lime wedge", 1, "", 10),
+            ],
+            note: "Smoky, saucy, and cheaper than takeout.", craving: .texMex
+        ),
+        Meal(
+            id: "black-bean-tacos", name: "Black bean tacos",
+            description: "Spiced black beans in corn tortillas with cheese, cabbage and salsa.",
+            photo: .gradient(fromHex: 0x3B2F2F, toHex: 0x9C6B4E), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 15, proteinG: 26, kcal: 500,
+            ingredients: [
+                usAvg("black-beans-black-bean-tacos", "Black beans", 150, "g", US.beansDried, cookedYield: 2.4),
+                ing("corn-tortilla-black-bean-tacos", "Corn tortilla", 3, "", 30),
+                ing("shredded-cheese-black-bean-tacos", "Shredded cheese", 30, "g", 90),
+                ing("salsa-black-bean-tacos", "Salsa", 2, "tbsp", 40),
+                ing("cabbage-black-bean-tacos", "Cabbage", 50, "g", 10),
+                ing("lime-wedge-black-bean-tacos", "Lime wedge", 1, "", 10),
+            ],
+            note: "Fifteen minutes, almost no cost.", craving: .texMex
+        ),
+        Meal(
+            id: "beef-bean-chili", name: "Beef & bean chili",
+            description: "Ground beef and kidney beans simmered with tomato and chili spice.",
+            photo: .gradient(fromHex: 0x7B2D26, toHex: 0xC8553D), tags: [.highProtein, .under8],
+            timeMinutes: 40, proteinG: 44, kcal: 600,
+            ingredients: [
+                usAvg("ground-beef-beef-bean-chili", "Ground beef", 150, "g", US.groundBeef),
+                usAvg("kidney-beans-beef-bean-chili", "Kidney beans", 100, "g", US.beansDried, cookedYield: 2.4),
+                ing("diced-tomato-beef-bean-chili", "Diced tomato", 100, "g", 30),
+                ing("onion-beef-bean-chili", "Onion", 40, "g", 13),
+                ing("chili-spice-blend-beef-bean-chili", "Chili spice blend", 1, "tsp", 10),
+                usAvg("cheddar-beef-bean-chili", "Cheddar", 20, "g", US.cheddar),
+                ing("sour-cream-beef-bean-chili", "Sour cream", 1, "tbsp", 20),
+            ],
+            note: "The classic, with cheese on top.", craving: .chiliStew
+        ),
+        Meal(
+            id: "salmon-greek-salad", name: "Salmon Greek salad",
+            description: "Seared salmon on romaine with cucumber, tomato, feta, olives and lemon.",
+            photo: .gradient(fromHex: 0x2F6F73, toHex: 0x9FD3C7), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 20, proteinG: 34, kcal: 490,
+            ingredients: [
+                ing("salmon-fillet-salmon-greek-salad", "Salmon fillet", 140, "g", 336),
+                usAvg("romaine-salmon-greek-salad", "Romaine", 80, "g", US.romaine),
+                ing("cucumber-salmon-greek-salad", "Cucumber", 60, "g", 25),
+                usAvg("tomato-salmon-greek-salad", "Tomato", 60, "g", US.tomatoes),
+                ing("feta-salmon-greek-salad", "Feta", 30, "g", 80),
+                ing("olives-salmon-greek-salad", "Olives", 20, "g", 35),
+                ing("lemon-dressing-salmon-greek-salad", "Lemon dressing", 1, "tbsp", 30),
+            ],
+            note: "A salad that's a full dinner.", craving: .greekSalad
+        ),
+        Meal(
+            id: "tuna-white-bean-salad", name: "Tuna & white bean salad",
+            description: "Tuna and white beans with cucumber, tomato, feta, olives and lemon.",
+            photo: .gradient(fromHex: 0x3E6B5A, toHex: 0xB5D6B2), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 10, proteinG: 46, kcal: 460,
+            ingredients: [
+                ing("canned-tuna-tuna-white-bean-salad", "Canned tuna", 120, "g", 144),
+                usAvg("white-beans-tuna-white-bean-salad", "White beans", 100, "g", US.beansDried, cookedYield: 2.4),
+                ing("cucumber-tuna-white-bean-salad", "Cucumber", 60, "g", 25),
+                usAvg("tomato-tuna-white-bean-salad", "Tomato", 60, "g", US.tomatoes),
+                ing("feta-tuna-white-bean-salad", "Feta", 30, "g", 80),
+                ing("olives-tuna-white-bean-salad", "Olives", 20, "g", 35),
+                ing("lemon-dressing-tuna-white-bean-salad", "Lemon dressing", 1, "tbsp", 30),
+            ],
+            note: "No cooking, big protein.", craving: .greekSalad
+        ),
+        Meal(
+            id: "beef-and-broccoli", name: "Beef & broccoli",
+            description: "Sliced sirloin and broccoli in a garlicky ginger-soy sauce over rice.",
+            photo: .gradient(fromHex: 0x5B3A29, toHex: 0xB98B5E), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 20, proteinG: 41, kcal: 530,
+            ingredients: [
+                usAvg("sirloin-steak-beef-and-broccoli", "Sirloin steak", 150, "g", US.sirloinSteak),
+                ing("broccoli-beef-and-broccoli", "Broccoli", 120, "g", 37),
+                usAvg("cooked-rice-beef-and-broccoli", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
+                ing("ginger-soy-sauce-beef-and-broccoli", "Ginger-soy sauce", 1, "tbsp", 25),
+                ing("garlic-beef-and-broccoli", "Garlic", 2, "cloves", 15),
+            ],
+            note: "The takeout favorite, for less.", craving: .wok
+        ),
+        Meal(
+            id: "tofu-vegetable-stir-fry", name: "Tofu & vegetable stir fry",
+            description: "Crisped tofu with peppers and broccoli in ginger-soy over rice.",
+            photo: .gradient(fromHex: 0x6E7B2A, toHex: 0xC9D46C), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 20, proteinG: 39, kcal: 630,
+            ingredients: [
+                ing("firm-tofu-tofu-vegetable-stir-fry", "Firm tofu", 200, "g", 120),
+                ing("bell-pepper-tofu-vegetable-stir-fry", "Bell pepper", 60, "g", 34),
+                ing("broccoli-tofu-vegetable-stir-fry", "Broccoli", 80, "g", 25),
+                usAvg("cooked-rice-tofu-vegetable-stir-fry", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
+                ing("ginger-soy-sauce-tofu-vegetable-stir-fry", "Ginger-soy sauce", 1, "tbsp", 25),
+                ing("sesame-oil-tofu-vegetable-stir-fry", "Sesame oil", 1, "tsp", 15),
+            ],
+            note: "Plant protein that actually fills you up.", craving: .wok
+        ),
+        Meal(
+            id: "steak-and-potatoes", name: "Steak & potatoes",
+            description: "Pan-seared sirloin with garlic-butter potatoes and green beans.",
+            photo: .gradient(fromHex: 0x4A2C2A, toHex: 0xA0522D), tags: [.highProtein, .under8],
+            timeMinutes: 35, proteinG: 48, kcal: 630,
+            ingredients: [
+                usAvg("sirloin-steak-steak-and-potatoes", "Sirloin steak", 200, "g", US.sirloinSteak),
+                usAvg("potatoes-steak-and-potatoes", "Potatoes", 250, "g", US.potatoes),
+                ing("green-beans-steak-and-potatoes", "Green beans", 100, "g", 44),
+                ing("butter-steak-and-potatoes", "Butter", 1, "tbsp", 12),
+                ing("garlic-steak-and-potatoes", "Garlic", 2, "cloves", 15),
+            ],
+            note: "Steakhouse dinner at home.", craving: .steakNight
+        ),
+        Meal(
+            id: "pork-chop-dinner", name: "Pork chops & potatoes",
+            description: "Seared pork chops with garlic-butter potatoes and green beans.",
+            photo: .gradient(fromHex: 0x8A5A44, toHex: 0xE0B48A), tags: [.highProtein, .under8],
+            timeMinutes: 35, proteinG: 45, kcal: 590,
+            ingredients: [
+                usAvg("pork-chop-pork-chop-dinner", "Pork chop", 180, "g", US.porkChops),
+                usAvg("potatoes-pork-chop-dinner", "Potatoes", 250, "g", US.potatoes),
+                ing("green-beans-pork-chop-dinner", "Green beans", 100, "g", 44),
+                ing("butter-pork-chop-dinner", "Butter", 1, "tbsp", 12),
+                ing("garlic-pork-chop-dinner", "Garlic", 2, "cloves", 15),
+            ],
+            note: "Steak-night plate, a fraction of the price.", craving: .steakNight
+        ),
+        Meal(
+            id: "classic-cheeseburger", name: "Classic cheeseburger",
+            description: "Beef patty with cheddar, lettuce and tomato on a toasted bun.",
+            photo: .gradient(fromHex: 0x8B3A1A, toHex: 0xF0A04B), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 20, proteinG: 38, kcal: 570,
+            ingredients: [
+                usAvg("ground-beef-classic-cheeseburger", "Ground beef", 150, "g", US.groundBeef),
+                ing("burger-bun-classic-cheeseburger", "Burger bun", 1, "", 37),
+                usAvg("cheddar-classic-cheeseburger", "Cheddar", 20, "g", US.cheddar),
+                usAvg("romaine-classic-cheeseburger", "Romaine", 20, "g", US.romaine),
+                usAvg("tomato-classic-cheeseburger", "Tomato", 40, "g", US.tomatoes),
+                ing("ketchup-classic-cheeseburger", "Ketchup", 1, "tbsp", 4),
+            ],
+            note: "Exactly what it sounds like.", craving: .burger
+        ),
+        Meal(
+            id: "turkey-burger", name: "Turkey burger",
+            description: "Seasoned turkey patty with lettuce, tomato and mustard on a bun.",
+            photo: .gradient(fromHex: 0x9A6B3F, toHex: 0xE8C27A), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 20, proteinG: 34, kcal: 380,
+            ingredients: [
+                ing("ground-turkey-turkey-burger", "Ground turkey", 150, "g", 220),
+                ing("burger-bun-turkey-burger", "Burger bun", 1, "", 37),
+                usAvg("romaine-turkey-burger", "Romaine", 20, "g", US.romaine),
+                usAvg("tomato-turkey-burger", "Tomato", 40, "g", US.tomatoes),
+                ing("mustard-turkey-burger", "Mustard", 1, "tbsp", 4),
+            ],
+            note: "Lighter patty, same burger night.", craving: .burger
+        ),
+        Meal(
+            id: "black-bean-burger", name: "Black bean burger",
+            description: "Crispy black bean patty with lettuce, tomato and salsa on a bun.",
+            photo: .gradient(fromHex: 0x3A2E28, toHex: 0x8F6A50), tags: [.highProtein, .under8],
+            timeMinutes: 25, proteinG: 28, kcal: 500,
+            ingredients: [
+                usAvg("black-beans-black-bean-burger", "Black beans", 150, "g", US.beansDried, cookedYield: 2.4),
+                usAvg("eggs-black-bean-burger", "Eggs", 1, "", US.eggs),
+                ing("breadcrumbs-black-bean-burger", "Breadcrumbs", 20, "g", 8),
+                ing("burger-bun-black-bean-burger", "Burger bun", 1, "", 37),
+                usAvg("romaine-black-bean-burger", "Romaine", 20, "g", US.romaine),
+                usAvg("tomato-black-bean-burger", "Tomato", 40, "g", US.tomatoes),
+                ing("salsa-black-bean-burger", "Salsa", 1, "tbsp", 20),
+            ],
+            note: "A burger for about a dollar fifty.", craving: .burger
+        ),
+        Meal(
+            id: "grilled-chicken-burger", name: "Grilled chicken burger",
+            description: "Grilled chicken breast with lettuce, tomato and mayo on a bun.",
+            photo: .gradient(fromHex: 0xB0702C, toHex: 0xF3C77A), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 20, proteinG: 39, kcal: 420,
+            ingredients: [
+                usAvg("chicken-breast-grilled-chicken-burger", "Chicken breast", 150, "g", US.chickenBreast),
+                ing("burger-bun-grilled-chicken-burger", "Burger bun", 1, "", 37),
+                usAvg("romaine-grilled-chicken-burger", "Romaine", 20, "g", US.romaine),
+                usAvg("tomato-grilled-chicken-burger", "Tomato", 40, "g", US.tomatoes),
+                ing("mayo-grilled-chicken-burger", "Mayo", 1, "tbsp", 8),
+            ],
+            note: "More protein than the beef version.", craving: .burger
+        ),
+        Meal(
+            id: "shrimp-scampi-pasta", name: "Shrimp scampi pasta",
+            description: "Shrimp in garlic butter and lemon tossed with pasta and parmesan.",
+            photo: .gradient(fromHex: 0xC0563B, toHex: 0xF6B98A), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 20, proteinG: 47, kcal: 650,
+            ingredients: [
+                ing("shrimp-shrimp-scampi-pasta", "Shrimp", 150, "g", 300),
+                ing("dried-pasta-shrimp-scampi-pasta", "Dried pasta", 100, "g", 33),
+                ing("butter-shrimp-scampi-pasta", "Butter", 1, "tbsp", 12),
+                ing("garlic-shrimp-scampi-pasta", "Garlic", 2, "cloves", 15),
+                ing("lemon-wedge-shrimp-scampi-pasta", "Lemon wedge", 1, "", 15),
+                ing("parmesan-shrimp-scampi-pasta", "Parmesan", 10, "g", 35),
+            ],
+            note: "Date-night pasta in twenty minutes.", craving: .pasta
+        ),
+        Meal(
+            id: "chicken-pesto-pasta", name: "Chicken pesto pasta",
+            description: "Seared chicken breast and tomatoes tossed with pesto pasta and parmesan.",
+            photo: .gradient(fromHex: 0x4F7A28, toHex: 0xB6D36B), tags: [.highProtein, .under8],
+            timeMinutes: 25, proteinG: 53, kcal: 740,
+            ingredients: [
+                usAvg("chicken-breast-chicken-pesto-pasta", "Chicken breast", 150, "g", US.chickenBreast),
+                ing("dried-pasta-chicken-pesto-pasta", "Dried pasta", 100, "g", 33),
+                ing("pesto-chicken-pesto-pasta", "Pesto", 2, "tbsp", 72),
+                usAvg("tomato-chicken-pesto-pasta", "Tomato", 60, "g", US.tomatoes),
+                ing("parmesan-chicken-pesto-pasta", "Parmesan", 10, "g", 35),
+            ],
+            note: "Green, fast, and very filling.", craving: .pasta
+        ),
+        Meal(
+            id: "spaghetti-bolognese", name: "Spaghetti bolognese",
+            description: "Beef ragù simmered in marinara over spaghetti, with parmesan.",
+            photo: .gradient(fromHex: 0x9B2D20, toHex: 0xE06C4C), tags: [.highProtein, .under8],
+            timeMinutes: 30, proteinG: 41, kcal: 740,
+            ingredients: [
+                usAvg("ground-beef-spaghetti-bolognese", "Ground beef", 120, "g", US.groundBeef),
+                ing("dried-pasta-spaghetti-bolognese", "Dried pasta", 100, "g", 33),
+                ing("marinara-spaghetti-bolognese", "Marinara", 120, "g", 53),
+                ing("onion-spaghetti-bolognese", "Onion", 30, "g", 10),
+                ing("parmesan-spaghetti-bolognese", "Parmesan", 10, "g", 35),
+            ],
+            note: "Sunday sauce on a weeknight.", craving: .pasta
+        ),
+        Meal(
+            id: "lentil-bolognese", name: "Lentil bolognese",
+            description: "Lentils and carrot simmered in marinara over spaghetti, with parmesan.",
+            photo: .gradient(fromHex: 0x7A3A2A, toHex: 0xC98B5E), tags: [.highProtein, .under8],
+            timeMinutes: 35, proteinG: 31, kcal: 680,
+            ingredients: [
+                ing("green-lentils-lentil-bolognese", "Green lentils", 50, "g", 22),
+                ing("dried-pasta-lentil-bolognese", "Dried pasta", 100, "g", 33),
+                ing("marinara-lentil-bolognese", "Marinara", 120, "g", 53),
+                ing("onion-lentil-bolognese", "Onion", 30, "g", 10),
+                ing("carrot-lentil-bolognese", "Carrot", 50, "g", 15),
+                ing("parmesan-lentil-bolognese", "Parmesan", 10, "g", 35),
+            ],
+            note: "Tastes like bolognese, costs half.", craving: .pasta
+        ),
+        Meal(
+            id: "tuna-white-bean-pasta", name: "Tuna & white bean pasta",
+            description: "Pasta with tuna, white beans, garlic, olive oil and lemon.",
+            photo: .gradient(fromHex: 0x5E7D8A, toHex: 0xB7D0D8), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 15, proteinG: 54, kcal: 780,
+            ingredients: [
+                ing("canned-tuna-tuna-white-bean-pasta", "Canned tuna", 120, "g", 144),
+                ing("dried-pasta-tuna-white-bean-pasta", "Dried pasta", 100, "g", 33),
+                usAvg("white-beans-tuna-white-bean-pasta", "White beans", 100, "g", US.beansDried, cookedYield: 2.4),
+                ing("olive-oil-tuna-white-bean-pasta", "Olive oil", 1, "tbsp", 10),
+                ing("lemon-wedge-tuna-white-bean-pasta", "Lemon wedge", 1, "", 15),
+                ing("garlic-tuna-white-bean-pasta", "Garlic", 2, "cloves", 15),
+            ],
+            note: "Pantry pasta with a protein punch.", craving: .pasta
+        ),
+        Meal(
+            id: "butter-chicken", name: "Butter chicken",
+            description: "Chicken thigh in a spiced tomato-butter sauce with cream, over rice.",
+            photo: .gradient(fromHex: 0xC2571A, toHex: 0xF5A962), tags: [.highProtein, .under8],
+            timeMinutes: 35, proteinG: 39, kcal: 700,
+            ingredients: [
+                ing("chicken-thigh-butter-chicken", "Chicken thigh", 160, "g", 230),
+                usAvg("cooked-rice-butter-chicken", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
+                ing("crushed-tomatoes-butter-chicken", "Crushed tomatoes", 100, "g", 23),
+                ing("butter-butter-chicken", "Butter", 1, "tbsp", 12),
+                ing("heavy-cream-butter-chicken", "Heavy cream", 2, "tbsp", 28),
+                ing("curry-powder-butter-chicken", "Curry powder", 1, "tsp", 10),
+                ing("garlic-butter-chicken", "Garlic", 2, "cloves", 15),
+            ],
+            note: "Rich, mild and crowd-pleasing.", craving: .curry
+        ),
+        Meal(
+            id: "thai-green-shrimp-curry", name: "Thai green shrimp curry",
+            description: "Shrimp and peppers in green curry coconut sauce over rice.",
+            photo: .gradient(fromHex: 0x4C7A3B, toHex: 0xA9CF7F), tags: [.highProtein, .under8],
+            timeMinutes: 25, proteinG: 38, kcal: 630,
+            ingredients: [
+                ing("shrimp-thai-green-shrimp-curry", "Shrimp", 150, "g", 300),
+                ing("coconut-milk-thai-green-shrimp-curry", "Coconut milk", 120, "ml", 140),
+                ing("bell-pepper-thai-green-shrimp-curry", "Bell pepper", 60, "g", 34),
+                usAvg("cooked-rice-thai-green-shrimp-curry", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
+                ing("green-curry-paste-thai-green-shrimp-curry", "Green curry paste", 1, "tbsp", 30),
+            ],
+            note: "Fragrant, creamy, a little heat.", craving: .curry
+        ),
+        Meal(
+            id: "chicken-vegetable-curry", name: "Chicken & pea curry",
+            description: "Chicken breast and peas in a light coconut curry over rice.",
+            photo: .gradient(fromHex: 0xB8892A, toHex: 0xF2D37B), tags: [.highProtein, .under8],
+            timeMinutes: 30, proteinG: 44, kcal: 600,
+            ingredients: [
+                usAvg("chicken-breast-chicken-vegetable-curry", "Chicken breast", 150, "g", US.chickenBreast),
+                ing("coconut-milk-chicken-vegetable-curry", "Coconut milk", 60, "ml", 70),
+                ing("frozen-peas-chicken-vegetable-curry", "Frozen peas", 60, "g", 26),
+                usAvg("cooked-rice-chicken-vegetable-curry", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
+                ing("curry-powder-chicken-vegetable-curry", "Curry powder", 1, "tsp", 10),
+                ing("onion-chicken-vegetable-curry", "Onion", 40, "g", 13),
+            ],
+            note: "Weeknight curry, big on protein.", craving: .curry
+        ),
+        Meal(
+            id: "red-lentil-dal", name: "Red lentil dal",
+            description: "Red lentils simmered with tomato, coconut milk and spice, over rice.",
+            photo: .gradient(fromHex: 0xD08A2E, toHex: 0xF7C873), tags: [.highProtein, .under8],
+            timeMinutes: 30, proteinG: 32, kcal: 760,
+            ingredients: [
+                ing("red-lentils-red-lentil-dal", "Red lentils", 100, "g", 55),
+                usAvg("cooked-rice-red-lentil-dal", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
+                ing("coconut-milk-red-lentil-dal", "Coconut milk", 60, "ml", 70),
+                ing("diced-tomato-red-lentil-dal", "Diced tomato", 100, "g", 30),
+                ing("onion-red-lentil-dal", "Onion", 40, "g", 13),
+                ing("curry-powder-red-lentil-dal", "Curry powder", 1, "tsp", 10),
+                ing("garlic-red-lentil-dal", "Garlic", 2, "cloves", 15),
+            ],
+            note: "The cheapest curry worth eating.", craving: .curry
+        ),
+        Meal(
+            id: "chickpea-curry", name: "Chickpea curry",
+            description: "Chickpeas in a spiced tomato-onion sauce over rice, with yogurt.",
+            photo: .gradient(fromHex: 0xC9782F, toHex: 0xF1B977), tags: [.highProtein, .under8],
+            timeMinutes: 25, proteinG: 25, kcal: 560,
+            ingredients: [
+                ing("chickpeas-chickpea-curry", "Chickpeas", 150, "g", 60),
+                usAvg("cooked-rice-chickpea-curry", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
+                ing("crushed-tomatoes-chickpea-curry", "Crushed tomatoes", 100, "g", 23),
+                ing("onion-chickpea-curry", "Onion", 40, "g", 13),
+                ing("curry-powder-chickpea-curry", "Curry powder", 1, "tsp", 10),
+                ing("garlic-chickpea-curry", "Garlic", 2, "cloves", 15),
+                ing("greek-yogurt-chickpea-curry", "Greek yogurt", 50, "g", 30),
+            ],
+            note: "Pantry staples, real curry flavor.", craving: .curry
+        ),
+        Meal(
+            id: "steak-and-eggs", name: "Steak & eggs",
+            description: "Seared sirloin with two fried eggs and crispy potatoes.",
+            photo: .gradient(fromHex: 0x6B3A26, toHex: 0xD7A05B), tags: [.highProtein, .under8],
+            timeMinutes: 25, proteinG: 48, kcal: 620,
+            ingredients: [
+                usAvg("sirloin-steak-steak-and-eggs", "Sirloin steak", 150, "g", US.sirloinSteak),
+                usAvg("eggs-steak-and-eggs", "Eggs", 2, "", US.eggs),
+                usAvg("potatoes-steak-and-eggs", "Potatoes", 200, "g", US.potatoes),
+                ing("butter-steak-and-eggs", "Butter", 1, "tbsp", 12),
+            ],
+            note: "Diner classic, high protein.", craving: .breakfast
+        ),
+        Meal(
+            id: "shakshuka", name: "Shakshuka",
+            description: "Eggs poached in spiced tomato and pepper sauce with feta, and toast.",
+            photo: .gradient(fromHex: 0xB5402A, toHex: 0xF08A5D), tags: [.highProtein, .under8],
+            timeMinutes: 25, proteinG: 34, kcal: 530,
+            ingredients: [
+                usAvg("eggs-shakshuka", "Eggs", 3, "", US.eggs),
+                ing("crushed-tomatoes-shakshuka", "Crushed tomatoes", 200, "g", 46),
+                ing("bell-pepper-shakshuka", "Bell pepper", 60, "g", 34),
+                ing("onion-shakshuka", "Onion", 40, "g", 13),
+                ing("feta-shakshuka", "Feta", 30, "g", 80),
+                ing("bread-slice-shakshuka", "Bread slice", 2, "", 34),
+            ],
+            note: "One pan, three eggs, very little cost.", craving: .breakfast
+        ),
+        Meal(
+            id: "breakfast-burrito", name: "Breakfast burrito",
+            description: "Scrambled eggs, black beans, cheese and salsa in a flour tortilla.",
+            photo: .gradient(fromHex: 0xC48A3A, toHex: 0xF3D08A), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 15, proteinG: 40, kcal: 620,
+            ingredients: [
+                usAvg("eggs-breakfast-burrito", "Eggs", 3, "", US.eggs),
+                ing("flour-tortilla-breakfast-burrito", "Flour tortilla", 1, "", 30),
+                usAvg("black-beans-breakfast-burrito", "Black beans", 100, "g", US.beansDried, cookedYield: 2.4),
+                ing("shredded-cheese-breakfast-burrito", "Shredded cheese", 30, "g", 90),
+                ing("salsa-breakfast-burrito", "Salsa", 2, "tbsp", 40),
+            ],
+            note: "Breakfast for dinner, done in fifteen.", craving: .breakfast
+        ),
+        Meal(
+            id: "spinach-feta-omelette", name: "Spinach & feta omelette",
+            description: "Three-egg omelette with spinach and feta, with toast.",
+            photo: .gradient(fromHex: 0x5D7F3A, toHex: 0xC3D98F), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 15, proteinG: 33, kcal: 470,
+            ingredients: [
+                usAvg("eggs-spinach-feta-omelette", "Eggs", 3, "", US.eggs),
+                ing("frozen-spinach-spinach-feta-omelette", "Frozen spinach", 60, "g", 26),
+                ing("feta-spinach-feta-omelette", "Feta", 30, "g", 80),
+                ing("bread-slice-spinach-feta-omelette", "Bread slice", 2, "", 34),
+            ],
+            note: "Fast, light, and still filling.", craving: .breakfast
+        ),
+        Meal(
+            id: "chicken-tortilla-soup", name: "Chicken tortilla soup",
+            description: "Chicken thigh, black beans and tomato in broth with tortilla strips and avocado.",
+            photo: .gradient(fromHex: 0xA34A28, toHex: 0xEDA165), tags: [.highProtein, .under8],
+            timeMinutes: 35, proteinG: 45, kcal: 610,
+            ingredients: [
+                ing("chicken-thigh-chicken-tortilla-soup", "Chicken thigh", 150, "g", 216),
+                usAvg("black-beans-chicken-tortilla-soup", "Black beans", 100, "g", US.beansDried, cookedYield: 2.4),
+                ing("crushed-tomatoes-chicken-tortilla-soup", "Crushed tomatoes", 100, "g", 23),
+                ing("chicken-broth-chicken-tortilla-soup", "Chicken broth", 300, "ml", 78),
+                ing("corn-tortilla-chicken-tortilla-soup", "Corn tortilla", 2, "", 20),
+                ing("avocado-chicken-tortilla-soup", "Avocado", 0.5, "", 55),
+                ing("lime-wedge-chicken-tortilla-soup", "Lime wedge", 1, "", 10),
+            ],
+            note: "Soup that eats like a meal.", craving: .soup
+        ),
+        Meal(
+            id: "chicken-noodle-soup", name: "Chicken noodle soup",
+            description: "Chicken breast, pasta, carrot and onion in a simple chicken broth.",
+            photo: .gradient(fromHex: 0xC9A24B, toHex: 0xF5E1A4), tags: [.highProtein, .under8],
+            timeMinutes: 30, proteinG: 44, kcal: 460,
+            ingredients: [
+                usAvg("chicken-breast-chicken-noodle-soup", "Chicken breast", 150, "g", US.chickenBreast),
+                ing("dried-pasta-chicken-noodle-soup", "Dried pasta", 60, "g", 20),
+                ing("carrot-chicken-noodle-soup", "Carrot", 50, "g", 15),
+                ing("onion-chicken-noodle-soup", "Onion", 40, "g", 13),
+                ing("chicken-broth-chicken-noodle-soup", "Chicken broth", 400, "ml", 104),
+            ],
+            note: "The original comfort food.", craving: .soup
+        ),
+        Meal(
+            id: "minestrone", name: "White bean minestrone",
+            description: "White beans, pasta, zucchini and carrot in a tomato broth with parmesan.",
+            photo: .gradient(fromHex: 0x8C6A2F, toHex: 0xD9BC7A), tags: [.highProtein, .under8],
+            timeMinutes: 35, proteinG: 26, kcal: 470,
+            ingredients: [
+                usAvg("white-beans-minestrone", "White beans", 150, "g", US.beansDried, cookedYield: 2.4),
+                ing("dried-pasta-minestrone", "Dried pasta", 40, "g", 13),
+                ing("zucchini-minestrone", "Zucchini", 80, "g", 35),
+                ing("carrot-minestrone", "Carrot", 50, "g", 15),
+                ing("diced-tomato-minestrone", "Diced tomato", 100, "g", 30),
+                ing("vegetable-broth-minestrone", "Vegetable broth", 300, "ml", 78),
+                ing("parmesan-minestrone", "Parmesan", 10, "g", 35),
+            ],
+            note: "A big bowl of vegetables for about two dollars.", craving: .soup
+        ),
+        Meal(
+            id: "black-bean-soup", name: "Black bean soup",
+            description: "Black beans simmered with tomato and onion, topped with cheddar and sour cream.",
+            photo: .gradient(fromHex: 0x3D2B2B, toHex: 0x8A6655), tags: [.highProtein, .under8],
+            timeMinutes: 30, proteinG: 25, kcal: 420,
+            ingredients: [
+                usAvg("black-beans-black-bean-soup", "Black beans", 200, "g", US.beansDried, cookedYield: 2.4),
+                ing("vegetable-broth-black-bean-soup", "Vegetable broth", 300, "ml", 78),
+                ing("onion-black-bean-soup", "Onion", 40, "g", 13),
+                ing("diced-tomato-black-bean-soup", "Diced tomato", 100, "g", 30),
+                ing("sour-cream-black-bean-soup", "Sour cream", 1, "tbsp", 20),
+                usAvg("cheddar-black-bean-soup", "Cheddar", 20, "g", US.cheddar),
+            ],
+            note: "Thick, smoky and cheap.", craving: .soup
+        ),
+        Meal(
+            id: "chicken-quinoa-bowl", name: "Chicken quinoa bowl",
+            description: "Grilled chicken over quinoa with roasted vegetables, avocado and tahini.",
+            photo: .gradient(fromHex: 0x6A8A3A, toHex: 0xCFE09A), tags: [.highProtein, .under8],
+            timeMinutes: 30, proteinG: 46, kcal: 630,
+            ingredients: [
+                usAvg("chicken-breast-chicken-quinoa-bowl", "Chicken breast", 150, "g", US.chickenBreast),
+                ing("quinoa-chicken-quinoa-bowl", "Quinoa", 150, "g", 56),
+                ing("roasted-vegetable-mix-chicken-quinoa-bowl", "Roasted vegetable mix", 120, "g", 55),
+                ing("tahini-dressing-chicken-quinoa-bowl", "Tahini dressing", 1, "tbsp", 45),
+                ing("avocado-chicken-quinoa-bowl", "Avocado", 0.5, "", 55),
+            ],
+            note: "Meal-prep favorite, big protein.", craving: .grainBowl
+        ),
+        Meal(
+            id: "salmon-grain-bowl", name: "Salmon grain bowl",
+            description: "Roasted salmon over quinoa with cucumber, edamame and tahini.",
+            photo: .gradient(fromHex: 0x2E6E7A, toHex: 0x9ED0D3), tags: [.highProtein, .under8],
+            timeMinutes: 25, proteinG: 43, kcal: 630,
+            ingredients: [
+                ing("salmon-fillet-salmon-grain-bowl", "Salmon fillet", 140, "g", 336),
+                ing("quinoa-salmon-grain-bowl", "Quinoa", 150, "g", 56),
+                ing("cucumber-salmon-grain-bowl", "Cucumber", 60, "g", 25),
+                ing("edamame-salmon-grain-bowl", "Edamame", 50, "g", 36),
+                ing("tahini-dressing-salmon-grain-bowl", "Tahini dressing", 1, "tbsp", 45),
+            ],
+            note: "Omega-rich and very satisfying.", craving: .grainBowl
+        ),
+        Meal(
+            id: "lentil-egg-grain-bowl", name: "Lentil & egg grain bowl",
+            description: "Lentils and quinoa with roasted vegetables, two soft eggs and tahini.",
+            photo: .gradient(fromHex: 0x7A6A2E, toHex: 0xD8C77E), tags: [.highProtein, .under8],
+            timeMinutes: 30, proteinG: 36, kcal: 620,
+            ingredients: [
+                ing("green-lentils-lentil-egg-grain-bowl", "Green lentils", 60, "g", 27),
+                ing("quinoa-lentil-egg-grain-bowl", "Quinoa", 100, "g", 37),
+                usAvg("eggs-lentil-egg-grain-bowl", "Eggs", 2, "", US.eggs),
+                ing("roasted-vegetable-mix-lentil-egg-grain-bowl", "Roasted vegetable mix", 120, "g", 55),
+                ing("tahini-dressing-lentil-egg-grain-bowl", "Tahini dressing", 1, "tbsp", 45),
+            ],
+            note: "Plant-forward and still high protein.", craving: .grainBowl
+        ),
     ]
 }

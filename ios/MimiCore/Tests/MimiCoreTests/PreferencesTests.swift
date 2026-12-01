@@ -36,6 +36,17 @@ final class PreferencesTests: XCTestCase {
         XCTAssertNotEqual(pairs.first?.original.id, "miso-salmon-bowl", "the salmon bowl is skipped, so it can't open Tonight")
     }
 
+    func testNewMealsLandInTheRightFoodGroups() {
+        XCTAssertTrue(FoodGroup.redMeatPork.appears(in: meal("classic-cheeseburger")))
+        XCTAssertTrue(FoodGroup.dairy.appears(in: meal("classic-cheeseburger")))
+        XCTAssertTrue(FoodGroup.fishSeafood.appears(in: meal("thai-green-shrimp-curry")))
+        XCTAssertTrue(FoodGroup.fishSeafood.appears(in: meal("tuna-white-bean-pasta")))
+        XCTAssertTrue(FoodGroup.poultry.appears(in: meal("chicken-noodle-soup")))
+        XCTAssertTrue(FoodGroup.eggs.appears(in: meal("grilled-chicken-burger")), "mayo is made with egg")
+        XCTAssertTrue(FoodGroup.dairy.appears(in: meal("chicken-pesto-pasta")), "pesto is made with parmesan")
+        XCTAssertFalse(FoodGroup.allCases.contains { $0.appears(in: meal("red-lentil-dal")) })
+    }
+
     func testRepositoryHonoursPreferences() async throws {
         let repo = LocalMealRepository(latency: .zero)
         let swap = try await repo.bestSwap(for: meal("turkey-chili"), preferences: Preferences(goal: .protein))
