@@ -44,14 +44,14 @@ struct MealDetailView: View {
                 .accessibilityLabel(appState.isSaved(mealId) ? "Remove from saved" : "Save this meal")
             }
         }
-        .task(id: "\(mealId)-\(attempt)") {
+        .task(id: "\(mealId)-\(attempt)-\(appState.effectivePreferences.hashValue)") {
             phase = .loading
             do {
                 guard let meal = try await repository.meal(id: mealId) else {
                     phase = .loaded(nil)
                     return
                 }
-                let swap = try await repository.bestSwap(for: meal, goal: .protein)
+                let swap = try await repository.bestSwap(for: meal, preferences: appState.effectivePreferences)
                 appState.open(meal.id)
                 phase = .loaded((meal: meal, swap: swap))
             } catch {

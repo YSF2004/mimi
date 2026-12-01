@@ -1,7 +1,24 @@
 import Foundation
 
-public enum Goal: String, Sendable {
-    case protein, budget, speed
+/// What decides between swaps that already keep 70%+ of the protein and cost less.
+public enum Goal: String, CaseIterable, Codable, Sendable {
+    case budget, protein, speed
+
+    public var label: String {
+        switch self {
+        case .budget: return "Save the most"
+        case .protein: return "Keep the most protein"
+        case .speed: return "Fastest to make"
+        }
+    }
+
+    public var detail: String {
+        switch self {
+        case .budget: return "The biggest saving that still keeps at least 70% of the protein."
+        case .protein: return "The cheaper swap that keeps the most protein."
+        case .speed: return "The cheaper swap that's quickest to cook."
+        }
+    }
 }
 
 public enum MealTag: String, CaseIterable, Sendable {

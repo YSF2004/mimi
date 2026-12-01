@@ -1,0 +1,56 @@
+import Foundation
+
+/// Food groups a person can choose to skip. A preference filter only: it hides meals
+/// containing these ingredients but is not an allergy filter.
+public enum FoodGroup: String, CaseIterable, Codable, Hashable, Sendable {
+    case fishSeafood = "fish-seafood"
+    case redMeatPork = "red-meat-pork"
+    case poultry
+    case dairy
+    case eggs
+
+    public var label: String {
+        switch self {
+        case .fishSeafood: return "Fish & seafood"
+        case .redMeatPork: return "Red meat & pork"
+        case .poultry: return "Poultry"
+        case .dairy: return "Dairy"
+        case .eggs: return "Eggs"
+        }
+    }
+
+    /// Lowercased ingredient names that belong to this group.
+    public var ingredientNames: Set<String> {
+        switch self {
+        case .fishSeafood: return ["salmon fillet", "shrimp"]
+        case .redMeatPork: return ["sirloin steak", "char siu bits"]
+        case .poultry: return ["chicken breast", "ground turkey"]
+        case .dairy: return ["shredded cheese", "sour cream", "cheddar", "feta"]
+        case .eggs: return ["eggs"]
+        }
+    }
+
+    public func appears(in meal: Meal) -> Bool {
+        meal.ingredients.contains { ingredientNames.contains($0.name.trimmingCharacters(in: .whitespaces).lowercased()) }
+    }
+}
+
+public struct Preferences: Codable, Hashable, Sendable {
+    public var goal: Goal
+    public var skips: Set<FoodGroup>
+
+    public init(goal: Goal = .budget, skips: Set<FoodGroup> = []) {
+        self.goal = goal
+        self.skips = skips
+    }
+
+    public static let standard = Preferences()
+
+    public func allows(_ meal: Meal) -> Bool {
+        !skips.contains { $0.appears(in: meal) }
+    }
+
+    public func filter(_ meals: [Meal]) -> [Meal] {
+        meals.filter(allows)
+    }
+}

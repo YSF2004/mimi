@@ -8,7 +8,7 @@ struct TonightView: View {
     @State private var index = 0
     @State private var shareImage: Image?
 
-    private let pairs = swapPairs(Fixtures.meals)
+    private var pairs: [SwapPair] { swapPairs(Fixtures.meals, preferences: appState.effectivePreferences) }
 
     private var dateLabel: String {
         Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day(.twoDigits)).uppercased()
@@ -39,6 +39,15 @@ struct TonightView: View {
                     Text(dateLabel)
                         .mimiText(.receiptCaps)
                         .foregroundStyle(Color.mimiOnDark.opacity(0.7))
+                    Button {
+                        appState.showPreferences = true
+                    } label: {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.system(size: 17, weight: .medium))
+                            .foregroundStyle(Color.mimiOnDark)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Goal and foods to skip")
                 }
 
                 VStack(alignment: .leading, spacing: Space.xs) {
@@ -69,7 +78,7 @@ struct TonightView: View {
             .padding(.top, Space.sm)
             .padding(.bottom, Space.xxl)
         }
-        .task(id: pair.original.id) { renderShareImage(pair, receipt: receipt) }
+        .task(id: "\(pair.original.id)-\(pair.swap.id)") { renderShareImage(pair, receipt: receipt) }
     }
 
     private func actions(_ pair: SwapPair, receipt: Receipt) -> some View {
@@ -126,7 +135,7 @@ struct TonightView: View {
 }
 
 /// Buttons on the dark Tonight screen: apricot primary, outlined, and a subtle filled one.
-private struct TonightButtonStyle: ButtonStyle {
+struct TonightButtonStyle: ButtonStyle {
     enum Kind { case primary, outline, subtle }
     let kind: Kind
 

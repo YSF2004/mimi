@@ -5,10 +5,16 @@ public struct SwapPair: Hashable, Sendable {
     public let swap: Meal
 }
 
-/// Every meal that has a qualifying swap, paired with it; the featured meal first.
-public func swapPairs(_ meals: [Meal], featuredId: String? = Fixtures.featuredMealId) -> [SwapPair] {
-    let pairs = meals.compactMap { original in
-        rankSwaps(for: original, among: meals).map { SwapPair(original: original, swap: $0) }
+/// Every allowed meal that has a qualifying swap, paired with it; the featured meal first.
+/// Skipped food groups are removed from both sides, so a skipped food is never suggested.
+public func swapPairs(
+    _ meals: [Meal],
+    featuredId: String? = Fixtures.featuredMealId,
+    preferences: Preferences = .standard
+) -> [SwapPair] {
+    let allowed = preferences.filter(meals)
+    let pairs = allowed.compactMap { original in
+        rankSwaps(for: original, among: allowed, goal: preferences.goal).map { SwapPair(original: original, swap: $0) }
     }
     let featured = pairs.filter { $0.original.id == featuredId }
     return featured + pairs.filter { $0.original.id != featuredId }

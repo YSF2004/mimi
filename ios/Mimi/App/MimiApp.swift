@@ -50,6 +50,14 @@ struct RootView: View {
             .tabItem { Label("Saved", systemImage: "heart") }
             .tag(AppTab.saved)
         }
+        .fullScreenCover(isPresented: Binding(get: { appState.preferences == nil }, set: { _ in })) {
+            OnboardingView(mode: .firstRun, initial: .standard)
+                .environment(appState)
+        }
+        .sheet(isPresented: $appState.showPreferences) {
+            OnboardingView(mode: .edit, initial: appState.effectivePreferences)
+                .environment(appState)
+        }
         .alert("Get tonight’s swap at 5pm?", isPresented: $appState.showReminderOffer) {
             Button("Remind me") { Task { await TonightReminder.enable() } }
             Button("Not now", role: .cancel) {}

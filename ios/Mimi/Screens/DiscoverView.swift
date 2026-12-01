@@ -38,7 +38,8 @@ struct DiscoverView: View {
     }
 
     private func content(_ meals: [Meal]) -> some View {
-        let featured = meals.first { $0.id == Fixtures.featuredMealId }
+        let prefs = appState.effectivePreferences
+        let featured = meals.first { $0.id == Fixtures.featuredMealId && prefs.allows($0) }
         let filtered = filter(meals, excluding: featured?.id)
         let visible = showAll ? filtered : Array(filtered.prefix(initialVisible))
         let isFiltering = !activeTags.isEmpty || !query.trimmingCharacters(in: .whitespaces).isEmpty
@@ -202,7 +203,7 @@ struct DiscoverView: View {
     private func filter(_ meals: [Meal], excluding featuredId: String?) -> [Meal] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
         return meals.filter { meal in
-            guard meal.id != featuredId else { return false }
+            guard meal.id != featuredId, appState.effectivePreferences.allows(meal) else { return false }
             let matchesQuery = q.isEmpty
                 || meal.name.lowercased().contains(q)
                 || meal.description.lowercased().contains(q)

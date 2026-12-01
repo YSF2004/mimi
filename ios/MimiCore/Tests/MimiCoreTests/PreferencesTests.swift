@@ -1,0 +1,50 @@
+import XCTest
+@testable import MimiCore
+
+final class PreferencesTests: XCTestCase {
+    private func meal(_ id: String) -> Meal { Fixtures.meals.first { $0.id == id }! }
+
+    func testEachGoalPicksItsOwnWinnerWithinTheProteinFloor() {
+        let original = meal("miso-salmon-bowl") // 32g, $4.85, 25 min
+        XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .budget)?.id, "sesame-tofu-bowl")
+        XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .protein)?.id, "turkey-chili")
+        XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .speed)?.id, "shrimp-stir-fry")
+
+        for goal in Goal.allCases {
+            let swap = rankSwaps(for: original, among: Fixtures.meals, goal: goal)!
+            let c = compareMeals(original, swap)
+            XCTAssertGreaterThanOrEqual(c.proteinRetainedPct, 70, "\(goal)")
+            XCTAssertGreaterThan(c.priceSavingsCents, 0, "\(goal)")
+        }
+    }
+
+    func testFoodGroupsMatchIngredients() {
+        XCTAssertTrue(FoodGroup.fishSeafood.appears(in: meal("miso-salmon-bowl")))
+        XCTAssertTrue(FoodGroup.dairy.appears(in: meal("greek-chicken-salad")))
+        XCTAssertTrue(FoodGroup.poultry.appears(in: meal("turkey-chili")))
+        XCTAssertFalse(FoodGroup.redMeatPork.appears(in: meal("sesame-tofu-bowl")))
+    }
+
+    func testSkippedFoodsNeverAppearOnEitherSideOfASwap() {
+        let prefs = Preferences(goal: .budget, skips: [.fishSeafood, .dairy])
+        let pairs = swapPairs(Fixtures.meals, preferences: prefs)
+        XCTAssertFalse(pairs.isEmpty)
+        for pair in pairs {
+            XCTAssertTrue(prefs.allows(pair.original), pair.original.name)
+            XCTAssertTrue(prefs.allows(pair.swap), pair.swap.name)
+        }
+        XCTAssertNotEqual(pairs.first?.original.id, "miso-salmon-bowl", "the salmon bowl is skipped, so it can't open Tonight")
+    }
+
+    func testRepositoryHonoursPreferences() async throws {
+        let repo = LocalMealRepository(latency: .zero)
+        let swap = try await repo.bestSwap(for: meal("miso-salmon-bowl"), preferences: Preferences(goal: .speed))
+        XCTAssertEqual(swap?.id, "shrimp-stir-fry")
+    }
+
+    func testPreferencesRoundTripThroughJSON() throws {
+        let prefs = Preferences(goal: .protein, skips: [.eggs, .poultry])
+        let decoded = try JSONDecoder().decode(Preferences.self, from: JSONEncoder().encode(prefs))
+        XCTAssertEqual(decoded, prefs)
+    }
+}

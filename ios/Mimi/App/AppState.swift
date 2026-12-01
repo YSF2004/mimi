@@ -34,6 +34,12 @@ final class AppState {
     var reminderOffered: Bool { didSet { save() } }
     /// Shows the one-time reminder offer; not persisted.
     var showReminderOffer = false
+    /// Goal and foods to skip, set in onboarding. Nil until the person finishes it.
+    var preferences: Preferences? { didSet { save() } }
+    /// Shows the preferences sheet from Tonight; not persisted.
+    var showPreferences = false
+
+    var effectivePreferences: Preferences { preferences ?? .standard }
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let storageKey = "mimi.app-state.v1"
@@ -47,6 +53,7 @@ final class AppState {
         // Optional so snapshots saved by earlier versions still decode.
         var ledger: SwapLedger?
         var reminderOffered: Bool?
+        var preferences: Preferences?
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -60,6 +67,7 @@ final class AppState {
         savedMealIds = snapshot?.savedMealIds ?? []
         ledger = snapshot?.ledger ?? SwapLedger()
         reminderOffered = snapshot?.reminderOffered ?? false
+        preferences = snapshot?.preferences
     }
 
     /// Records a chosen swap; after the first one, offers the daily reminder once.
@@ -110,7 +118,8 @@ final class AppState {
             checkedRowIds: Array(checkedRowIds),
             savedMealIds: savedMealIds,
             ledger: ledger,
-            reminderOffered: reminderOffered
+            reminderOffered: reminderOffered,
+            preferences: preferences
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: storageKey)

@@ -43,7 +43,7 @@ struct CompareView: View {
         }
         .mimiScreen()
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: "\(originalId)-\(attempt)") {
+        .task(id: "\(originalId)-\(attempt)-\(appState.effectivePreferences.hashValue)") {
             selected = .swap
             let mealId = originalId
             phase = .loading
@@ -52,7 +52,7 @@ struct CompareView: View {
                     phase = .loaded(.noMeal)
                     return
                 }
-                if let swap = try await repository.bestSwap(for: meal, goal: .protein) {
+                if let swap = try await repository.bestSwap(for: meal, preferences: appState.effectivePreferences) {
                     phase = .loaded(.pair(original: meal, swap: swap))
                 } else {
                     phase = .loaded(.noSwap(meal))
@@ -69,7 +69,7 @@ struct CompareView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.lg) {
                 VStack(alignment: .leading, spacing: Space.md) {
-                    Text("Goal · Keep protein high")
+                    Text("Goal · \(appState.effectivePreferences.goal.label)")
                         .mimiText(.eyebrow)
                         .foregroundStyle(Color.mimiAccent)
                         .padding(.horizontal, Space.md)

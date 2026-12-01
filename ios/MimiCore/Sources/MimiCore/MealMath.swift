@@ -65,18 +65,30 @@ public func buildList(_ meals: [Meal], servings: Int) -> GroceryList {
 
 public let minimumProteinRetainedPct = 70
 
-/// The best swap for a meal: keeps at least 70% of the protein and costs less,
-/// preferring the biggest saving, then the most protein kept. Nil if none qualifies.
-public func rankSwaps(for meal: Meal, among candidates: [Meal], goal: Goal = .protein) -> Meal? {
-    candidates
+/// The best swap for a meal. Every candidate must keep at least 70% of the protein and
+/// cost less; the goal only decides which qualifying swap wins:
+/// budget = biggest saving, protein = most protein kept, speed = fewest minutes.
+/// Ties fall back to the biggest saving, then the most protein. Nil if none qualifies.
+public func rankSwaps(for meal: Meal, among candidates: [Meal], goal: Goal = .budget) -> Meal? {
+    func primary(_ swap: Meal, _ c: MealComparison) -> Int {
+        switch goal {
+        case .budget: return c.priceSavingsCents
+        case .protein: return c.proteinRetainedPct
+        case .speed: return -swap.timeMinutes
+        }
+    }
+
+    return candidates
         .filter { $0.id != meal.id }
         .map { (meal: $0, comparison: compareMeals(meal, $0)) }
         .filter { $0.comparison.proteinRetainedPct >= minimumProteinRetainedPct && $0.comparison.priceSavingsCents > 0 }
-        .sorted {
-            if $0.comparison.priceSavingsCents != $1.comparison.priceSavingsCents {
-                return $0.comparison.priceSavingsCents > $1.comparison.priceSavingsCents
+        .sorted { a, b in
+            let pa = primary(a.meal, a.comparison), pb = primary(b.meal, b.comparison)
+            if pa != pb { return pa > pb }
+            if a.comparison.priceSavingsCents != b.comparison.priceSavingsCents {
+                return a.comparison.priceSavingsCents > b.comparison.priceSavingsCents
             }
-            return $0.comparison.proteinRetainedPct > $1.comparison.proteinRetainedPct
+            return a.comparison.proteinRetainedPct > b.comparison.proteinRetainedPct
         }
         .first?.meal
 }
