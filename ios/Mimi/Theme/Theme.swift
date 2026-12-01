@@ -60,6 +60,13 @@ extension UIColor {
     }
 }
 
+/// Font names. `chunky` is Fraunces 144pt SuperSoft Wonky Black, the face the wordmark is cut
+/// from: soft, round and hungry. Used for big headlines only; Fraunces SemiBold carries smaller titles.
+enum MimiFont {
+    static let chunky = "Fraunces144ptSuperSoftWonky-Black"
+    static let serif = "Fraunces-SemiBold"
+}
+
 enum Radius {
     static let sm: CGFloat = 12
     static let button: CGFloat = 16
@@ -82,8 +89,8 @@ enum MimiTextStyle {
 
     private var spec: (font: String, size: CGFloat, lineHeight: CGFloat, tracking: CGFloat, relativeTo: Font.TextStyle) {
         switch self {
-        case .display: return ("Fraunces-SemiBold", 34, 38, -0.34, .largeTitle)
-        case .title: return ("Fraunces-SemiBold", 26, 30, -0.13, .title)
+        case .display: return (MimiFont.chunky, 34, 38, -0.5, .largeTitle)
+        case .title: return (MimiFont.chunky, 26, 30, -0.3, .title)
         case .heading: return ("Fraunces-SemiBold", 20, 26, 0, .title3)
         // Numbers read like a receipt: monospaced everywhere.
         case .data: return ("IBMPlexMono-SemiBold", 22, 28, -0.44, .title2)

@@ -28,6 +28,9 @@ struct DiscoverView: View {
         }
         .mimiScreen()
         .toolbar(.hidden, for: .navigationBar)
+        // Tonight's list, always one tap away (like a delivery app's cart bar).
+        .safeAreaInset(edge: .bottom) { ListBar() }
+        .animation(.snappy, value: appState.chosenMealId)
         .task(id: "\(attempt)-\(appState.pricesVersion)") {
             do {
                 phase = .loaded(try await repository.all())
@@ -41,8 +44,14 @@ struct DiscoverView: View {
         let filtered = filter(meals)
         let visible = showAll ? filtered : Array(filtered.prefix(initialVisible))
         let isFiltering = showSaved || !activeTags.isEmpty || !query.trimmingCharacters(in: .whitespaces).isEmpty
+        let prefs = appState.effectivePreferences
+        let allowed = prefs.filter(meals)
+        // Meals that are some other meal's cheaper swap get a "Smart pick" badge.
+        let smartPicks = Set(allowed.compactMap { rankSwaps(for: $0, among: allowed, goal: prefs.goal)?.id })
+        let sections = cravingSections(filtered)
 
-        return ScrollView {
+        return ScrollViewReader { proxy in
+        ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
                 HStack {
                     Logo()
@@ -68,13 +77,20 @@ struct DiscoverView: View {
 
                 searchField
 
+                if !isFiltering {
+                    cravingShortcuts(sections) { craving in
+                        withAnimation(.snappy) { proxy.scrollTo(craving, anchor: .top) }
+                    }
+                }
+
                 filterChips
 
                 if isFiltering {
-                    results(filtered: filtered, visible: visible)
+                    results(filtered: filtered, visible: visible, smartPicks: smartPicks)
                 } else {
-                    ForEach(cravingSections(filtered)) { section in
-                        cravingRow(section)
+                    ForEach(sections) { section in
+                        cravingRow(section, smartPicks: smartPicks)
+                            .id(section.craving)
                     }
                 }
             }
@@ -84,6 +100,38 @@ struct DiscoverView: View {
             .animation(.snappy, value: isFiltering)
         }
         .scrollDismissesKeyboard(.immediately)
+        }
+    }
+
+    /// DoorDash-style shortcuts: a round photo per craving; tapping jumps to its row.
+    private func cravingShortcuts(_ sections: [CravingSection], jump: @escaping (Craving) -> Void) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: Space.md) {
+                ForEach(sections) { section in
+                    Button {
+                        jump(section.craving)
+                    } label: {
+                        VStack(spacing: 6) {
+                            // The smartest version is the craving's "face".
+                            MealPhotoView(meal: section.meals.last ?? section.meals[0], monogramSize: 22)
+                                .frame(width: 64, height: 64)
+                                .clipShape(Circle())
+                                .overlay(Circle().strokeBorder(Color.mimiLine, lineWidth: 1))
+                            Text(section.craving.label)
+                                .font(.custom("Inter-SemiBold", size: 12, relativeTo: .caption))
+                                .foregroundStyle(Color.mimiInk)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                                .frame(width: 76)
+                        }
+                    }
+                    .buttonStyle(MimiPressStyle())
+                    .accessibilityLabel("Jump to \(section.craving.label)")
+                }
+            }
+            .padding(.horizontal, Space.xl)
+        }
+        .padding(.horizontal, -Space.xl)
     }
 
     // MARK: Craving rows
@@ -104,7 +152,7 @@ struct DiscoverView: View {
         }
     }
 
-    private func cravingRow(_ section: CravingSection) -> some View {
+    private func cravingRow(_ section: CravingSection, smartPicks: Set<String>) -> some View {
         let prices = section.meals.map { Format.money($0.priceCentsPerServing) }
         let ladder = prices.count > 4
             ? [prices[0], prices[1], "…", prices[prices.count - 1]].joined(separator: " → ")
@@ -124,7 +172,7 @@ struct DiscoverView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 14) {
                     ForEach(section.meals) { meal in
-                        mealCard(meal)
+                        mealCard(meal, smartPick: smartPicks.contains(meal.id))
                             .frame(width: 172)
                     }
                 }
@@ -139,7 +187,7 @@ struct DiscoverView: View {
     // MARK: Search, filter and saved results
 
     @ViewBuilder
-    private func results(filtered: [Meal], visible: [Meal]) -> some View {
+    private func results(filtered: [Meal], visible: [Meal], smartPicks: Set<String>) -> some View {
         HStack {
             Text(showSaved ? "Saved" : "\(filtered.count) meal\(filtered.count == 1 ? "" : "s")")
                 .mimiText(.heading)
@@ -162,14 +210,14 @@ struct DiscoverView: View {
                 alignment: .leading,
                 spacing: Space.xl
             ) {
-                ForEach(visible) { mealCard($0) }
+                ForEach(visible) { mealCard($0, smartPick: smartPicks.contains($0.id)) }
             }
         }
     }
 
-    private func mealCard(_ meal: Meal) -> some View {
+    private func mealCard(_ meal: Meal, smartPick: Bool = false) -> some View {
         NavigationLink(value: MealRoute(mealId: meal.id)) {
-            MealCardContent(meal: meal)
+            MealCardContent(meal: meal, badge: smartPick ? "SMART PICK" : nil)
                 .modifier(MealZoomSource(mealId: meal.id))
         }
         .buttonStyle(.plain)

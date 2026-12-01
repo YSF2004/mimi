@@ -4,6 +4,8 @@ import MimiCore
 /// Card/Meal content: photo, name, protein and price. Callers wrap it in a NavigationLink.
 struct MealCardContent: View {
     let meal: Meal
+    /// A small yolk badge on the photo, e.g. "SMART PICK".
+    var badge: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -20,6 +22,18 @@ struct MealCardContent: View {
                         .padding(.vertical, 2)
                         .background(Color.mimiSurface.opacity(0.95), in: Capsule())
                         .padding(Space.sm)
+                }
+                .overlay(alignment: .topLeading) {
+                    if let badge {
+                        Text(badge)
+                            .font(.custom("IBMPlexMono-SemiBold", size: 10, relativeTo: .caption2))
+                            .tracking(0.6)
+                            .foregroundStyle(Color.mimiSurfaceInverse)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(Color.mimiHighlight, in: Capsule())
+                            .padding(Space.sm)
+                    }
                 }
             Text(meal.name)
                 .font(.custom("Fraunces-SemiBold", size: 17, relativeTo: .headline))

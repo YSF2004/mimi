@@ -131,7 +131,7 @@ struct CompareView: View {
     private func headlineStat(_ value: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .font(.custom("Fraunces-SemiBold", size: 40, relativeTo: .largeTitle))
+                .font(.custom(MimiFont.chunky, size: 40, relativeTo: .largeTitle))
                 .foregroundStyle(Color.mimiAccent)
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)

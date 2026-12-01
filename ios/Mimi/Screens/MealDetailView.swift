@@ -87,7 +87,7 @@ struct MealDetailView: View {
                                 .mimiText(.receiptCaps)
                                 .foregroundStyle(Color.mimiHighlight)
                             Text(meal.name)
-                                .font(.custom("Fraunces-SemiBold", size: 32, relativeTo: .largeTitle))
+                                .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
                                 .foregroundStyle(Color.mimiOnDark)
                                 .lineLimit(2)
                                 .minimumScaleFactor(0.8)

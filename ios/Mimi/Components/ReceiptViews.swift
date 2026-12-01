@@ -225,7 +225,7 @@ struct ReceiptPoster: View {
                     .foregroundStyle(Color.mimiOnDark.opacity(0.7))
             }
             Text("Tonight’s swap.")
-                .font(.custom("Fraunces-SemiBold", size: 28))
+                .font(.custom(MimiFont.chunky, size: 28))
                 .foregroundStyle(Color.mimiOnDark)
                 .padding(.top, Space.md)
             SwapPhotos(original: pair.original, swap: pair.swap)
@@ -274,7 +274,7 @@ struct SwapHero: View {
                             .mimiText(.receiptCaps)
                             .foregroundStyle(Color.mimiHighlight)
                         Text(swap.name)
-                            .font(.custom("Fraunces-SemiBold", size: 26, relativeTo: .title2))
+                            .font(.custom(MimiFont.chunky, size: 26, relativeTo: .title2))
                             .foregroundStyle(Color.mimiOnDark)
                             .lineLimit(2)
                             .minimumScaleFactor(0.8)

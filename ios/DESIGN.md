@@ -94,3 +94,10 @@ Why the palette is warm:
 - **Receipt prints:** on Tonight, each new receipt feeds out from the top over about 0.55s (`ReceiptCard(prints: true)`). It's instant with Reduce Motion, and the shared image is always the full receipt.
 - **Card zoom:** a Browse card zooms into its meal page on iOS 18 and later (`MealZoomSource` / `MealZoomDestination`). iOS 17 uses the normal push.
 - **Setup skip tiles:** big food tiles (emoji, name, "ON THE MENU" / "SKIPPING"). Skipping fades the tile, strikes the name through in yolk and gives a selection tick.
+
+## Borrowed from the best food apps (and made Mimi's)
+Studied real screens of Burger King, Uber Eats, Bene Bono and Frichti (Pablooo library), plus DoorDash's well-known patterns.
+- **Chunky display type** (Burger King's soft, heavy headings): big headlines use Fraunces 144pt SuperSoft Wonky Black (`MimiFont.chunky`), the face the wordmark is cut from. Long text, such as cook steps, stays in Fraunces SemiBold.
+- **Craving shortcuts** (DoorDash's cuisine row): round photos at the top of Browse jump to each craving row.
+- **Badges** (DoorDash's "Most loved"): "SMART PICK" in yolk on meals that are another meal's cheaper swap for your goal.
+- **Cart bar** (Burger King's "My cart", Bene Bono's struck-through total): a tomato `ListBar` on Browse showing your list, items left and $new ~~$old~~. Tap to open the list.
