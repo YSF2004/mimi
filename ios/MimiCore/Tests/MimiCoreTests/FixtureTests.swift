@@ -16,6 +16,15 @@ final class FixtureTests: XCTestCase {
         XCTAssertEqual(Set(Fixtures.meals.map(\.id)).count, Fixtures.meals.count)
     }
 
+    func testEveryMealHasAPhoto() {
+        for meal in Fixtures.meals {
+            guard case .asset(let name) = meal.photo else {
+                return XCTFail("\(meal.name) has no photo")
+            }
+            XCTAssertTrue(name.hasPrefix("photo-"), meal.name)
+        }
+    }
+
     func testFeaturedMealSwapsToTheSesameTofuBowl() throws {
         let salmon = try XCTUnwrap(Fixtures.meals.first { $0.id == Fixtures.featuredMealId })
         XCTAssertEqual(rankSwaps(for: salmon, among: Fixtures.meals)?.id, "sesame-tofu-bowl")

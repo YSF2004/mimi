@@ -41,7 +41,7 @@ public enum Fixtures {
         Meal(
             id: "chicken-fajita-bowl", name: "Chicken fajita bowl",
             description: "Seared chicken breast with peppers, onion, rice, salsa and lime.",
-            photo: .gradient(fromHex: 0xF4B25F, toHex: 0xB4510F), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-chicken-fajita-bowl"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 20, proteinG: 35, kcal: 520, priceCentsPerServing: 520,
             ingredients: [
                 ing("chicken-breast-1", "Chicken breast", 180, "g", 380),
@@ -56,7 +56,7 @@ public enum Fixtures {
         Meal(
             id: "black-bean-quesadilla", name: "Black bean quesadilla",
             description: "Melted cheese and black beans folded into a griddled tortilla, with salsa.",
-            photo: .gradient(fromHex: 0xE3F1E8, toHex: 0x1F7A4D), tags: [.quick, .under8],
+            photo: .asset("photo-black-bean-quesadilla"), tags: [.quick, .under8],
             timeMinutes: 15, proteinG: 22, kcal: 540, priceCentsPerServing: 310,
             ingredients: [
                 ing("tortilla-1", "Flour tortilla", 2, "", 60),
@@ -71,7 +71,7 @@ public enum Fixtures {
         Meal(
             id: "turkey-chili", name: "Turkey chili",
             description: "Ground turkey simmered with kidney beans, tomato and warm spice.",
-            photo: .gradient(fromHex: 0xB4510F, toHex: 0x14261E), tags: [.highProtein, .under8],
+            photo: .asset("photo-turkey-chili"), tags: [.highProtein, .under8],
             timeMinutes: 35, proteinG: 30, kcal: 420, priceCentsPerServing: 340,
             ingredients: [
                 ing("ground-turkey-1", "Ground turkey", 150, "g", 220),
@@ -86,7 +86,7 @@ public enum Fixtures {
         Meal(
             id: "red-lentil-stew", name: "Red lentil stew",
             description: "Red lentils simmered with tomato, carrot, coconut milk and warm spice.",
-            photo: .gradient(fromHex: 0xF4B25F, toHex: 0x5A675F), tags: [.quick, .under8],
+            photo: .asset("photo-red-lentil-stew"), tags: [.quick, .under8],
             timeMinutes: 25, proteinG: 21, kcal: 380, priceCentsPerServing: 195,
             ingredients: [
                 ing("red-lentils-1", "Red lentils", 100, "g", 55),
@@ -101,7 +101,7 @@ public enum Fixtures {
         Meal(
             id: "greek-chicken-salad", name: "Greek chicken salad",
             description: "Grilled chicken with cucumber, tomato, feta, olives and a lemon dressing.",
-            photo: .gradient(fromHex: 0x1F7A4D, toHex: 0xE3F1E8), tags: [.highProtein, .quick],
+            photo: .asset("photo-greek-chicken-salad"), tags: [.highProtein, .quick],
             timeMinutes: 15, proteinG: 38, kcal: 410, priceCentsPerServing: 810,
             ingredients: [
                 ing("chicken-breast-2", "Chicken breast", 180, "g", 580),
@@ -117,7 +117,7 @@ public enum Fixtures {
         Meal(
             id: "white-bean-salad", name: "White bean salad",
             description: "White beans with cucumber, tomato, feta, olives and a lemon dressing.",
-            photo: .gradient(fromHex: 0xE8E1D4, toHex: 0x1F7A4D), tags: [.quick, .under8],
+            photo: .asset("photo-white-bean-salad"), tags: [.quick, .under8],
             timeMinutes: 10, proteinG: 18, kcal: 360, priceCentsPerServing: 270,
             ingredients: [
                 ing("white-beans-1", "White beans", 150, "g", 55),
@@ -132,7 +132,7 @@ public enum Fixtures {
         Meal(
             id: "beef-steak-bowl", name: "Beef steak bowl",
             description: "Sliced sirloin over rice with chimichurri, roasted peppers and avocado.",
-            photo: .gradient(fromHex: 0x14261E, toHex: 0xB4510F), tags: [.highProtein],
+            photo: .asset("photo-beef-steak-bowl"), tags: [.highProtein],
             timeMinutes: 25, proteinG: 40, kcal: 610, priceCentsPerServing: 860,
             ingredients: [
                 ing("sirloin-1", "Sirloin steak", 180, "g", 630),
@@ -148,7 +148,7 @@ public enum Fixtures {
         Meal(
             id: "shrimp-stir-fry", name: "Shrimp stir fry",
             description: "Shrimp with broccoli and bell pepper over rice noodles in a ginger-soy sauce.",
-            photo: .gradient(fromHex: 0xF4B25F, toHex: 0x1F7A4D), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-shrimp-stir-fry"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 18, proteinG: 28, kcal: 430, priceCentsPerServing: 440,
             ingredients: [
                 ing("shrimp-1", "Shrimp", 150, "g", 300),
@@ -163,7 +163,7 @@ public enum Fixtures {
         Meal(
             id: "egg-fried-rice", name: "Egg fried rice",
             description: "Fried rice with egg, peas and carrots, scallion and a little char siu.",
-            photo: .gradient(fromHex: 0xFAF6EF, toHex: 0xF4B25F), tags: [.quick, .under8],
+            photo: .asset("photo-egg-fried-rice"), tags: [.quick, .under8],
             timeMinutes: 12, proteinG: 20, kcal: 480, priceCentsPerServing: 240,
             ingredients: [
                 ing("eggs-1", "Eggs", 2, "", 50),
@@ -179,7 +179,7 @@ public enum Fixtures {
         Meal(
             id: "veggie-power-bowl", name: "Veggie power bowl",
             description: "Quinoa and chickpeas with roasted vegetables, tahini dressing and seeds.",
-            photo: .gradient(fromHex: 0xE3F1E8, toHex: 0xF4B25F), tags: [.quick, .under8],
+            photo: .asset("photo-veggie-power-bowl"), tags: [.quick, .under8],
             timeMinutes: 15, proteinG: 14, kcal: 390, priceCentsPerServing: 210,
             ingredients: [
                 ing("quinoa-1", "Quinoa", 120, "g", 45),
@@ -193,7 +193,7 @@ public enum Fixtures {
         Meal(
             id: "teriyaki-chicken-bowl", name: "Teriyaki chicken bowl",
             description: "Glazed chicken thigh over rice with cucumber, scallion and sesame.",
-            photo: .gradient(fromHex: 0xB4510F, toHex: 0xF4B25F), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-teriyaki-chicken-bowl"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 20, proteinG: 34, kcal: 590, priceCentsPerServing: 390,
             ingredients: [
                 ing("chicken-thigh-1", "Chicken thigh", 160, "g", 230),
@@ -208,7 +208,7 @@ public enum Fixtures {
         Meal(
             id: "black-bean-burrito-bowl", name: "Black bean & egg burrito bowl",
             description: "Black beans and two eggs over rice with salsa, cheese and lime.",
-            photo: .gradient(fromHex: 0xF4B25F, toHex: 0x14261E), tags: [.quick, .under8],
+            photo: .asset("photo-black-bean-burrito-bowl"), tags: [.quick, .under8],
             timeMinutes: 15, proteinG: 26, kcal: 560, priceCentsPerServing: 280,
             ingredients: [
                 ing("black-beans-2", "Black beans", 150, "g", 45),
@@ -224,7 +224,7 @@ public enum Fixtures {
         Meal(
             id: "three-bean-chili", name: "Three-bean chili",
             description: "Kidney, black and pinto beans simmered with tomato, onion and chili spice.",
-            photo: .gradient(fromHex: 0xB4510F, toHex: 0x5A675F), tags: [.under8],
+            photo: .asset("photo-three-bean-chili"), tags: [.under8],
             timeMinutes: 30, proteinG: 24, kcal: 410, priceCentsPerServing: 185,
             ingredients: [
                 ing("kidney-beans-2", "Kidney beans", 100, "g", 35),
@@ -240,7 +240,7 @@ public enum Fixtures {
         Meal(
             id: "chickpea-egg-greek-salad", name: "Chickpea & egg Greek salad",
             description: "Chickpeas and boiled egg with cucumber, tomato, feta, olives and lemon.",
-            photo: .gradient(fromHex: 0xE3F1E8, toHex: 0xB4510F), tags: [.quick, .under8],
+            photo: .asset("photo-chickpea-egg-greek-salad"), tags: [.quick, .under8],
             timeMinutes: 15, proteinG: 27, kcal: 450, priceCentsPerServing: 340,
             ingredients: [
                 ing("chickpeas-2", "Chickpeas", 150, "g", 60),
@@ -257,7 +257,7 @@ public enum Fixtures {
         Meal(
             id: "chicken-broccoli-stir-fry", name: "Chicken & broccoli stir fry",
             description: "Chicken breast and broccoli in a ginger-soy sauce over rice noodles.",
-            photo: .gradient(fromHex: 0x1F7A4D, toHex: 0xF4B25F), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-chicken-broccoli-stir-fry"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 18, proteinG: 33, kcal: 470, priceCentsPerServing: 360,
             ingredients: [
                 ing("chicken-breast-3", "Chicken breast", 150, "g", 220),
@@ -273,7 +273,7 @@ public enum Fixtures {
         Meal(
             id: "chimichurri-chicken-bowl", name: "Chimichurri chicken bowl",
             description: "Grilled chicken over rice with chimichurri, roasted peppers and avocado.",
-            photo: .gradient(fromHex: 0x1F7A4D, toHex: 0x14261E), tags: [.highProtein, .under8],
+            photo: .asset("photo-chimichurri-chicken-bowl"), tags: [.highProtein, .under8],
             timeMinutes: 25, proteinG: 38, kcal: 560, priceCentsPerServing: 470,
             ingredients: [
                 ing("chicken-breast-4", "Chicken breast", 180, "g", 260),

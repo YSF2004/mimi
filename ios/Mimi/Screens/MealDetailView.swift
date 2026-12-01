@@ -76,6 +76,15 @@ struct MealDetailView: View {
                         )
                         .frame(height: 120)
                     }
+                    .overlay(alignment: .bottomTrailing) {
+                        Text("Illustrative photo")
+                            .mimiText(.receipt)
+                            .foregroundStyle(Color.mimiOnDark)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 4)
+                            .background(Color.mimiSurfaceInverse.opacity(0.55), in: Capsule())
+                            .padding(Space.md)
+                    }
 
             VStack(alignment: .leading, spacing: Space.xl) {
                 VStack(alignment: .leading, spacing: 6) {
