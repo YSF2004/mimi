@@ -28,6 +28,12 @@ final class AppState {
     var chosenMealId: String? { didSet { save() } }
     var checkedRowIds: Set<String> { didSet { save() } }
     var savedMealIds: [String] { didSet { save() } }
+    /// Every swap the person chose, for the "saved so far" total and the streak.
+    var ledger: SwapLedger { didSet { save() } }
+    /// Whether we've already offered the daily reminder (offered once, after the first swap).
+    var reminderOffered: Bool { didSet { save() } }
+    /// Shows the one-time reminder offer; not persisted.
+    var showReminderOffer = false
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let storageKey = "mimi.app-state.v1"
@@ -38,6 +44,9 @@ final class AppState {
         var chosenMealId: String?
         var checkedRowIds: [String]
         var savedMealIds: [String]
+        // Optional so snapshots saved by earlier versions still decode.
+        var ledger: SwapLedger?
+        var reminderOffered: Bool?
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -49,6 +58,17 @@ final class AppState {
         chosenMealId = snapshot?.chosenMealId
         checkedRowIds = Set(snapshot?.checkedRowIds ?? [])
         savedMealIds = snapshot?.savedMealIds ?? []
+        ledger = snapshot?.ledger ?? SwapLedger()
+        reminderOffered = snapshot?.reminderOffered ?? false
+    }
+
+    /// Records a chosen swap; after the first one, offers the daily reminder once.
+    func recordSwap(original: Meal, swap: Meal) {
+        guard ledger.record(original: original, swap: swap, on: .now) else { return }
+        if !reminderOffered {
+            reminderOffered = true
+            showReminderOffer = true
+        }
     }
 
     func open(_ mealId: String) {
@@ -88,7 +108,9 @@ final class AppState {
             currentMealId: currentMealId,
             chosenMealId: chosenMealId,
             checkedRowIds: Array(checkedRowIds),
-            savedMealIds: savedMealIds
+            savedMealIds: savedMealIds,
+            ledger: ledger,
+            reminderOffered: reminderOffered
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: storageKey)

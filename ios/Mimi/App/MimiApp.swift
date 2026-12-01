@@ -50,6 +50,12 @@ struct RootView: View {
             .tabItem { Label("Saved", systemImage: "heart") }
             .tag(AppTab.saved)
         }
+        .alert("Get tonight’s swap at 5pm?", isPresented: $appState.showReminderOffer) {
+            Button("Remind me") { Task { await TonightReminder.enable() } }
+            Button("Not now", role: .cancel) {}
+        } message: {
+            Text("One reminder a day. You can turn it off in Settings anytime.")
+        }
     }
 }
 

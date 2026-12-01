@@ -51,6 +51,11 @@ struct TonightView: View {
                         .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                 }
 
+                let summary = appState.ledger.summary(today: .now)
+                if summary.swapCount > 0 {
+                    LedgerStrip(summary: summary)
+                }
+
                 SwapPhotos(original: pair.original, swap: pair.swap)
                     .frame(maxWidth: .infinity)
 
@@ -70,6 +75,7 @@ struct TonightView: View {
     private func actions(_ pair: SwapPair, receipt: Receipt) -> some View {
         VStack(spacing: Space.md) {
             Button("Swap it · build my list") {
+                appState.recordSwap(original: pair.original, swap: pair.swap)
                 appState.choose(pair.swap.id, comparedTo: pair.original.id)
             }
             .buttonStyle(TonightButtonStyle(kind: .primary))
@@ -142,5 +148,38 @@ private struct TonightButtonStyle: ButtonStyle {
         case .outline: return .clear
         case .subtle: return Color.mimiOnDark.opacity(0.1)
         }
+    }
+}
+
+/// "Saved so far" running total, swap count and streak, from the person's own swaps.
+private struct LedgerStrip: View {
+    let summary: LedgerSummary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            HStack(spacing: 0) {
+                stat(Format.money(summary.totalSavedCents), "saved so far", tint: .mimiHighlight)
+                stat("\(summary.swapCount)", summary.swapCount == 1 ? "swap" : "swaps", tint: .mimiOnDark)
+                stat("\(summary.streakDays)", "night streak", tint: .mimiOnDark)
+            }
+            Text("Estimated from sample prices")
+                .mimiText(.receipt)
+                .foregroundStyle(Color.mimiOnDark.opacity(0.6))
+        }
+        .padding(Space.lg)
+        .background(Color.mimiOnDark.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func stat(_ value: String, _ label: String, tint: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .mimiText(.data)
+                .foregroundStyle(tint)
+            Text(label)
+                .mimiText(.receiptCaps)
+                .foregroundStyle(Color.mimiOnDark.opacity(0.7))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
