@@ -65,18 +65,27 @@ public func buildList(_ meals: [Meal], servings: Int) -> GroceryList {
 
 public let minimumProteinRetainedPct = 70
 
-/// The best swap for a meal: keeps at least 70% of the protein and costs less,
-/// preferring the biggest saving, then the most protein kept. Nil if none qualifies.
+/// The best swap for a meal. Every goal only considers swaps that keep at least
+/// 70% of the protein and cost less; the goal decides which of those wins:
+/// - `.protein`: most protein kept, then biggest saving, then fastest.
+/// - `.budget`: biggest saving, then most protein kept, then fastest.
+/// - `.speed`: fastest to make, then biggest saving, then most protein kept.
+/// Ties after that keep the candidates' order. Nil if nothing qualifies.
 public func rankSwaps(for meal: Meal, among candidates: [Meal], goal: Goal = .protein) -> Meal? {
-    candidates
+    let qualifying = candidates
         .filter { $0.id != meal.id }
         .map { (meal: $0, comparison: compareMeals(meal, $0)) }
         .filter { $0.comparison.proteinRetainedPct >= minimumProteinRetainedPct && $0.comparison.priceSavingsCents > 0 }
-        .sorted {
-            if $0.comparison.priceSavingsCents != $1.comparison.priceSavingsCents {
-                return $0.comparison.priceSavingsCents > $1.comparison.priceSavingsCents
-            }
-            return $0.comparison.proteinRetainedPct > $1.comparison.proteinRetainedPct
+
+    // Each key is "higher is better"; the first key that differs decides.
+    func keys(_ c: MealComparison) -> [Int] {
+        switch goal {
+        case .protein: return [c.proteinRetainedPct, c.priceSavingsCents, -c.extraMinutes]
+        case .budget: return [c.priceSavingsCents, c.proteinRetainedPct, -c.extraMinutes]
+        case .speed: return [-c.extraMinutes, c.priceSavingsCents, c.proteinRetainedPct]
         }
-        .first?.meal
+    }
+
+    // `max(by:)` keeps the earlier element on a full tie.
+    return qualifying.max { keys($0.comparison).lexicographicallyPrecedes(keys($1.comparison)) }?.meal
 }

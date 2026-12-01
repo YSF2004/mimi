@@ -16,9 +16,12 @@ final class FixtureTests: XCTestCase {
         XCTAssertEqual(Set(Fixtures.meals.map(\.id)).count, Fixtures.meals.count)
     }
 
-    func testFeaturedMealSwapsToTheSesameTofuBowl() throws {
+    func testFeaturedMealSwapDependsOnGoal() throws {
         let salmon = try XCTUnwrap(Fixtures.meals.first { $0.id == Fixtures.featuredMealId })
-        XCTAssertEqual(rankSwaps(for: salmon, among: Fixtures.meals)?.id, "sesame-tofu-bowl")
+        // Turkey chili keeps 94% of the protein; tofu saves the most ($1.90); shrimp is 7 min faster.
+        XCTAssertEqual(rankSwaps(for: salmon, among: Fixtures.meals, goal: .protein)?.id, "turkey-chili")
+        XCTAssertEqual(rankSwaps(for: salmon, among: Fixtures.meals, goal: .budget)?.id, "sesame-tofu-bowl")
+        XCTAssertEqual(rankSwaps(for: salmon, among: Fixtures.meals, goal: .speed)?.id, "shrimp-stir-fry")
     }
 
     func testRepositoryServesFixtures() async throws {

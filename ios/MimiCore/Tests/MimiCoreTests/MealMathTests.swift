@@ -105,14 +105,69 @@ final class RankSwapsTests: XCTestCase {
         XCTAssertNil(rankSwaps(for: original, among: [meal("pricier", proteinG: 30, priceCents: 600)]))
     }
 
-    func testPrefersBiggerSaving() {
-        let small = meal("small", proteinG: 30, priceCents: 450)
-        let big = meal("big", proteinG: 25, priceCents: 300)
-        XCTAssertEqual(rankSwaps(for: original, among: [small, big])?.id, "big")
+    // Three qualifying swaps, each best at one thing.
+    let keepsProtein = meal("keeps-protein", proteinG: 30, timeMinutes: 30, priceCents: 450)
+    let cheapest = meal("cheapest", proteinG: 25, timeMinutes: 25, priceCents: 300)
+    let fastest = meal("fastest", proteinG: 24, timeMinutes: 10, priceCents: 400)
+    var all: [Meal] { [keepsProtein, cheapest, fastest] }
+
+    func testProteinGoalPrefersMostProteinKept() {
+        XCTAssertEqual(rankSwaps(for: original, among: all, goal: .protein)?.id, "keeps-protein")
+    }
+
+    func testDefaultGoalIsProtein() {
+        XCTAssertEqual(rankSwaps(for: original, among: all)?.id, "keeps-protein")
+    }
+
+    func testBudgetGoalPrefersBiggestSaving() {
+        XCTAssertEqual(rankSwaps(for: original, among: all, goal: .budget)?.id, "cheapest")
+    }
+
+    func testSpeedGoalPrefersFastest() {
+        XCTAssertEqual(rankSwaps(for: original, among: all, goal: .speed)?.id, "fastest")
+    }
+
+    func testEveryGoalKeepsTheProteinFloorAndPriceRule() {
+        let fastButLowProtein = meal("fast-low", proteinG: 10, timeMinutes: 5, priceCents: 100)
+        let fastButPricier = meal("fast-pricier", proteinG: 40, timeMinutes: 5, priceCents: 900)
+        for goal in [Goal.protein, .budget, .speed] {
+            XCTAssertEqual(
+                rankSwaps(for: original, among: [fastButLowProtein, fastButPricier, cheapest], goal: goal)?.id,
+                "cheapest", "goal \(goal)"
+            )
+        }
+    }
+
+    func testProteinTieBrokenByBiggerSaving() {
+        let a = meal("a", proteinG: 30, priceCents: 450)
+        let b = meal("b", proteinG: 30, priceCents: 400)
+        XCTAssertEqual(rankSwaps(for: original, among: [a, b], goal: .protein)?.id, "b")
+    }
+
+    func testBudgetTieBrokenByMoreProtein() {
+        let a = meal("a", proteinG: 25, priceCents: 300)
+        let b = meal("b", proteinG: 28, priceCents: 300)
+        XCTAssertEqual(rankSwaps(for: original, among: [a, b], goal: .budget)?.id, "b")
+    }
+
+    func testSpeedTieBrokenByBiggerSaving() {
+        let a = meal("a", proteinG: 30, timeMinutes: 10, priceCents: 450)
+        let b = meal("b", proteinG: 25, timeMinutes: 10, priceCents: 300)
+        XCTAssertEqual(rankSwaps(for: original, among: [a, b], goal: .speed)?.id, "b")
+    }
+
+    func testFullTieKeepsCandidateOrder() {
+        let a = meal("a", proteinG: 30, priceCents: 400)
+        let b = meal("b", proteinG: 30, priceCents: 400)
+        for goal in [Goal.protein, .budget, .speed] {
+            XCTAssertEqual(rankSwaps(for: original, among: [a, b], goal: goal)?.id, "a", "goal \(goal)")
+        }
     }
 
     func testNeverSuggestsTheMealItself() {
-        XCTAssertNil(rankSwaps(for: original, among: [original]))
+        for goal in [Goal.protein, .budget, .speed] {
+            XCTAssertNil(rankSwaps(for: original, among: [original], goal: goal))
+        }
     }
 }
 

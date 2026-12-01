@@ -5,10 +5,10 @@ public struct SwapPair: Hashable, Sendable {
     public let swap: Meal
 }
 
-/// Every meal that has a qualifying swap, paired with it; the featured meal first.
-public func swapPairs(_ meals: [Meal], featuredId: String? = Fixtures.featuredMealId) -> [SwapPair] {
+/// Every meal that has a qualifying swap for the goal, paired with it; the featured meal first.
+public func swapPairs(_ meals: [Meal], goal: Goal = .protein, featuredId: String? = Fixtures.featuredMealId) -> [SwapPair] {
     let pairs = meals.compactMap { original in
-        rankSwaps(for: original, among: meals).map { SwapPair(original: original, swap: $0) }
+        rankSwaps(for: original, among: meals, goal: goal).map { SwapPair(original: original, swap: $0) }
     }
     let featured = pairs.filter { $0.original.id == featuredId }
     return featured + pairs.filter { $0.original.id != featuredId }

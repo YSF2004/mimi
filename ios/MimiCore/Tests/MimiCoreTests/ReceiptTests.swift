@@ -5,15 +5,24 @@ final class ReceiptTests: XCTestCase {
     private func meal(_ id: String) -> Meal { Fixtures.meals.first { $0.id == id }! }
 
     func testSwapPairsOpenOnFeaturedAndAllQualify() {
-        let pairs = swapPairs(Fixtures.meals)
-        XCTAssertEqual(pairs.first?.original.id, "miso-salmon-bowl")
-        XCTAssertEqual(pairs.first?.swap.id, "sesame-tofu-bowl")
-        XCTAssertGreaterThan(pairs.count, 1)
-        for pair in pairs {
-            let c = compareMeals(pair.original, pair.swap)
-            XCTAssertGreaterThanOrEqual(c.proteinRetainedPct, 70)
-            XCTAssertGreaterThan(c.priceSavingsCents, 0)
+        let expectedFeaturedSwap: [Goal: String] = [
+            .protein: "turkey-chili", .budget: "sesame-tofu-bowl", .speed: "shrimp-stir-fry",
+        ]
+        for (goal, swapId) in expectedFeaturedSwap {
+            let pairs = swapPairs(Fixtures.meals, goal: goal)
+            XCTAssertEqual(pairs.first?.original.id, "miso-salmon-bowl", "goal \(goal)")
+            XCTAssertEqual(pairs.first?.swap.id, swapId, "goal \(goal)")
+            XCTAssertGreaterThan(pairs.count, 1)
+            for pair in pairs {
+                let c = compareMeals(pair.original, pair.swap)
+                XCTAssertGreaterThanOrEqual(c.proteinRetainedPct, 70)
+                XCTAssertGreaterThan(c.priceSavingsCents, 0)
+            }
         }
+    }
+
+    func testSwapPairsDefaultToProteinGoal() {
+        XCTAssertEqual(swapPairs(Fixtures.meals), swapPairs(Fixtures.meals, goal: .protein))
     }
 
     func testReceiptFiguresComeFromTheData() {
