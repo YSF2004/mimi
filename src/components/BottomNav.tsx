@@ -1,5 +1,5 @@
 import { NavLink } from "react-router-dom";
-import { IconCompare, IconHeart, IconHome, IconList } from "./icons";
+import { IconHeart, IconHome, IconList, IconSearch } from "./icons";
 import type { ComponentType, SVGProps } from "react";
 
 type Tab = {
@@ -9,8 +9,8 @@ type Tab = {
 };
 
 const tabs: Tab[] = [
-  { to: "/", label: "Discover", Icon: IconHome },
-  { to: "/compare", label: "Compare", Icon: IconCompare },
+  { to: "/", label: "Tonight", Icon: IconHome },
+  { to: "/browse", label: "Browse", Icon: IconSearch },
   { to: "/list", label: "List", Icon: IconList },
   { to: "/saved", label: "Saved", Icon: IconHeart },
 ];

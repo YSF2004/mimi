@@ -57,10 +57,10 @@ export function Compare() {
     return (
       <EmptyView
         title="Pick a meal first"
-        description="Open a meal from Discover to compare it with Mimi's pick."
+        description="Open a meal from Browse to compare it with Mimi's pick."
         action={
-          <Button fullWidth={false} className="mt-2 px-8" onClick={() => navigate("/")}>
-            Go to Discover
+          <Button fullWidth={false} className="mt-2 px-8" onClick={() => navigate("/browse")}>
+            Browse meals
           </Button>
         }
       />

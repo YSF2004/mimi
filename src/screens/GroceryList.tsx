@@ -62,8 +62,8 @@ export function GroceryList() {
         title="No list yet"
         description="Pick a meal and compare it to build tonight's grocery list."
         action={
-          <Button fullWidth={false} className="mt-2 px-8" onClick={() => navigate("/")}>
-            Go to Discover
+          <Button fullWidth={false} className="mt-2 px-8" onClick={() => navigate("/browse")}>
+            Browse meals
           </Button>
         }
       />

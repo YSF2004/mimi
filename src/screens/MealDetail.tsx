@@ -87,11 +87,16 @@ export function MealDetail() {
         <p className="text-body text-ink-muted">{meal.description}</p>
       </div>
 
-      <div className="flex items-center justify-between rounded-card border border-line bg-surface px-4 py-4">
-        <Stat value={String(scaled.kcal)} label="kcal" />
-        <Stat value={`${scaled.proteinG}g`} label="protein" />
-        <Stat value={`$${scaled.price.toFixed(2)}`} label={servings > 1 ? `${servings} servings` : "per serving"} />
-        <Stepper value={servings} onChange={setServings} />
+      <div className="rounded-card border border-line bg-surface px-4">
+        <div className="grid grid-cols-3 py-4">
+          <Stat value={String(scaled.kcal)} label="kcal" />
+          <Stat value={`${scaled.proteinG}g`} label="protein" />
+          <Stat value={`$${scaled.price.toFixed(2)}`} label={servings > 1 ? `${servings} servings` : "per serving"} />
+        </div>
+        <div className="flex items-center justify-between border-t border-line py-2">
+          <span className="text-label text-ink">Servings</span>
+          <Stepper value={servings} onChange={setServings} />
+        </div>
       </div>
 
       {swap && comparison ? (
