@@ -22,7 +22,7 @@ final class CravingTests: XCTestCase {
             "shrimp-stir-fry": "egg-fried-rice",
             "beef-steak-bowl": "pork-chop-dinner",
             "classic-cheeseburger": "black-bean-burger",
-            "spaghetti-bolognese": "lentil-bolognese",
+            "spaghetti-bolognese": "broccoli-white-bean-pasta",
             "butter-chicken": "red-lentil-dal",
             "steak-and-eggs": "breakfast-burrito",
             "chicken-tortilla-soup": "chicken-noodle-soup",

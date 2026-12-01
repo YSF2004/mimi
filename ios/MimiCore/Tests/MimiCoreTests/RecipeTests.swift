@@ -13,7 +13,7 @@ final class RecipeTests: XCTestCase {
     }
 
     func testNoStepsForMealsThatDoNotExist() {
-        let ids = Set(Fixtures.meals.map(\.id))
+        let ids = Set((Fixtures.meals + Fixtures.awaitingPhotos).map(\.id))
         XCTAssertEqual(Set(RecipeSteps.byMealId.keys).subtracting(ids), [])
     }
 

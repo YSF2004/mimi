@@ -39,6 +39,7 @@ private let aisleByName: [String: Aisle] = [
     "chicken broth": .pantry, "vegetable broth": .pantry, "chipotle in adobo": .pantry,
     "curry powder": .pantry, "green curry paste": .pantry, "olive oil": .pantry, "pesto": .pantry,
     "mayo": .pantry, "ketchup": .pantry, "mustard": .pantry,
+    "peanuts": .pantry, "enchilada sauce": .pantry, "mushrooms": .produce, "tzatziki": .dairyEggs,
 ]
 
 /// The store aisle an ingredient is usually found in.

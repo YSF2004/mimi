@@ -29,7 +29,7 @@ public enum FoodGroup: String, CaseIterable, Codable, Hashable, Sendable {
         // Pesto is made with parmesan.
         case .dairy: return [
             "shredded cheese", "sour cream", "cheddar", "feta", "parmesan", "greek yogurt",
-            "butter", "heavy cream", "pesto",
+            "butter", "heavy cream", "pesto", "tzatziki",
         ]
         case .eggs: return ["eggs", "mayo"]
         }
