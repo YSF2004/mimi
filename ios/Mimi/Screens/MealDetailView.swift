@@ -9,6 +9,7 @@ struct MealDetailView: View {
 
     @State private var phase: LoadPhase<(meal: Meal, swap: Meal?)?> = .loading
     @State private var attempt = 0
+    @State private var cookingMeal: Meal?
 
     private var hasHero: Bool {
         if case .loaded(.some) = phase { return true }
@@ -154,6 +155,8 @@ struct MealDetailView: View {
 
                 ingredientsSection(scaled)
 
+                stepsSection(meal)
+
                 VStack(alignment: .leading, spacing: Space.xs) {
                     SourceLabel(text: meal.priceSource)
                     AllergenNote()
@@ -170,6 +173,39 @@ struct MealDetailView: View {
             }
         }
         .ignoresSafeArea(edges: .top)
+        .fullScreenCover(item: $cookingMeal) { CookModeView(meal: $0, servings: appState.servings) }
+    }
+
+    @ViewBuilder
+    private func stepsSection(_ meal: Meal) -> some View {
+        if !meal.steps.isEmpty {
+            VStack(alignment: .leading, spacing: Space.md) {
+                Text("How to make it")
+                    .mimiText(.heading)
+                    .foregroundStyle(Color.mimiInk)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(Array(meal.steps.enumerated()), id: \.offset) { index, step in
+                    HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+                        Text("\(index + 1)")
+                            .mimiText(.receiptCaps)
+                            .foregroundStyle(Color.mimiAccent)
+                            .frame(width: 18, alignment: .leading)
+                        Text(step)
+                            .mimiText(.body)
+                            .foregroundStyle(Color.mimiInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                Button {
+                    cookingMeal = meal
+                } label: {
+                    Label("Start cooking", systemImage: "frying.pan")
+                }
+                .buttonStyle(PrimaryButtonStyle(tone: .ink))
+                .padding(.top, Space.sm)
+            }
+        }
     }
 
     private func ingredientsSection(_ scaled: ScaledMeal) -> some View {

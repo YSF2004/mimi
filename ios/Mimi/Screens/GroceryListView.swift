@@ -10,6 +10,7 @@ struct GroceryListView: View {
     @State private var attempt = 0
     @State private var showPrices = false
     @State private var editing: PriceableIngredient?
+    @State private var cookingMeal: Meal?
 
     private let priceable = priceableIngredients(Fixtures.meals)
 
@@ -45,6 +46,7 @@ struct GroceryListView: View {
             NavigationStack { YourPricesView() }
         }
         .sheet(item: $editing) { PriceEditorSheet(item: $0) }
+        .fullScreenCover(item: $cookingMeal) { CookModeView(meal: $0, servings: appState.servings) }
         .task(id: "\(activeMealId ?? "none")-\(appState.currentMealId ?? "none")-\(attempt)-\(appState.pricesVersion)") {
             guard let activeMealId else {
                 phase = .loaded(nil)
@@ -157,6 +159,14 @@ struct GroceryListView: View {
                                 ? .opacity
                                 : .scale(scale: 1.8).combined(with: .opacity)
                         )
+                    // Shopping's done: the next step is the stove.
+                    Button {
+                        cookingMeal = chosen
+                    } label: {
+                        Label("Start cooking", systemImage: "frying.pan")
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .transition(.opacity)
                 }
 
                 ForEach(groupByAisle(list.rows)) { group in
