@@ -89,3 +89,8 @@ Why the palette is warm:
 - **Wordmark:** "mimi" in soft, chunky Fraunces Black; tomato-red i-dots, with one small basil leaf on the last i (`Logo`, vector shapes in `WordmarkShapes.swift`). The letters are espresso on light and cream on dark; the dots are always tomato.
 - **Tomato:** the app icon, and `TomatoMark` in the app. It appears only at the app's own moments: the setup welcome, loading (`TomatoLoader` breathes), empty states, errors (tipped over) and the end of a recipe. Don't scatter it as decoration.
 - **Food first, everywhere:** Tonight leads with a big swap photo, and the meal page has a 380pt hero with the name set over it. Browse cards have taller photos and two-line Fraunces titles.
+
+## Signature motion
+- **Receipt prints:** on Tonight, each new receipt feeds out from the top over about 0.55s (`ReceiptCard(prints: true)`). It's instant with Reduce Motion, and the shared image is always the full receipt.
+- **Card zoom:** a Browse card zooms into its meal page on iOS 18 and later (`MealZoomSource` / `MealZoomDestination`). iOS 17 uses the normal push.
+- **Setup skip tiles:** big food tiles (emoji, name, "ON THE MENU" / "SKIPPING"). Skipping fades the tile, strikes the name through in yolk and gives a selection tick.

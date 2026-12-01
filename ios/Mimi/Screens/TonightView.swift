@@ -98,7 +98,7 @@ struct TonightView: View {
     private func swapCard(_ pair: SwapPair, receipt: Receipt) -> some View {
         VStack(spacing: Space.lg) {
             SwapHero(original: pair.original, swap: pair.swap)
-            ReceiptCard(receipt: receipt, footnote: "Swap \(index % pairs.count + 1) of \(pairs.count) · tap to compare")
+            ReceiptCard(receipt: receipt, footnote: "Swap \(index % pairs.count + 1) of \(pairs.count) · tap to compare", prints: true)
         }
         .overlay(alignment: .top) { stamp }
         .offset(x: reduceMotion ? 0 : drag)

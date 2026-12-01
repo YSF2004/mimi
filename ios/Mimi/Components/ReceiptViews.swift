@@ -55,6 +55,18 @@ private struct ReceiptRule: View {
 struct ReceiptCard: View {
     let receipt: Receipt
     var footnote: String?
+    /// Feed the receipt out from the top when it appears, like a till printing it.
+    var prints = false
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var printed: CGFloat
+
+    init(receipt: Receipt, footnote: String? = nil, prints: Bool = false) {
+        self.receipt = receipt
+        self.footnote = footnote
+        self.prints = prints
+        _printed = State(initialValue: prints ? 0 : 1)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -149,6 +161,17 @@ struct ReceiptCard: View {
         }
         // Paper is paper in dark mode too, so its ink resolves as light-mode ink.
         .environment(\.colorScheme, .light)
+        .mask(alignment: .top) {
+            Rectangle().scaleEffect(x: 1, y: printed, anchor: .top)
+        }
+        .onAppear {
+            guard printed < 1 else { return }
+            if reduceMotion {
+                printed = 1
+            } else {
+                withAnimation(.easeOut(duration: 0.55).delay(0.12)) { printed = 1 }
+            }
+        }
     }
 
     private func color(for tone: ScoreRow.Tone) -> Color {

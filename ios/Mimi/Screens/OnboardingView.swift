@@ -157,17 +157,15 @@ struct OnboardingView: View {
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.75))
 
-            FlowLayout(spacing: Space.sm) {
+            LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: Space.md), GridItem(.flexible(), spacing: Space.md)],
+                spacing: Space.md
+            ) {
                 ForEach(FoodGroup.allCases, id: \.self) { group in
-                    ChipButton(title: group.label, isSelected: skips.contains(group)) {
-                        if skips.contains(group) {
-                            skips.remove(group)
-                        } else {
-                            skips.insert(group)
-                        }
-                    }
+                    skipTile(group)
                 }
             }
+            .sensoryFeedback(.selection, trigger: skips)
 
             Label {
                 Text("This hides meals by ingredient. It isn’t an allergy filter, so always check labels.")
@@ -177,6 +175,48 @@ struct OnboardingView: View {
             .mimiText(.bodySmall)
             .foregroundStyle(Color.mimiOnDark.opacity(0.7))
         }
+    }
+
+    /// A big food tile: tap to skip it (it fades, gets struck through and says "Skipping").
+    private func skipTile(_ group: FoodGroup) -> some View {
+        let skipped = skips.contains(group)
+        return Button {
+            withAnimation(.snappy) {
+                if skipped { skips.remove(group) } else { skips.insert(group) }
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: Space.sm) {
+                Text(group.emoji)
+                    .font(.system(size: 32))
+                    .frame(width: 56, height: 56)
+                    .background(Color.mimiOnDark.opacity(skipped ? 0.05 : 0.12), in: Circle())
+                    .grayscale(skipped ? 1 : 0)
+                    .opacity(skipped ? 0.45 : 1)
+                Text(group.label)
+                    .mimiText(.label)
+                    .foregroundStyle(Color.mimiOnDark.opacity(skipped ? 0.6 : 1))
+                    .strikethrough(skipped, color: Color.mimiHighlight)
+                    .lineLimit(2, reservesSpace: true)
+                Text(skipped ? "SKIPPING" : "ON THE MENU")
+                    .mimiText(.receiptCaps)
+                    .foregroundStyle(skipped ? Color.mimiHighlight : Color.mimiOnDark.opacity(0.5))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Space.lg)
+            .background(
+                Color.mimiOnDark.opacity(skipped ? 0.1 : 0.05),
+                in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+                    .strokeBorder(skipped ? Color.mimiHighlight : Color.mimiOnDark.opacity(0.12), lineWidth: skipped ? 2 : 1)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(MimiPressStyle())
+        .accessibilityLabel(group.label)
+        .accessibilityValue(skipped ? "Skipped" : "On the menu")
+        .accessibilityHint("Double-tap to \(skipped ? "put it back on the menu" : "skip it")")
     }
 
     // MARK: Actions
@@ -199,53 +239,6 @@ struct OnboardingView: View {
     }
 }
 
-/// Wraps chips onto as many lines as they need.
-struct FlowLayout: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = arrange(subviews, width: proposal.width ?? .infinity)
-        let height = rows.reduce(0) { $0 + $1.height } + spacing * CGFloat(max(rows.count - 1, 0))
-        let width = rows.map(\.width).max() ?? 0
-        return CGSize(width: proposal.width ?? width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var y = bounds.minY
-        for row in arrange(subviews, width: bounds.width) {
-            var x = bounds.minX
-            for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
-                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-                x += size.width + spacing
-            }
-            y += row.height + spacing
-        }
-    }
-
-    private struct Row {
-        var indices: [Int] = []
-        var width: CGFloat = 0
-        var height: CGFloat = 0
-    }
-
-    private func arrange(_ subviews: Subviews, width: CGFloat) -> [Row] {
-        var rows: [Row] = [Row()]
-        for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
-            let needed = rows[rows.count - 1].indices.isEmpty ? size.width : rows[rows.count - 1].width + spacing + size.width
-            if needed > width, !rows[rows.count - 1].indices.isEmpty {
-                rows.append(Row())
-            }
-            var row = rows[rows.count - 1]
-            row.width = row.indices.isEmpty ? size.width : row.width + spacing + size.width
-            row.height = max(row.height, size.height)
-            row.indices.append(index)
-            rows[rows.count - 1] = row
-        }
-        return rows
-    }
-}
 
 private extension Goal {
     var symbol: String {
@@ -253,6 +246,18 @@ private extension Goal {
         case .budget: return "dollarsign"
         case .protein: return "bolt.fill"
         case .speed: return "timer"
+        }
+    }
+}
+
+private extension FoodGroup {
+    var emoji: String {
+        switch self {
+        case .fishSeafood: return "🐟"
+        case .redMeatPork: return "🥩"
+        case .poultry: return "🍗"
+        case .dairy: return "🧀"
+        case .eggs: return "🥚"
         }
     }
 }

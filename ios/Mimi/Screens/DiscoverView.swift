@@ -170,6 +170,7 @@ struct DiscoverView: View {
     private func mealCard(_ meal: Meal) -> some View {
         NavigationLink(value: MealRoute(mealId: meal.id)) {
             MealCardContent(meal: meal)
+                .modifier(MealZoomSource(mealId: meal.id))
         }
         .buttonStyle(.plain)
         .overlay(alignment: .topTrailing) {

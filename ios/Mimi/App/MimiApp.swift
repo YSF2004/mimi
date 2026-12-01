@@ -21,6 +21,7 @@ struct MimiApp: App {
 
 struct RootView: View {
     @Environment(AppState.self) private var appState
+    @Namespace private var mealZoom
 
     var body: some View {
         @Bindable var appState = appState
@@ -47,6 +48,7 @@ struct RootView: View {
             .tabItem { Label("List", systemImage: "checklist") }
             .tag(AppTab.list)
         }
+        .environment(\.mealZoomNamespace, mealZoom)
         .sheet(isPresented: $appState.showList) {
             NavigationStack {
                 GroceryListView()
@@ -82,6 +84,7 @@ extension View {
         }
         .navigationDestination(for: MealRoute.self) { route in
             MealDetailView(mealId: route.mealId)
+                .modifier(MealZoomDestination(mealId: route.mealId))
         }
     }
 
