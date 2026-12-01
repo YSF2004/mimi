@@ -41,6 +41,8 @@ final class SwapLedgerTests: XCTestCase {
         XCTAssertEqual(ledger.summary(today: day(3), calendar: calendar).streakDays, 3)
         XCTAssertEqual(ledger.summary(today: day(4), calendar: calendar).streakDays, 3, "a streak survives until tonight's swap")
         XCTAssertEqual(ledger.summary(today: day(5), calendar: calendar).streakDays, 0, "a missed day breaks it")
-        XCTAssertEqual(ledger.summary(today: day(3), calendar: calendar).totalSavedCents, 190 + 145 + 420)
+        XCTAssertEqual(ledger.summary(today: day(3), calendar: calendar).totalSavedCents,
+            [("miso-salmon-bowl", "sesame-tofu-bowl"), ("turkey-chili", "red-lentil-stew"), ("beef-steak-bowl", "shrimp-stir-fry")]
+                .reduce(0) { $0 + compareMeals(meal($1.0), meal($1.1)).priceSavingsCents })
     }
 }

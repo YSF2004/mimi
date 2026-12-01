@@ -79,9 +79,9 @@ public func buildReceipt(original: Meal, swap: Meal, dateLabel: String) -> Recei
         ],
         rows: rows,
         savings: savings,
-        finePrint: [original.priceSource, "Check labels for allergens."],
+        finePrint: [priceSourceLabel(meals: [original, swap]), "Check labels for allergens."],
         shareText: "Swapped \(original.name.lowercased()) for \(swap.name.lowercased()): "
             + "kept \(c.proteinRetainedPct)% of the protein and saved \(savings) (\(c.priceSavingsPct)% less). "
-            + "\(original.priceSource)."
+            + "\(priceSourceLabel(meals: [original, swap]))."
     )
 }

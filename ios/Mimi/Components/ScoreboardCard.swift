@@ -245,7 +245,7 @@ struct ScoreboardCard: View {
 
     private var legend: some View {
         HStack(spacing: 6) {
-            Text(original.priceSource)
+            Text(priceSourceLabel(meals: [original, swap]))
             Spacer(minLength: Space.sm)
             Circle().fill(Color.mimiHighlight).frame(width: 6, height: 6)
             Text("Better in this row")

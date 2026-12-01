@@ -70,13 +70,18 @@ public struct Ingredient: Identifiable, Hashable, Sendable {
     public let unit: String
     /// Price contribution for one serving, in US cents.
     public let priceCentsPerServing: Int
+    public let priceSource: PriceSource
 
-    public init(id: String, name: String, quantityPerServing: Double, unit: String, priceCentsPerServing: Int) {
+    public init(
+        id: String, name: String, quantityPerServing: Double, unit: String,
+        priceCentsPerServing: Int, priceSource: PriceSource = .sample
+    ) {
         self.id = id
         self.name = name
         self.quantityPerServing = quantityPerServing
         self.unit = unit
         self.priceCentsPerServing = priceCentsPerServing
+        self.priceSource = priceSource
     }
 }
 
@@ -94,13 +99,14 @@ public struct Meal: Identifiable, Hashable, Sendable {
     public let ingredients: [Ingredient]
     /// Short note shown under the comparison, e.g. "Best when recovery is the priority."
     public let note: String
+    /// Which prices this meal's total is built from, e.g. "US avg (BLS, Oct 2026) + sample prices".
     public let priceSource: String
     public let craving: Craving
 
     public init(
         id: String, name: String, description: String, photo: MealPhoto, tags: Set<MealTag>,
-        timeMinutes: Int, proteinG: Double, kcal: Int, priceCentsPerServing: Int,
-        ingredients: [Ingredient], note: String, priceSource: String, craving: Craving = .other
+        timeMinutes: Int, proteinG: Double, kcal: Int, priceCentsPerServing: Int? = nil,
+        ingredients: [Ingredient], note: String, priceSource: String? = nil, craving: Craving = .other
     ) {
         self.id = id
         self.name = name
@@ -110,10 +116,10 @@ public struct Meal: Identifiable, Hashable, Sendable {
         self.timeMinutes = timeMinutes
         self.proteinG = proteinG
         self.kcal = kcal
-        self.priceCentsPerServing = priceCentsPerServing
+        self.priceCentsPerServing = priceCentsPerServing ?? ingredients.reduce(0) { $0 + $1.priceCentsPerServing }
         self.ingredients = ingredients
         self.note = note
-        self.priceSource = priceSource
+        self.priceSource = priceSource ?? priceSourceLabel(ingredients)
         self.craving = craving
     }
 }
@@ -141,6 +147,7 @@ public struct GroceryRow: Identifiable, Hashable, Sendable {
     public let quantity: Double
     public let priceCents: Int
     public let aisle: Aisle
+    public let priceSource: PriceSource
 }
 
 public struct GroceryList: Hashable, Sendable {

@@ -96,7 +96,7 @@ struct MealPhotoView: View {
     }
 }
 
-/// The required "Sample prices · <date>" disclosure. Fixture prices are never shown as live.
+/// The required price-source disclosure, e.g. "US avg (BLS, Oct 2026) + sample prices". Never shown as live.
 struct SourceLabel: View {
     var text: String = samplePriceSource
 

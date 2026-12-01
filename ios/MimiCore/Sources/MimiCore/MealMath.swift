@@ -47,13 +47,16 @@ public func buildList(_ meals: [Meal], servings: Int) -> GroceryList {
                     id: key, name: existing.name, unit: existing.unit,
                     quantity: existing.quantity + item.quantity,
                     priceCents: existing.priceCents + item.priceCents,
-                    aisle: existing.aisle
+                    aisle: existing.aisle,
+                    // A row only counts as measured if every part of it is.
+                    priceSource: existing.priceSource == item.ingredient.priceSource ? existing.priceSource : .sample
                 )
             } else {
                 order.append(key)
                 rows[key] = GroceryRow(
                     id: key, name: name, unit: unit, quantity: item.quantity,
-                    priceCents: item.priceCents, aisle: aisleFor(name)
+                    priceCents: item.priceCents, aisle: aisleFor(name),
+                    priceSource: item.ingredient.priceSource
                 )
             }
         }

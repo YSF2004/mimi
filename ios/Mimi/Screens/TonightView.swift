@@ -171,7 +171,7 @@ private struct LedgerStrip: View {
                 stat("\(summary.swapCount)", summary.swapCount == 1 ? "swap" : "swaps", tint: .mimiOnDark)
                 stat("\(summary.streakDays)", "night streak", tint: .mimiOnDark)
             }
-            Text("Estimated from sample prices")
+            Text("Estimated from US average and sample prices")
                 .mimiText(.receipt)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.6))
         }

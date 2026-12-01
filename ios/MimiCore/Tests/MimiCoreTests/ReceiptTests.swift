@@ -17,20 +17,28 @@ final class ReceiptTests: XCTestCase {
     }
 
     func testReceiptFiguresComeFromTheData() {
-        let receipt = buildReceipt(original: meal("miso-salmon-bowl"), swap: meal("sesame-tofu-bowl"), dateLabel: "TUE, DEC 01")
+        let salmon = meal("miso-salmon-bowl"), tofu = meal("sesame-tofu-bowl")
+        let receipt = buildReceipt(original: salmon, swap: tofu, dateLabel: "TUE, DEC 01")
+        let before = Format.money(salmon.priceCentsPerServing), after = Format.money(tofu.priceCentsPerServing)
+        let c = compareMeals(salmon, tofu)
 
         XCTAssertEqual(receipt.items.map(\.name), ["Miso salmon bowl", "Sesame tofu bowl"])
-        XCTAssertEqual(receipt.items.map(\.price), ["$4.85", "$2.95"])
+        XCTAssertEqual(receipt.items.map(\.price), [before, after])
         XCTAssertEqual(receipt.items.map(\.struck), [true, false])
-        XCTAssertEqual(receipt.rows.map(\.change), ["32g → 24g", "25 min → 30 min", "$4.85 → $2.95"])
-        XCTAssertEqual(receipt.rows.map(\.delta), ["75% kept", "+5 min", "39% less"])
-        XCTAssertEqual(receipt.savings, "$1.90")
+        XCTAssertEqual(receipt.rows.map(\.change), ["32g → 24g", "25 min → 30 min", "\(before) → \(after)"])
+        XCTAssertEqual(receipt.rows.map(\.delta), ["75% kept", "+5 min", "\(c.priceSavingsPct)% less"])
+        XCTAssertEqual(receipt.savings, Format.money(c.priceSavingsCents))
     }
 
     func testDisclosureSurvivesInFinePrintAndShareText() {
-        let receipt = buildReceipt(original: meal("miso-salmon-bowl"), swap: meal("sesame-tofu-bowl"), dateLabel: "")
-        XCTAssertTrue(receipt.finePrint.contains("Sample prices · Nov 2026"))
-        XCTAssertTrue(receipt.shareText.contains("kept 75% of the protein and saved $1.90 (39% less)"))
-        XCTAssertTrue(receipt.shareText.contains("Sample prices · Nov 2026"))
+        let salmon = meal("miso-salmon-bowl"), tofu = meal("sesame-tofu-bowl")
+        let receipt = buildReceipt(original: salmon, swap: tofu, dateLabel: "")
+        let c = compareMeals(salmon, tofu)
+        let label = "US avg (BLS, \(USAveragePrices.periodLabel)) + sample prices"
+        XCTAssertTrue(receipt.finePrint.contains(label))
+        XCTAssertTrue(receipt.shareText.contains(
+            "kept 75% of the protein and saved \(Format.money(c.priceSavingsCents)) (\(c.priceSavingsPct)% less)"
+        ))
+        XCTAssertTrue(receipt.shareText.contains(label))
     }
 }
