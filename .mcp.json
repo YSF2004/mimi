@@ -3,6 +3,11 @@
     "pablooo": {
       "type": "http",
       "url": "https://mcp.pablooo.club"
+    },
+    "XcodeBuildMCP": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "xcodebuildmcp@latest", "mcp"]
     }
   }
 }
