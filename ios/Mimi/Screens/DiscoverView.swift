@@ -27,7 +27,7 @@ struct DiscoverView: View {
         }
         .mimiScreen()
         .toolbar(.hidden, for: .navigationBar)
-        .task(id: attempt) {
+        .task(id: "\(attempt)-\(appState.pricesVersion)") {
             phase = .loading
             do {
                 phase = .loaded(try await repository.all())

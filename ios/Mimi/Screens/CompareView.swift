@@ -43,7 +43,7 @@ struct CompareView: View {
         }
         .mimiScreen()
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: "\(originalId)-\(attempt)-\(appState.effectivePreferences.hashValue)") {
+        .task(id: "\(originalId)-\(attempt)-\(appState.effectivePreferences.hashValue)-\(appState.pricesVersion)") {
             selected = .swap
             let mealId = originalId
             phase = .loading

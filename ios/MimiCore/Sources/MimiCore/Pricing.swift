@@ -33,6 +33,8 @@ public enum PriceSource: Hashable, Sendable {
     case sample
     /// A U.S. city average retail price published by BLS.
     case usAverage(seriesId: String)
+    /// A price the person entered themselves.
+    case yours
 
     public var isUSAverage: Bool {
         if case .usAverage = self { return true }
@@ -40,12 +42,24 @@ public enum PriceSource: Hashable, Sendable {
     }
 }
 
-/// "Sample prices · Nov 2026", "US avg prices (BLS) · Oct 2026", or both, for whatever ingredients are shown.
+/// Names every price source behind these ingredients, e.g. "US avg (BLS, Oct 2026) + sample prices".
 public func priceSourceLabel(_ ingredients: [Ingredient]) -> String {
-    let measured = ingredients.filter { $0.priceSource.isUSAverage }.count
-    if measured == 0 { return samplePriceSource }
-    if measured == ingredients.count { return "US avg prices (BLS) · \(USAveragePrices.periodLabel)" }
-    return "US avg (BLS, \(USAveragePrices.periodLabel)) + sample prices"
+    let yours = ingredients.contains { $0.priceSource == .yours }
+    let measured = ingredients.contains { $0.priceSource.isUSAverage }
+    let sample = ingredients.contains { $0.priceSource == .sample } || ingredients.isEmpty
+    let month = USAveragePrices.periodLabel
+
+    switch (yours, measured, sample) {
+    case (false, false, _): return samplePriceSource
+    case (false, true, false): return "US avg prices (BLS) · \(month)"
+    case (true, false, false): return "Your prices"
+    default:
+        var parts: [String] = []
+        if yours { parts.append("Your prices") }
+        if measured { parts.append("US avg (BLS, \(month))") }
+        if sample { parts.append("sample prices") }
+        return parts.joined(separator: " + ")
+    }
 }
 
 public func priceSourceLabel(meals: [Meal]) -> String {

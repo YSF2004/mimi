@@ -214,7 +214,11 @@ struct GroceryRowView: View {
                         .strikethrough(isChecked)
                         .foregroundStyle(isChecked ? Color.mimiInkMuted : Color.mimiInk)
                         .lineLimit(1)
-                    if row.priceSource.isUSAverage {
+                    if row.priceSource == .yours {
+                        Text("Your price")
+                            .mimiText(.bodySmall)
+                            .foregroundStyle(Color.mimiAccent)
+                    } else if row.priceSource.isUSAverage {
                         Text("US avg · \(USAveragePrices.periodLabel)")
                             .mimiText(.bodySmall)
                             .foregroundStyle(Color.mimiInkMuted)

@@ -71,10 +71,12 @@ public struct Ingredient: Identifiable, Hashable, Sendable {
     /// Price contribution for one serving, in US cents.
     public let priceCentsPerServing: Int
     public let priceSource: PriceSource
+    /// Cooked weight per weight bought: rice is bought dry and weighs about 2.6x cooked. 1 if eaten as bought.
+    public let purchaseYield: Double
 
     public init(
         id: String, name: String, quantityPerServing: Double, unit: String,
-        priceCentsPerServing: Int, priceSource: PriceSource = .sample
+        priceCentsPerServing: Int, priceSource: PriceSource = .sample, purchaseYield: Double = 1
     ) {
         self.id = id
         self.name = name
@@ -82,6 +84,7 @@ public struct Ingredient: Identifiable, Hashable, Sendable {
         self.unit = unit
         self.priceCentsPerServing = priceCentsPerServing
         self.priceSource = priceSource
+        self.purchaseYield = purchaseYield
     }
 }
 

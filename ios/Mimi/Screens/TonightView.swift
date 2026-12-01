@@ -8,7 +8,7 @@ struct TonightView: View {
     @State private var index = 0
     @State private var shareImage: Image?
 
-    private var pairs: [SwapPair] { swapPairs(Fixtures.meals, preferences: appState.effectivePreferences) }
+    private var pairs: [SwapPair] { swapPairs(appState.meals, preferences: appState.effectivePreferences) }
 
     private var dateLabel: String {
         Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day(.twoDigits)).uppercased()
@@ -78,7 +78,7 @@ struct TonightView: View {
             .padding(.top, Space.sm)
             .padding(.bottom, Space.xxl)
         }
-        .task(id: "\(pair.original.id)-\(pair.swap.id)") { renderShareImage(pair, receipt: receipt) }
+        .task(id: "\(pair.original.id)-\(pair.swap.id)-\(appState.pricesVersion)") { renderShareImage(pair, receipt: receipt) }
     }
 
     private func actions(_ pair: SwapPair, receipt: Receipt) -> some View {

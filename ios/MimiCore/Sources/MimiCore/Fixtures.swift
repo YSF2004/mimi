@@ -16,7 +16,7 @@ private func usAvg(
     Ingredient(
         id: id, name: name, quantityPerServing: qty, unit: unit,
         priceCentsPerServing: price.cents(for: qty / cookedYield),
-        priceSource: .usAverage(seriesId: price.seriesId)
+        priceSource: .usAverage(seriesId: price.seriesId), purchaseYield: cookedYield
     )
 }
 

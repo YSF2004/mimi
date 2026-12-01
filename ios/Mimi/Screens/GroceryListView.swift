@@ -7,6 +7,10 @@ struct GroceryListView: View {
 
     @State private var phase: LoadPhase<(chosen: Meal, original: Meal?)?> = .loading
     @State private var attempt = 0
+    @State private var showPrices = false
+    @State private var editing: PriceableIngredient?
+
+    private let priceable = priceableIngredients(Fixtures.meals)
 
     private var activeMealId: String? { appState.chosenMealId ?? appState.currentMealId }
 
@@ -30,7 +34,11 @@ struct GroceryListView: View {
         }
         .mimiScreen()
         .toolbar(.hidden, for: .navigationBar)
-        .task(id: "\(activeMealId ?? "none")-\(appState.currentMealId ?? "none")-\(attempt)") {
+        .sheet(isPresented: $showPrices) {
+            NavigationStack { YourPricesView() }
+        }
+        .sheet(item: $editing) { PriceEditorSheet(item: $0) }
+        .task(id: "\(activeMealId ?? "none")-\(appState.currentMealId ?? "none")-\(attempt)-\(appState.pricesVersion)") {
             guard let activeMealId else {
                 phase = .loaded(nil)
                 return
@@ -132,6 +140,15 @@ struct GroceryListView: View {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     SourceLabel(text: chosen.priceSource)
                     AllergenNote()
+                    Button {
+                        showPrices = true
+                    } label: {
+                        Label("Prices off? Enter what you pay", systemImage: "tag")
+                            .mimiText(.label)
+                            .foregroundStyle(Color.mimiAccent)
+                            .frame(minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, Space.xl)
@@ -167,6 +184,11 @@ struct GroceryListView: View {
                     isChecked: appState.checkedRowIds.contains(row.id),
                     onToggle: { appState.toggleChecked(row.id) }
                 )
+                .contextMenu {
+                    if let item = priceable.first(where: { $0.id == UserPrices.key(row.name) }) {
+                        Button("Edit price", systemImage: "tag") { editing = item }
+                    }
+                }
             }
         }
         .padding(.horizontal, Space.lg)

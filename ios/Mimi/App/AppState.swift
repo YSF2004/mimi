@@ -39,7 +39,20 @@ final class AppState {
     /// Shows the preferences sheet from Tonight; not persisted.
     var showPreferences = false
 
+    /// Prices the person entered for ingredients ("$3.49 for a dozen eggs"). Stored on this device only.
+    var userPrices: UserPrices { didSet { save() } }
+
     var effectivePreferences: Preferences { preferences ?? .standard }
+
+    /// Every meal, priced with the person's own prices where they've set one.
+    var meals: [Meal] { applyingUserPrices(Fixtures.meals, userPrices) }
+
+    /// Changes whenever a price is edited, so screens know to reload.
+    var pricesVersion: Int { userPrices.hashValue }
+
+    func setPrice(_ price: UserPrice?, for ingredientName: String) {
+        userPrices[ingredientName] = price
+    }
 
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let storageKey = "mimi.app-state.v1"
@@ -54,6 +67,7 @@ final class AppState {
         var ledger: SwapLedger?
         var reminderOffered: Bool?
         var preferences: Preferences?
+        var userPrices: UserPrices?
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -68,6 +82,7 @@ final class AppState {
         ledger = snapshot?.ledger ?? SwapLedger()
         reminderOffered = snapshot?.reminderOffered ?? false
         preferences = snapshot?.preferences
+        userPrices = snapshot?.userPrices ?? UserPrices()
     }
 
     /// Records a chosen swap; after the first one, offers the daily reminder once.
@@ -119,7 +134,8 @@ final class AppState {
             savedMealIds: savedMealIds,
             ledger: ledger,
             reminderOffered: reminderOffered,
-            preferences: preferences
+            preferences: preferences,
+            userPrices: userPrices
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: storageKey)

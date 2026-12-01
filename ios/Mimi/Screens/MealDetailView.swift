@@ -44,7 +44,7 @@ struct MealDetailView: View {
                 .accessibilityLabel(appState.isSaved(mealId) ? "Remove from saved" : "Save this meal")
             }
         }
-        .task(id: "\(mealId)-\(attempt)-\(appState.effectivePreferences.hashValue)") {
+        .task(id: "\(mealId)-\(attempt)-\(appState.effectivePreferences.hashValue)-\(appState.pricesVersion)") {
             phase = .loading
             do {
                 guard let meal = try await repository.meal(id: mealId) else {
