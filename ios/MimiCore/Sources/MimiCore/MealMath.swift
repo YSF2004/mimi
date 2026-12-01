@@ -65,8 +65,8 @@ public func buildList(_ meals: [Meal], servings: Int) -> GroceryList {
 
 public let minimumProteinRetainedPct = 70
 
-/// The best swap for a meal. Every candidate must keep at least 70% of the protein and
-/// cost less; the goal only decides which qualifying swap wins:
+/// The best swap for a meal. Every candidate must share the meal's craving, keep at least
+/// 70% of the protein and cost less; the goal only decides which qualifying swap wins:
 /// budget = biggest saving, protein = most protein kept, speed = fewest minutes.
 /// Ties fall back to the biggest saving, then the most protein. Nil if none qualifies.
 public func rankSwaps(for meal: Meal, among candidates: [Meal], goal: Goal = .budget) -> Meal? {
@@ -79,7 +79,7 @@ public func rankSwaps(for meal: Meal, among candidates: [Meal], goal: Goal = .bu
     }
 
     return candidates
-        .filter { $0.id != meal.id }
+        .filter { $0.id != meal.id && $0.craving == meal.craving }
         .map { (meal: $0, comparison: compareMeals(meal, $0)) }
         .filter { $0.comparison.proteinRetainedPct >= minimumProteinRetainedPct && $0.comparison.priceSavingsCents > 0 }
         .sorted { a, b in

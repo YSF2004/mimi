@@ -22,7 +22,7 @@ public enum Fixtures {
                 ing("broccoli-1", "Broccoli", 80, "g", 25),
                 ing("miso-glaze", "Miso glaze", 1, "tbsp", 10),
             ],
-            note: "Best when recovery is the priority.", priceSource: samplePriceSource
+            note: "Best when recovery is the priority.", priceSource: samplePriceSource, craving: .japaneseBowl
         ),
         Meal(
             id: "sesame-tofu-bowl", name: "Sesame tofu bowl",
@@ -36,7 +36,7 @@ public enum Fixtures {
                 ing("edamame-1", "Edamame", 60, "g", 70),
                 ing("sesame-sauce", "Sesame sauce", 1, "tbsp", 50),
             ],
-            note: "Keeps you near your nutrition goal.", priceSource: samplePriceSource
+            note: "Keeps you near your nutrition goal.", priceSource: samplePriceSource, craving: .japaneseBowl
         ),
         Meal(
             id: "chicken-fajita-bowl", name: "Chicken fajita bowl",
@@ -51,7 +51,7 @@ public enum Fixtures {
                 ing("salsa-1", "Salsa", 2, "tbsp", 40),
                 ing("lime-1", "Lime wedge", 1, "", 10),
             ],
-            note: "Fastest way to hit your protein number.", priceSource: samplePriceSource
+            note: "Fastest way to hit your protein number.", priceSource: samplePriceSource, craving: .texMex
         ),
         Meal(
             id: "black-bean-quesadilla", name: "Black bean quesadilla",
@@ -66,7 +66,7 @@ public enum Fixtures {
                 ing("sour-cream-1", "Sour cream", 1, "tbsp", 20),
                 ing("bell-pepper-2", "Bell pepper", 40, "g", 25),
             ],
-            note: "A lighter, cheaper stand-in for fajita night.", priceSource: samplePriceSource
+            note: "A lighter, cheaper stand-in for fajita night.", priceSource: samplePriceSource, craving: .texMex
         ),
         Meal(
             id: "turkey-chili", name: "Turkey chili",
@@ -81,7 +81,7 @@ public enum Fixtures {
                 ing("chili-spice-1", "Chili spice blend", 1, "tsp", 10),
                 ing("cheddar-1", "Cheddar", 20, "g", 30),
             ],
-            note: "Make a double batch, it holds well.", priceSource: samplePriceSource
+            note: "Make a double batch, it holds well.", priceSource: samplePriceSource, craving: .chiliStew
         ),
         Meal(
             id: "red-lentil-stew", name: "Red lentil stew",
@@ -96,7 +96,7 @@ public enum Fixtures {
                 ing("warm-spice-1", "Warm spice blend", 1, "tsp", 10),
                 ing("coconut-milk-1", "Coconut milk", 60, "ml", 70),
             ],
-            note: "The cheapest way to eat tonight.", priceSource: samplePriceSource
+            note: "The cheapest way to eat tonight.", priceSource: samplePriceSource, craving: .chiliStew
         ),
         Meal(
             id: "greek-chicken-salad", name: "Greek chicken salad",
@@ -112,7 +112,7 @@ public enum Fixtures {
                 ing("lemon-dressing-1", "Lemon dressing", 1, "tbsp", 30),
                 ing("pita-1", "Pita", 1, "", 30),
             ],
-            note: "The highest protein option tonight.", priceSource: samplePriceSource
+            note: "The highest protein option tonight.", priceSource: samplePriceSource, craving: .greekSalad
         ),
         Meal(
             id: "white-bean-salad", name: "White bean salad",
@@ -127,7 +127,7 @@ public enum Fixtures {
                 ing("olives-2", "Olives", 20, "g", 35),
                 ing("lemon-dressing-2", "Lemon dressing", 1, "tbsp", 30),
             ],
-            note: "No stove needed, ready in ten minutes.", priceSource: samplePriceSource
+            note: "No stove needed, ready in ten minutes.", priceSource: samplePriceSource, craving: .greekSalad
         ),
         Meal(
             id: "beef-steak-bowl", name: "Beef steak bowl",
@@ -143,7 +143,7 @@ public enum Fixtures {
                 ing("lime-2", "Lime wedge", 1, "", 10),
                 ing("avocado-2", "Avocado", 0.3, "", 95),
             ],
-            note: "A steakhouse dinner for less than takeout.", priceSource: samplePriceSource
+            note: "A steakhouse dinner for less than takeout.", priceSource: samplePriceSource, craving: .steakNight
         ),
         Meal(
             id: "shrimp-stir-fry", name: "Shrimp stir fry",
@@ -158,7 +158,7 @@ public enum Fixtures {
                 ing("ginger-soy-1", "Ginger-soy sauce", 1, "tbsp", 25),
                 ing("garlic-1", "Garlic", 2, "cloves", 15),
             ],
-            note: "A weeknight stir-fry that still hits your number.", priceSource: samplePriceSource
+            note: "A weeknight stir-fry that still hits your number.", priceSource: samplePriceSource, craving: .wok
         ),
         Meal(
             id: "egg-fried-rice", name: "Egg fried rice",
@@ -174,7 +174,7 @@ public enum Fixtures {
                 ing("sesame-oil-1", "Sesame oil", 1, "tsp", 20),
                 ing("char-siu-1", "Char siu bits", 40, "g", 80),
             ],
-            note: "Uses up whatever rice you already have.", priceSource: samplePriceSource
+            note: "Uses up whatever rice you already have.", priceSource: samplePriceSource, craving: .wok
         ),
         Meal(
             id: "veggie-power-bowl", name: "Veggie power bowl",
@@ -188,7 +188,103 @@ public enum Fixtures {
                 ing("tahini-1", "Tahini dressing", 1, "tbsp", 45),
                 ing("pumpkin-seeds-1", "Pumpkin seeds", 15, "g", 30),
             ],
-            note: "The lightest option, best for a smaller dinner.", priceSource: samplePriceSource
+            note: "The lightest option, best for a smaller dinner.", priceSource: samplePriceSource, craving: .grainBowl
+        ),
+        Meal(
+            id: "teriyaki-chicken-bowl", name: "Teriyaki chicken bowl",
+            description: "Glazed chicken thigh over rice with cucumber, scallion and sesame.",
+            photo: .gradient(fromHex: 0xB4510F, toHex: 0xF4B25F), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 20, proteinG: 34, kcal: 590, priceCentsPerServing: 390,
+            ingredients: [
+                ing("chicken-thigh-1", "Chicken thigh", 160, "g", 230),
+                ing("rice-6", "Cooked rice", 180, "g", 35),
+                ing("cucumber-3", "Cucumber", 60, "g", 25),
+                ing("scallion-2", "Scallion", 1, "", 10),
+                ing("teriyaki-1", "Teriyaki sauce", 2, "tbsp", 60),
+                ing("sesame-seeds-1", "Sesame seeds", 1, "tsp", 30),
+            ],
+            note: "More protein than salmon, for less.", priceSource: samplePriceSource, craving: .japaneseBowl
+        ),
+        Meal(
+            id: "black-bean-burrito-bowl", name: "Black bean & egg burrito bowl",
+            description: "Black beans and two eggs over rice with salsa, cheese and lime.",
+            photo: .gradient(fromHex: 0xF4B25F, toHex: 0x14261E), tags: [.quick, .under8],
+            timeMinutes: 15, proteinG: 26, kcal: 560, priceCentsPerServing: 280,
+            ingredients: [
+                ing("black-beans-2", "Black beans", 150, "g", 45),
+                ing("eggs-2", "Eggs", 2, "", 50),
+                ing("rice-7", "Cooked rice", 150, "g", 30),
+                ing("salsa-3", "Salsa", 2, "tbsp", 40),
+                ing("cheese-2", "Shredded cheese", 30, "g", 90),
+                ing("lime-3", "Lime wedge", 1, "", 10),
+                ing("bell-pepper-4", "Bell pepper", 40, "g", 15),
+            ],
+            note: "All the fajita flavor, half the price.", priceSource: samplePriceSource, craving: .texMex
+        ),
+        Meal(
+            id: "three-bean-chili", name: "Three-bean chili",
+            description: "Kidney, black and pinto beans simmered with tomato, onion and chili spice.",
+            photo: .gradient(fromHex: 0xB4510F, toHex: 0x5A675F), tags: [.under8],
+            timeMinutes: 30, proteinG: 24, kcal: 410, priceCentsPerServing: 185,
+            ingredients: [
+                ing("kidney-beans-2", "Kidney beans", 100, "g", 35),
+                ing("black-beans-3", "Black beans", 100, "g", 30),
+                ing("pinto-beans-1", "Pinto beans", 100, "g", 35),
+                ing("diced-tomato-3", "Diced tomato", 100, "g", 30),
+                ing("onion-5", "Onion", 30, "g", 10),
+                ing("chili-spice-2", "Chili spice blend", 1, "tsp", 10),
+                ing("cheddar-2", "Cheddar", 20, "g", 35),
+            ],
+            note: "Still a bowl of chili, just beans instead of meat.", priceSource: samplePriceSource, craving: .chiliStew
+        ),
+        Meal(
+            id: "chickpea-egg-greek-salad", name: "Chickpea & egg Greek salad",
+            description: "Chickpeas and boiled egg with cucumber, tomato, feta, olives and lemon.",
+            photo: .gradient(fromHex: 0xE3F1E8, toHex: 0xB4510F), tags: [.quick, .under8],
+            timeMinutes: 15, proteinG: 27, kcal: 450, priceCentsPerServing: 340,
+            ingredients: [
+                ing("chickpeas-2", "Chickpeas", 150, "g", 60),
+                ing("eggs-3", "Eggs", 2, "", 50),
+                ing("cucumber-4", "Cucumber", 60, "g", 25),
+                ing("tomato-3", "Tomato", 60, "g", 30),
+                ing("feta-3", "Feta", 30, "g", 80),
+                ing("olives-3", "Olives", 20, "g", 35),
+                ing("lemon-dressing-3", "Lemon dressing", 1, "tbsp", 30),
+                ing("pita-2", "Pita", 1, "", 30),
+            ],
+            note: "The same Greek salad, with the protein from pantry staples.", priceSource: samplePriceSource, craving: .greekSalad
+        ),
+        Meal(
+            id: "chicken-broccoli-stir-fry", name: "Chicken & broccoli stir fry",
+            description: "Chicken breast and broccoli in a ginger-soy sauce over rice noodles.",
+            photo: .gradient(fromHex: 0x1F7A4D, toHex: 0xF4B25F), tags: [.highProtein, .quick, .under8],
+            timeMinutes: 18, proteinG: 33, kcal: 470, priceCentsPerServing: 360,
+            ingredients: [
+                ing("chicken-breast-3", "Chicken breast", 150, "g", 220),
+                ing("broccoli-3", "Broccoli", 120, "g", 35),
+                ing("rice-noodles-2", "Rice noodles", 100, "g", 40),
+                ing("ginger-soy-2", "Ginger-soy sauce", 1, "tbsp", 25),
+                ing("garlic-2", "Garlic", 2, "cloves", 15),
+                ing("scallion-3", "Scallion", 1, "", 10),
+                ing("sesame-oil-2", "Sesame oil", 1, "tsp", 15),
+            ],
+            note: "More protein than shrimp, same wok, same sauce.", priceSource: samplePriceSource, craving: .wok
+        ),
+        Meal(
+            id: "chimichurri-chicken-bowl", name: "Chimichurri chicken bowl",
+            description: "Grilled chicken over rice with chimichurri, roasted peppers and avocado.",
+            photo: .gradient(fromHex: 0x1F7A4D, toHex: 0x14261E), tags: [.highProtein, .under8],
+            timeMinutes: 25, proteinG: 38, kcal: 560, priceCentsPerServing: 470,
+            ingredients: [
+                ing("chicken-breast-4", "Chicken breast", 180, "g", 260),
+                ing("rice-8", "Cooked rice", 150, "g", 30),
+                ing("chimichurri-2", "Chimichurri", 1, "tbsp", 40),
+                ing("roasted-peppers-2", "Roasted peppers", 80, "g", 40),
+                ing("onion-6", "Onion", 40, "g", 15),
+                ing("lime-4", "Lime wedge", 1, "", 10),
+                ing("avocado-3", "Avocado", 0.3, "", 75),
+            ],
+            note: "Steak-night flavors with chicken.", priceSource: samplePriceSource, craving: .steakNight
         ),
     ]
 }

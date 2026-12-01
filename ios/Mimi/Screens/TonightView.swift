@@ -55,7 +55,7 @@ struct TonightView: View {
                         .mimiText(.display)
                         .foregroundStyle(Color.mimiOnDark)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Same craving, a smarter version.")
+                    Text("Craving \(pair.original.craving.phrase)? Here’s a smarter version.")
                         .mimiText(.body)
                         .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                 }

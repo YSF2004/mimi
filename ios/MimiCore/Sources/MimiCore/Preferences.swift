@@ -24,7 +24,7 @@ public enum FoodGroup: String, CaseIterable, Codable, Hashable, Sendable {
         switch self {
         case .fishSeafood: return ["salmon fillet", "shrimp"]
         case .redMeatPork: return ["sirloin steak", "char siu bits"]
-        case .poultry: return ["chicken breast", "ground turkey"]
+        case .poultry: return ["chicken breast", "chicken thigh", "ground turkey"]
         case .dairy: return ["shredded cheese", "sour cream", "cheddar", "feta"]
         case .eggs: return ["eggs"]
         }

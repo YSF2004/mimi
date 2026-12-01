@@ -11,8 +11,8 @@ final class FixtureTests: XCTestCase {
         }
     }
 
-    func testSeedsBetween8And12UniqueMeals() {
-        XCTAssertTrue((8...12).contains(Fixtures.meals.count))
+    func testSeedsAtLeast8UniqueMeals() {
+        XCTAssertGreaterThanOrEqual(Fixtures.meals.count, 8)
         XCTAssertEqual(Set(Fixtures.meals.map(\.id)).count, Fixtures.meals.count)
     }
 

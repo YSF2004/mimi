@@ -35,6 +35,26 @@ public enum MealTag: String, CaseIterable, Sendable {
     }
 }
 
+/// What someone is in the mood for. A swap must stay in the same family,
+/// so "same craving, smarter version" holds: a rice bowl for a rice bowl, chili for chili.
+public enum Craving: String, CaseIterable, Sendable {
+    case japaneseBowl, texMex, chiliStew, greekSalad, wok, steakNight, grainBowl, other
+
+    /// Reads inside a sentence: "Craving a Japanese-style bowl?"
+    public var phrase: String {
+        switch self {
+        case .japaneseBowl: return "a Japanese-style bowl"
+        case .texMex: return "Tex-Mex"
+        case .chiliStew: return "chili or stew"
+        case .greekSalad: return "a Greek salad"
+        case .wok: return "a stir fry"
+        case .steakNight: return "steak night"
+        case .grainBowl: return "a grain bowl"
+        case .other: return "something good"
+        }
+    }
+}
+
 /// A meal's picture: a bundled photo, or a two-color gradient tile for meals
 /// that have no real photography (never a stand-in photo of a different dish).
 public enum MealPhoto: Hashable, Sendable {
@@ -75,11 +95,12 @@ public struct Meal: Identifiable, Hashable, Sendable {
     /// Short note shown under the comparison, e.g. "Best when recovery is the priority."
     public let note: String
     public let priceSource: String
+    public let craving: Craving
 
     public init(
         id: String, name: String, description: String, photo: MealPhoto, tags: Set<MealTag>,
         timeMinutes: Int, proteinG: Double, kcal: Int, priceCentsPerServing: Int,
-        ingredients: [Ingredient], note: String, priceSource: String
+        ingredients: [Ingredient], note: String, priceSource: String, craving: Craving = .other
     ) {
         self.id = id
         self.name = name
@@ -93,6 +114,7 @@ public struct Meal: Identifiable, Hashable, Sendable {
         self.ingredients = ingredients
         self.note = note
         self.priceSource = priceSource
+        self.craving = craving
     }
 }
 

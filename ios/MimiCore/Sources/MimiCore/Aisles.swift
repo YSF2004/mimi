@@ -12,7 +12,7 @@ public enum Aisle: String, CaseIterable, Hashable, Sendable {
 
 private let aisleByName: [String: Aisle] = [
     "salmon fillet": .meatFish, "chicken breast": .meatFish, "ground turkey": .meatFish,
-    "sirloin steak": .meatFish, "shrimp": .meatFish, "char siu bits": .meatFish,
+    "sirloin steak": .meatFish, "shrimp": .meatFish, "char siu bits": .meatFish, "chicken thigh": .meatFish,
     "firm tofu": .dairyEggs, "shredded cheese": .dairyEggs, "sour cream": .dairyEggs,
     "cheddar": .dairyEggs, "feta": .dairyEggs, "eggs": .dairyEggs,
     "cooked rice": .grains, "rice noodles": .grains, "flour tortilla": .grains, "pita": .grains, "quinoa": .grains,
@@ -26,6 +26,7 @@ private let aisleByName: [String: Aisle] = [
     "warm spice blend": .pantry, "olives": .pantry, "lemon dressing": .pantry, "chimichurri": .pantry,
     "ginger-soy sauce": .pantry, "soy sauce": .pantry, "sesame oil": .pantry,
     "tahini dressing": .pantry, "pumpkin seeds": .pantry,
+    "teriyaki sauce": .pantry, "sesame seeds": .pantry, "pinto beans": .pantry,
 ]
 
 /// The store aisle an ingredient is usually found in.

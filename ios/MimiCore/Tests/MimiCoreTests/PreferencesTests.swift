@@ -7,8 +7,8 @@ final class PreferencesTests: XCTestCase {
     func testEachGoalPicksItsOwnWinnerWithinTheProteinFloor() {
         let original = meal("miso-salmon-bowl") // 32g, $4.85, 25 min
         XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .budget)?.id, "sesame-tofu-bowl")
-        XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .protein)?.id, "turkey-chili")
-        XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .speed)?.id, "shrimp-stir-fry")
+        XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .protein)?.id, "teriyaki-chicken-bowl")
+        XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .speed)?.id, "teriyaki-chicken-bowl")
 
         for goal in Goal.allCases {
             let swap = rankSwaps(for: original, among: Fixtures.meals, goal: goal)!
@@ -38,8 +38,8 @@ final class PreferencesTests: XCTestCase {
 
     func testRepositoryHonoursPreferences() async throws {
         let repo = LocalMealRepository(latency: .zero)
-        let swap = try await repo.bestSwap(for: meal("miso-salmon-bowl"), preferences: Preferences(goal: .speed))
-        XCTAssertEqual(swap?.id, "shrimp-stir-fry")
+        let swap = try await repo.bestSwap(for: meal("turkey-chili"), preferences: Preferences(goal: .protein))
+        XCTAssertEqual(swap?.id, "three-bean-chili")
     }
 
     func testPreferencesRoundTripThroughJSON() throws {
