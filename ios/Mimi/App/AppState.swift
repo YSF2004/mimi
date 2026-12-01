@@ -242,14 +242,14 @@ final class AppState {
             reminderOffered: reminderOffered,
             preferences: preferences,
             userPrices: userPrices,
-            soundsOn: soundsOn,
-            swipeHintSeen: swipeHintSeen,
             weekPlan: weekPlan,
             weekCheckedRowIds: Array(weekCheckedRowIds),
             pantry: pantry,
             haveRowIds: Array(haveRowIds),
             weekHaveRowIds: Array(weekHaveRowIds),
-            takeoutCents: takeoutCents
+            takeoutCents: takeoutCents,
+            soundsOn: soundsOn,
+            swipeHintSeen: swipeHintSeen
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: storageKey)
