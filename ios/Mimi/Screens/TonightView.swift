@@ -253,7 +253,7 @@ struct TonightButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .mimiText(.label)
-            .foregroundStyle(kind == .primary ? Color.mimiInk : Color.mimiOnDark)
+            .foregroundStyle(kind == .primary ? Color.mimiSurfaceInverse : Color.mimiOnDark)
             .frame(maxWidth: .infinity, minHeight: kind == .primary ? 52 : 48)
             .padding(.horizontal, Space.lg)
             .background(background, in: Capsule())

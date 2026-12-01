@@ -108,7 +108,7 @@ struct ScoreboardCard: View {
                                 .font(.system(size: 10, weight: .bold))
                                 .foregroundStyle(Color.mimiOnDark)
                                 .frame(width: 20, height: 20)
-                                .background(Color.mimiAccent, in: Circle())
+                                .background(Color.mimiAccentFill, in: Circle())
                                 .overlay(Circle().strokeBorder(Color.mimiSurfaceAccent, lineWidth: 2))
                                 .offset(x: 6, y: 6)
                         }
@@ -132,7 +132,7 @@ struct ScoreboardCard: View {
                         .foregroundStyle(Color.mimiOnDark)
                         .padding(.horizontal, Space.sm)
                         .padding(.vertical, 2)
-                        .background(Color.mimiAccent, in: Capsule())
+                        .background(Color.mimiAccentFill, in: Capsule())
                         .fixedSize()
                         .padding(.top, Space.sm)
                 }

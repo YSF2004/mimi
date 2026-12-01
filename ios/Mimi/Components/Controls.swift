@@ -73,7 +73,7 @@ struct ChipButton: View {
                 .foregroundStyle(isSelected ? Color.mimiOnDark : Color.mimiInk)
                 .padding(.horizontal, Space.lg)
                 .frame(minHeight: 44)
-                .background(isSelected ? Color.mimiAccent : Color.mimiSurface, in: Capsule())
+                .background(isSelected ? Color.mimiAccentFill : Color.mimiSurface, in: Capsule())
                 .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color.mimiLine))
         }
         .buttonStyle(.plain)

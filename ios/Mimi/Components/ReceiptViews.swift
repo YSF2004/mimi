@@ -140,6 +140,8 @@ struct ReceiptCard: View {
         .padding(.top, Space.xl)
         .padding(.bottom, Space.xxxl)
         .background(Color.mimiPaper, in: TornPaperShape())
+        // Paper is paper in dark mode too, so its ink resolves as light-mode ink.
+        .environment(\.colorScheme, .light)
     }
 
     private func color(for tone: ScoreRow.Tone) -> Color {
@@ -210,5 +212,7 @@ struct ReceiptPoster: View {
         .padding(Space.xxl)
         .frame(width: Self.size.width, height: Self.size.height)
         .background(Color.mimiSurfaceInverse)
+        // The shared image looks the same whatever mode the phone is in.
+        .environment(\.colorScheme, .light)
     }
 }

@@ -11,18 +11,44 @@ extension Color {
         )
     }
 
-    static let mimiBg = Color(hex: 0xFAF6EF)
-    static let mimiSurface = Color(hex: 0xFFFFFF)
+    /// A color that follows light and dark mode.
+    init(light: UInt32, dark: UInt32) {
+        self.init(UIColor { traits in
+            UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
+        })
+    }
+
+    // Adaptive: pages, cards, text and lines follow the system appearance.
+    static let mimiBg = Color(light: 0xFAF6EF, dark: 0x0F1814)
+    static let mimiSurface = Color(light: 0xFFFFFF, dark: 0x18241E)
+    static let mimiSurfaceAccent = Color(light: 0xE3F1E8, dark: 0x1C3527)
+    static let mimiInk = Color(light: 0x14261E, dark: 0xF3EDE2)
+    static let mimiInkMuted = Color(light: 0x5A675F, dark: 0xA3AFA7)
+    /// Green for text and icons; brighter in dark mode so it stays readable.
+    static let mimiAccent = Color(light: 0x1F7A4D, dark: 0x5CC48E)
+    static let mimiSavings = Color(light: 0xB4510F, dark: 0xF2954F)
+    static let mimiLine = Color(light: 0xE8E1D4, dark: 0x2A3A31)
+
+    // Fixed: the same in both modes.
+    /// Green behind cream text (buttons, chips, badges), deep enough for contrast in both modes.
+    static let mimiAccentFill = Color(hex: 0x1F7A4D)
+    /// Tonight, onboarding and the share image are always "night".
     static let mimiSurfaceInverse = Color(hex: 0x14261E)
-    static let mimiSurfaceAccent = Color(hex: 0xE3F1E8)
-    static let mimiInk = Color(hex: 0x14261E)
-    static let mimiInkMuted = Color(hex: 0x5A675F)
     static let mimiOnDark = Color(hex: 0xFFF8EC)
-    static let mimiAccent = Color(hex: 0x1F7A4D)
-    static let mimiSavings = Color(hex: 0xB4510F)
     static let mimiHighlight = Color(hex: 0xF4B25F)
-    static let mimiLine = Color(hex: 0xE8E1D4)
+    /// Receipts are paper in both modes.
     static let mimiPaper = Color(hex: 0xFFFDF8)
+}
+
+extension UIColor {
+    convenience init(hex: UInt32) {
+        self.init(
+            red: CGFloat((hex >> 16) & 0xFF) / 255,
+            green: CGFloat((hex >> 8) & 0xFF) / 255,
+            blue: CGFloat(hex & 0xFF) / 255,
+            alpha: 1
+        )
+    }
 }
 
 enum Radius {
@@ -89,10 +115,10 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .mimiText(.label)
-            .foregroundStyle(Color.mimiOnDark)
+            .foregroundStyle(tone == .accent ? Color.mimiOnDark : Color.mimiBg)
             .frame(maxWidth: .infinity, minHeight: 48)
             .padding(.horizontal, Space.xxl)
-            .background(tone == .accent ? Color.mimiAccent : Color.mimiSurfaceInverse, in: Capsule())
+            .background(tone == .accent ? Color.mimiAccentFill : Color.mimiInk, in: Capsule())
             .opacity(configuration.isPressed ? 0.85 : 1)
             .contentShape(Capsule())
     }

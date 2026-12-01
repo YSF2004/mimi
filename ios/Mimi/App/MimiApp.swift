@@ -11,8 +11,6 @@ struct MimiApp: App {
                 .environment(appState)
                 .environment(\.mealRepository, LocalMealRepository(meals: appState.meals, latency: .zero))
                 .tint(Color.mimiAccent)
-                // The palette is light-only for now (Tonight draws its own dark look); see DESIGN.md item 7.
-                .preferredColorScheme(.light)
         }
     }
 }

@@ -16,8 +16,8 @@ Pinterest) are grids of cards, rows of buttons and four or five tabs. Mimi shoul
 ## Status
 
 Built (needs a simulator pass): 1 swipeable receipt, 2 receipt prints in, 3 three tabs with the list as a sheet,
-4 browse by craving, 5 list progress bar, 6 menu-card placeholders. Not yet: swipe-to-check rows, the "Done"
-stamp, and 7 dark mode (the app is pinned to light until dark tokens exist).
+4 browse by craving, 5 list progress bar, 6 menu-card placeholders, 7 dark mode (adaptive tokens; Tonight,
+onboarding, receipts and the share image stay fixed). Not yet: swipe-to-check rows and the "Done" stamp.
 
 ## The redesign, in priority order
 

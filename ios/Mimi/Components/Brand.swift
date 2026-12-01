@@ -31,9 +31,9 @@ struct LogoMark: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: size * 10 / 32, style: .continuous)
-                .fill(Color.mimiAccent)
+                .fill(Color.mimiAccentFill)
             LeafShape().fill(Color.mimiOnDark)
-            VeinShape().stroke(Color.mimiAccent, style: StrokeStyle(lineWidth: 1.6 * size / 32, lineCap: .round))
+            VeinShape().stroke(Color.mimiAccentFill, style: StrokeStyle(lineWidth: 1.6 * size / 32, lineCap: .round))
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
