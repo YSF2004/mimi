@@ -66,3 +66,21 @@ is built; all of it still needs a simulator pass.
 ## How to check each item is done
 Build and run in the simulator. For each item, take screenshots in light mode, dark mode and the largest text size, and
 tap through the flow with UI automation. Run `swift test` in `ios/MimiCore` before committing.
+
+## Appetite, color and feel (warm kitchen)
+
+Why the palette is warm:
+- **Warm colors raise appetite.** Red, orange and yolk yellow are the food-industry standard. Blue and purple suppress appetite, and deep cool green reads as "healthy", not "delicious".
+- **Tomato `#C8381F` is for actions:** primary buttons, selected chips, links, the logo and the icon.
+- **Yolk `#F7B538` is the one thing to tap** on dark screens (Swap it), and stays scarce so it keeps its pull.
+- **Espresso `#1F1511` is for night screens.** Warm darks make food photos glow, the way restaurant lighting does. Cool darks make food look cold.
+- **Butter `#FFF6EA` / paper `#FFFCF5` are the pages and the receipt.**
+- **Basil `#2B7340` has one meaning: better.** It marks protein kept, Mimi's pick and money saved. Never use it for actions.
+- **Every text pair meets WCAG AA** (≥ 4.5:1) in light and dark.
+
+**Food first.** Tonight leads with a big photo of the swap, with the original as a small faded "instead of".
+
+**Feel**
+- **Buttons squish:** a 0.96 spring on press (`pressable`), with no squish under Reduce Motion.
+- **Haptics only at moments that matter:** check, save, next step, a committed swap, list done.
+- **Sounds are short and quiet:** print (swap), stamp (list done, recipe finished), tick (check), pop (save). They use the ambient audio session, so they respect the silent switch and mix with music. There's an on/off toggle in Tonight's … menu.

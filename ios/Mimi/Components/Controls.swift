@@ -42,7 +42,10 @@ struct SaveHeartButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button(action: {
+            if !isSaved { SoundEffects.shared.play(.pop) }
+            action()
+        }) {
             Image(systemName: isSaved ? "heart.fill" : "heart")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(isSaved ? Color.mimiAccent : Color.mimiInk)
@@ -53,7 +56,7 @@ struct SaveHeartButton: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MimiPressStyle())
         .sensoryFeedback(.selection, trigger: isSaved)
         .accessibilityLabel(isSaved ? "Remove \(mealName) from saved" : "Save \(mealName)")
         .accessibilityAddTraits(isSaved ? .isSelected : [])
@@ -73,10 +76,10 @@ struct ChipButton: View {
                 .foregroundStyle(isSelected ? Color.mimiOnDark : Color.mimiInk)
                 .padding(.horizontal, Space.lg)
                 .frame(minHeight: 44)
-                .background(isSelected ? Color.mimiAccentFill : Color.mimiSurface, in: Capsule())
+                .background(isSelected ? Color.mimiActionFill : Color.mimiSurface, in: Capsule())
                 .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color.mimiLine))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MimiPressStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
@@ -139,7 +142,7 @@ struct ServingsStepper: View {
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MimiPressStyle())
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.3)
     }
@@ -160,7 +163,7 @@ struct InsightCard: View {
     var body: some View {
         if let action {
             Button(action: action) { content(showsChevron: true) }
-                .buttonStyle(.plain)
+                .buttonStyle(MimiPressStyle())
         } else {
             content(showsChevron: showsChevron)
         }

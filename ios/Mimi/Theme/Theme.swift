@@ -18,26 +18,35 @@ extension Color {
         })
     }
 
+    // Palette: a warm kitchen. Warm reds, yolk yellows and butter creams raise appetite; cool
+    // blues and purples suppress it. Green is kept for one meaning only: fresh / better / saved.
+
     // Adaptive: pages, cards, text and lines follow the system appearance.
-    static let mimiBg = Color(light: 0xFAF6EF, dark: 0x0F1814)
-    static let mimiSurface = Color(light: 0xFFFFFF, dark: 0x18241E)
-    static let mimiSurfaceAccent = Color(light: 0xE3F1E8, dark: 0x1C3527)
-    static let mimiInk = Color(light: 0x14261E, dark: 0xF3EDE2)
-    static let mimiInkMuted = Color(light: 0x5A675F, dark: 0xA3AFA7)
-    /// Green for text and icons; brighter in dark mode so it stays readable.
-    static let mimiAccent = Color(light: 0x1F7A4D, dark: 0x5CC48E)
-    static let mimiSavings = Color(light: 0xB4510F, dark: 0xF2954F)
-    static let mimiLine = Color(light: 0xE8E1D4, dark: 0x2A3A31)
+    static let mimiBg = Color(light: 0xFFF6EA, dark: 0x140E0B)            // butter cream / dark roast
+    static let mimiSurface = Color(light: 0xFFFDF8, dark: 0x201713)
+    static let mimiSurfaceAccent = Color(light: 0xE6F2E4, dark: 0x1E2E21) // basil tint, behind "better"
+    static let mimiInk = Color(light: 0x2B1B14, dark: 0xF8EBDD)           // espresso ink
+    static let mimiInkMuted = Color(light: 0x7B655A, dark: 0xC2AC9E)
+    /// Basil green for text and icons that mean "better": protein kept, Mimi's pick.
+    static let mimiAccent = Color(light: 0x2B7340, dark: 0x6CC489)
+    /// Money saved reads as a gain, so it shares the "better" green.
+    static let mimiSavings = Color(light: 0x2B7340, dark: 0x6CC489)
+    static let mimiLine = Color(light: 0xEFDFCC, dark: 0x382A23)
+    /// Tomato for actions: links and tappable text.
+    static let mimiAction = Color(light: 0xC8381F, dark: 0xFF7A5C)
 
     // Fixed: the same in both modes.
-    /// Green behind cream text (buttons, chips, badges), deep enough for contrast in both modes.
-    static let mimiAccentFill = Color(hex: 0x1F7A4D)
-    /// Tonight, onboarding and the share image are always "night".
-    static let mimiSurfaceInverse = Color(hex: 0x14261E)
-    static let mimiOnDark = Color(hex: 0xFFF8EC)
-    static let mimiHighlight = Color(hex: 0xF4B25F)
+    /// Tomato behind cream text: primary buttons, selected chips, the logo.
+    static let mimiActionFill = Color(hex: 0xC8381F)
+    /// Basil behind cream text: "better" badges.
+    static let mimiAccentFill = Color(hex: 0x2B7340)
+    /// Tonight, onboarding, cook mode and the share image: warm espresso, so food photos glow.
+    static let mimiSurfaceInverse = Color(hex: 0x1F1511)
+    static let mimiOnDark = Color(hex: 0xFFF4E6)
+    /// Yolk yellow: the brightest, hungriest color, saved for the one thing to tap.
+    static let mimiHighlight = Color(hex: 0xF7B538)
     /// Receipts are paper in both modes.
-    static let mimiPaper = Color(hex: 0xFFFDF8)
+    static let mimiPaper = Color(hex: 0xFFFCF5)
 }
 
 extension UIColor {
@@ -118,8 +127,32 @@ struct PrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(tone == .accent ? Color.mimiOnDark : Color.mimiBg)
             .frame(maxWidth: .infinity, minHeight: 48)
             .padding(.horizontal, Space.xxl)
-            .background(tone == .accent ? Color.mimiAccentFill : Color.mimiInk, in: Capsule())
-            .opacity(configuration.isPressed ? 0.85 : 1)
+            .background(tone == .accent ? Color.mimiActionFill : Color.mimiInk, in: Capsule())
+            .pressable(configuration.isPressed)
             .contentShape(Capsule())
+    }
+}
+
+/// The "squish": pressed controls shrink a little and spring back, like a real button.
+struct Pressable: ViewModifier {
+    let isPressed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(isPressed && !reduceMotion ? 0.96 : 1)
+            .brightness(isPressed ? -0.04 : 0)
+            .animation(.spring(response: 0.22, dampingFraction: 0.55), value: isPressed)
+    }
+}
+
+extension View {
+    func pressable(_ isPressed: Bool) -> some View { modifier(Pressable(isPressed: isPressed)) }
+}
+
+/// For icon buttons, chips and cards that draw their own look but should still squish.
+struct MimiPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.pressable(configuration.isPressed)
     }
 }

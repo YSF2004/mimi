@@ -181,7 +181,7 @@ struct GroceryListView: View {
                     } label: {
                         Label("Prices off? Enter what you pay", systemImage: "tag")
                             .mimiText(.label)
-                            .foregroundStyle(Color.mimiAccent)
+                            .foregroundStyle(Color.mimiAction)
                             .frame(minHeight: 44)
                     }
                     .buttonStyle(.plain)
@@ -194,6 +194,14 @@ struct GroceryListView: View {
             .animation(reduceMotion ? .easeOut(duration: 0.2) : .bouncy, value: itemsLeft == 0)
         }
         .sensoryFeedback(.success, trigger: itemsLeft) { old, new in old > 0 && new == 0 }
+        .onChange(of: itemsLeft) { old, new in
+            if old > 0 && new == 0 { SoundEffects.shared.play(.stamp) }
+        }
+    }
+
+    private func toggle(_ rowId: String) {
+        SoundEffects.shared.play(.tick)
+        withAnimation(.snappy) { appState.toggleChecked(rowId) }
     }
 
     private func aisleSection(_ group: AisleGroup) -> some View {
@@ -222,12 +230,12 @@ struct GroceryListView: View {
                 if index > 0 { Divider().overlay(Color.mimiLine) }
                 SwipeToCheck(
                     isChecked: appState.checkedRowIds.contains(row.id),
-                    onToggle: { withAnimation(.snappy) { appState.toggleChecked(row.id) } }
+                    onToggle: { toggle(row.id) }
                 ) {
                     GroceryRowView(
                         row: row,
                         isChecked: appState.checkedRowIds.contains(row.id),
-                        onToggle: { withAnimation(.snappy) { appState.toggleChecked(row.id) } }
+                        onToggle: { toggle(row.id) }
                     )
                 }
                 .contextMenu {

@@ -93,8 +93,7 @@ struct TonightView: View {
 
     private func swapCard(_ pair: SwapPair, receipt: Receipt) -> some View {
         VStack(spacing: Space.lg) {
-            SwapPhotos(original: pair.original, swap: pair.swap)
-                .frame(maxWidth: .infinity)
+            SwapHero(original: pair.original, swap: pair.swap)
             ReceiptCard(receipt: receipt, footnote: "Swap \(index % pairs.count + 1) of \(pairs.count) · tap to compare")
         }
         .overlay(alignment: .top) { stamp }
@@ -164,6 +163,7 @@ struct TonightView: View {
     private func commit(_ pair: SwapPair) {
         guard !isFlying else { return }
         isFlying = true
+        SoundEffects.shared.play(.print)
         withAnimation(.snappy(duration: 0.25)) { drag = reduceMotion ? 0 : 520 }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 220))
@@ -205,6 +205,9 @@ struct TonightView: View {
                     }
                     Button("See the full comparison", systemImage: "list.bullet.rectangle") {
                         compare = CompareRoute(originalId: pair.original.id)
+                    }
+                    Toggle(isOn: Binding(get: { appState.soundsOn }, set: { appState.soundsOn = $0 })) {
+                        Label("Sounds", systemImage: "speaker.wave.2")
                     }
                     if let shareImage {
                         ShareLink(
@@ -258,7 +261,7 @@ struct TonightButtonStyle: ButtonStyle {
             .padding(.horizontal, Space.lg)
             .background(background, in: Capsule())
             .overlay(Capsule().strokeBorder(kind == .outline ? Color.mimiOnDark.opacity(0.3) : Color.clear))
-            .opacity(configuration.isPressed ? 0.85 : 1)
+            .pressable(configuration.isPressed)
             .contentShape(Capsule())
     }
 

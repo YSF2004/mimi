@@ -216,3 +216,56 @@ struct ReceiptPoster: View {
         .environment(\.colorScheme, .light)
     }
 }
+
+/// Tonight's hero: the swap as a big, warm photo (food sells food), with the original as a small,
+/// faded "instead of" circle.
+struct SwapHero: View {
+    let original: Meal
+    let swap: Meal
+
+    var body: some View {
+        MealPhotoView(meal: swap, monogramSize: 64)
+            .frame(height: 260)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                LinearGradient(
+                    stops: [
+                        .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.45),
+                        .init(color: Color.mimiSurfaceInverse.opacity(0.88), location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            .overlay(alignment: .bottomLeading) {
+                HStack(alignment: .bottom, spacing: Space.md) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("TONIGHT")
+                            .mimiText(.receiptCaps)
+                            .foregroundStyle(Color.mimiHighlight)
+                        Text(swap.name)
+                            .font(.custom("Fraunces-SemiBold", size: 26, relativeTo: .title2))
+                            .foregroundStyle(Color.mimiOnDark)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.8)
+                    }
+                    Spacer(minLength: 0)
+                    VStack(spacing: 4) {
+                        MealPhotoView(meal: original, monogramSize: 20)
+                            .frame(width: 52, height: 52)
+                            .clipShape(Circle())
+                            .saturation(0.4)
+                            .overlay(Circle().strokeBorder(Color.mimiOnDark.opacity(0.6), lineWidth: 2))
+                        Text("instead of")
+                            .font(.custom("Inter-Medium", size: 11, relativeTo: .caption2))
+                            .foregroundStyle(Color.mimiOnDark.opacity(0.75))
+                    }
+                }
+                .padding(Space.lg)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Tonight: \(swap.name), instead of \(original.name)")
+            .accessibilityAddTraits(.isImage)
+    }
+}

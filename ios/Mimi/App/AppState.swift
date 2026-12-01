@@ -36,6 +36,13 @@ final class AppState {
     var showReminderOffer = false
     /// Goal and foods to skip, set in onboarding. Nil until the person finishes it.
     var preferences: Preferences? { didSet { save() } }
+    /// Interface sounds (receipt print, stamp, tick, pop). On by default; the silent switch still wins.
+    var soundsOn: Bool {
+        didSet {
+            save()
+            SoundEffects.shared.isEnabled = soundsOn
+        }
+    }
     /// Shows the grocery list as a sheet over whatever screen chose the meal; not persisted.
     var showList = false
     /// Shows the preferences sheet from Tonight; not persisted.
@@ -70,6 +77,7 @@ final class AppState {
         var reminderOffered: Bool?
         var preferences: Preferences?
         var userPrices: UserPrices?
+        var soundsOn: Bool?
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -85,6 +93,8 @@ final class AppState {
         reminderOffered = snapshot?.reminderOffered ?? false
         preferences = snapshot?.preferences
         userPrices = snapshot?.userPrices ?? UserPrices()
+        soundsOn = snapshot?.soundsOn ?? true
+        SoundEffects.shared.isEnabled = soundsOn
     }
 
     /// Records a chosen swap; after the first one, offers the daily reminder once.
@@ -138,7 +148,8 @@ final class AppState {
             ledger: ledger,
             reminderOffered: reminderOffered,
             preferences: preferences,
-            userPrices: userPrices
+            userPrices: userPrices,
+            soundsOn: soundsOn
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: storageKey)

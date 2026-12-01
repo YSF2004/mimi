@@ -36,6 +36,9 @@ struct CookModeView: View {
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .sensoryFeedback(.selection, trigger: step)
+        .onChange(of: step) { _, new in
+            if new == steps.count { SoundEffects.shared.play(.stamp) }
+        }
         .sheet(isPresented: $showIngredients) {
             CookIngredientsSheet(meal: meal, servings: servings)
                 .presentationDetents([.medium, .large])

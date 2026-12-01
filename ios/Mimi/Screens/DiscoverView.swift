@@ -149,7 +149,7 @@ struct DiscoverView: View {
             if filtered.count > initialVisible {
                 Button(showAll ? "Show less" : "See all") { showAll.toggle() }
                     .mimiText(.label)
-                    .foregroundStyle(Color.mimiAccent)
+                    .foregroundStyle(Color.mimiAction)
                     .frame(minHeight: 44)
             }
         }
@@ -242,7 +242,7 @@ struct DiscoverView: View {
             if !activeTags.isEmpty {
                 Button("Clear filters") { activeTags.removeAll() }
                     .mimiText(.label)
-                    .foregroundStyle(Color.mimiAccent)
+                    .foregroundStyle(Color.mimiAction)
                     .frame(minHeight: 44)
             }
         }
