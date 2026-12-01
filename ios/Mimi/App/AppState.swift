@@ -3,7 +3,7 @@ import Observation
 import MimiCore
 
 enum AppTab: Hashable {
-    case discover, compare, list, saved
+    case tonight, browse, list, saved
 }
 
 /// Opens a meal's detail page from any tab's navigation stack.
@@ -11,10 +11,15 @@ struct MealRoute: Hashable {
     let mealId: String
 }
 
+/// Opens the full comparison of a meal against its best swap.
+struct CompareRoute: Hashable {
+    let originalId: String
+}
+
 /// Shared app state. Everything except the selected tab persists across launches.
 @Observable
 final class AppState {
-    var selectedTab: AppTab = .discover
+    var selectedTab: AppTab = .tonight
 
     var servings: Int { didSet { save() } }
     /// The meal being looked at: the "original" on the Compare screen.
@@ -50,12 +55,9 @@ final class AppState {
         currentMealId = mealId
     }
 
-    func compare(_ mealId: String) {
-        currentMealId = mealId
-        selectedTab = .compare
-    }
-
-    func choose(_ mealId: String) {
+    /// Picks the meal to shop for, keeping the original it was compared against, and opens the list.
+    func choose(_ mealId: String, comparedTo originalId: String) {
+        currentMealId = originalId
         chosenMealId = mealId
         selectedTab = .list
     }

@@ -1,0 +1,146 @@
+import SwiftUI
+import MimiCore
+
+/// Home: tonight's swap, printed as a receipt. Screen and shared image both come from `buildReceipt`.
+struct TonightView: View {
+    @Environment(AppState.self) private var appState
+
+    @State private var index = 0
+    @State private var shareImage: Image?
+
+    private let pairs = swapPairs(Fixtures.meals)
+
+    private var dateLabel: String {
+        Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day(.twoDigits)).uppercased()
+    }
+
+    var body: some View {
+        Group {
+            if pairs.isEmpty {
+                EmptyStateView(title: "No swaps tonight", message: "Every meal is already its best version.")
+            } else {
+                content(pairs[index % pairs.count])
+            }
+        }
+        .background(Color.mimiSurfaceInverse.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
+        .toolbarBackground(Color.mimiSurface, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
+    }
+
+    private func content(_ pair: SwapPair) -> some View {
+        let receipt = buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel)
+
+        return ScrollView {
+            VStack(alignment: .leading, spacing: Space.xl) {
+                HStack {
+                    Logo(size: 28, tone: .dark)
+                    Spacer()
+                    Text(dateLabel)
+                        .mimiText(.receiptCaps)
+                        .foregroundStyle(Color.mimiOnDark.opacity(0.7))
+                }
+
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text("Tonight’s swap.")
+                        .mimiText(.display)
+                        .foregroundStyle(Color.mimiOnDark)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Same craving, a smarter version.")
+                        .mimiText(.body)
+                        .foregroundStyle(Color.mimiOnDark.opacity(0.75))
+                }
+
+                SwapPhotos(original: pair.original, swap: pair.swap)
+                    .frame(maxWidth: .infinity)
+
+                ReceiptCard(receipt: receipt, footnote: "Swap \(index % pairs.count + 1) of \(pairs.count)")
+                    .id(pair.original.id)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+
+                actions(pair, receipt: receipt)
+            }
+            .padding(.horizontal, Space.xl)
+            .padding(.top, Space.sm)
+            .padding(.bottom, Space.xxl)
+        }
+        .task(id: pair.original.id) { renderShareImage(pair, receipt: receipt) }
+    }
+
+    private func actions(_ pair: SwapPair, receipt: Receipt) -> some View {
+        VStack(spacing: Space.md) {
+            Button("Swap it · build my list") {
+                appState.choose(pair.swap.id, comparedTo: pair.original.id)
+            }
+            .buttonStyle(TonightButtonStyle(kind: .primary))
+
+            HStack(spacing: Space.md) {
+                Button("Keep original") {
+                    appState.choose(pair.original.id, comparedTo: pair.original.id)
+                }
+                .buttonStyle(TonightButtonStyle(kind: .outline))
+
+                Button("Another swap") {
+                    withAnimation(.easeOut(duration: 0.28)) { index += 1 }
+                }
+                .buttonStyle(TonightButtonStyle(kind: .outline))
+            }
+
+            if let shareImage {
+                ShareLink(
+                    item: shareImage,
+                    subject: Text("Tonight’s swap"),
+                    message: Text(receipt.shareText),
+                    preview: SharePreview("Tonight’s swap", image: shareImage)
+                ) {
+                    Label("Share this receipt", systemImage: "square.and.arrow.up")
+                }
+                .buttonStyle(TonightButtonStyle(kind: .subtle))
+            }
+
+            NavigationLink(value: CompareRoute(originalId: pair.original.id)) {
+                Text("See the full comparison")
+                    .mimiText(.label)
+                    .underline()
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.8))
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    @MainActor
+    private func renderShareImage(_ pair: SwapPair, receipt: Receipt) {
+        let renderer = ImageRenderer(content: ReceiptPoster(pair: pair, receipt: receipt))
+        renderer.scale = ReceiptPoster.renderScale
+        if let image = renderer.uiImage {
+            shareImage = Image(uiImage: image)
+        }
+    }
+}
+
+/// Buttons on the dark Tonight screen: apricot primary, outlined, and a subtle filled one.
+private struct TonightButtonStyle: ButtonStyle {
+    enum Kind { case primary, outline, subtle }
+    let kind: Kind
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .mimiText(.label)
+            .foregroundStyle(kind == .primary ? Color.mimiInk : Color.mimiOnDark)
+            .frame(maxWidth: .infinity, minHeight: kind == .primary ? 52 : 48)
+            .padding(.horizontal, Space.lg)
+            .background(background, in: Capsule())
+            .overlay(Capsule().strokeBorder(kind == .outline ? Color.mimiOnDark.opacity(0.3) : Color.clear))
+            .opacity(configuration.isPressed ? 0.85 : 1)
+            .contentShape(Capsule())
+    }
+
+    private var background: Color {
+        switch kind {
+        case .primary: return .mimiHighlight
+        case .outline: return .clear
+        case .subtle: return Color.mimiOnDark.opacity(0.1)
+        }
+    }
+}

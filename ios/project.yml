@@ -29,6 +29,8 @@ targets:
           - Inter-Regular.ttf
           - Inter-Medium.ttf
           - Inter-SemiBold.ttf
+          - IBMPlexMono-Medium.ttf
+          - IBMPlexMono-SemiBold.ttf
         UILaunchScreen:
           UIColorName: LaunchBackground
         UISupportedInterfaceOrientations:

@@ -116,13 +116,16 @@ struct MealDetailView: View {
 
                 if let swap {
                     let comparison = compareMeals(meal, swap)
-                    InsightCard(
-                        tone: .dark,
-                        eyebrow: "Mimi pick · Save \(Format.money(comparison.priceSavingsCents))",
-                        title: "Swap for \(swap.name.lowercased()) tonight",
-                        subtitle: "Keep \(comparison.proteinRetainedPct)% of the protein · \(swap.timeMinutes) min",
-                        action: { appState.compare(meal.id) }
-                    )
+                    NavigationLink(value: CompareRoute(originalId: meal.id)) {
+                        InsightCard(
+                            tone: .dark,
+                            eyebrow: "Mimi pick · Save \(Format.money(comparison.priceSavingsCents))",
+                            title: "Swap for \(swap.name.lowercased()) tonight",
+                            subtitle: "Keep \(comparison.proteinRetainedPct)% of the protein · \(swap.timeMinutes) min",
+                            showsChevron: true
+                        )
+                    }
+                    .buttonStyle(.plain)
                 } else {
                     InsightCard(
                         tone: .mint,
@@ -133,8 +136,10 @@ struct MealDetailView: View {
                 }
 
                 if swap != nil {
-                    Button("Compare both meals") { appState.compare(meal.id) }
-                        .buttonStyle(PrimaryButtonStyle())
+                    NavigationLink(value: CompareRoute(originalId: meal.id)) {
+                        Text("Compare both meals")
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
                 }
 
                 ingredientsSection(scaled)

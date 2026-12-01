@@ -23,20 +23,22 @@ struct RootView: View {
 
         TabView(selection: $appState.selectedTab) {
             NavigationStack {
+                TonightView()
+                    .withMealDetailDestination()
+            }
+            .tabItem { Label("Tonight", systemImage: "fork.knife") }
+            .tag(AppTab.tonight)
+
+            NavigationStack {
                 DiscoverView()
                     .withMealDetailDestination()
             }
-            .tabItem { Label("Discover", systemImage: "house") }
-            .tag(AppTab.discover)
-
-            NavigationStack {
-                CompareView()
-            }
-            .tabItem { Label("Compare", systemImage: "arrow.left.arrow.right") }
-            .tag(AppTab.compare)
+            .tabItem { Label("Browse", systemImage: "magnifyingglass") }
+            .tag(AppTab.browse)
 
             NavigationStack {
                 GroceryListView()
+                    .withMealDetailDestination()
             }
             .tabItem { Label("List", systemImage: "list.bullet") }
             .tag(AppTab.list)
@@ -52,8 +54,12 @@ struct RootView: View {
 }
 
 extension View {
+    /// Meal pages and the full comparison can be pushed from any tab.
     func withMealDetailDestination() -> some View {
-        navigationDestination(for: MealRoute.self) { route in
+        navigationDestination(for: CompareRoute.self) { route in
+            CompareView(originalId: route.originalId)
+        }
+        .navigationDestination(for: MealRoute.self) { route in
             MealDetailView(mealId: route.mealId)
         }
     }

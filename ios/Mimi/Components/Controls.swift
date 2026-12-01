@@ -152,13 +152,15 @@ struct InsightCard: View {
     let title: String
     var subtitle: String?
     var action: (() -> Void)?
+    /// Show the chevron without an action, e.g. when a NavigationLink wraps the card.
+    var showsChevron = false
 
     var body: some View {
         if let action {
             Button(action: action) { content(showsChevron: true) }
                 .buttonStyle(.plain)
         } else {
-            content(showsChevron: false)
+            content(showsChevron: showsChevron)
         }
     }
 

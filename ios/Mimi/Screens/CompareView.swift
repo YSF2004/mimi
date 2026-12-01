@@ -2,6 +2,9 @@ import SwiftUI
 import MimiCore
 
 struct CompareView: View {
+    /// The meal being compared against its best swap.
+    let originalId: String
+
     @Environment(\.mealRepository) private var repository
     @Environment(AppState.self) private var appState
 
@@ -25,9 +28,9 @@ struct CompareView: View {
             case .loaded(.noMeal):
                 EmptyStateView(
                     title: "Pick a meal first",
-                    message: "Open a meal from Discover to compare it with Mimi's pick.",
-                    actionTitle: "Go to Discover",
-                    action: { appState.selectedTab = .discover }
+                    message: "Open a meal from Browse to compare it with Mimi's pick.",
+                    actionTitle: "Browse meals",
+                    action: { appState.selectedTab = .browse }
                 )
             case .loaded(.noSwap(let meal)):
                 EmptyStateView(
@@ -39,13 +42,10 @@ struct CompareView: View {
             }
         }
         .mimiScreen()
-        .toolbar(.hidden, for: .navigationBar)
-        .task(id: "\(appState.currentMealId ?? "none")-\(attempt)") {
+        .navigationBarTitleDisplayMode(.inline)
+        .task(id: "\(originalId)-\(attempt)") {
             selected = .swap
-            guard let mealId = appState.currentMealId else {
-                phase = .loaded(.noMeal)
-                return
-            }
+            let mealId = originalId
             phase = .loading
             do {
                 guard let meal = try await repository.meal(id: mealId) else {
@@ -100,7 +100,7 @@ struct CompareView: View {
             .padding(.bottom, Space.lg)
         }
         .safeAreaInset(edge: .bottom) {
-            Button("Choose \(chosen.name)") { appState.choose(chosen.id) }
+            Button("Choose \(chosen.name)") { appState.choose(chosen.id, comparedTo: original.id) }
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.horizontal, Space.lg)
                 .padding(.top, Space.xxl)

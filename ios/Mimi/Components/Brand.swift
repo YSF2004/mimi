@@ -42,7 +42,11 @@ struct LogoMark: View {
 
 /// The "mimi" lockup: leaf mark plus lowercase Fraunces wordmark.
 struct Logo: View {
+    enum Tone { case light, dark }
+
     var size: CGFloat = 32
+    /// `.dark` is for dark backgrounds: the wordmark turns cream.
+    var tone: Tone = .light
 
     var body: some View {
         HStack(spacing: Space.sm) {
@@ -50,7 +54,7 @@ struct Logo: View {
             Text("mimi")
                 .font(.custom("Fraunces-SemiBold", size: size))
                 .tracking(-size * 0.03)
-                .foregroundStyle(Color.mimiInk)
+                .foregroundStyle(tone == .dark ? Color.mimiOnDark : Color.mimiInk)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("mimi")

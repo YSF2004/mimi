@@ -1,0 +1,214 @@
+import SwiftUI
+import MimiCore
+
+/// Receipt paper: a rectangle whose bottom edge is torn into a zigzag.
+struct TornPaperShape: Shape {
+    var tooth: CGFloat = 10
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let bottom = rect.maxY - tooth
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: bottom))
+        var x = rect.maxX
+        while x > rect.minX {
+            path.addLine(to: CGPoint(x: x - tooth, y: rect.maxY))
+            x -= tooth * 2
+            path.addLine(to: CGPoint(x: max(rect.minX, x), y: bottom))
+        }
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct ReceiptRule: View {
+    var double = false
+
+    var body: some View {
+        if double {
+            VStack(spacing: 3) {
+                Rectangle().frame(height: 1.5)
+                Rectangle().frame(height: 1.5)
+            }
+            .foregroundStyle(Color.mimiInk)
+            .padding(.vertical, Space.md)
+        } else {
+            Line()
+                .stroke(Color.mimiInk.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                .frame(height: 1)
+                .padding(.vertical, Space.md)
+        }
+    }
+
+    private struct Line: Shape {
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+            return path
+        }
+    }
+}
+
+/// The printed receipt for one swap. Used on the Tonight screen and inside the shared image.
+struct ReceiptCard: View {
+    let receipt: Receipt
+    var footnote: String?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text("Mimi · Tonight’s swap")
+                .mimiText(.receiptCaps)
+                .foregroundStyle(Color.mimiInk)
+            Text("Per serving · \(receipt.dateLabel)")
+                .mimiText(.receipt)
+                .foregroundStyle(Color.mimiInkMuted)
+                .padding(.top, 2)
+
+            ReceiptRule()
+            ForEach(receipt.items, id: \.label) { item in
+                HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+                    Text(item.label)
+                        .mimiText(.receiptCaps)
+                        .foregroundStyle(Color.mimiInkMuted)
+                        .frame(width: 70, alignment: .leading)
+                    Text(item.name)
+                        .mimiText(.receipt)
+                        .strikethrough(item.struck)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(item.price)
+                        .mimiText(.receipt)
+                        .strikethrough(item.struck)
+                }
+                .foregroundStyle(item.struck ? Color.mimiInkMuted : Color.mimiInk)
+                .padding(.vertical, 3)
+                .accessibilityElement(children: .combine)
+            }
+            ReceiptRule()
+
+            VStack(spacing: Space.sm) {
+                ForEach(receipt.rows, id: \.label) { row in
+                    HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+                        Text(row.label)
+                            .mimiText(.receiptCaps)
+                            .foregroundStyle(Color.mimiInkMuted)
+                            .frame(width: 70, alignment: .leading)
+                        Text(row.change)
+                            .mimiText(.receipt)
+                            .foregroundStyle(Color.mimiInk)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(row.delta)
+                            .mimiText(.receiptCaps)
+                            .foregroundStyle(color(for: row.tone))
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+
+            ReceiptRule(double: true)
+            HStack(alignment: .firstTextBaseline) {
+                Text("You save")
+                    .mimiText(.receiptCaps)
+                    .foregroundStyle(Color.mimiInk)
+                Spacer()
+                Text(receipt.savings)
+                    .font(.custom("IBMPlexMono-SemiBold", size: 34, relativeTo: .largeTitle))
+                    .tracking(-0.7)
+                    .foregroundStyle(Color.mimiSavings)
+            }
+            .accessibilityElement(children: .combine)
+            ReceiptRule()
+
+            ForEach(receipt.finePrint, id: \.self) { line in
+                Text(line)
+                    .mimiText(.receipt)
+                    .foregroundStyle(Color.mimiInkMuted)
+            }
+            if let footnote {
+                Text(footnote)
+                    .mimiText(.receipt)
+                    .foregroundStyle(Color.mimiInkMuted)
+                    .padding(.top, Space.sm)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, Space.xl)
+        .padding(.top, Space.xl)
+        .padding(.bottom, Space.xxxl)
+        .background(Color.mimiPaper, in: TornPaperShape())
+    }
+
+    private func color(for tone: ScoreRow.Tone) -> Color {
+        switch tone {
+        case .accent: return .mimiAccent
+        case .ink: return .mimiInk
+        case .savings: return .mimiSavings
+        }
+    }
+}
+
+/// The two meal photos with an arrow: the craving faded, the swap ringed in apricot.
+struct SwapPhotos: View {
+    let original: Meal
+    let swap: Meal
+
+    var body: some View {
+        HStack(spacing: Space.lg) {
+            MealPhotoView(meal: original, monogramSize: 30)
+                .frame(width: 80, height: 80)
+                .clipShape(Circle())
+                .saturation(0.6)
+                .opacity(0.6)
+            Image(systemName: "arrow.right")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(Color.mimiHighlight)
+            MealPhotoView(meal: swap, monogramSize: 36)
+                .frame(width: 96, height: 96)
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(Color.mimiHighlight, lineWidth: 4))
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// The shareable image: a 4:5 poster rendered with ImageRenderer at `renderScale` (1080 × 1350 px).
+struct ReceiptPoster: View {
+    let pair: SwapPair
+    let receipt: Receipt
+
+    static let size = CGSize(width: 480, height: 600)
+    static let renderScale: CGFloat = 1080 / 480
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Logo(size: 22, tone: .dark)
+                Spacer()
+                Text(receipt.dateLabel)
+                    .mimiText(.receiptCaps)
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.7))
+            }
+            Text("Tonight’s swap.")
+                .font(.custom("Fraunces-SemiBold", size: 28))
+                .foregroundStyle(Color.mimiOnDark)
+                .padding(.top, Space.md)
+            SwapPhotos(original: pair.original, swap: pair.swap)
+                .scaleEffect(0.7)
+                .frame(maxWidth: .infinity)
+                .frame(height: 70)
+            ReceiptCard(receipt: receipt)
+            Spacer(minLength: Space.sm)
+            Text("Made with mimi")
+                .mimiText(.receipt)
+                .foregroundStyle(Color.mimiOnDark.opacity(0.75))
+                .frame(maxWidth: .infinity)
+        }
+        .padding(Space.xxl)
+        .frame(width: Self.size.width, height: Self.size.height)
+        .background(Color.mimiSurfaceInverse)
+    }
+}

@@ -21,8 +21,8 @@ struct GroceryListView: View {
                 EmptyStateView(
                     title: "No list yet",
                     message: "Pick a meal and compare it to build tonight's grocery list.",
-                    actionTitle: "Go to Discover",
-                    action: { appState.selectedTab = .discover }
+                    actionTitle: "Browse meals",
+                    action: { appState.selectedTab = .browse }
                 )
             case .loaded(let loaded?):
                 content(chosen: loaded.chosen, original: loaded.original)

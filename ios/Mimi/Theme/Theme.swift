@@ -22,6 +22,7 @@ extension Color {
     static let mimiSavings = Color(hex: 0xB4510F)
     static let mimiHighlight = Color(hex: 0xF4B25F)
     static let mimiLine = Color(hex: 0xE8E1D4)
+    static let mimiPaper = Color(hex: 0xFFFDF8)
 }
 
 enum Radius {
@@ -42,26 +43,29 @@ enum Space {
 
 /// The nine text styles from the brand board. Each scales with Dynamic Type.
 enum MimiTextStyle {
-    case display, title, heading, data, body, bodySmall, label, eyebrow, nav
+    case display, title, heading, data, body, bodySmall, label, eyebrow, nav, receipt, receiptCaps
 
     private var spec: (font: String, size: CGFloat, lineHeight: CGFloat, tracking: CGFloat, relativeTo: Font.TextStyle) {
         switch self {
         case .display: return ("Fraunces-SemiBold", 34, 38, -0.34, .largeTitle)
         case .title: return ("Fraunces-SemiBold", 26, 30, -0.13, .title)
         case .heading: return ("Fraunces-SemiBold", 20, 26, 0, .title3)
-        case .data: return ("Fraunces-SemiBold", 24, 28, 0, .title2)
+        // Numbers read like a receipt: monospaced everywhere.
+        case .data: return ("IBMPlexMono-SemiBold", 22, 28, -0.44, .title2)
         case .body: return ("Inter-Regular", 15, 22, 0, .body)
         case .bodySmall: return ("Inter-Regular", 13, 18, 0, .footnote)
         case .label: return ("Inter-SemiBold", 14, 18, 0, .subheadline)
         case .eyebrow: return ("Inter-SemiBold", 12, 16, 0.96, .caption)
         case .nav: return ("Inter-Medium", 11, 14, 0, .caption2)
+        case .receipt: return ("IBMPlexMono-Medium", 13, 18, 0, .footnote)
+        case .receiptCaps: return ("IBMPlexMono-SemiBold", 12, 16, 0.72, .caption)
         }
     }
 
     var font: Font { Font.custom(spec.font, size: spec.size, relativeTo: spec.relativeTo) }
     var tracking: CGFloat { spec.tracking }
     var lineSpacing: CGFloat { max(0, spec.lineHeight - spec.size * 1.2) }
-    var isUppercase: Bool { self == .eyebrow }
+    var isUppercase: Bool { self == .eyebrow || self == .receiptCaps }
 }
 
 extension View {
