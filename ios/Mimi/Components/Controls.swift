@@ -249,3 +249,86 @@ struct GroceryRowView: View {
         .accessibilityHint(isChecked ? "Marks as not bought" : "Marks as bought")
     }
 }
+
+/// Swipe a grocery row to the right to check it off (or back on). Tapping still works; the swipe is a
+/// faster one-thumb gesture in the store. A green "Got it" slides in behind the row as it moves.
+struct SwipeToCheck<Content: View>: View {
+    let isChecked: Bool
+    let onToggle: () -> Void
+    @ViewBuilder let content: Content
+
+    @State private var offset: CGFloat = 0
+    private let threshold: CGFloat = 72
+
+    var body: some View {
+        content
+            .background(Color.mimiSurface)
+            .offset(x: offset)
+            .background(alignment: .leading) {
+                HStack(spacing: 6) {
+                    Image(systemName: isChecked ? "arrow.uturn.backward" : "checkmark")
+                        .font(.system(size: 15, weight: .bold))
+                        .scaleEffect(offset > threshold ? 1.2 : 1)
+                    Text(isChecked ? "Undo" : "Got it")
+                        .mimiText(.label)
+                }
+                .foregroundStyle(Color.mimiOnDark)
+                .padding(.leading, Space.lg)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .background(isChecked ? Color.mimiInkMuted : Color.mimiAccentFill)
+                .opacity(offset > 4 ? 1 : 0)
+                .animation(.snappy, value: offset > threshold)
+                .accessibilityHidden(true)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 14)
+                    .onChanged { value in
+                        let dx = value.translation.width
+                        guard dx > 0, abs(dx) > abs(value.translation.height) else { return }
+                        // Follows the finger, then resists past the threshold.
+                        offset = dx < threshold ? dx : threshold + (dx - threshold) * 0.35
+                    }
+                    .onEnded { _ in
+                        let commit = offset > threshold
+                        withAnimation(.snappy) { offset = 0 }
+                        if commit { onToggle() }
+                    }
+            )
+            // A light tick when the swipe is far enough to count.
+            .sensoryFeedback(.impact(weight: .light), trigger: offset > threshold) { _, armed in armed }
+    }
+}
+
+/// The receipt-style stamp shown when every item on the list is checked.
+struct DoneStamp: View {
+    let savedCents: Int?
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text("LIST DONE")
+                .font(.custom("IBMPlexMono-SemiBold", size: 22, relativeTo: .title3))
+                .tracking(3)
+            if let savedCents, savedCents > 0 {
+                Text("Saved \(Format.money(savedCents)) tonight")
+                    .font(.custom("IBMPlexMono-Medium", size: 13, relativeTo: .footnote))
+            }
+        }
+        .foregroundStyle(Color.mimiAccent)
+        .padding(.horizontal, Space.xl)
+        .padding(.vertical, Space.md)
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.mimiAccent, lineWidth: 3))
+        .overlay(
+            RoundedRectangle(cornerRadius: 5)
+                .strokeBorder(Color.mimiAccent.opacity(0.45), lineWidth: 1)
+                .padding(5)
+        )
+        .rotationEffect(.degrees(-6))
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Space.md)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            savedCents.map { $0 > 0 ? "List done. Saved \(Format.money($0)) tonight." : "List done." } ?? "List done."
+        )
+    }
+}

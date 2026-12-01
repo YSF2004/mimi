@@ -17,7 +17,8 @@ Pinterest) are grids of cards, rows of buttons and four or five tabs. Mimi shoul
 
 Built (needs a simulator pass): 1 swipeable receipt, 2 receipt prints in, 3 three tabs with the list as a sheet,
 4 browse by craving, 5 list progress bar, 6 menu-card placeholders, 7 dark mode (adaptive tokens; Tonight,
-onboarding, receipts and the share image stay fixed). Not yet: swipe-to-check rows and the "Done" stamp.
+onboarding, receipts and the share image stay fixed), swipe-to-check rows and the "List done" stamp. Every item
+is built; all of it still needs a simulator pass.
 
 ## The redesign, in priority order
 

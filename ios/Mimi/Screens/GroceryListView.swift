@@ -4,6 +4,7 @@ import MimiCore
 struct GroceryListView: View {
     @Environment(\.mealRepository) private var repository
     @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var phase: LoadPhase<(chosen: Meal, original: Meal?)?> = .loading
     @State private var attempt = 0
@@ -149,6 +150,15 @@ struct GroceryListView: View {
                     }
                 }
 
+                if itemsLeft == 0 && !list.rows.isEmpty {
+                    DoneStamp(savedCents: savings)
+                        .transition(
+                            reduceMotion
+                                ? .opacity
+                                : .scale(scale: 1.8).combined(with: .opacity)
+                        )
+                }
+
                 ForEach(groupByAisle(list.rows)) { group in
                     aisleSection(group)
                 }
@@ -170,7 +180,10 @@ struct GroceryListView: View {
             .padding(.horizontal, Space.xl)
             .padding(.top, Space.sm)
             .padding(.bottom, Space.xxl)
+            // The stamp lands with a little bounce when the last item is checked.
+            .animation(reduceMotion ? .easeOut(duration: 0.2) : .bouncy, value: itemsLeft == 0)
         }
+        .sensoryFeedback(.success, trigger: itemsLeft) { old, new in old > 0 && new == 0 }
     }
 
     private func aisleSection(_ group: AisleGroup) -> some View {
@@ -197,11 +210,16 @@ struct GroceryListView: View {
                 + group.rows.filter { appState.checkedRowIds.contains($0.id) }
             ForEach(Array(ordered.enumerated()), id: \.element.id) { index, row in
                 if index > 0 { Divider().overlay(Color.mimiLine) }
-                GroceryRowView(
-                    row: row,
+                SwipeToCheck(
                     isChecked: appState.checkedRowIds.contains(row.id),
                     onToggle: { withAnimation(.snappy) { appState.toggleChecked(row.id) } }
-                )
+                ) {
+                    GroceryRowView(
+                        row: row,
+                        isChecked: appState.checkedRowIds.contains(row.id),
+                        onToggle: { withAnimation(.snappy) { appState.toggleChecked(row.id) } }
+                    )
+                }
                 .contextMenu {
                     if let item = priceable.first(where: { $0.id == UserPrices.key(row.name) }) {
                         Button("Edit price", systemImage: "tag") { editing = item }
