@@ -70,7 +70,7 @@ struct CompareView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.lg) {
                 // Food first: the swap, big, with the original as "instead of".
-                SwapHero(original: original, swap: swap)
+                SwapHero(original: original, swap: swap, eyebrow: "MIMI’S PICK")
 
                 // The two numbers that matter, before the details.
                 HStack(spacing: Space.md) {
@@ -110,7 +110,13 @@ struct CompareView: View {
             .padding(.bottom, Space.lg)
         }
         .safeAreaInset(edge: .bottom) {
-            Button("Choose \(chosen.name)") { appState.choose(chosen.id, comparedTo: original.id) }
+            Button("Choose \(chosen.name)") {
+                if chosen.id == swap.id {
+                    appState.recordSwap(original: original, swap: swap)
+                    SoundEffects.shared.play(.print)
+                }
+                appState.choose(chosen.id, comparedTo: original.id)
+            }
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.horizontal, Space.lg)
                 .padding(.top, Space.xxl)

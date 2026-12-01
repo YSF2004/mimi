@@ -32,7 +32,12 @@ struct TonightView: View {
     var body: some View {
         Group {
             if pairs.isEmpty {
-                EmptyStateView(title: "No swaps tonight", message: "Every meal is already its best version.")
+                EmptyStateView(
+                    title: "No swaps tonight",
+                    message: "Your foods to skip leave no cheaper swap that keeps the protein. Skipping fewer foods opens more options.",
+                    actionTitle: "Edit foods to skip",
+                    action: { appState.showPreferences = true }
+                )
             } else {
                 // Starts on today's pick (the same one the widget shows); "Another swap" moves on from there.
                 content(pairs[(tonightsIndex(count: pairs.count, on: .now) + index) % pairs.count])
@@ -52,7 +57,8 @@ struct TonightView: View {
         .sheet(isPresented: $showPantry) {
             NavigationStack { PantryView() }
         }
-        .task { await runSwipeHint() }
+        // Re-runs when setup finishes, so the demo isn't played behind the setup screen.
+        .task(id: appState.preferences != nil) { await runSwipeHint() }
         .sensoryFeedback(.success, trigger: appState.ledger.entries.count)
         .sensoryFeedback(.selection, trigger: index)
     }
@@ -242,7 +248,7 @@ struct TonightView: View {
 
     /// On first launch: show the pill, then nudge the receipt right ("SWAP") and left ("NEXT").
     private func runSwipeHint() async {
-        guard !appState.swipeHintSeen, !pairs.isEmpty else { return }
+        guard appState.preferences != nil, !appState.swipeHintSeen, !pairs.isEmpty else { return }
         try? await Task.sleep(for: .milliseconds(600))
         withAnimation(.snappy) { showHint = true }
         guard !reduceMotion else { return }

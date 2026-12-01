@@ -41,6 +41,8 @@ final class AppState {
     var swipeHintSeen: Bool { didSet { save() } }
     /// Shows the one-time reminder offer; not persisted.
     var showReminderOffer = false
+    /// Set by the first swap; shown when the list sheet closes. Not persisted.
+    var pendingReminderOffer = false
     /// Goal and foods to skip, set in onboarding. Nil until the person finishes it.
     var preferences: Preferences? { didSet { save(); syncWidget() } }
     /// Interface sounds (receipt print, stamp, tick, pop). On by default; the silent switch still wins.
@@ -132,7 +134,8 @@ final class AppState {
         guard ledger.record(original: original, swap: swap, on: .now) else { return }
         if !reminderOffered {
             reminderOffered = true
-            showReminderOffer = true
+            // The list sheet opens at the same moment; ask once it's closed so the alert isn't lost.
+            pendingReminderOffer = true
         }
     }
 
@@ -143,6 +146,12 @@ final class AppState {
     /// Picks the meal to shop for, keeping the original it was compared against, and slides the
     /// list up over the current screen, so the person never loses their place.
     func choose(_ mealId: String, comparedTo originalId: String) {
+        // A different dinner starts with a clean list: rows are keyed by ingredient, so
+        // yesterday's checked rice must not show up as already bought today.
+        if mealId != chosenMealId {
+            checkedRowIds = []
+            haveRowIds = []
+        }
         currentMealId = originalId
         chosenMealId = mealId
         showList = true

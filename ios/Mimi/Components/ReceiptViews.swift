@@ -252,6 +252,7 @@ struct ReceiptPoster: View {
 struct SwapHero: View {
     let original: Meal
     let swap: Meal
+    var eyebrow = "TONIGHT"
 
     var body: some View {
         MealPhotoView(meal: swap, monogramSize: 64)
@@ -270,7 +271,7 @@ struct SwapHero: View {
             .overlay(alignment: .bottomLeading) {
                 HStack(alignment: .bottom, spacing: Space.md) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("TONIGHT")
+                        Text(eyebrow)
                             .mimiText(.receiptCaps)
                             .foregroundStyle(Color.mimiHighlight)
                         Text(swap.name)
@@ -295,7 +296,7 @@ struct SwapHero: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Tonight: \(swap.name), instead of \(original.name)")
+            .accessibilityLabel("\(eyebrow.capitalized): \(swap.name), instead of \(original.name)")
             .accessibilityAddTraits(.isImage)
     }
 }

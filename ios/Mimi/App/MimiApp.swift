@@ -59,7 +59,12 @@ struct RootView: View {
                 appState.selectedTab = .tonight
             }
         }
-        .sheet(isPresented: $appState.showList) {
+        .sheet(isPresented: $appState.showList, onDismiss: {
+            if appState.pendingReminderOffer {
+                appState.pendingReminderOffer = false
+                appState.showReminderOffer = true
+            }
+        }) {
             NavigationStack {
                 GroceryListView()
                     .withMealDetailDestination()

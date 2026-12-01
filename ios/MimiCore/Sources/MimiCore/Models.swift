@@ -181,6 +181,11 @@ public struct GroceryRow: Identifiable, Hashable, Sendable {
 public struct GroceryList: Hashable, Sendable {
     public let rows: [GroceryRow]
     public let totalCents: Int
+
+    public init(rows: [GroceryRow], totalCents: Int) {
+        self.rows = rows
+        self.totalCents = totalCents
+    }
 }
 
 public struct MealComparison: Hashable, Sendable {

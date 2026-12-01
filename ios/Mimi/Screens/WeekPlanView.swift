@@ -137,6 +137,7 @@ struct WeekPlanView: View {
                     withAnimation(.snappy) {
                         appState.weekPlan.clear()
                         appState.weekCheckedRowIds = []
+                        appState.weekHaveRowIds = []
                     }
                 }
                 .mimiText(.label)

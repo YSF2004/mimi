@@ -169,7 +169,7 @@ struct GroceryListView: View {
                         .animation(.snappy, value: itemsLeft)
                     Spacer()
                     ShareLink(
-                        item: listShareText(meal: chosen, servings: servings, list: list),
+                        item: listShareText(meal: chosen, servings: servings, list: GroceryList(rows: split.toBuy, totalCents: split.toBuyCents)),
                         subject: Text("Mimi list: \(chosen.name)")
                     ) {
                         Label("Share list", systemImage: "square.and.arrow.up")
