@@ -34,6 +34,9 @@ struct GroceryListView: View {
         }
         .mimiScreen()
         .toolbar(.hidden, for: .navigationBar)
+        // In the store, the list shouldn't lock the phone.
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .sheet(isPresented: $showPrices) {
             NavigationStack { YourPricesView() }
         }
@@ -43,7 +46,6 @@ struct GroceryListView: View {
                 phase = .loaded(nil)
                 return
             }
-            phase = .loading
             do {
                 guard let chosen = try await repository.meal(id: activeMealId) else {
                     phase = .loaded(nil)
@@ -89,6 +91,8 @@ struct GroceryListView: View {
                         Text(Format.money(list.totalCents))
                             .mimiText(.data)
                             .foregroundStyle(Color.mimiInk)
+                            .contentTransition(.numericText(value: Double(list.totalCents)))
+                            .animation(.snappy, value: list.totalCents)
                     }
                     if let originalTotal {
                         Divider().overlay(Color.mimiLine)
@@ -107,6 +111,8 @@ struct GroceryListView: View {
                         Text("You're saving \(Format.money(savings)) tonight")
                             .mimiText(.label)
                             .foregroundStyle(Color.mimiSavings)
+                            .contentTransition(.numericText(value: Double(savings)))
+                            .animation(.snappy, value: savings)
                     }
                 }
                 .padding(Space.lg)
@@ -177,12 +183,14 @@ struct GroceryListView: View {
             .padding(.top, Space.md)
             .padding(.bottom, Space.xs)
 
-            ForEach(Array(group.rows.enumerated()), id: \.element.id) { index, row in
+            let ordered = group.rows.filter { !appState.checkedRowIds.contains($0.id) }
+                + group.rows.filter { appState.checkedRowIds.contains($0.id) }
+            ForEach(Array(ordered.enumerated()), id: \.element.id) { index, row in
                 if index > 0 { Divider().overlay(Color.mimiLine) }
                 GroceryRowView(
                     row: row,
                     isChecked: appState.checkedRowIds.contains(row.id),
-                    onToggle: { appState.toggleChecked(row.id) }
+                    onToggle: { withAnimation(.snappy) { appState.toggleChecked(row.id) } }
                 )
                 .contextMenu {
                     if let item = priceable.first(where: { $0.id == UserPrices.key(row.name) }) {

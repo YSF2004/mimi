@@ -46,6 +46,7 @@ struct SaveHeartButton: View {
             Image(systemName: isSaved ? "heart.fill" : "heart")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(isSaved ? Color.mimiAccent : Color.mimiInk)
+                .symbolEffect(.bounce, value: isSaved)
                 .frame(width: 32, height: 32)
                 .background(Color.mimiSurface.opacity(0.95), in: Circle())
                 .cardShadow()
@@ -53,6 +54,7 @@ struct SaveHeartButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: isSaved)
         .accessibilityLabel(isSaved ? "Remove \(mealName) from saved" : "Save \(mealName)")
         .accessibilityAddTraits(isSaved ? .isSelected : [])
     }
@@ -241,6 +243,7 @@ struct GroceryRowView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: isChecked)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isChecked ? .isSelected : [])
         .accessibilityHint(isChecked ? "Marks as not bought" : "Marks as bought")

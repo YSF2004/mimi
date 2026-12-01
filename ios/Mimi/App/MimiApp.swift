@@ -9,7 +9,7 @@ struct MimiApp: App {
         WindowGroup {
             RootView()
                 .environment(appState)
-                .environment(\.mealRepository, LocalMealRepository(meals: appState.meals))
+                .environment(\.mealRepository, LocalMealRepository(meals: appState.meals, latency: .zero))
                 .tint(Color.mimiAccent)
         }
     }

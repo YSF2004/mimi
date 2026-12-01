@@ -45,7 +45,6 @@ struct MealDetailView: View {
             }
         }
         .task(id: "\(mealId)-\(attempt)-\(appState.effectivePreferences.hashValue)-\(appState.pricesVersion)") {
-            phase = .loading
             do {
                 guard let meal = try await repository.meal(id: mealId) else {
                     phase = .loaded(nil)

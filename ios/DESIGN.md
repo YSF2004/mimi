@@ -1,0 +1,61 @@
+# Mimi design direction
+
+Mimi is not a recipe app. It makes one decision every evening: *"you're craving X; here's the smarter version."*
+Every screen should feel like that decision is one gesture away. Generic recipe apps (HelloFresh, Yazio,
+Pinterest) are grids of cards, rows of buttons and four or five tabs. Mimi should not look or move like them.
+
+## What's wrong today (from the code)
+
+1. **Tonight asks too much.** Five actions compete: Swap it, Keep original, Another swap, Share, See the full comparison.
+2. **Choosing a swap teleports you.** `AppState.choose` sets `selectedTab = .list`, so the screen jumps to another tab and you lose context.
+3. **Four tabs, like every recipe app.** Saved is a thin tab of its own.
+4. **Browse is a generic grid.** It doesn't tell Mimi's story: within a craving, the same dinner at several prices.
+5. **Light-only colors.** Dark mode has never been designed or checked.
+6. **37 of 55 meals use placeholder cards.** They need to look intentional (typographic, color-coded by craving), not unfinished.
+
+## The redesign, in priority order
+
+### 1. Tonight is a swipeable receipt
+- The receipt card is the whole screen. **Swipe right** (or tap "Swap it") commits the swap. **Swipe left** shows the next swap. **Tap** opens the full comparison.
+- While dragging, the card follows the finger with a slight rotation, then springs back or flies off.
+- Committing tears the receipt off and slides the **grocery list up as a sheet** (medium and large detents) over Tonight. No tab jump.
+- Keep original and Share move into a `…` menu on the card.
+- Accessibility: `accessibilityAction`s for "Swap it", "Next swap" and "Compare". Buttons stay visible when Reduce Motion or VoiceOver is on.
+
+### 2. The receipt prints
+- On first appear, the receipt feeds down from a slot at the top, its line items appear with a small stagger (about 40 ms), and the savings figure counts up (`contentTransition(.numericText())`).
+- With Reduce Motion on, it simply fades in.
+
+### 3. Three tabs: Tonight, Browse, List
+- Saved becomes a "Saved" filter chip at the top of Browse.
+
+### 4. Browse by craving
+- Sections such as "Craving pasta night?", each a horizontal row ordered from the priciest meal to the smartest swap, with a thin price ladder (e.g. `$4.10 → $3.04 → $1.68`).
+- Search stays at the top. Goal and skip preferences still filter.
+
+### 5. The grocery list in the store
+- Header: a progress bar plus "4 of 9 · $3.12 left".
+- Rows: larger tap targets, swipe to check. Checked rows already sink to the bottom of their aisle with a haptic.
+- When everything is checked, the list shows a small "Done" stamp in the receipt style. No confetti.
+
+### 6. Placeholder cards that look designed
+- Use the meal's name set large in Fraunces on the craving's color, with a subtle paper texture. They should look like a menu card, not a missing image.
+
+### 7. Dark mode
+- Add dark values for every color token in `Theme.swift`, and check every screen in dark mode.
+
+## Motion and feel rules
+- Springs: `.snappy` for state changes, `.bouncy` only for small successes. Nothing longer than about 350 ms.
+- Haptics: `.selection` for toggles (check, save, next), `.success` for commits (swap). Already wired in a few places.
+- Numbers never jump: prices and savings use `contentTransition(.numericText())`.
+- Data is local, so there are no spinners. Screens keep their content while reloading.
+- Respect Reduce Motion and the largest Dynamic Type size.
+
+## Rules that never change
+- Every price shows its source and date ("US avg (BLS, Oct 2026) + sample prices").
+- No allergen, diet or health claims. Show "Check labels for allergens."
+- The grocery list is never paywalled.
+
+## How to check each item is done
+Build and run in the simulator. For each item, take screenshots in light mode, dark mode and the largest text size, and
+tap through the flow with UI automation. Run `swift test` in `ios/MimiCore` before committing.

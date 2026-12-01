@@ -46,7 +46,6 @@ struct CompareView: View {
         .task(id: "\(originalId)-\(attempt)-\(appState.effectivePreferences.hashValue)-\(appState.pricesVersion)") {
             selected = .swap
             let mealId = originalId
-            phase = .loading
             do {
                 guard let meal = try await repository.meal(id: mealId) else {
                     phase = .loaded(.noMeal)

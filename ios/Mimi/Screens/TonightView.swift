@@ -26,6 +26,8 @@ struct TonightView: View {
         .toolbar(.hidden, for: .navigationBar)
         .toolbarBackground(Color.mimiSurface, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
+        .sensoryFeedback(.success, trigger: appState.ledger.entries.count)
+        .sensoryFeedback(.selection, trigger: index)
     }
 
     private func content(_ pair: SwapPair) -> some View {
@@ -177,6 +179,7 @@ private struct LedgerStrip: View {
         }
         .padding(Space.lg)
         .background(Color.mimiOnDark.opacity(0.08), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .animation(.snappy, value: summary)
         .accessibilityElement(children: .combine)
     }
 
@@ -185,6 +188,7 @@ private struct LedgerStrip: View {
             Text(value)
                 .mimiText(.data)
                 .foregroundStyle(tint)
+                .contentTransition(.numericText())
             Text(label)
                 .mimiText(.receiptCaps)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.7))
