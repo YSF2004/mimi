@@ -78,14 +78,21 @@ struct GroceryListView: View {
 
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                VStack(alignment: .leading, spacing: Space.sm) {
-                    Text("Grocery list")
-                        .mimiText(.title)
-                        .foregroundStyle(Color.mimiInk)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("For \(chosen.name.lowercased()) · \(servings) serving\(servings == 1 ? "" : "s")")
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(Color.mimiInkMuted)
+                // The dinner this list is for, so it never feels like a generic checklist.
+                HStack(spacing: Space.md) {
+                    MealPhotoView(meal: chosen, monogramSize: 24)
+                        .frame(width: 64, height: 64)
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Grocery list")
+                            .mimiText(.title)
+                            .foregroundStyle(Color.mimiInk)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("For \(chosen.name.lowercased()) · \(servings) serving\(servings == 1 ? "" : "s")")
+                            .mimiText(.bodySmall)
+                            .foregroundStyle(Color.mimiInkMuted)
+                            .lineLimit(2)
+                    }
                 }
 
                 VStack(alignment: .leading, spacing: Space.sm) {

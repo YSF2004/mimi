@@ -22,7 +22,7 @@ struct TornPaperShape: Shape {
     }
 }
 
-private struct ReceiptRule: View {
+struct ReceiptRule: View {
     var double = false
 
     var body: some View {
@@ -301,7 +301,7 @@ struct SwapHero: View {
 }
 
 /// Very faint horizontal lines every few points: the texture of thermal receipt paper.
-private struct ThermalGrain: View {
+struct ThermalGrain: View {
     var body: some View {
         Canvas { context, size in
             var y: CGFloat = 0

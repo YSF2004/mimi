@@ -32,6 +32,8 @@ final class AppState {
     var ledger: SwapLedger { didSet { save() } }
     /// Whether we've already offered the daily reminder (offered once, after the first swap).
     var reminderOffered: Bool { didSet { save() } }
+    /// Whether the person has seen (or used) the swipe hint on Tonight.
+    var swipeHintSeen: Bool { didSet { save() } }
     /// Shows the one-time reminder offer; not persisted.
     var showReminderOffer = false
     /// Goal and foods to skip, set in onboarding. Nil until the person finishes it.
@@ -78,6 +80,7 @@ final class AppState {
         var preferences: Preferences?
         var userPrices: UserPrices?
         var soundsOn: Bool?
+        var swipeHintSeen: Bool?
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -94,6 +97,7 @@ final class AppState {
         preferences = snapshot?.preferences
         userPrices = snapshot?.userPrices ?? UserPrices()
         soundsOn = snapshot?.soundsOn ?? true
+        swipeHintSeen = snapshot?.swipeHintSeen ?? false
         SoundEffects.shared.isEnabled = soundsOn
     }
 
@@ -149,7 +153,8 @@ final class AppState {
             reminderOffered: reminderOffered,
             preferences: preferences,
             userPrices: userPrices,
-            soundsOn: soundsOn
+            soundsOn: soundsOn,
+            swipeHintSeen: swipeHintSeen
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: storageKey)

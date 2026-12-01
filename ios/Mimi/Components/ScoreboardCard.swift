@@ -1,8 +1,8 @@
 import SwiftUI
 import MimiCore
 
-/// Card/Scoreboard: both meals in one nutrition-label-style table.
-/// Tapping a meal's column header selects it; the mint band follows the selection.
+/// Both meals itemized on one receipt. Tapping a meal's column header selects it; a yolk
+/// "highlighter" band follows the selection.
 struct ScoreboardCard: View {
     let original: Meal
     let swap: Meal
@@ -14,13 +14,13 @@ struct ScoreboardCard: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Compare facts")
-                    .mimiText(.heading)
+                Text("ITEMIZED")
+                    .mimiText(.receiptCaps)
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Text("Per serving")
-                    .mimiText(.bodySmall)
+                    .mimiText(.receipt)
                     .foregroundStyle(Color.mimiInkMuted)
             }
             .padding(.horizontal, Space.lg)
@@ -33,15 +33,21 @@ struct ScoreboardCard: View {
             legend
                 .padding(.horizontal, Space.sm)
 
+            ReceiptRule(double: true)
+                .padding(.horizontal, Space.sm)
             verdict
         }
-        .background(Color.mimiSurface)
-        .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                .strokeBorder(Color.mimiLine.opacity(0.6))
-        )
+        .padding(.bottom, Space.lg)
+        .background(Color.mimiPaper, in: TornPaperShape())
+        .overlay {
+            ThermalGrain()
+                .clipShape(TornPaperShape())
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         .cardShadow()
+        // Paper is paper in dark mode too.
+        .environment(\.colorScheme, .light)
     }
 
     // MARK: Table
@@ -49,7 +55,7 @@ struct ScoreboardCard: View {
     private var table: some View {
         Grid(horizontalSpacing: 0, verticalSpacing: 0) {
             GridRow(alignment: .bottom) {
-                headerLabel("Bowl", alignment: .leading)
+                headerLabel("Item", alignment: .leading)
                 header(for: .original, meal: original, who: "Original")
                 header(for: .swap, meal: swap, who: "Swap")
                 headerLabel("Trade", alignment: .trailing)
@@ -74,7 +80,7 @@ struct ScoreboardCard: View {
             topTrailingRadius: top ? 14 : 0,
             style: .continuous
         )
-        .fill(selected == side ? Color.mimiSurfaceAccent : Color.clear)
+        .fill(selected == side ? Color.mimiHighlight.opacity(0.22) : Color.clear)
     }
 
     private func headerLabel(_ text: String, alignment: Alignment) -> some View {
@@ -149,7 +155,7 @@ struct ScoreboardCard: View {
     private func rule(isFirst: Bool) -> some View {
         Rectangle()
             .fill(isFirst ? Color.mimiInk : Color.mimiLine)
-            .frame(height: isFirst ? 6 : 1)
+            .frame(height: isFirst ? 2 : 1)
     }
 
     private func labelCell(_ row: ScoreRow, isFirst: Bool) -> some View {
@@ -176,8 +182,7 @@ struct ScoreboardCard: View {
         return VStack(alignment: .leading, spacing: Space.sm) {
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(value)
-                    .font(.custom("Fraunces-SemiBold", size: 22, relativeTo: .title2))
-                    .monospacedDigit()
+                    .font(.custom("IBMPlexMono-SemiBold", size: 20, relativeTo: .title3))
                     .foregroundStyle(Color.mimiInk)
                 if !row.valueUnit.isEmpty {
                     Text(row.valueUnit)
@@ -226,7 +231,7 @@ struct ScoreboardCard: View {
         }
         return VStack(alignment: .trailing, spacing: 0) {
             Text(row.delta)
-                .font(.custom("Fraunces-SemiBold", size: 20, relativeTo: .title3))
+                .font(.custom("IBMPlexMono-SemiBold", size: 17, relativeTo: .headline))
                 .foregroundStyle(tone)
             Text(row.deltaCaption)
                 .font(.custom("Inter-Regular", size: 12, relativeTo: .caption))
@@ -260,44 +265,42 @@ struct ScoreboardCard: View {
 
     private var proteinKept: Text {
         Text("\(comparison.proteinRetainedPct)% of the protein")
-            .foregroundStyle(Color.mimiSurfaceAccent)
+            .foregroundStyle(Color.mimiAccent)
             .bold()
     }
 
     private var savedPct: Text {
         Text("\(comparison.priceSavingsPct)% less")
-            .foregroundStyle(Color.mimiHighlight)
+            .foregroundStyle(Color.mimiSavings)
             .bold()
     }
 
     private var verdict: some View {
         HStack(alignment: .bottom, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Why Mimi chose this")
-                    .mimiText(.eyebrow)
-                    .foregroundStyle(Color.mimiHighlight)
+                Text("WHY MIMI CHOSE THIS")
+                    .mimiText(.receiptCaps)
+                    .foregroundStyle(Color.mimiInkMuted)
                 Text("Swap \(original.name.lowercased()) for \(swap.name.lowercased()) and keep \(proteinKept), for \(savedPct).")
                     .mimiText(.body)
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.9))
+                    .foregroundStyle(Color.mimiInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
             VStack(alignment: .trailing, spacing: 0) {
                 Text(Format.money(comparison.priceSavingsCents))
-                    .mimiText(.data)
-                    .foregroundStyle(Color.mimiHighlight)
-                Text("saved")
-                    .font(.custom("Inter-Regular", size: 12, relativeTo: .caption))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.7))
+                    .font(.custom("IBMPlexMono-SemiBold", size: 30, relativeTo: .title))
+                    .foregroundStyle(Color.mimiSavings)
+                Text("SAVED")
+                    .mimiText(.receiptCaps)
+                    .foregroundStyle(Color.mimiInkMuted)
             }
             .padding(.leading, 14)
             .overlay(alignment: .leading) {
-                Rectangle().fill(Color.mimiOnDark.opacity(0.15)).frame(width: 1)
+                Rectangle().fill(Color.mimiLine).frame(width: 1)
             }
         }
-        .padding(.horizontal, Space.xl)
-        .padding(.vertical, 18)
-        .background(Color.mimiSurfaceInverse)
+        .padding(.horizontal, Space.lg)
     }
 }

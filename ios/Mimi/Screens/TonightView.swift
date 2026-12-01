@@ -15,6 +15,9 @@ struct TonightView: View {
     @State private var isFlying = false
     @State private var compare: CompareRoute?
     @State private var showAbout = false
+    /// First-run hint: a pill plus a little demo nudge of the receipt.
+    @State private var showHint = false
+    @State private var touched = false
 
     private let commitDistance: CGFloat = 110
 
@@ -40,6 +43,7 @@ struct TonightView: View {
         .sheet(isPresented: $showAbout) {
             NavigationStack { AboutView() }
         }
+        .task { await runSwipeHint() }
         .sensoryFeedback(.success, trigger: appState.ledger.entries.count)
         .sensoryFeedback(.selection, trigger: index)
     }
@@ -81,6 +85,11 @@ struct TonightView: View {
                     LedgerStrip(summary: summary)
                 }
 
+                if showHint {
+                    swipeHint
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+
                 swapCard(pair, receipt: receipt)
 
                 actions(pair, receipt: receipt)
@@ -110,6 +119,7 @@ struct TonightView: View {
             DragGesture(minimumDistance: 12)
                 .onChanged { value in
                     guard !isFlying, abs(value.translation.width) > abs(value.translation.height) else { return }
+                    touched = true
                     drag = value.translation.width
                 }
                 .onEnded { _ in
@@ -167,6 +177,7 @@ struct TonightView: View {
     private func commit(_ pair: SwapPair) {
         guard !isFlying else { return }
         isFlying = true
+        dismissHint()
         SoundEffects.shared.play(.print)
         withAnimation(.snappy(duration: 0.25)) { drag = reduceMotion ? 0 : 520 }
         Task { @MainActor in
@@ -183,6 +194,7 @@ struct TonightView: View {
     private func next() {
         guard !isFlying else { return }
         isFlying = true
+        dismissHint()
         withAnimation(.snappy(duration: 0.22)) { drag = reduceMotion ? 0 : -520 }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 200))
@@ -192,6 +204,50 @@ struct TonightView: View {
             }
             isFlying = false
         }
+    }
+
+    // MARK: First-run hint
+
+    private var swipeHint: some View {
+        HStack(spacing: Space.sm) {
+            Image(systemName: "hand.draw")
+                .font(.system(size: 16, weight: .semibold))
+                .accessibilityHidden(true)
+            Text("Swipe right to swap, left for another")
+                .mimiText(.label)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button("Got it") { dismissHint() }
+                .mimiText(.label)
+                .underline()
+                .frame(minHeight: 44)
+        }
+        .foregroundStyle(Color.mimiSurfaceInverse)
+        .padding(.horizontal, Space.lg)
+        .background(Color.mimiHighlight, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// On first launch: show the pill, then nudge the receipt right ("SWAP") and left ("NEXT").
+    private func runSwipeHint() async {
+        guard !appState.swipeHintSeen, !pairs.isEmpty else { return }
+        try? await Task.sleep(for: .milliseconds(600))
+        withAnimation(.snappy) { showHint = true }
+        guard !reduceMotion else { return }
+        for offset: CGFloat in [72, 0, -72, 0] {
+            try? await Task.sleep(for: .milliseconds(offset == 0 ? 380 : 520))
+            guard !touched, !isFlying, showHint else { return }
+            withAnimation(.snappy(duration: 0.35)) { drag = offset }
+        }
+    }
+
+    private func dismissHint() {
+        guard !appState.swipeHintSeen || showHint else { return }
+        withAnimation(.snappy) {
+            showHint = false
+            // If the demo nudge was mid-way, spring the receipt back (unless a swipe is committing).
+            if !isFlying { drag = 0 }
+        }
+        appState.swipeHintSeen = true
     }
 
     private func actions(_ pair: SwapPair, receipt: Receipt) -> some View {
