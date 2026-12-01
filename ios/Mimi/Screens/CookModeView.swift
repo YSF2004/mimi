@@ -7,6 +7,7 @@ struct CookModeView: View {
     let servings: Int
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppState.self) private var appState
     @State private var step = 0
     @State private var showIngredients = false
 
@@ -126,7 +127,13 @@ struct CookModeView: View {
                     .buttonStyle(TonightButtonStyle(kind: .outline))
             }
             Button(isDone ? "Done" : step == steps.count - 1 ? "Finish" : "Next") {
-                if isDone { dismiss() } else { step += 1 }
+                if isDone {
+                    // Tonight's dinner is cooked: close out the evening's list.
+                    appState.finishDinner(meal.id)
+                    dismiss()
+                } else {
+                    step += 1
+                }
             }
             .buttonStyle(TonightButtonStyle(kind: .primary))
         }

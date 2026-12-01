@@ -67,6 +67,9 @@ final class AppState {
     /// Rows marked "already at home" for tonight's list and for this week's list.
     var haveRowIds: Set<String> { didSet { save() } }
     var weekHaveRowIds: Set<String> { didSet { save() } }
+    /// What a takeout dinner for one usually costs this person, in cents. Their own estimate;
+    /// nil until they set it. Only used for the "vs takeout" comparison.
+    var takeoutCents: Int? { didSet { save() } }
     /// Which list the List tab shows; not persisted.
     var listMode: ListMode = .tonight
 
@@ -101,6 +104,7 @@ final class AppState {
         var pantry: Pantry?
         var haveRowIds: [String]?
         var weekHaveRowIds: [String]?
+        var takeoutCents: Int?
         var soundsOn: Bool?
         var swipeHintSeen: Bool?
     }
@@ -125,6 +129,7 @@ final class AppState {
         pantry = snapshot?.pantry ?? Pantry()
         haveRowIds = Set(snapshot?.haveRowIds ?? [])
         weekHaveRowIds = Set(snapshot?.weekHaveRowIds ?? [])
+        takeoutCents = snapshot?.takeoutCents
         SoundEffects.shared.isEnabled = soundsOn
         syncWidget()
     }
@@ -155,6 +160,14 @@ final class AppState {
         currentMealId = originalId
         chosenMealId = mealId
         showList = true
+    }
+
+    /// Dinner is done: tonight's list closes, so the list bar goes away until the next pick.
+    func finishDinner(_ mealId: String) {
+        guard mealId == chosenMealId else { return }
+        chosenMealId = nil
+        checkedRowIds = []
+        haveRowIds = []
     }
 
     func toggleChecked(_ rowId: String) {
@@ -235,7 +248,8 @@ final class AppState {
             weekCheckedRowIds: Array(weekCheckedRowIds),
             pantry: pantry,
             haveRowIds: Array(haveRowIds),
-            weekHaveRowIds: Array(weekHaveRowIds)
+            weekHaveRowIds: Array(weekHaveRowIds),
+            takeoutCents: takeoutCents
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: storageKey)

@@ -17,6 +17,7 @@ struct TonightView: View {
     @State private var showAbout = false
     @State private var showMonth = false
     @State private var showPantry = false
+    @State private var showTakeout = false
     /// First-run hint: a pill plus a little demo nudge of the receipt.
     @State private var showHint = false
     @State private var touched = false
@@ -56,6 +57,10 @@ struct TonightView: View {
         }
         .sheet(isPresented: $showPantry) {
             NavigationStack { PantryView() }
+        }
+        .sheet(isPresented: $showTakeout) {
+            NavigationStack { TakeoutView() }
+                .presentationDetents([.medium])
         }
         // Re-runs when setup finishes, so the demo isn't played behind the setup screen.
         .task(id: appState.preferences != nil) { await runSwipeHint() }
@@ -110,6 +115,8 @@ struct TonightView: View {
                 }
 
                 swapCard(pair, receipt: receipt)
+
+                TakeoutStrip(swap: pair.swap) { showTakeout = true }
 
                 actions(pair, receipt: receipt)
             }

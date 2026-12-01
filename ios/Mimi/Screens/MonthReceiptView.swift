@@ -12,7 +12,7 @@ struct MonthReceiptView: View {
 
         ScrollView {
             VStack(spacing: Space.xl) {
-                MonthReceiptCard(receipt: receipt, maxLines: nil)
+                MonthReceiptCard(receipt: receipt, maxLines: nil, takeoutCents: appState.takeoutCents)
                     .padding(.top, Space.lg)
 
                 if receipt.swapCount > 0, let shareImage {
@@ -51,7 +51,7 @@ struct MonthReceiptView: View {
 
     @MainActor
     private func render(_ receipt: MonthReceipt) {
-        let renderer = ImageRenderer(content: MonthPoster(receipt: receipt))
+        let renderer = ImageRenderer(content: MonthPoster(receipt: receipt, takeoutCents: appState.takeoutCents))
         renderer.scale = ReceiptPoster.renderScale
         if let image = renderer.uiImage { shareImage = Image(uiImage: image) }
     }
@@ -61,6 +61,8 @@ struct MonthReceiptView: View {
 struct MonthReceiptCard: View {
     let receipt: MonthReceipt
     var maxLines: Int?
+    /// The person's usual takeout price, if they've set one, for a "vs takeout" line.
+    var takeoutCents: Int?
 
     var body: some View {
         let shown = maxLines.map { Array(receipt.lines.suffix($0)) } ?? receipt.lines
@@ -116,6 +118,12 @@ struct MonthReceiptCard: View {
                 ReceiptRule()
                 totalRow("SWAPS", "\(receipt.swapCount)")
                 totalRow("PROTEIN KEPT", "\(receipt.averageProteinKeptPct)% avg")
+                if let takeoutCents {
+                    let vsTakeout = receipt.lines.reduce(0) { $0 + max(0, takeoutCents - $1.swap.priceCentsPerServing) }
+                    if vsTakeout > 0 {
+                        totalRow("VS TAKEOUT", "\(Format.money(vsTakeout)) less")
+                    }
+                }
 
                 ReceiptRule(double: true)
                 HStack(alignment: .firstTextBaseline) {
@@ -130,7 +138,9 @@ struct MonthReceiptCard: View {
                 }
                 .accessibilityElement(children: .combine)
                 ReceiptRule()
-                Text("Estimated from US average and sample prices.")
+                Text(takeoutCents == nil
+                     ? "Estimated from US average and sample prices."
+                     : "Estimated from US average and sample prices. Takeout is your own estimate.")
                     .mimiText(.receipt)
                     .foregroundStyle(Color.mimiInkMuted)
             }
@@ -168,6 +178,7 @@ struct MonthReceiptCard: View {
 /// Tonight poster (1080 × 1350 when rendered).
 struct MonthPoster: View {
     let receipt: MonthReceipt
+    var takeoutCents: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
@@ -175,7 +186,7 @@ struct MonthPoster: View {
             Text("My month with mimi")
                 .font(.custom(MimiFont.chunky, size: 28))
                 .foregroundStyle(Color.mimiOnDark)
-            MonthReceiptCard(receipt: receipt, maxLines: 6)
+            MonthReceiptCard(receipt: receipt, maxLines: 6, takeoutCents: takeoutCents)
             Spacer(minLength: 0)
             HStack {
                 TomatoMark(size: 22)

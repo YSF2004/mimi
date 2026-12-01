@@ -43,6 +43,23 @@ struct AboutView: View {
                 "Protein and calories are estimates from standard ingredient values. Mimi doesn't give medical or dietary advice.",
                 "Foods to skip is a preference, not an allergy filter. Check labels for allergens.",
             ])
+            Section {
+                Text("Testing Mimi with TestFlight? Take a screenshot and tap Share Beta Feedback, or write to us below. Every note helps.")
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .mimiRow()
+                if let url = MimiConfig.feedbackURL(version: version) {
+                    Link(destination: url) {
+                        Label("Send feedback", systemImage: "envelope")
+                            .mimiText(.label)
+                            .foregroundStyle(Color.mimiAction)
+                    }
+                    .mimiRow()
+                }
+            } header: {
+                MimiSectionHeader("Feedback")
+            }
             section("Privacy", [
                 "No account, no ads, no tracking. Your swaps, saved meals, list and prices are stored only on this iPhone.",
             ])
@@ -124,5 +141,17 @@ private struct LicenseView: View {
             let text = try? String(contentsOf: url, encoding: .utf8)
         else { return "SIL Open Font License 1.1 — https://openfontlicense.org" }
         return text
+    }
+}
+
+/// App-wide settings to fill in before release.
+enum MimiConfig {
+    /// Where "Send feedback" writes to. Empty hides the link; set it to your support address.
+    static let feedbackEmail = ""
+
+    static func feedbackURL(version: String) -> URL? {
+        guard !feedbackEmail.isEmpty else { return nil }
+        let subject = "Mimi feedback (\(version))".addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        return URL(string: "mailto:\(feedbackEmail)?subject=\(subject)")
     }
 }
