@@ -10,6 +10,7 @@ struct DiscoverView: View {
     @State private var query = ""
     @State private var activeTags: Set<MealTag> = []
     @State private var showAll = false
+    @State private var showSaved = false
     @FocusState private var searchFocused: Bool
 
     private let initialVisible = 6
@@ -37,11 +38,9 @@ struct DiscoverView: View {
     }
 
     private func content(_ meals: [Meal]) -> some View {
-        let prefs = appState.effectivePreferences
-        let featured = meals.first { $0.id == Fixtures.featuredMealId && prefs.allows($0) }
-        let filtered = filter(meals, excluding: featured?.id)
+        let filtered = filter(meals)
         let visible = showAll ? filtered : Array(filtered.prefix(initialVisible))
-        let isFiltering = !activeTags.isEmpty || !query.trimmingCharacters(in: .whitespaces).isEmpty
+        let isFiltering = showSaved || !activeTags.isEmpty || !query.trimmingCharacters(in: .whitespaces).isEmpty
 
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
@@ -62,79 +61,123 @@ struct DiscoverView: View {
                     .accessibilityLabel("Search")
                 }
 
-                Text("What sounds good tonight?")
+                Text("What are you craving?")
                     .mimiText(.display)
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
 
                 searchField
 
-                if let featured {
-                    NavigationLink(value: MealRoute(mealId: featured.id)) {
-                        FeaturedMealCard(meal: featured)
-                    }
-                    .buttonStyle(.plain)
-                }
-
                 filterChips
 
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack {
-                        Text("For tonight")
-                            .mimiText(.heading)
-                            .foregroundStyle(Color.mimiInk)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                        if filtered.count > initialVisible {
-                            Button(showAll ? "Show less" : "See all") { showAll.toggle() }
-                                .mimiText(.label)
-                                .foregroundStyle(Color.mimiAccent)
-                                .frame(minHeight: 44)
-                        }
-                    }
-                    if isFiltering && !filtered.isEmpty {
-                        HStack(spacing: Space.sm) {
-                            Text("\(filtered.count) meal\(filtered.count == 1 ? "" : "s") match")
-                                .mimiText(.bodySmall)
-                                .foregroundStyle(Color.mimiInkMuted)
-                            if !activeTags.isEmpty {
-                                Button("Clear filters") { activeTags.removeAll() }
-                                    .font(.custom("Inter-SemiBold", size: 13, relativeTo: .footnote))
-                                    .foregroundStyle(Color.mimiAccent)
-                                    .frame(minHeight: 44)
-                            }
-                        }
-                    }
-                }
-
-                if filtered.isEmpty {
-                    noMatches
+                if isFiltering {
+                    results(filtered: filtered, visible: visible)
                 } else {
-                    LazyVGrid(
-                        columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
-                        alignment: .leading,
-                        spacing: Space.xl
-                    ) {
-                        ForEach(visible) { meal in
-                            NavigationLink(value: MealRoute(mealId: meal.id)) {
-                                MealCardContent(meal: meal)
-                            }
-                            .buttonStyle(.plain)
-                            .overlay(alignment: .topTrailing) {
-                                SaveHeartButton(mealName: meal.name, isSaved: appState.isSaved(meal.id)) {
-                                    appState.toggleSaved(meal.id)
-                                }
-                                .padding(2)
-                            }
-                        }
+                    ForEach(cravingSections(filtered)) { section in
+                        cravingRow(section)
                     }
                 }
             }
             .padding(.horizontal, Space.xl)
             .padding(.top, Space.sm)
             .padding(.bottom, Space.xxl)
+            .animation(.snappy, value: isFiltering)
         }
         .scrollDismissesKeyboard(.immediately)
+    }
+
+    // MARK: Craving rows
+
+    private struct CravingSection: Identifiable {
+        let craving: Craving
+        /// Priciest first, so the row reads as a ladder down to the smartest version.
+        let meals: [Meal]
+        var id: Craving { craving }
+    }
+
+    private func cravingSections(_ meals: [Meal]) -> [CravingSection] {
+        Craving.allCases.compactMap { craving in
+            let family = meals
+                .filter { $0.craving == craving }
+                .sorted { $0.priceCentsPerServing > $1.priceCentsPerServing }
+            return family.isEmpty ? nil : CravingSection(craving: craving, meals: family)
+        }
+    }
+
+    private func cravingRow(_ section: CravingSection) -> some View {
+        let prices = section.meals.map { Format.money($0.priceCentsPerServing) }
+        let ladder = prices.count > 4
+            ? [prices[0], prices[1], "…", prices[prices.count - 1]].joined(separator: " → ")
+            : prices.joined(separator: " → ")
+
+        return VStack(alignment: .leading, spacing: Space.sm) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(section.craving.label)
+                    .mimiText(.heading)
+                    .foregroundStyle(Color.mimiInk)
+                    .accessibilityAddTraits(.isHeader)
+                Text(ladder)
+                    .mimiText(.receipt)
+                    .foregroundStyle(Color.mimiInkMuted)
+                    .accessibilityLabel("From \(prices.first ?? "") down to \(prices.last ?? "") a serving")
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 14) {
+                    ForEach(section.meals) { meal in
+                        mealCard(meal)
+                            .frame(width: 172)
+                    }
+                }
+                .scrollTargetLayout()
+                .padding(.horizontal, Space.xl)
+            }
+            .padding(.horizontal, -Space.xl)
+            .scrollTargetBehavior(.viewAligned)
+        }
+    }
+
+    // MARK: Search, filter and saved results
+
+    @ViewBuilder
+    private func results(filtered: [Meal], visible: [Meal]) -> some View {
+        HStack {
+            Text(showSaved ? "Saved" : "\(filtered.count) meal\(filtered.count == 1 ? "" : "s")")
+                .mimiText(.heading)
+                .foregroundStyle(Color.mimiInk)
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            if filtered.count > initialVisible {
+                Button(showAll ? "Show less" : "See all") { showAll.toggle() }
+                    .mimiText(.label)
+                    .foregroundStyle(Color.mimiAccent)
+                    .frame(minHeight: 44)
+            }
+        }
+
+        if filtered.isEmpty {
+            noMatches
+        } else {
+            LazyVGrid(
+                columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
+                alignment: .leading,
+                spacing: Space.xl
+            ) {
+                ForEach(visible) { mealCard($0) }
+            }
+        }
+    }
+
+    private func mealCard(_ meal: Meal) -> some View {
+        NavigationLink(value: MealRoute(mealId: meal.id)) {
+            MealCardContent(meal: meal)
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .topTrailing) {
+            SaveHeartButton(mealName: meal.name, isSaved: appState.isSaved(meal.id)) {
+                appState.toggleSaved(meal.id)
+            }
+            .padding(2)
+        }
     }
 
     private var searchField: some View {
@@ -169,6 +212,12 @@ struct DiscoverView: View {
     private var filterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Space.sm) {
+                ChipButton(
+                    title: appState.savedMealIds.isEmpty ? "Saved" : "Saved · \(appState.savedMealIds.count)",
+                    isSelected: showSaved
+                ) {
+                    showSaved.toggle()
+                }
                 ForEach(MealTag.allCases, id: \.self) { tag in
                     ChipButton(title: tag.label, isSelected: activeTags.contains(tag)) {
                         if activeTags.contains(tag) {
@@ -184,7 +233,9 @@ struct DiscoverView: View {
 
     private var noMatches: some View {
         VStack(spacing: Space.md) {
-            Text("Nothing matches yet. Try another search or fewer filters.")
+            Text(showSaved && appState.savedMealIds.isEmpty
+                 ? "Nothing saved yet. Tap the heart on any meal to keep it here."
+                 : "Nothing matches yet. Try another search or fewer filters.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiInkMuted)
                 .multilineTextAlignment(.center)
@@ -199,62 +250,16 @@ struct DiscoverView: View {
         .padding(.vertical, Space.xxxl)
     }
 
-    private func filter(_ meals: [Meal], excluding featuredId: String?) -> [Meal] {
+    private func filter(_ meals: [Meal]) -> [Meal] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
         return meals.filter { meal in
-            guard meal.id != featuredId, appState.effectivePreferences.allows(meal) else { return false }
+            guard appState.effectivePreferences.allows(meal) else { return false }
+            if showSaved && !appState.isSaved(meal.id) { return false }
             let matchesQuery = q.isEmpty
                 || meal.name.lowercased().contains(q)
                 || meal.description.lowercased().contains(q)
                 || meal.ingredients.contains { $0.name.lowercased().contains(q) }
             return matchesQuery && activeTags.isSubset(of: meal.tags)
         }
-    }
-}
-
-/// The large "Tonight's pick" card with a gradient scrim over the photo.
-private struct FeaturedMealCard: View {
-    let meal: Meal
-
-    var body: some View {
-        MealPhotoView(meal: meal, monogramSize: 64)
-            .frame(height: 200)
-            .overlay {
-                LinearGradient(
-                    stops: [
-                        .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.38),
-                        .init(color: Color.mimiSurfaceInverse.opacity(0.88), location: 1),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            }
-            .overlay(alignment: .topLeading) {
-                Label {
-                    Text("Tonight's pick").mimiText(.eyebrow)
-                } icon: {
-                    Image(systemName: "sparkle").font(.system(size: 10, weight: .bold))
-                }
-                .foregroundStyle(Color.mimiAccent)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(Color.mimiSurface, in: Capsule())
-                .padding(.top, Space.lg)
-                .padding(.leading, 18)
-            }
-            .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text(meal.name).mimiText(.heading)
-                    Text("\(Format.number(meal.proteinG))g protein · \(meal.timeMinutes) min · \(Format.money(meal.priceCentsPerServing))")
-                        .mimiText(.bodySmall)
-                        .opacity(0.9)
-                }
-                .foregroundStyle(Color.mimiOnDark)
-                .padding(18)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .cardShadow()
-            .accessibilityElement(children: .combine)
-            .accessibilityLabel("Tonight's pick: \(meal.name), \(Format.number(meal.proteinG)) grams protein, \(meal.timeMinutes) minutes, \(Format.money(meal.priceCentsPerServing))")
     }
 }

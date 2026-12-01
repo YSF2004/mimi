@@ -62,8 +62,9 @@ struct Logo: View {
     }
 }
 
-/// A meal's photo, or a two-color monogram tile for meals without real photography.
-/// Fills whatever frame the caller gives it.
+/// A meal's photo or, for meals without real photography, a designed menu card: the craving and the
+/// meal's name set in Fraunces on its color (just the initial when the tile is too small for words).
+/// Never a stand-in photo of a different dish. Fills whatever frame the caller gives it.
 struct MealPhotoView: View {
     let meal: Meal
     var monogramSize: CGFloat = 40
@@ -77,15 +78,22 @@ struct MealPhotoView: View {
                         .resizable()
                         .scaledToFill()
                 case .gradient(let from, let to):
-                    LinearGradient(
-                        colors: [Color(hex: from), Color(hex: to)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                    .overlay {
-                        Text(String(meal.name.prefix(1)))
-                            .font(.custom("Fraunces-SemiBold", size: monogramSize))
-                            .foregroundStyle(Color.mimiOnDark.opacity(0.9))
+                    GeometryReader { geo in
+                        ZStack(alignment: .bottomLeading) {
+                            LinearGradient(
+                                colors: [Color(hex: from), Color(hex: to)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                            if geo.size.width >= 120 {
+                                menuCard(width: geo.size.width)
+                            } else {
+                                Text(String(meal.name.prefix(1)))
+                                    .font(.custom("Fraunces-SemiBold", size: monogramSize))
+                                    .foregroundStyle(Color.mimiOnDark.opacity(0.9))
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            }
+                        }
                     }
                 }
             }
@@ -93,6 +101,27 @@ struct MealPhotoView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(meal.name)
             .accessibilityAddTraits(.isImage)
+    }
+
+    private func menuCard(width: CGFloat) -> some View {
+        ZStack(alignment: .bottomLeading) {
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .strokeBorder(Color.mimiOnDark.opacity(0.3), lineWidth: 1)
+                .padding(8)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(meal.craving.label.uppercased())
+                    .font(.custom("IBMPlexMono-SemiBold", size: max(9, min(width * 0.045, 13))))
+                    .tracking(1)
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.75))
+                    .lineLimit(1)
+                Text(meal.name)
+                    .font(.custom("Fraunces-SemiBold", size: min(width * 0.11, 34)))
+                    .foregroundStyle(Color.mimiOnDark)
+                    .lineLimit(3)
+                    .minimumScaleFactor(0.7)
+            }
+            .padding(max(16, width * 0.08))
+        }
     }
 }
 

@@ -11,6 +11,8 @@ struct MimiApp: App {
                 .environment(appState)
                 .environment(\.mealRepository, LocalMealRepository(meals: appState.meals, latency: .zero))
                 .tint(Color.mimiAccent)
+                // The palette is light-only for now (Tonight draws its own dark look); see DESIGN.md item 7.
+                .preferredColorScheme(.light)
         }
     }
 }
@@ -40,15 +42,18 @@ struct RootView: View {
                 GroceryListView()
                     .withMealDetailDestination()
             }
-            .tabItem { Label("List", systemImage: "list.bullet") }
+            .tabItem { Label("List", systemImage: "checklist") }
             .tag(AppTab.list)
-
+        }
+        .sheet(isPresented: $appState.showList) {
             NavigationStack {
-                SavedView()
+                GroceryListView()
                     .withMealDetailDestination()
             }
-            .tabItem { Label("Saved", systemImage: "heart") }
-            .tag(AppTab.saved)
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .presentationCornerRadius(28)
+            .environment(appState)
         }
         .fullScreenCover(isPresented: Binding(get: { appState.preferences == nil }, set: { _ in })) {
             OnboardingView(mode: .firstRun, initial: .standard)

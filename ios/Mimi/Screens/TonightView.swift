@@ -1,12 +1,21 @@
 import SwiftUI
 import MimiCore
 
-/// Home: tonight's swap, printed as a receipt. Screen and shared image both come from `buildReceipt`.
+/// Home: tonight's swap, printed as a receipt. Swipe right to swap, left for another, tap to compare.
+/// The screen and the shared image both come from `buildReceipt`.
 struct TonightView: View {
     @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var index = 0
     @State private var shareImage: Image?
+    /// Horizontal drag of the receipt card.
+    @State private var drag: CGFloat = 0
+    /// True while the card is flying off, so a second swipe can't double-commit.
+    @State private var isFlying = false
+    @State private var compare: CompareRoute?
+
+    private let commitDistance: CGFloat = 110
 
     private var pairs: [SwapPair] { swapPairs(appState.meals, preferences: appState.effectivePreferences) }
 
@@ -26,6 +35,7 @@ struct TonightView: View {
         .toolbar(.hidden, for: .navigationBar)
         .toolbarBackground(Color.mimiSurface, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
+        .navigationDestination(item: $compare) { CompareView(originalId: $0.originalId) }
         .sensoryFeedback(.success, trigger: appState.ledger.entries.count)
         .sensoryFeedback(.selection, trigger: index)
     }
@@ -53,11 +63,11 @@ struct TonightView: View {
                 }
 
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("Tonight’s swap.")
+                    Text("Craving \(pair.original.craving.phrase)?")
                         .mimiText(.display)
                         .foregroundStyle(Color.mimiOnDark)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Craving \(pair.original.craving.phrase)? Here’s a smarter version.")
+                    Text("Here’s the smarter version.")
                         .mimiText(.body)
                         .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                 }
@@ -67,12 +77,7 @@ struct TonightView: View {
                     LedgerStrip(summary: summary)
                 }
 
-                SwapPhotos(original: pair.original, swap: pair.swap)
-                    .frame(maxWidth: .infinity)
-
-                ReceiptCard(receipt: receipt, footnote: "Swap \(index % pairs.count + 1) of \(pairs.count)")
-                    .id(pair.original.id)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                swapCard(pair, receipt: receipt)
 
                 actions(pair, receipt: receipt)
             }
@@ -80,49 +85,153 @@ struct TonightView: View {
             .padding(.top, Space.sm)
             .padding(.bottom, Space.xxl)
         }
+        .scrollBounceBehavior(.basedOnSize)
         .task(id: "\(pair.original.id)-\(pair.swap.id)-\(appState.pricesVersion)") { renderShareImage(pair, receipt: receipt) }
+    }
+
+    // MARK: The card
+
+    private func swapCard(_ pair: SwapPair, receipt: Receipt) -> some View {
+        VStack(spacing: Space.lg) {
+            SwapPhotos(original: pair.original, swap: pair.swap)
+                .frame(maxWidth: .infinity)
+            ReceiptCard(receipt: receipt, footnote: "Swap \(index % pairs.count + 1) of \(pairs.count) · tap to compare")
+        }
+        .overlay(alignment: .top) { stamp }
+        .offset(x: reduceMotion ? 0 : drag)
+        .rotationEffect(.degrees(reduceMotion ? 0 : Double(drag / 24)), anchor: .bottom)
+        .opacity(reduceMotion ? 1 - min(abs(drag) / 300, 0.5) : 1)
+        .contentShape(Rectangle())
+        .onTapGesture { compare = CompareRoute(originalId: pair.original.id) }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 12)
+                .onChanged { value in
+                    guard !isFlying, abs(value.translation.width) > abs(value.translation.height) else { return }
+                    drag = value.translation.width
+                }
+                .onEnded { _ in
+                    guard !isFlying else { return }
+                    if drag > commitDistance {
+                        commit(pair)
+                    } else if drag < -commitDistance {
+                        next()
+                    } else {
+                        withAnimation(.snappy) { drag = 0 }
+                    }
+                }
+        )
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Swipe right to swap, left for another swap. Double-tap to compare.")
+        .accessibilityAction(named: "Swap it and build my list") { commit(pair) }
+        .accessibilityAction(named: "Another swap") { next() }
+        .accessibilityAction(named: "See the full comparison") { compare = CompareRoute(originalId: pair.original.id) }
+        // A new id per swap: each receipt "prints" in from the top.
+        .id(pair.original.id)
+        .transition(
+            reduceMotion
+                ? .opacity
+                : .asymmetric(insertion: .move(edge: .top).combined(with: .opacity), removal: .identity)
+        )
+    }
+
+    /// "SWAP" or "NEXT", fading in as the card is dragged toward a decision.
+    @ViewBuilder private var stamp: some View {
+        let strength = min(abs(drag) / commitDistance, 1)
+        if drag > 16 {
+            stampLabel("SWAP", color: .mimiHighlight, tilt: -8)
+                .opacity(strength)
+        } else if drag < -16 {
+            stampLabel("NEXT", color: .mimiOnDark, tilt: 8)
+                .opacity(strength)
+        }
+    }
+
+    private func stampLabel(_ text: String, color: Color, tilt: Double) -> some View {
+        Text(text)
+            .font(.custom("IBMPlexMono-SemiBold", size: 20, relativeTo: .title3))
+            .tracking(2)
+            .foregroundStyle(color)
+            .padding(.horizontal, Space.md)
+            .padding(.vertical, Space.xs)
+            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(color, lineWidth: 2))
+            .rotationEffect(.degrees(tilt))
+            .padding(.top, 110)
+            .accessibilityHidden(true)
+    }
+
+    // MARK: Decisions
+
+    private func commit(_ pair: SwapPair) {
+        guard !isFlying else { return }
+        isFlying = true
+        withAnimation(.snappy(duration: 0.25)) { drag = reduceMotion ? 0 : 520 }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 220))
+            appState.recordSwap(original: pair.original, swap: pair.swap)
+            appState.choose(pair.swap.id, comparedTo: pair.original.id)
+            var instant = Transaction()
+            instant.disablesAnimations = true
+            withTransaction(instant) { drag = 0 }
+            isFlying = false
+        }
+    }
+
+    private func next() {
+        guard !isFlying else { return }
+        isFlying = true
+        withAnimation(.snappy(duration: 0.22)) { drag = reduceMotion ? 0 : -520 }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 200))
+            withAnimation(.snappy) {
+                drag = 0
+                index += 1
+            }
+            isFlying = false
+        }
     }
 
     private func actions(_ pair: SwapPair, receipt: Receipt) -> some View {
         VStack(spacing: Space.md) {
-            Button("Swap it · build my list") {
-                appState.recordSwap(original: pair.original, swap: pair.swap)
-                appState.choose(pair.swap.id, comparedTo: pair.original.id)
-            }
-            .buttonStyle(TonightButtonStyle(kind: .primary))
+            Button("Swap it · build my list") { commit(pair) }
+                .buttonStyle(TonightButtonStyle(kind: .primary))
 
             HStack(spacing: Space.md) {
-                Button("Keep original") {
-                    appState.choose(pair.original.id, comparedTo: pair.original.id)
-                }
-                .buttonStyle(TonightButtonStyle(kind: .outline))
+                Button("Another swap") { next() }
+                    .buttonStyle(TonightButtonStyle(kind: .outline))
 
-                Button("Another swap") {
-                    withAnimation(.easeOut(duration: 0.28)) { index += 1 }
+                Menu {
+                    Button("Keep the original", systemImage: "arrow.uturn.backward") {
+                        appState.choose(pair.original.id, comparedTo: pair.original.id)
+                    }
+                    Button("See the full comparison", systemImage: "list.bullet.rectangle") {
+                        compare = CompareRoute(originalId: pair.original.id)
+                    }
+                    if let shareImage {
+                        ShareLink(
+                            item: shareImage,
+                            subject: Text("Tonight’s swap"),
+                            message: Text(receipt.shareText),
+                            preview: SharePreview("Tonight’s swap", image: shareImage)
+                        ) {
+                            Label("Share this receipt", systemImage: "square.and.arrow.up")
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Color.mimiOnDark)
+                        .frame(width: 48, height: 48)
+                        .overlay(Circle().strokeBorder(Color.mimiOnDark.opacity(0.3)))
+                        .contentShape(Circle())
                 }
-                .buttonStyle(TonightButtonStyle(kind: .outline))
+                .accessibilityLabel("More options")
             }
 
-            if let shareImage {
-                ShareLink(
-                    item: shareImage,
-                    subject: Text("Tonight’s swap"),
-                    message: Text(receipt.shareText),
-                    preview: SharePreview("Tonight’s swap", image: shareImage)
-                ) {
-                    Label("Share this receipt", systemImage: "square.and.arrow.up")
-                }
-                .buttonStyle(TonightButtonStyle(kind: .subtle))
-            }
-
-            NavigationLink(value: CompareRoute(originalId: pair.original.id)) {
-                Text("See the full comparison")
-                    .mimiText(.label)
-                    .underline()
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.8))
-                    .frame(minHeight: 44)
-            }
-            .buttonStyle(.plain)
+            Text("Swipe right to swap · left for another")
+                .mimiText(.receipt)
+                .foregroundStyle(Color.mimiOnDark.opacity(0.55))
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
         }
     }
 

@@ -26,7 +26,10 @@ struct GroceryListView: View {
                     title: "No list yet",
                     message: "Pick a meal and compare it to build tonight's grocery list.",
                     actionTitle: "Browse meals",
-                    action: { appState.selectedTab = .browse }
+                    action: {
+                        appState.showList = false
+                        appState.selectedTab = .browse
+                    }
                 )
             case .loaded(let loaded?):
                 content(chosen: loaded.chosen, original: loaded.original)
@@ -120,10 +123,17 @@ struct GroceryListView: View {
                 .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
                 .accessibilityElement(children: .combine)
 
+                ProgressView(value: Double(list.rows.count - itemsLeft), total: Double(max(list.rows.count, 1)))
+                    .tint(Color.mimiAccent)
+                    .animation(.snappy, value: itemsLeft)
+                    .accessibilityHidden(true)
+
                 HStack {
-                    Text(itemsLeft == 0 ? "All items checked" : "\(itemsLeft) of \(list.rows.count) items left")
+                    Text(itemsLeft == 0 ? "All done. Enjoy dinner." : "\(itemsLeft) of \(list.rows.count) items left")
                         .mimiText(.label)
-                        .foregroundStyle(Color.mimiInk)
+                        .foregroundStyle(itemsLeft == 0 ? Color.mimiAccent : Color.mimiInk)
+                        .contentTransition(.numericText())
+                        .animation(.snappy, value: itemsLeft)
                     Spacer()
                     ShareLink(
                         item: listShareText(meal: chosen, servings: servings, list: list),

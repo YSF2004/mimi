@@ -41,6 +41,25 @@ public enum Craving: String, CaseIterable, Sendable {
     case japaneseBowl, texMex, chiliStew, greekSalad, wok, steakNight, grainBowl
     case pasta, curry, burger, breakfast, soup, other
 
+    /// Short name for headers and menu cards: "Pasta night".
+    public var label: String {
+        switch self {
+        case .japaneseBowl: return "Japanese bowls"
+        case .texMex: return "Tex-Mex"
+        case .chiliStew: return "Chili & stew"
+        case .greekSalad: return "Greek salads"
+        case .wok: return "Stir fry"
+        case .steakNight: return "Steak night"
+        case .grainBowl: return "Grain bowls"
+        case .pasta: return "Pasta night"
+        case .curry: return "Curry"
+        case .burger: return "Burgers"
+        case .breakfast: return "Breakfast for dinner"
+        case .soup: return "Soup"
+        case .other: return "Tonight"
+        }
+    }
+
     /// Reads inside a sentence: "Craving a Japanese-style bowl?"
     public var phrase: String {
         switch self {

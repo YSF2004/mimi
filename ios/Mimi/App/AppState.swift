@@ -3,7 +3,7 @@ import Observation
 import MimiCore
 
 enum AppTab: Hashable {
-    case tonight, browse, list, saved
+    case tonight, browse, list
 }
 
 /// Opens a meal's detail page from any tab's navigation stack.
@@ -36,6 +36,8 @@ final class AppState {
     var showReminderOffer = false
     /// Goal and foods to skip, set in onboarding. Nil until the person finishes it.
     var preferences: Preferences? { didSet { save() } }
+    /// Shows the grocery list as a sheet over whatever screen chose the meal; not persisted.
+    var showList = false
     /// Shows the preferences sheet from Tonight; not persisted.
     var showPreferences = false
 
@@ -98,11 +100,12 @@ final class AppState {
         currentMealId = mealId
     }
 
-    /// Picks the meal to shop for, keeping the original it was compared against, and opens the list.
+    /// Picks the meal to shop for, keeping the original it was compared against, and slides the
+    /// list up over the current screen, so the person never loses their place.
     func choose(_ mealId: String, comparedTo originalId: String) {
         currentMealId = originalId
         chosenMealId = mealId
-        selectedTab = .list
+        showList = true
     }
 
     func toggleChecked(_ rowId: String) {

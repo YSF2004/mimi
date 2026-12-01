@@ -13,6 +13,12 @@ Pinterest) are grids of cards, rows of buttons and four or five tabs. Mimi shoul
 5. **Light-only colors.** Dark mode has never been designed or checked.
 6. **37 of 55 meals use placeholder cards.** They need to look intentional (typographic, color-coded by craving), not unfinished.
 
+## Status
+
+Built (needs a simulator pass): 1 swipeable receipt, 2 receipt prints in, 3 three tabs with the list as a sheet,
+4 browse by craving, 5 list progress bar, 6 menu-card placeholders. Not yet: swipe-to-check rows, the "Done"
+stamp, and 7 dark mode (the app is pinned to light until dark tokens exist).
+
 ## The redesign, in priority order
 
 ### 1. Tonight is a swipeable receipt
