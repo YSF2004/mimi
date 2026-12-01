@@ -11,6 +11,7 @@ struct GroceryListView: View {
     @State private var showPrices = false
     @State private var editing: PriceableIngredient?
     @State private var cookingMeal: Meal?
+    @State private var showPantry = false
 
     private let priceable = priceableIngredients(Fixtures.meals)
 
@@ -47,6 +48,9 @@ struct GroceryListView: View {
         }
         .sheet(item: $editing) { PriceEditorSheet(item: $0) }
         .fullScreenCover(item: $cookingMeal) { CookModeView(meal: $0, servings: appState.servings) }
+        .sheet(isPresented: $showPantry) {
+            NavigationStack { PantryView() }
+        }
         .task(id: "\(activeMealId ?? "none")-\(appState.currentMealId ?? "none")-\(attempt)-\(appState.pricesVersion)") {
             guard let activeMealId else {
                 phase = .loaded(nil)
@@ -71,10 +75,12 @@ struct GroceryListView: View {
     private func content(chosen: Meal, original: Meal?) -> some View {
         let servings = appState.servings
         let list = buildList([chosen], servings: servings)
+        // What's already at home (marked for tonight, or always in the pantry) comes off the list.
+        let split = splitList(list, haveRowIds: appState.haveRowIds, pantry: appState.pantry)
         // Compare totals built the same way, so both are sums of real rows.
         let originalTotal = original.map { buildList([$0], servings: servings).totalCents }
         let savings = originalTotal.map { $0 - list.totalCents }
-        let itemsLeft = list.rows.filter { !appState.checkedRowIds.contains($0.id) }.count
+        let itemsLeft = split.toBuy.filter { !appState.checkedRowIds.contains($0.id) }.count
 
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
@@ -127,19 +133,36 @@ struct GroceryListView: View {
                             .contentTransition(.numericText(value: Double(savings)))
                             .animation(.snappy, value: savings)
                     }
+                    if !split.atHome.isEmpty {
+                        Divider().overlay(Color.mimiLine)
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("To buy tonight")
+                                .mimiText(.label)
+                                .foregroundStyle(Color.mimiInk)
+                            Spacer()
+                            Text(Format.money(split.toBuyCents))
+                                .mimiText(.data)
+                                .foregroundStyle(Color.mimiAction)
+                                .contentTransition(.numericText(value: Double(split.toBuyCents)))
+                                .animation(.snappy, value: split.toBuyCents)
+                        }
+                        Text("\(Format.money(split.atHomeCents)) of it is already at home")
+                            .mimiText(.bodySmall)
+                            .foregroundStyle(Color.mimiInkMuted)
+                    }
                 }
                 .padding(Space.lg)
                 .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
                 .accessibilityElement(children: .combine)
 
-                ProgressView(value: Double(list.rows.count - itemsLeft), total: Double(max(list.rows.count, 1)))
+                ProgressView(value: Double(split.toBuy.count - itemsLeft), total: Double(max(split.toBuy.count, 1)))
                     .tint(Color.mimiAccent)
                     .animation(.snappy, value: itemsLeft)
                     .accessibilityHidden(true)
 
                 HStack {
-                    Text(itemsLeft == 0 ? "All done. Enjoy dinner." : "\(itemsLeft) of \(list.rows.count) items left")
+                    Text(itemsLeft == 0 ? "All done. Enjoy dinner." : "\(itemsLeft) of \(split.toBuy.count) items left")
                         .mimiText(.label)
                         .foregroundStyle(itemsLeft == 0 ? Color.mimiAccent : Color.mimiInk)
                         .contentTransition(.numericText())
@@ -159,7 +182,7 @@ struct GroceryListView: View {
                     }
                 }
 
-                if itemsLeft == 0 && !list.rows.isEmpty {
+                if itemsLeft == 0 && !split.toBuy.isEmpty {
                     DoneStamp(savedCents: savings)
                         .transition(
                             reduceMotion
@@ -176,8 +199,22 @@ struct GroceryListView: View {
                     .transition(.opacity)
                 }
 
-                ForEach(groupByAisle(list.rows)) { group in
+                if appState.pantry.isEmpty {
+                    PantryPrompt { showPantry = true }
+                }
+
+                ForEach(groupByAisle(split.toBuy)) { group in
                     aisleSection(group)
+                }
+
+                AtHomeSection(rows: split.atHome, marked: appState.haveRowIds) { row in
+                    withAnimation(.snappy) {
+                        if appState.haveRowIds.contains(row.id) {
+                            appState.toggleHave(row.id)
+                        } else {
+                            appState.pantry.set(row.name, false)
+                        }
+                    }
                 }
 
                 VStack(alignment: .leading, spacing: Space.xs) {
@@ -237,7 +274,8 @@ struct GroceryListView: View {
                 if index > 0 { Divider().overlay(Color.mimiLine) }
                 SwipeToCheck(
                     isChecked: appState.checkedRowIds.contains(row.id),
-                    onToggle: { toggle(row.id) }
+                    onToggle: { toggle(row.id) },
+                    onHome: { withAnimation(.snappy) { appState.toggleHave(row.id) } }
                 ) {
                     GroceryRowView(
                         row: row,

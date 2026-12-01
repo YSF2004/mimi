@@ -133,12 +133,18 @@ public struct WidgetSnapshot: Codable, Hashable, Sendable {
     public var userPrices: UserPrices
     public var savedThisMonthCents: Int
     public var swapsThisMonth: Int
+    /// So the widget breaks close calls the same way the app does. Optional: older snapshots lack it.
+    public var pantry: Pantry?
 
-    public init(preferences: Preferences, userPrices: UserPrices, savedThisMonthCents: Int, swapsThisMonth: Int) {
+    public init(
+        preferences: Preferences, userPrices: UserPrices, savedThisMonthCents: Int, swapsThisMonth: Int,
+        pantry: Pantry? = nil
+    ) {
         self.preferences = preferences
         self.userPrices = userPrices
         self.savedThisMonthCents = savedThisMonthCents
         self.swapsThisMonth = swapsThisMonth
+        self.pantry = pantry
     }
 
     public static let empty = WidgetSnapshot(

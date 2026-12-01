@@ -44,7 +44,7 @@ struct CompareView: View {
         .mimiScreen()
         .navigationTitle("Compare")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: "\(originalId)-\(attempt)-\(appState.effectivePreferences.hashValue)-\(appState.pricesVersion)") {
+        .task(id: "\(originalId)-\(attempt)-\(appState.effectivePreferences.hashValue)-\(appState.pricesVersion)-\(appState.pantry.hashValue)") {
             selected = .swap
             let mealId = originalId
             do {
@@ -52,7 +52,7 @@ struct CompareView: View {
                     phase = .loaded(.noMeal)
                     return
                 }
-                if let swap = try await repository.bestSwap(for: meal, preferences: appState.effectivePreferences) {
+                if let swap = try await repository.bestSwap(for: meal, preferences: appState.effectivePreferences, pantry: appState.pantry) {
                     phase = .loaded(.pair(original: meal, swap: swap))
                 } else {
                     phase = .loaded(.noSwap(meal))

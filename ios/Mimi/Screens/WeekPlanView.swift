@@ -35,6 +35,7 @@ struct ListTabView: View {
 struct WeekPlanView: View {
     @Environment(AppState.self) private var appState
     @State private var cookingMeal: Meal?
+    @State private var showPantry = false
 
     var body: some View {
         let summary = weekSummary(appState.weekPlan, meals: appState.meals, servings: appState.servings)
@@ -54,10 +55,15 @@ struct WeekPlanView: View {
         .mimiScreen()
         .toolbar(.hidden, for: .navigationBar)
         .fullScreenCover(item: $cookingMeal) { CookModeView(meal: $0, servings: appState.servings) }
+        .sheet(isPresented: $showPantry) {
+            NavigationStack { PantryView() }
+        }
     }
 
     private func content(_ summary: WeekSummary) -> some View {
-        let rows = summary.list.rows
+        // What's already at home comes off the week's list too.
+        let split = splitList(summary.list, haveRowIds: appState.weekHaveRowIds, pantry: appState.pantry)
+        let rows = split.toBuy
         let left = rows.filter { !appState.weekCheckedRowIds.contains($0.id) }.count
         let servings = appState.servings
 
@@ -81,7 +87,7 @@ struct WeekPlanView: View {
                 }
                 .padding(.horizontal, -Space.xl)
 
-                totals(summary)
+                totals(summary, split: split)
 
                 HStack {
                     Text(left == 0 ? "All done. Enjoy the week." : "\(left) of \(rows.count) items left")
@@ -90,7 +96,7 @@ struct WeekPlanView: View {
                         .contentTransition(.numericText())
                         .animation(.snappy, value: left)
                     Spacer()
-                    ShareLink(item: weekShareText(summary, servings: servings), subject: Text("Mimi · this week")) {
+                    ShareLink(item: weekShareText(summary, rows: rows, servings: servings), subject: Text("Mimi · this week")) {
                         Label("Share list", systemImage: "square.and.arrow.up")
                             .mimiText(.label)
                             .foregroundStyle(Color.mimiInk)
@@ -106,7 +112,21 @@ struct WeekPlanView: View {
                     .animation(.snappy, value: left)
                     .accessibilityHidden(true)
 
+                if appState.pantry.isEmpty {
+                    PantryPrompt { showPantry = true }
+                }
+
                 ForEach(groupByAisle(rows)) { aisleSection($0) }
+
+                AtHomeSection(rows: split.atHome, marked: appState.weekHaveRowIds) { row in
+                    withAnimation(.snappy) {
+                        if appState.weekHaveRowIds.contains(row.id) {
+                            appState.toggleWeekHave(row.id)
+                        } else {
+                            appState.pantry.set(row.name, false)
+                        }
+                    }
+                }
 
                 VStack(alignment: .leading, spacing: Space.xs) {
                     SourceLabel(text: priceSourceLabel(meals: summary.dinners))
@@ -168,7 +188,7 @@ struct WeekPlanView: View {
         .frame(width: 148, alignment: .leading)
     }
 
-    private func totals(_ summary: WeekSummary) -> some View {
+    private func totals(_ summary: WeekSummary, split: SplitList) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Week total")
@@ -197,6 +217,21 @@ struct WeekPlanView: View {
                     .mimiText(.label)
                     .foregroundStyle(Color.mimiSavings)
             }
+            if !split.atHome.isEmpty {
+                Divider().overlay(Color.mimiLine)
+                HStack(alignment: .firstTextBaseline) {
+                    Text("To buy this week")
+                        .mimiText(.label)
+                        .foregroundStyle(Color.mimiInk)
+                    Spacer()
+                    Text(Format.money(split.toBuyCents))
+                        .mimiText(.data)
+                        .foregroundStyle(Color.mimiAction)
+                }
+                Text("\(Format.money(split.atHomeCents)) of it is already at home")
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiInkMuted)
+            }
         }
         .padding(Space.lg)
         .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
@@ -221,7 +256,11 @@ struct WeekPlanView: View {
 
             ForEach(Array(ordered.enumerated()), id: \.element.id) { index, row in
                 if index > 0 { Divider().overlay(Color.mimiLine) }
-                SwipeToCheck(isChecked: appState.weekCheckedRowIds.contains(row.id), onToggle: { toggle(row.id) }) {
+                SwipeToCheck(
+                    isChecked: appState.weekCheckedRowIds.contains(row.id),
+                    onToggle: { toggle(row.id) },
+                    onHome: { withAnimation(.snappy) { appState.toggleWeekHave(row.id) } }
+                ) {
                     GroceryRowView(
                         row: row,
                         isChecked: appState.weekCheckedRowIds.contains(row.id),
@@ -241,18 +280,18 @@ struct WeekPlanView: View {
         withAnimation(.snappy) { appState.toggleWeekChecked(rowId) }
     }
 
-    private func weekShareText(_ summary: WeekSummary, servings: Int) -> String {
+    private func weekShareText(_ summary: WeekSummary, rows: [GroceryRow], servings: Int) -> String {
         var lines = ["Mimi · this week · \(summary.dinners.count) dinners, \(servings) serving\(servings == 1 ? "" : "s") each", ""]
         lines += summary.dinners.map { "• \($0.name)" }
         lines.append("")
-        for group in groupByAisle(summary.list.rows) {
+        for group in groupByAisle(rows) {
             lines.append(group.aisle.rawValue)
             for row in group.rows {
                 lines.append("☐ \(row.name), \(Format.quantity(row.quantity, unit: row.unit)) · \(Format.money(row.priceCents))")
             }
             lines.append("")
         }
-        lines.append("Estimated total: \(Format.money(summary.list.totalCents))")
+        lines.append("To buy: \(Format.money(rows.reduce(0) { $0 + $1.priceCents }))")
         lines.append("\(priceSourceLabel(meals: summary.dinners)). Check labels for allergens.")
         return lines.joined(separator: "\n")
     }

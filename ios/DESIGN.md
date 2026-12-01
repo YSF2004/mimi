@@ -101,3 +101,9 @@ Studied real screens of Burger King, Uber Eats, Bene Bono and Frichti (Pablooo l
 - **Craving shortcuts** (DoorDash's cuisine row): round photos at the top of Browse jump to each craving row.
 - **Badges** (DoorDash's "Most loved"): "SMART PICK" in yolk on meals that are another meal's cheaper swap for your goal.
 - **Cart bar** (Burger King's "My cart", Bene Bono's struck-through total): a tomato `ListBar` on Browse showing your list, items left and $new ~~$old~~. Tap to open the list.
+
+## Pantry ("I already have this")
+- **Swipe a list row left** for "At home". It moves to a dashed "Already at home" section, where tapping puts it back and "Always" adds it to the pantry.
+- **Your pantry** (Tonight's … menu, or the prompt card on a list): tiles for 19 common staples. Pantry items are left off every list.
+- **Totals:** lists show "To buy tonight / this week" next to what's already at home. Meal prices and swap comparisons never change, so they stay honest.
+- **Suggestions:** cards show "4/6 at home". A swap that uses more of your pantry wins close calls (within 25¢, 5% protein or 5 minutes). "From my kitchen" in Browse shows meals that are at least half at home.

@@ -54,7 +54,7 @@ struct TonightProvider: TimelineProvider {
 
     private func entry(on date: Date, snapshot: WidgetSnapshot) -> TonightEntry {
         let meals = applyingUserPrices(Fixtures.meals, snapshot.userPrices)
-        let pair = tonightsPair(swapPairs(meals, preferences: snapshot.preferences), on: date)
+        let pair = tonightsPair(swapPairs(meals, preferences: snapshot.preferences, pantry: snapshot.pantry ?? Pantry()), on: date)
         let comparison = pair.map { compareMeals($0.original, $0.swap) }
         return TonightEntry(
             date: date,

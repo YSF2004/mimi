@@ -60,6 +60,11 @@ final class AppState {
     /// Dinners planned for the week, shopped for on one combined list.
     var weekPlan: WeekPlan { didSet { save() } }
     var weekCheckedRowIds: Set<String> { didSet { save() } }
+    /// What the person always keeps at home; left off every list. Meal prices don't change.
+    var pantry: Pantry { didSet { save(); syncWidget() } }
+    /// Rows marked "already at home" for tonight's list and for this week's list.
+    var haveRowIds: Set<String> { didSet { save() } }
+    var weekHaveRowIds: Set<String> { didSet { save() } }
     /// Which list the List tab shows; not persisted.
     var listMode: ListMode = .tonight
 
@@ -91,6 +96,9 @@ final class AppState {
         var userPrices: UserPrices?
         var weekPlan: WeekPlan?
         var weekCheckedRowIds: [String]?
+        var pantry: Pantry?
+        var haveRowIds: [String]?
+        var weekHaveRowIds: [String]?
         var soundsOn: Bool?
         var swipeHintSeen: Bool?
     }
@@ -112,6 +120,9 @@ final class AppState {
         swipeHintSeen = snapshot?.swipeHintSeen ?? false
         weekPlan = snapshot?.weekPlan ?? WeekPlan()
         weekCheckedRowIds = Set(snapshot?.weekCheckedRowIds ?? [])
+        pantry = snapshot?.pantry ?? Pantry()
+        haveRowIds = Set(snapshot?.haveRowIds ?? [])
+        weekHaveRowIds = Set(snapshot?.weekHaveRowIds ?? [])
         SoundEffects.shared.isEnabled = soundsOn
         syncWidget()
     }
@@ -171,6 +182,15 @@ final class AppState {
         }
     }
 
+    /// Marks a row "already at home" for tonight's list (or puts it back on the list).
+    func toggleHave(_ rowId: String) {
+        if haveRowIds.contains(rowId) { haveRowIds.remove(rowId) } else { haveRowIds.insert(rowId) }
+    }
+
+    func toggleWeekHave(_ rowId: String) {
+        if weekHaveRowIds.contains(rowId) { weekHaveRowIds.remove(rowId) } else { weekHaveRowIds.insert(rowId) }
+    }
+
     /// The month's savings receipt, from the person's own swaps.
     func monthReceiptNow() -> MonthReceipt {
         monthReceipt(ledger: ledger, meals: meals, month: .now)
@@ -183,7 +203,8 @@ final class AppState {
             preferences: effectivePreferences,
             userPrices: userPrices,
             savedThisMonthCents: month.totalSavedCents,
-            swapsThisMonth: month.swapCount
+            swapsThisMonth: month.swapCount,
+            pantry: pantry
         ))
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -202,7 +223,10 @@ final class AppState {
             soundsOn: soundsOn,
             swipeHintSeen: swipeHintSeen,
             weekPlan: weekPlan,
-            weekCheckedRowIds: Array(weekCheckedRowIds)
+            weekCheckedRowIds: Array(weekCheckedRowIds),
+            pantry: pantry,
+            haveRowIds: Array(haveRowIds),
+            weekHaveRowIds: Array(weekHaveRowIds)
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: storageKey)

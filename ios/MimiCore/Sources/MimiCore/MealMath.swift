@@ -71,8 +71,10 @@ public let minimumProteinRetainedPct = 70
 /// The best swap for a meal. Every candidate must share the meal's craving, keep at least
 /// 70% of the protein and cost less; the goal only decides which qualifying swap wins:
 /// budget = biggest saving, protein = most protein kept, speed = fewest minutes.
-/// Ties fall back to the biggest saving, then the most protein. Nil if none qualifies.
-public func rankSwaps(for meal: Meal, among candidates: [Meal], goal: Goal = .budget) -> Meal? {
+/// When two swaps are close on the goal (within 25¢, 5% of protein or 5 minutes), the one that
+/// uses more of the person's pantry wins. Then the exact goal value, the biggest saving and the
+/// most protein decide. With an empty pantry this is simply the goal order. Nil if none qualifies.
+public func rankSwaps(for meal: Meal, among candidates: [Meal], goal: Goal = .budget, pantry: Pantry = Pantry()) -> Meal? {
     func primary(_ swap: Meal, _ c: MealComparison) -> Int {
         switch goal {
         case .budget: return c.priceSavingsCents
@@ -80,13 +82,20 @@ public func rankSwaps(for meal: Meal, among candidates: [Meal], goal: Goal = .bu
         case .speed: return -swap.timeMinutes
         }
     }
+    /// "Close enough to call it a tie" bands for each goal.
+    func band(_ value: Int) -> Int {
+        let width: Double = goal == .budget ? 25 : 5
+        return Int((Double(value) / width).rounded(.down))
+    }
 
     return candidates
         .filter { $0.id != meal.id && $0.craving == meal.craving }
-        .map { (meal: $0, comparison: compareMeals(meal, $0)) }
+        .map { (meal: $0, comparison: compareMeals(meal, $0), home: pantryCoverage($0, pantry).have) }
         .filter { $0.comparison.proteinRetainedPct >= minimumProteinRetainedPct && $0.comparison.priceSavingsCents > 0 }
         .sorted { a, b in
             let pa = primary(a.meal, a.comparison), pb = primary(b.meal, b.comparison)
+            if band(pa) != band(pb) { return band(pa) > band(pb) }
+            if a.home != b.home { return a.home > b.home }
             if pa != pb { return pa > pb }
             if a.comparison.priceSavingsCents != b.comparison.priceSavingsCents {
                 return a.comparison.priceSavingsCents > b.comparison.priceSavingsCents

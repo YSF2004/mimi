@@ -16,13 +16,14 @@ struct TonightView: View {
     @State private var compare: CompareRoute?
     @State private var showAbout = false
     @State private var showMonth = false
+    @State private var showPantry = false
     /// First-run hint: a pill plus a little demo nudge of the receipt.
     @State private var showHint = false
     @State private var touched = false
 
     private let commitDistance: CGFloat = 110
 
-    private var pairs: [SwapPair] { swapPairs(appState.meals, preferences: appState.effectivePreferences) }
+    private var pairs: [SwapPair] { swapPairs(appState.meals, preferences: appState.effectivePreferences, pantry: appState.pantry) }
 
     private var dateLabel: String {
         Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day(.twoDigits)).uppercased()
@@ -47,6 +48,9 @@ struct TonightView: View {
         }
         .sheet(isPresented: $showMonth) {
             NavigationStack { MonthReceiptView() }
+        }
+        .sheet(isPresented: $showPantry) {
+            NavigationStack { PantryView() }
         }
         .task { await runSwipeHint() }
         .sensoryFeedback(.success, trigger: appState.ledger.entries.count)
@@ -286,6 +290,7 @@ struct TonightView: View {
                     }
                     .disabled(planned || appState.weekPlan.isFull)
                     Button("My month’s receipt", systemImage: "doc.plaintext") { showMonth = true }
+                    Button("My pantry", systemImage: "house") { showPantry = true }
                     Button("About mimi", systemImage: "info.circle") { showAbout = true }
                     Toggle(isOn: Binding(get: { appState.soundsOn }, set: { appState.soundsOn = $0 })) {
                         Label("Sounds", systemImage: "speaker.wave.2")

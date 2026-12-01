@@ -10,11 +10,12 @@ public struct SwapPair: Hashable, Sendable {
 public func swapPairs(
     _ meals: [Meal],
     featuredId: String? = Fixtures.featuredMealId,
-    preferences: Preferences = .standard
+    preferences: Preferences = .standard,
+    pantry: Pantry = Pantry()
 ) -> [SwapPair] {
     let allowed = preferences.filter(meals)
     let pairs = allowed.compactMap { original in
-        rankSwaps(for: original, among: allowed, goal: preferences.goal).map { SwapPair(original: original, swap: $0) }
+        rankSwaps(for: original, among: allowed, goal: preferences.goal, pantry: pantry).map { SwapPair(original: original, swap: $0) }
     }
     let featured = pairs.filter { $0.original.id == featuredId }
     return featured + pairs.filter { $0.original.id != featuredId }

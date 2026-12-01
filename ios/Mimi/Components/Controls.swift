@@ -6,6 +6,8 @@ struct MealCardContent: View {
     let meal: Meal
     /// A small yolk badge on the photo, e.g. "SMART PICK".
     var badge: String?
+    /// How much of the meal is already at home, e.g. "4/6".
+    var atHome: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -22,6 +24,18 @@ struct MealCardContent: View {
                         .padding(.vertical, 2)
                         .background(Color.mimiSurface.opacity(0.95), in: Capsule())
                         .padding(Space.sm)
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    if let atHome {
+                        Label(atHome, systemImage: "house.fill")
+                            .font(.custom("Inter-SemiBold", size: 11, relativeTo: .caption2))
+                            .foregroundStyle(Color.mimiOnDark)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(Color.mimiAccentFill, in: Capsule())
+                            .padding(Space.sm)
+                            .accessibilityLabel("\(atHome) ingredients already at home")
+                    }
                 }
                 .overlay(alignment: .topLeading) {
                     if let badge {
@@ -267,11 +281,13 @@ struct GroceryRowView: View {
     }
 }
 
-/// Swipe a grocery row to the right to check it off (or back on). Tapping still works; the swipe is a
-/// faster one-thumb gesture in the store. A green "Got it" slides in behind the row as it moves.
+/// Swipe a grocery row right to check it off (or back on), or left to mark it "already at home".
+/// Tapping still checks; the swipes are faster one-thumb gestures in the store and the kitchen.
 struct SwipeToCheck<Content: View>: View {
     let isChecked: Bool
     let onToggle: () -> Void
+    /// Left swipe: "I already have this". Nil turns the left swipe off.
+    var onHome: (() -> Void)? = nil
     @ViewBuilder let content: Content
 
     @State private var offset: CGFloat = 0
@@ -297,23 +313,44 @@ struct SwipeToCheck<Content: View>: View {
                 .animation(.snappy, value: offset > threshold)
                 .accessibilityHidden(true)
             }
+            .background(alignment: .trailing) {
+                HStack(spacing: 6) {
+                    Text("At home")
+                        .mimiText(.label)
+                    Image(systemName: "house.fill")
+                        .font(.system(size: 14, weight: .bold))
+                        .scaleEffect(offset < -threshold ? 1.2 : 1)
+                }
+                .foregroundStyle(Color.mimiOnDark)
+                .padding(.trailing, Space.lg)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                .background(Color.mimiSurfaceInverse)
+                .opacity(offset < -4 ? 1 : 0)
+                .animation(.snappy, value: offset < -threshold)
+                .accessibilityHidden(true)
+            }
             .clipShape(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
             .simultaneousGesture(
                 DragGesture(minimumDistance: 14)
                     .onChanged { value in
                         let dx = value.translation.width
-                        guard dx > 0, abs(dx) > abs(value.translation.height) else { return }
+                        guard dx > 0 || (dx < 0 && onHome != nil), abs(dx) > abs(value.translation.height) else { return }
                         // Follows the finger, then resists past the threshold.
-                        offset = dx < threshold ? dx : threshold + (dx - threshold) * 0.35
+                        let distance = abs(dx)
+                        let banded = distance < threshold ? distance : threshold + (distance - threshold) * 0.35
+                        offset = dx > 0 ? banded : -banded
                     }
                     .onEnded { _ in
-                        let commit = offset > threshold
+                        let check = offset > threshold
+                        let home = offset < -threshold
                         withAnimation(.snappy) { offset = 0 }
-                        if commit { onToggle() }
+                        if check { onToggle() }
+                        if home { onHome?() }
                     }
             )
             // A light tick when the swipe is far enough to count.
-            .sensoryFeedback(.impact(weight: .light), trigger: offset > threshold) { _, armed in armed }
+            .sensoryFeedback(.impact(weight: .light), trigger: abs(offset) > threshold) { _, armed in armed }
+            .accessibilityAction(named: Text("Already at home")) { onHome?() }
     }
 }
 

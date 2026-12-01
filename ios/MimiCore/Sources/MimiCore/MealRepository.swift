@@ -7,7 +7,13 @@ public protocol MealRepository: Sendable {
     func all() async throws -> [Meal]
     func meal(id: String) async throws -> Meal?
     func featured() async throws -> Meal?
-    func bestSwap(for meal: Meal, preferences: Preferences) async throws -> Meal?
+    func bestSwap(for meal: Meal, preferences: Preferences, pantry: Pantry) async throws -> Meal?
+}
+
+extension MealRepository {
+    public func bestSwap(for meal: Meal, preferences: Preferences) async throws -> Meal? {
+        try await bestSwap(for: meal, preferences: preferences, pantry: Pantry())
+    }
 }
 
 public struct LocalMealRepository: MealRepository {
@@ -38,8 +44,10 @@ public struct LocalMealRepository: MealRepository {
         return meals.first { $0.id == Fixtures.featuredMealId }
     }
 
-    public func bestSwap(for meal: Meal, preferences: Preferences = .standard) async throws -> Meal? {
+    public func bestSwap(
+        for meal: Meal, preferences: Preferences = .standard, pantry: Pantry = Pantry()
+    ) async throws -> Meal? {
         try await wait()
-        return rankSwaps(for: meal, among: preferences.filter(meals), goal: preferences.goal)
+        return rankSwaps(for: meal, among: preferences.filter(meals), goal: preferences.goal, pantry: pantry)
     }
 }

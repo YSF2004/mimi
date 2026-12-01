@@ -11,6 +11,7 @@ struct DiscoverView: View {
     @State private var activeTags: Set<MealTag> = []
     @State private var showAll = false
     @State private var showSaved = false
+    @State private var fromKitchen = false
     @FocusState private var searchFocused: Bool
 
     private let initialVisible = 6
@@ -43,11 +44,11 @@ struct DiscoverView: View {
     private func content(_ meals: [Meal]) -> some View {
         let filtered = filter(meals)
         let visible = showAll ? filtered : Array(filtered.prefix(initialVisible))
-        let isFiltering = showSaved || !activeTags.isEmpty || !query.trimmingCharacters(in: .whitespaces).isEmpty
+        let isFiltering = showSaved || (fromKitchen && !appState.pantry.isEmpty) || !activeTags.isEmpty || !query.trimmingCharacters(in: .whitespaces).isEmpty
         let prefs = appState.effectivePreferences
         let allowed = prefs.filter(meals)
         // Meals that are some other meal's cheaper swap get a "Smart pick" badge.
-        let smartPicks = Set(allowed.compactMap { rankSwaps(for: $0, among: allowed, goal: prefs.goal)?.id })
+        let smartPicks = Set(allowed.compactMap { rankSwaps(for: $0, among: allowed, goal: prefs.goal, pantry: appState.pantry)?.id })
         let sections = cravingSections(filtered)
 
         return ScrollViewReader { proxy in
@@ -215,9 +216,16 @@ struct DiscoverView: View {
         }
     }
 
+    /// "4/6" when the person has a pantry and some of the meal is already at home.
+    private func atHomeBadge(_ meal: Meal) -> String? {
+        guard !appState.pantry.isEmpty else { return nil }
+        let coverage = pantryCoverage(meal, appState.pantry)
+        return coverage.have > 0 ? "\(coverage.have)/\(coverage.total)" : nil
+    }
+
     private func mealCard(_ meal: Meal, smartPick: Bool = false) -> some View {
         NavigationLink(value: MealRoute(mealId: meal.id)) {
-            MealCardContent(meal: meal, badge: smartPick ? "SMART PICK" : nil)
+            MealCardContent(meal: meal, badge: smartPick ? "SMART PICK" : nil, atHome: atHomeBadge(meal))
                 .modifier(MealZoomSource(mealId: meal.id))
         }
         .buttonStyle(.plain)
@@ -267,6 +275,11 @@ struct DiscoverView: View {
                 ) {
                     showSaved.toggle()
                 }
+                if !appState.pantry.isEmpty {
+                    ChipButton(title: "From my kitchen", isSelected: fromKitchen) {
+                        fromKitchen.toggle()
+                    }
+                }
                 ForEach(MealTag.allCases, id: \.self) { tag in
                     ChipButton(title: tag.label, isSelected: activeTags.contains(tag)) {
                         if activeTags.contains(tag) {
@@ -301,14 +314,21 @@ struct DiscoverView: View {
 
     private func filter(_ meals: [Meal]) -> [Meal] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        return meals.filter { meal in
+        let matches = meals.filter { meal in
             guard appState.effectivePreferences.allows(meal) else { return false }
             if showSaved && !appState.isSaved(meal.id) { return false }
+            if fromKitchen && !appState.pantry.isEmpty {
+                // At least half of the meal is already at home.
+                let coverage = pantryCoverage(meal, appState.pantry)
+                if coverage.have * 2 < coverage.total { return false }
+            }
             let matchesQuery = q.isEmpty
                 || meal.name.lowercased().contains(q)
                 || meal.description.lowercased().contains(q)
                 || meal.ingredients.contains { $0.name.lowercased().contains(q) }
             return matchesQuery && activeTags.isSubset(of: meal.tags)
         }
+        guard fromKitchen && !appState.pantry.isEmpty else { return matches }
+        return matches.sorted { pantryCoverage($0, appState.pantry).have > pantryCoverage($1, appState.pantry).have }
     }
 }
