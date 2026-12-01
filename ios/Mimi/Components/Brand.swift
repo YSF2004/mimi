@@ -1,61 +1,24 @@
 import SwiftUI
 import MimiCore
 
-/// The leaf from the logo, drawn on a 32-unit grid like the brand SVG.
-private struct LeafShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let s = rect.width / 32
-        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * s, y: rect.minY + y * s) }
-        var path = Path()
-        path.move(to: p(8.5, 23.5))
-        path.addCurve(to: p(24, 8.5), control1: p(8.5, 14.5), control2: p(14, 8.5))
-        path.addCurve(to: p(8.5, 23.5), control1: p(24, 18.5), control2: p(18.5, 24.5))
-        path.closeSubpath()
-        return path
-    }
-}
-
-private struct VeinShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let s = rect.width / 32
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX + 9 * s, y: rect.minY + 23 * s))
-        path.addLine(to: CGPoint(x: rect.minX + 18.5 * s, y: rect.minY + 13.5 * s))
-        return path
-    }
-}
-
-struct LogoMark: View {
-    var size: CGFloat = 32
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 10 / 32, style: .continuous)
-                .fill(Color.mimiActionFill)
-            LeafShape().fill(Color.mimiOnDark)
-            VeinShape().stroke(Color.mimiActionFill, style: StrokeStyle(lineWidth: 1.6 * size / 32, lineCap: .round))
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
-/// The "mimi" lockup: leaf mark plus lowercase Fraunces wordmark.
+/// The "mimi" wordmark: soft, chunky Fraunces letters with tomato i-dots. Drawn as vector
+/// shapes (see WordmarkShapes.swift) so it is sharp at any size. `size` is roughly the
+/// letter height in points.
 struct Logo: View {
     enum Tone { case light, dark }
-
     var size: CGFloat = 32
-    /// `.dark` is for dark backgrounds: the wordmark turns cream.
+    /// `.dark` is for dark backgrounds: the letters turn cream; the dots stay tomato.
     var tone: Tone = .light
 
     var body: some View {
-        HStack(spacing: Space.sm) {
-            LogoMark(size: size)
-            Text("mimi")
-                .font(.custom("Fraunces-SemiBold", size: size))
-                .tracking(-size * 0.03)
-                .foregroundStyle(tone == .dark ? Color.mimiOnDark : Color.mimiInk)
+        ZStack {
+            WordmarkLetters()
+                .fill(tone == .dark ? Color.mimiOnDark : Color.mimiInk)
+            WordmarkDots()
+                .fill(Color.mimiActionFill)
         }
+        .aspectRatio(Wordmark.aspectRatio, contentMode: .fit)
+        .frame(height: size)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("mimi")
         .accessibilityAddTraits(.isHeader)
