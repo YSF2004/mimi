@@ -42,6 +42,7 @@ struct CompareView: View {
             }
         }
         .mimiScreen()
+        .navigationTitle("Compare")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: "\(originalId)-\(attempt)-\(appState.effectivePreferences.hashValue)-\(appState.pricesVersion)") {
             selected = .swap
@@ -64,22 +65,32 @@ struct CompareView: View {
 
     private func content(original: Meal, swap: Meal) -> some View {
         let chosen = selected == .original ? original : swap
+        let comparison = compareMeals(original, swap)
 
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.lg) {
-                VStack(alignment: .leading, spacing: Space.md) {
-                    Text("Goal · \(appState.effectivePreferences.goal.label)")
-                        .mimiText(.eyebrow)
-                        .foregroundStyle(Color.mimiAccent)
-                        .padding(.horizontal, Space.md)
-                        .padding(.vertical, 6)
-                        .background(Color.mimiSurfaceAccent, in: Capsule())
-                    Text("Here’s the math.")
-                        .mimiText(.title)
-                        .foregroundStyle(Color.mimiInk)
-                        .accessibilityAddTraits(.isHeader)
+                // Food first: the swap, big, with the original as "instead of".
+                SwapHero(original: original, swap: swap)
+
+                // The two numbers that matter, before the details.
+                HStack(spacing: Space.md) {
+                    headlineStat(
+                        "\(comparison.proteinRetainedPct)%",
+                        label: "of the protein kept"
+                    )
+                    headlineStat(
+                        Format.money(comparison.priceSavingsCents),
+                        label: "saved · \(comparison.priceSavingsPct)% less"
+                    )
                 }
-                .padding(.horizontal, Space.xs)
+
+                Text("Goal · \(appState.effectivePreferences.goal.label)")
+                    .mimiText(.eyebrow)
+                    .foregroundStyle(Color.mimiAccent)
+                    .padding(.horizontal, Space.md)
+                    .padding(.vertical, 6)
+                    .background(Color.mimiSurfaceAccent, in: Capsule())
+                    .padding(.horizontal, Space.xs)
 
                 ScoreboardCard(
                     original: original,
@@ -115,6 +126,24 @@ struct CompareView: View {
                     )
                 )
         }
+    }
+
+    private func headlineStat(_ value: String, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value)
+                .font(.custom("Fraunces-SemiBold", size: 40, relativeTo: .largeTitle))
+                .foregroundStyle(Color.mimiAccent)
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+            Text(label)
+                .mimiText(.bodySmall)
+                .foregroundStyle(Color.mimiInkMuted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Space.lg)
+        .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
+        .accessibilityElement(children: .combine)
     }
 
     private func note(_ text: String, highlighted: Bool) -> some View {

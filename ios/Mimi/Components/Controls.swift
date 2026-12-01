@@ -335,3 +335,24 @@ struct DoneStamp: View {
         )
     }
 }
+
+/// Section header for branded lists and forms: small caps eyebrow in muted ink.
+struct MimiSectionHeader: View {
+    let title: String
+    init(_ title: String) { self.title = title }
+
+    var body: some View {
+        Text(title.uppercased())
+            .mimiText(.eyebrow)
+            .foregroundStyle(Color.mimiInkMuted)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension View {
+    /// A list or form row on Mimi's card surface with warm separators, instead of iOS gray.
+    func mimiRow() -> some View {
+        listRowBackground(Color.mimiSurface)
+            .listRowSeparatorTint(Color.mimiLine)
+    }
+}

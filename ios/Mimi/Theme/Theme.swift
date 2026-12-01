@@ -156,3 +156,64 @@ struct MimiPressStyle: ButtonStyle {
         configuration.label.pressable(configuration.isPressed)
     }
 }
+
+/// System chrome in the brand: Fraunces titles on butter, Inter tab labels with tomato for the
+/// selected tab. Applied once at launch through UIKit appearance proxies.
+enum MimiAppearance {
+    private static func dynamic(_ light: UInt32, _ dark: UInt32) -> UIColor {
+        UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) }
+    }
+
+    private static func font(_ name: String, _ size: CGFloat, _ style: UIFont.TextStyle) -> UIFont {
+        let base = UIFont(name: name, size: size) ?? .systemFont(ofSize: size, weight: .semibold)
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
+    }
+
+    static func apply() {
+        let ink = dynamic(0x2B1B14, 0xF8EBDD)
+        let muted = dynamic(0x7B655A, 0xC2AC9E)
+        let tomato = dynamic(0xC8381F, 0xFF7A5C)
+        let page = dynamic(0xFFF6EA, 0x140E0B)
+        let surface = dynamic(0xFFFDF8, 0x201713)
+        let line = dynamic(0xEFDFCC, 0x382A23)
+
+        let titleAttributes: [NSAttributedString.Key: Any] = [
+            .font: font("Fraunces-SemiBold", 18, .headline), .foregroundColor: ink,
+        ]
+        let largeTitleAttributes: [NSAttributedString.Key: Any] = [
+            .font: font("Fraunces-SemiBold", 34, .largeTitle), .foregroundColor: ink,
+        ]
+
+        let scrolled = UINavigationBarAppearance()
+        scrolled.configureWithOpaqueBackground()
+        scrolled.backgroundColor = page
+        scrolled.shadowColor = line
+        scrolled.titleTextAttributes = titleAttributes
+        scrolled.largeTitleTextAttributes = largeTitleAttributes
+
+        let atTop = UINavigationBarAppearance()
+        atTop.configureWithTransparentBackground()
+        atTop.titleTextAttributes = titleAttributes
+        atTop.largeTitleTextAttributes = largeTitleAttributes
+
+        UINavigationBar.appearance().standardAppearance = scrolled
+        UINavigationBar.appearance().compactAppearance = scrolled
+        UINavigationBar.appearance().scrollEdgeAppearance = atTop
+
+        let item = UITabBarItemAppearance()
+        item.normal.iconColor = muted
+        item.normal.titleTextAttributes = [.font: font("Inter-Medium", 11, .caption2), .foregroundColor: muted]
+        item.selected.iconColor = tomato
+        item.selected.titleTextAttributes = [.font: font("Inter-SemiBold", 11, .caption2), .foregroundColor: tomato]
+
+        let tabs = UITabBarAppearance()
+        tabs.configureWithOpaqueBackground()
+        tabs.backgroundColor = surface
+        tabs.shadowColor = line
+        tabs.stackedLayoutAppearance = item
+        tabs.inlineLayoutAppearance = item
+        tabs.compactInlineLayoutAppearance = item
+        UITabBar.appearance().standardAppearance = tabs
+        UITabBar.appearance().scrollEdgeAppearance = tabs
+    }
+}

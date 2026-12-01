@@ -140,6 +140,13 @@ struct ReceiptCard: View {
         .padding(.top, Space.xl)
         .padding(.bottom, Space.xxxl)
         .background(Color.mimiPaper, in: TornPaperShape())
+        // Faint print lines, like thermal till paper.
+        .overlay {
+            ThermalGrain()
+                .clipShape(TornPaperShape())
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
         // Paper is paper in dark mode too, so its ink resolves as light-mode ink.
         .environment(\.colorScheme, .light)
     }
@@ -267,5 +274,21 @@ struct SwapHero: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Tonight: \(swap.name), instead of \(original.name)")
             .accessibilityAddTraits(.isImage)
+    }
+}
+
+/// Very faint horizontal lines every few points: the texture of thermal receipt paper.
+private struct ThermalGrain: View {
+    var body: some View {
+        Canvas { context, size in
+            var y: CGFloat = 0
+            while y < size.height {
+                context.fill(
+                    Path(CGRect(x: 0, y: y, width: size.width, height: 0.5)),
+                    with: .color(Color(hex: 0x2B1B14).opacity(0.035))
+                )
+                y += 3
+            }
+        }
     }
 }

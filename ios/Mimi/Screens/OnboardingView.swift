@@ -45,6 +45,7 @@ struct OnboardingView: View {
         .padding(.horizontal, Space.xl)
         .padding(.vertical, Space.lg)
         .background(Color.mimiSurfaceInverse.ignoresSafeArea())
+        .sensoryFeedback(.selection, trigger: goal)
         .animation(.easeOut(duration: 0.2), value: step)
     }
 
@@ -115,6 +116,12 @@ struct OnboardingView: View {
             goal = option
         } label: {
             HStack(alignment: .top, spacing: Space.md) {
+                Image(systemName: option.symbol)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(isSelected ? Color.mimiSurfaceInverse : Color.mimiOnDark)
+                    .frame(width: 40, height: 40)
+                    .background(isSelected ? Color.mimiHighlight : Color.mimiOnDark.opacity(0.1), in: Circle())
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(option.label)
                         .mimiText(.label)
@@ -136,7 +143,7 @@ struct OnboardingView: View {
             )
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(MimiPressStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -237,5 +244,15 @@ struct FlowLayout: Layout {
             rows[rows.count - 1] = row
         }
         return rows
+    }
+}
+
+private extension Goal {
+    var symbol: String {
+        switch self {
+        case .budget: return "dollarsign"
+        case .protein: return "bolt.fill"
+        case .speed: return "timer"
+        }
     }
 }

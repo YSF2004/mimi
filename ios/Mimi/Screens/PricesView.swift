@@ -20,18 +20,25 @@ struct YourPricesView: View {
 
         List {
             Section {
-                Text("Enter what you pay at your store. Mimi uses it in every meal, swap and list, on this iPhone only.")
-                    .mimiText(.bodySmall)
-                    .foregroundStyle(Color.mimiInkMuted)
-                    .listRowBackground(Color.clear)
+                HStack(alignment: .top, spacing: Space.md) {
+                    TomatoMark(size: 40)
+                    Text("Enter what you pay at your store. Mimi uses it in every meal, swap and list, on this iPhone only.")
+                        .mimiText(.bodySmall)
+                        .foregroundStyle(Color.mimiInkMuted)
+                }
+                .listRowBackground(Color.clear)
             }
             if !yours.isEmpty {
-                Section("Your prices") {
+                Section {
                     ForEach(yours) { row($0) }
+                } header: {
+                    MimiSectionHeader("Your prices")
                 }
             }
-            Section(yours.isEmpty ? "Ingredients" : "Mimi's prices") {
+            Section {
                 ForEach(rest) { row($0) }
+            } header: {
+                MimiSectionHeader(yours.isEmpty ? "Ingredients" : "Mimi's prices")
             }
         }
         .scrollContentBackground(.hidden)
@@ -67,6 +74,7 @@ struct YourPricesView: View {
             }
             .accessibilityElement(children: .combine)
         }
+        .mimiRow()
     }
 }
 
@@ -107,6 +115,7 @@ struct PriceEditorView: View {
                     .mimiText(.data)
                     .accessibilityLabel("Price you pay, in dollars")
                 }
+                .mimiRow()
                 HStack {
                     Text("for")
                         .mimiText(.body)
@@ -121,15 +130,16 @@ struct PriceEditorView: View {
                     }
                     .pickerStyle(.segmented)
                 }
+                .mimiRow()
             } header: {
-                Text("What you pay")
+                MimiSectionHeader("What you pay")
             } footer: {
                 if item.purchaseYield != 1 {
                     Text("Price it as you buy it, dry. Cooked, it weighs about \(item.purchaseYield.formatted())× as much, and Mimi accounts for that.")
                 }
             }
 
-            Section("Mimi's price") {
+            Section {
                 HStack {
                     Text(sourceCaption(item.referenceSource))
                         .mimiText(.bodySmall)
@@ -139,6 +149,9 @@ struct PriceEditorView: View {
                         .mimiText(.label)
                         .monospacedDigit()
                 }
+                .mimiRow()
+            } header: {
+                MimiSectionHeader("Mimi's price")
             }
 
             if existing != nil {
@@ -147,6 +160,7 @@ struct PriceEditorView: View {
                         appState.setPrice(nil, for: item.name)
                         dismiss()
                     }
+                    .mimiRow()
                 }
             }
 

@@ -5,6 +5,10 @@ import MimiCore
 struct MimiApp: App {
     @State private var appState = AppState()
 
+    init() {
+        MimiAppearance.apply()
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()

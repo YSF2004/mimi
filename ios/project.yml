@@ -33,6 +33,8 @@ targets:
           - IBMPlexMono-SemiBold.ttf
         UILaunchScreen:
           UIColorName: LaunchBackground
+          UIImageName: LaunchTomato
+          UIImageRespectsSafeAreaInsets: true
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
