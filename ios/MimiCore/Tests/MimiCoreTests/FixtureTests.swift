@@ -16,12 +16,20 @@ final class FixtureTests: XCTestCase {
         XCTAssertEqual(Set(Fixtures.meals.map(\.id)).count, Fixtures.meals.count)
     }
 
-    func testPhotosNameAnAssetOrUseThePlaceholder() {
-        let withPhotos = Fixtures.meals.filter {
-            if case .asset(let name) = $0.photo { return name.hasPrefix("photo-") }
-            return false
+    func testEveryMealHasAPhotoInTheAssetCatalog() throws {
+        // Tests/MimiCoreTests -> MimiCore -> ios
+        let catalog = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Mimi/Resources/Assets.xcassets")
+        for meal in Fixtures.meals {
+            guard case .asset(let name) = meal.photo else {
+                XCTFail("\(meal.name) has no photo")
+                continue
+            }
+            let imageSet = catalog.appendingPathComponent("\(name).imageset/Contents.json").path
+            XCTAssertTrue(FileManager.default.fileExists(atPath: imageSet), "\(name) is missing from the asset catalog")
         }
-        XCTAssertGreaterThanOrEqual(withPhotos.count, 18, "the original meals keep their photos")
     }
 
     func testSeedsAtLeast50MealsAcrossEveryCraving() {

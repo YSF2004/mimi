@@ -305,7 +305,7 @@ public enum Fixtures {
         Meal(
             id: "ahi-poke-bowl", name: "Ahi poke bowl",
             description: "Cubed ahi tuna over rice with cucumber, avocado, edamame and soy.",
-            photo: .gradient(fromHex: 0xB23A48, toHex: 0xF28F8F), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-ahi-poke-bowl"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 15, proteinG: 48, kcal: 600,
             ingredients: [
                 ing("ahi-tuna-ahi-poke-bowl", "Ahi tuna", 140, "g", 560),
@@ -321,7 +321,7 @@ public enum Fixtures {
         Meal(
             id: "gyudon-beef-bowl", name: "Gyudon beef bowl",
             description: "Thin-sliced beef simmered with onion and soy over rice, with a soft egg.",
-            photo: .gradient(fromHex: 0x7A3B1E, toHex: 0xD9925B), tags: [.highProtein, .under8],
+            photo: .asset("photo-gyudon-beef-bowl"), tags: [.highProtein, .under8],
             timeMinutes: 25, proteinG: 44, kcal: 560,
             ingredients: [
                 usAvg("sirloin-steak-gyudon-beef-bowl", "Sirloin steak", 150, "g", US.sirloinSteak),
@@ -336,7 +336,7 @@ public enum Fixtures {
         Meal(
             id: "carne-asada-tacos", name: "Carne asada tacos",
             description: "Seared sirloin in corn tortillas with onion, salsa and lime.",
-            photo: .gradient(fromHex: 0x8C2F1B, toHex: 0xE2774A), tags: [.highProtein, .under8],
+            photo: .asset("photo-carne-asada-tacos"), tags: [.highProtein, .under8],
             timeMinutes: 25, proteinG: 36, kcal: 400,
             ingredients: [
                 usAvg("sirloin-steak-carne-asada-tacos", "Sirloin steak", 150, "g", US.sirloinSteak),
@@ -350,7 +350,7 @@ public enum Fixtures {
         Meal(
             id: "chicken-tinga-tacos", name: "Chicken tinga tacos",
             description: "Chicken thigh simmered in chipotle tomato sauce, in corn tortillas.",
-            photo: .gradient(fromHex: 0xA8431F, toHex: 0xF2A65A), tags: [.highProtein, .under8],
+            photo: .asset("photo-chicken-tinga-tacos"), tags: [.highProtein, .under8],
             timeMinutes: 30, proteinG: 35, kcal: 420,
             ingredients: [
                 ing("chicken-thigh-chicken-tinga-tacos", "Chicken thigh", 150, "g", 216),
@@ -365,7 +365,7 @@ public enum Fixtures {
         Meal(
             id: "black-bean-tacos", name: "Black bean tacos",
             description: "Spiced black beans in corn tortillas with cheese, cabbage and salsa.",
-            photo: .gradient(fromHex: 0x3B2F2F, toHex: 0x9C6B4E), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-black-bean-tacos"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 15, proteinG: 26, kcal: 500,
             ingredients: [
                 usAvg("black-beans-black-bean-tacos", "Black beans", 150, "g", US.beansDried, cookedYield: 2.4),
@@ -380,7 +380,7 @@ public enum Fixtures {
         Meal(
             id: "beef-bean-chili", name: "Beef & bean chili",
             description: "Ground beef and kidney beans simmered with tomato and chili spice.",
-            photo: .gradient(fromHex: 0x7B2D26, toHex: 0xC8553D), tags: [.highProtein, .under8],
+            photo: .asset("photo-beef-bean-chili"), tags: [.highProtein, .under8],
             timeMinutes: 40, proteinG: 44, kcal: 600,
             ingredients: [
                 usAvg("ground-beef-beef-bean-chili", "Ground beef", 150, "g", US.groundBeef),
@@ -396,7 +396,7 @@ public enum Fixtures {
         Meal(
             id: "salmon-greek-salad", name: "Salmon Greek salad",
             description: "Seared salmon on romaine with cucumber, tomato, feta, olives and lemon.",
-            photo: .gradient(fromHex: 0x2F6F73, toHex: 0x9FD3C7), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-salmon-greek-salad"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 20, proteinG: 34, kcal: 490,
             ingredients: [
                 ing("salmon-fillet-salmon-greek-salad", "Salmon fillet", 140, "g", 336),
@@ -412,7 +412,7 @@ public enum Fixtures {
         Meal(
             id: "tuna-white-bean-salad", name: "Tuna & white bean salad",
             description: "Tuna and white beans with cucumber, tomato, feta, olives and lemon.",
-            photo: .gradient(fromHex: 0x3E6B5A, toHex: 0xB5D6B2), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-tuna-white-bean-salad"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 10, proteinG: 46, kcal: 460,
             ingredients: [
                 ing("canned-tuna-tuna-white-bean-salad", "Canned tuna", 120, "g", 144),
@@ -428,7 +428,7 @@ public enum Fixtures {
         Meal(
             id: "beef-and-broccoli", name: "Beef & broccoli",
             description: "Sliced sirloin and broccoli in a garlicky ginger-soy sauce over rice.",
-            photo: .gradient(fromHex: 0x5B3A29, toHex: 0xB98B5E), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-beef-and-broccoli"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 20, proteinG: 41, kcal: 530,
             ingredients: [
                 usAvg("sirloin-steak-beef-and-broccoli", "Sirloin steak", 150, "g", US.sirloinSteak),
@@ -442,7 +442,7 @@ public enum Fixtures {
         Meal(
             id: "tofu-vegetable-stir-fry", name: "Tofu & vegetable stir fry",
             description: "Crisped tofu with peppers and broccoli in ginger-soy over rice.",
-            photo: .gradient(fromHex: 0x6E7B2A, toHex: 0xC9D46C), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-tofu-vegetable-stir-fry"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 20, proteinG: 39, kcal: 630,
             ingredients: [
                 ing("firm-tofu-tofu-vegetable-stir-fry", "Firm tofu", 200, "g", 120),
@@ -457,7 +457,7 @@ public enum Fixtures {
         Meal(
             id: "steak-and-potatoes", name: "Steak & potatoes",
             description: "Pan-seared sirloin with garlic-butter potatoes and green beans.",
-            photo: .gradient(fromHex: 0x4A2C2A, toHex: 0xA0522D), tags: [.highProtein, .under8],
+            photo: .asset("photo-steak-and-potatoes"), tags: [.highProtein, .under8],
             timeMinutes: 35, proteinG: 48, kcal: 630,
             ingredients: [
                 usAvg("sirloin-steak-steak-and-potatoes", "Sirloin steak", 200, "g", US.sirloinSteak),
@@ -471,7 +471,7 @@ public enum Fixtures {
         Meal(
             id: "pork-chop-dinner", name: "Pork chops & potatoes",
             description: "Seared pork chops with garlic-butter potatoes and green beans.",
-            photo: .gradient(fromHex: 0x8A5A44, toHex: 0xE0B48A), tags: [.highProtein, .under8],
+            photo: .asset("photo-pork-chop-dinner"), tags: [.highProtein, .under8],
             timeMinutes: 35, proteinG: 45, kcal: 590,
             ingredients: [
                 usAvg("pork-chop-pork-chop-dinner", "Pork chop", 180, "g", US.porkChops),
@@ -485,7 +485,7 @@ public enum Fixtures {
         Meal(
             id: "classic-cheeseburger", name: "Classic cheeseburger",
             description: "Beef patty with cheddar, lettuce and tomato on a toasted bun.",
-            photo: .gradient(fromHex: 0x8B3A1A, toHex: 0xF0A04B), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-classic-cheeseburger"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 20, proteinG: 38, kcal: 570,
             ingredients: [
                 usAvg("ground-beef-classic-cheeseburger", "Ground beef", 150, "g", US.groundBeef),
@@ -500,7 +500,7 @@ public enum Fixtures {
         Meal(
             id: "turkey-burger", name: "Turkey burger",
             description: "Seasoned turkey patty with lettuce, tomato and mustard on a bun.",
-            photo: .gradient(fromHex: 0x9A6B3F, toHex: 0xE8C27A), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-turkey-burger"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 20, proteinG: 34, kcal: 380,
             ingredients: [
                 ing("ground-turkey-turkey-burger", "Ground turkey", 150, "g", 220),
@@ -514,7 +514,7 @@ public enum Fixtures {
         Meal(
             id: "black-bean-burger", name: "Black bean burger",
             description: "Crispy black bean patty with lettuce, tomato and salsa on a bun.",
-            photo: .gradient(fromHex: 0x3A2E28, toHex: 0x8F6A50), tags: [.highProtein, .under8],
+            photo: .asset("photo-black-bean-burger"), tags: [.highProtein, .under8],
             timeMinutes: 25, proteinG: 28, kcal: 500,
             ingredients: [
                 usAvg("black-beans-black-bean-burger", "Black beans", 150, "g", US.beansDried, cookedYield: 2.4),
@@ -530,7 +530,7 @@ public enum Fixtures {
         Meal(
             id: "grilled-chicken-burger", name: "Grilled chicken burger",
             description: "Grilled chicken breast with lettuce, tomato and mayo on a bun.",
-            photo: .gradient(fromHex: 0xB0702C, toHex: 0xF3C77A), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-grilled-chicken-burger"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 20, proteinG: 39, kcal: 420,
             ingredients: [
                 usAvg("chicken-breast-grilled-chicken-burger", "Chicken breast", 150, "g", US.chickenBreast),
@@ -544,7 +544,7 @@ public enum Fixtures {
         Meal(
             id: "shrimp-scampi-pasta", name: "Shrimp scampi pasta",
             description: "Shrimp in garlic butter and lemon tossed with pasta and parmesan.",
-            photo: .gradient(fromHex: 0xC0563B, toHex: 0xF6B98A), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-shrimp-scampi-pasta"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 20, proteinG: 47, kcal: 650,
             ingredients: [
                 ing("shrimp-shrimp-scampi-pasta", "Shrimp", 150, "g", 300),
@@ -559,7 +559,7 @@ public enum Fixtures {
         Meal(
             id: "chicken-pesto-pasta", name: "Chicken pesto pasta",
             description: "Seared chicken breast and tomatoes tossed with pesto pasta and parmesan.",
-            photo: .gradient(fromHex: 0x4F7A28, toHex: 0xB6D36B), tags: [.highProtein, .under8],
+            photo: .asset("photo-chicken-pesto-pasta"), tags: [.highProtein, .under8],
             timeMinutes: 25, proteinG: 53, kcal: 740,
             ingredients: [
                 usAvg("chicken-breast-chicken-pesto-pasta", "Chicken breast", 150, "g", US.chickenBreast),
@@ -573,7 +573,7 @@ public enum Fixtures {
         Meal(
             id: "spaghetti-bolognese", name: "Spaghetti bolognese",
             description: "Beef ragù simmered in marinara over spaghetti, with parmesan.",
-            photo: .gradient(fromHex: 0x9B2D20, toHex: 0xE06C4C), tags: [.highProtein, .under8],
+            photo: .asset("photo-spaghetti-bolognese"), tags: [.highProtein, .under8],
             timeMinutes: 30, proteinG: 41, kcal: 740,
             ingredients: [
                 usAvg("ground-beef-spaghetti-bolognese", "Ground beef", 120, "g", US.groundBeef),
@@ -587,7 +587,7 @@ public enum Fixtures {
         Meal(
             id: "lentil-bolognese", name: "Lentil bolognese",
             description: "Lentils and carrot simmered in marinara over spaghetti, with parmesan.",
-            photo: .gradient(fromHex: 0x7A3A2A, toHex: 0xC98B5E), tags: [.highProtein, .under8],
+            photo: .asset("photo-lentil-bolognese"), tags: [.highProtein, .under8],
             timeMinutes: 35, proteinG: 31, kcal: 680,
             ingredients: [
                 ing("green-lentils-lentil-bolognese", "Green lentils", 50, "g", 22),
@@ -602,7 +602,7 @@ public enum Fixtures {
         Meal(
             id: "tuna-white-bean-pasta", name: "Tuna & white bean pasta",
             description: "Pasta with tuna, white beans, garlic, olive oil and lemon.",
-            photo: .gradient(fromHex: 0x5E7D8A, toHex: 0xB7D0D8), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-tuna-white-bean-pasta"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 15, proteinG: 54, kcal: 780,
             ingredients: [
                 ing("canned-tuna-tuna-white-bean-pasta", "Canned tuna", 120, "g", 144),
@@ -617,7 +617,7 @@ public enum Fixtures {
         Meal(
             id: "butter-chicken", name: "Butter chicken",
             description: "Chicken thigh in a spiced tomato-butter sauce with cream, over rice.",
-            photo: .gradient(fromHex: 0xC2571A, toHex: 0xF5A962), tags: [.highProtein, .under8],
+            photo: .asset("photo-butter-chicken"), tags: [.highProtein, .under8],
             timeMinutes: 35, proteinG: 39, kcal: 700,
             ingredients: [
                 ing("chicken-thigh-butter-chicken", "Chicken thigh", 160, "g", 230),
@@ -633,7 +633,7 @@ public enum Fixtures {
         Meal(
             id: "thai-green-shrimp-curry", name: "Thai green shrimp curry",
             description: "Shrimp and peppers in green curry coconut sauce over rice.",
-            photo: .gradient(fromHex: 0x4C7A3B, toHex: 0xA9CF7F), tags: [.highProtein, .under8],
+            photo: .asset("photo-thai-green-shrimp-curry"), tags: [.highProtein, .under8],
             timeMinutes: 25, proteinG: 38, kcal: 630,
             ingredients: [
                 ing("shrimp-thai-green-shrimp-curry", "Shrimp", 150, "g", 300),
@@ -647,7 +647,7 @@ public enum Fixtures {
         Meal(
             id: "chicken-vegetable-curry", name: "Chicken & pea curry",
             description: "Chicken breast and peas in a light coconut curry over rice.",
-            photo: .gradient(fromHex: 0xB8892A, toHex: 0xF2D37B), tags: [.highProtein, .under8],
+            photo: .asset("photo-chicken-vegetable-curry"), tags: [.highProtein, .under8],
             timeMinutes: 30, proteinG: 44, kcal: 600,
             ingredients: [
                 usAvg("chicken-breast-chicken-vegetable-curry", "Chicken breast", 150, "g", US.chickenBreast),
@@ -662,7 +662,7 @@ public enum Fixtures {
         Meal(
             id: "red-lentil-dal", name: "Red lentil dal",
             description: "Red lentils simmered with tomato, coconut milk and spice, over rice.",
-            photo: .gradient(fromHex: 0xD08A2E, toHex: 0xF7C873), tags: [.highProtein, .under8],
+            photo: .asset("photo-red-lentil-dal"), tags: [.highProtein, .under8],
             timeMinutes: 30, proteinG: 32, kcal: 760,
             ingredients: [
                 ing("red-lentils-red-lentil-dal", "Red lentils", 100, "g", 55),
@@ -678,7 +678,7 @@ public enum Fixtures {
         Meal(
             id: "chickpea-curry", name: "Chickpea curry",
             description: "Chickpeas in a spiced tomato-onion sauce over rice, with yogurt.",
-            photo: .gradient(fromHex: 0xC9782F, toHex: 0xF1B977), tags: [.highProtein, .under8],
+            photo: .asset("photo-chickpea-curry"), tags: [.highProtein, .under8],
             timeMinutes: 25, proteinG: 25, kcal: 560,
             ingredients: [
                 ing("chickpeas-chickpea-curry", "Chickpeas", 150, "g", 60),
@@ -694,7 +694,7 @@ public enum Fixtures {
         Meal(
             id: "steak-and-eggs", name: "Steak & eggs",
             description: "Seared sirloin with two fried eggs and crispy potatoes.",
-            photo: .gradient(fromHex: 0x6B3A26, toHex: 0xD7A05B), tags: [.highProtein, .under8],
+            photo: .asset("photo-steak-and-eggs"), tags: [.highProtein, .under8],
             timeMinutes: 25, proteinG: 48, kcal: 620,
             ingredients: [
                 usAvg("sirloin-steak-steak-and-eggs", "Sirloin steak", 150, "g", US.sirloinSteak),
@@ -707,7 +707,7 @@ public enum Fixtures {
         Meal(
             id: "shakshuka", name: "Shakshuka",
             description: "Eggs poached in spiced tomato and pepper sauce with feta, and toast.",
-            photo: .gradient(fromHex: 0xB5402A, toHex: 0xF08A5D), tags: [.highProtein, .under8],
+            photo: .asset("photo-shakshuka"), tags: [.highProtein, .under8],
             timeMinutes: 25, proteinG: 34, kcal: 530,
             ingredients: [
                 usAvg("eggs-shakshuka", "Eggs", 3, "", US.eggs),
@@ -722,7 +722,7 @@ public enum Fixtures {
         Meal(
             id: "breakfast-burrito", name: "Breakfast burrito",
             description: "Scrambled eggs, black beans, cheese and salsa in a flour tortilla.",
-            photo: .gradient(fromHex: 0xC48A3A, toHex: 0xF3D08A), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-breakfast-burrito"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 15, proteinG: 40, kcal: 620,
             ingredients: [
                 usAvg("eggs-breakfast-burrito", "Eggs", 3, "", US.eggs),
@@ -736,7 +736,7 @@ public enum Fixtures {
         Meal(
             id: "spinach-feta-omelette", name: "Spinach & feta omelette",
             description: "Three-egg omelette with spinach and feta, with toast.",
-            photo: .gradient(fromHex: 0x5D7F3A, toHex: 0xC3D98F), tags: [.highProtein, .quick, .under8],
+            photo: .asset("photo-spinach-feta-omelette"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 15, proteinG: 33, kcal: 470,
             ingredients: [
                 usAvg("eggs-spinach-feta-omelette", "Eggs", 3, "", US.eggs),
@@ -749,7 +749,7 @@ public enum Fixtures {
         Meal(
             id: "chicken-tortilla-soup", name: "Chicken tortilla soup",
             description: "Chicken thigh, black beans and tomato in broth with tortilla strips and avocado.",
-            photo: .gradient(fromHex: 0xA34A28, toHex: 0xEDA165), tags: [.highProtein, .under8],
+            photo: .asset("photo-chicken-tortilla-soup"), tags: [.highProtein, .under8],
             timeMinutes: 35, proteinG: 45, kcal: 610,
             ingredients: [
                 ing("chicken-thigh-chicken-tortilla-soup", "Chicken thigh", 150, "g", 216),
@@ -765,7 +765,7 @@ public enum Fixtures {
         Meal(
             id: "chicken-noodle-soup", name: "Chicken noodle soup",
             description: "Chicken breast, pasta, carrot and onion in a simple chicken broth.",
-            photo: .gradient(fromHex: 0xC9A24B, toHex: 0xF5E1A4), tags: [.highProtein, .under8],
+            photo: .asset("photo-chicken-noodle-soup"), tags: [.highProtein, .under8],
             timeMinutes: 30, proteinG: 44, kcal: 460,
             ingredients: [
                 usAvg("chicken-breast-chicken-noodle-soup", "Chicken breast", 150, "g", US.chickenBreast),
@@ -779,7 +779,7 @@ public enum Fixtures {
         Meal(
             id: "minestrone", name: "White bean minestrone",
             description: "White beans, pasta, zucchini and carrot in a tomato broth with parmesan.",
-            photo: .gradient(fromHex: 0x8C6A2F, toHex: 0xD9BC7A), tags: [.highProtein, .under8],
+            photo: .asset("photo-minestrone"), tags: [.highProtein, .under8],
             timeMinutes: 35, proteinG: 26, kcal: 470,
             ingredients: [
                 usAvg("white-beans-minestrone", "White beans", 150, "g", US.beansDried, cookedYield: 2.4),
@@ -795,7 +795,7 @@ public enum Fixtures {
         Meal(
             id: "black-bean-soup", name: "Black bean soup",
             description: "Black beans simmered with tomato and onion, topped with cheddar and sour cream.",
-            photo: .gradient(fromHex: 0x3D2B2B, toHex: 0x8A6655), tags: [.highProtein, .under8],
+            photo: .asset("photo-black-bean-soup"), tags: [.highProtein, .under8],
             timeMinutes: 30, proteinG: 25, kcal: 420,
             ingredients: [
                 usAvg("black-beans-black-bean-soup", "Black beans", 200, "g", US.beansDried, cookedYield: 2.4),
@@ -810,7 +810,7 @@ public enum Fixtures {
         Meal(
             id: "chicken-quinoa-bowl", name: "Chicken quinoa bowl",
             description: "Grilled chicken over quinoa with roasted vegetables, avocado and tahini.",
-            photo: .gradient(fromHex: 0x6A8A3A, toHex: 0xCFE09A), tags: [.highProtein, .under8],
+            photo: .asset("photo-chicken-quinoa-bowl"), tags: [.highProtein, .under8],
             timeMinutes: 30, proteinG: 46, kcal: 630,
             ingredients: [
                 usAvg("chicken-breast-chicken-quinoa-bowl", "Chicken breast", 150, "g", US.chickenBreast),
@@ -824,7 +824,7 @@ public enum Fixtures {
         Meal(
             id: "salmon-grain-bowl", name: "Salmon grain bowl",
             description: "Roasted salmon over quinoa with cucumber, edamame and tahini.",
-            photo: .gradient(fromHex: 0x2E6E7A, toHex: 0x9ED0D3), tags: [.highProtein, .under8],
+            photo: .asset("photo-salmon-grain-bowl"), tags: [.highProtein, .under8],
             timeMinutes: 25, proteinG: 43, kcal: 630,
             ingredients: [
                 ing("salmon-fillet-salmon-grain-bowl", "Salmon fillet", 140, "g", 336),
@@ -838,7 +838,7 @@ public enum Fixtures {
         Meal(
             id: "lentil-egg-grain-bowl", name: "Lentil & egg grain bowl",
             description: "Lentils and quinoa with roasted vegetables, two soft eggs and tahini.",
-            photo: .gradient(fromHex: 0x7A6A2E, toHex: 0xD8C77E), tags: [.highProtein, .under8],
+            photo: .asset("photo-lentil-egg-grain-bowl"), tags: [.highProtein, .under8],
             timeMinutes: 30, proteinG: 36, kcal: 620,
             ingredients: [
                 ing("green-lentils-lentil-egg-grain-bowl", "Green lentils", 60, "g", 27),
