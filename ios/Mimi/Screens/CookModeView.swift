@@ -105,6 +105,7 @@ struct CookModeView: View {
     private var donePage: some View {
         VStack(spacing: Space.md) {
             Spacer()
+            TomatoMark(size: 120)
             Text("Enjoy dinner.")
                 .font(.custom("Fraunces-SemiBold", size: 36, relativeTo: .largeTitle))
                 .foregroundStyle(Color.mimiOnDark)

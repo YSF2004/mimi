@@ -66,17 +66,37 @@ struct MealDetailView: View {
 
         return ScrollView {
             VStack(spacing: -Radius.card) {
+                // Food first: a tall hero with the meal's name set over it.
                 MealPhotoView(meal: meal, monogramSize: 72)
-                    .frame(height: 300)
-                    .overlay(alignment: .top) {
+                    .frame(height: 380)
+                    .overlay {
                         LinearGradient(
-                            colors: [Color.mimiSurfaceInverse.opacity(0.45), Color.mimiSurfaceInverse.opacity(0)],
+                            stops: [
+                                .init(color: Color.mimiSurfaceInverse.opacity(0.45), location: 0),
+                                .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.3),
+                                .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.5),
+                                .init(color: Color.mimiSurfaceInverse.opacity(0.85), location: 1),
+                            ],
                             startPoint: .top,
                             endPoint: .bottom
                         )
-                        .frame(height: 120)
                     }
-                    .overlay(alignment: .bottomTrailing) {
+                    .overlay(alignment: .bottomLeading) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(meal.craving.label.uppercased())
+                                .mimiText(.receiptCaps)
+                                .foregroundStyle(Color.mimiHighlight)
+                            Text(meal.name)
+                                .font(.custom("Fraunces-SemiBold", size: 32, relativeTo: .largeTitle))
+                                .foregroundStyle(Color.mimiOnDark)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.8)
+                                .accessibilityAddTraits(.isHeader)
+                        }
+                        .padding(.horizontal, Space.xl)
+                        .padding(.bottom, Radius.card + Space.lg)
+                    }
+                    .overlay(alignment: .topTrailing) {
                         if case .asset = meal.photo {
                             Text("Illustrative photo")
                                 .mimiText(.receipt)
@@ -84,16 +104,13 @@ struct MealDetailView: View {
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(Color.mimiSurfaceInverse.opacity(0.55), in: Capsule())
-                                .padding(Space.md)
+                                .padding(.top, 60)
+                                .padding(.trailing, Space.md)
                         }
                     }
 
             VStack(alignment: .leading, spacing: Space.xl) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(meal.name)
-                        .mimiText(.title)
-                        .foregroundStyle(Color.mimiInk)
-                        .accessibilityAddTraits(.isHeader)
                     Text(meal.description)
                         .mimiText(.body)
                         .foregroundStyle(Color.mimiInkMuted)

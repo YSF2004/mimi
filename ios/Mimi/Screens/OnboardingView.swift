@@ -81,7 +81,9 @@ struct OnboardingView: View {
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: Space.xl) {
-            Logo(size: 36, tone: .dark)
+            TomatoMark(size: 104)
+                .padding(.leading, -Space.md)
+            Logo(size: 44, tone: .dark)
             Text("Same craving,\na smarter version.")
                 .mimiText(.display)
                 .foregroundStyle(Color.mimiOnDark)

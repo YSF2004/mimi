@@ -8,9 +8,9 @@ struct MealCardContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             MealPhotoView(meal: meal)
-                .frame(height: 112)
+                .frame(height: 136)
                 .frame(maxWidth: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .overlay(alignment: .bottomLeading) {
                     Text(Format.money(meal.priceCentsPerServing))
                         .mimiText(.label)
@@ -22,9 +22,9 @@ struct MealCardContent: View {
                         .padding(Space.sm)
                 }
             Text(meal.name)
-                .mimiText(.label)
+                .font(.custom("Fraunces-SemiBold", size: 17, relativeTo: .headline))
                 .foregroundStyle(Color.mimiInk)
-                .lineLimit(1)
+                .lineLimit(2, reservesSpace: true)
             Text("\(Format.number(meal.proteinG))g protein · \(meal.timeMinutes) min")
                 .mimiText(.bodySmall)
                 .foregroundStyle(Color.mimiInkMuted)

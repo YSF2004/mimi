@@ -11,7 +11,7 @@ struct LoadingStateView: View {
 
     var body: some View {
         VStack(spacing: Space.md) {
-            ProgressView().tint(Color.mimiAccent)
+            TomatoLoader(size: 44)
             Text(label)
                 .mimiText(.bodySmall)
                 .foregroundStyle(Color.mimiInkMuted)
@@ -29,6 +29,8 @@ struct EmptyStateView: View {
 
     var body: some View {
         VStack(spacing: Space.sm) {
+            TomatoMark(size: 72)
+                .padding(.bottom, Space.sm)
             Text(title)
                 .mimiText(.heading)
                 .foregroundStyle(Color.mimiInk)
@@ -58,6 +60,9 @@ struct ErrorStateView: View {
 
     var body: some View {
         VStack(spacing: Space.lg) {
+            // A tipped-over tomato: something spilled.
+            TomatoMark(size: 72)
+                .rotationEffect(.degrees(-18))
             Text(title)
                 .mimiText(.heading)
                 .foregroundStyle(Color.mimiInk)
