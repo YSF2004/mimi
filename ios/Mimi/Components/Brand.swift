@@ -1,7 +1,7 @@
 import SwiftUI
 import MimiCore
 
-/// The "mimi" wordmark: soft, chunky Fraunces letters whose i-dots are little tomatoes. Drawn as vector
+/// The "mimi" wordmark: soft, chunky Fraunces letters, tomato i-dots, and one leaf on the last i. Drawn as vector
 /// shapes (see WordmarkShapes.swift) so it is sharp at any size. `size` is roughly the
 /// letter height in points.
 struct Logo: View {

@@ -86,6 +86,6 @@ Why the palette is warm:
 - **Sounds are short and quiet:** print (swap), stamp (list done, recipe finished), tick (check), pop (save). They use the ambient audio session, so they respect the silent switch and mix with music. There's an on/off toggle in Tonight's … menu.
 
 ## Brand marks
-- **Wordmark:** "mimi" in soft, chunky Fraunces Black; the i-dots are little tomatoes with basil leaves (`Logo`, vector shapes in `WordmarkShapes.swift`). The letters are espresso on light and cream on dark; the dots are always tomato.
+- **Wordmark:** "mimi" in soft, chunky Fraunces Black; tomato-red i-dots, with one small basil leaf on the last i (`Logo`, vector shapes in `WordmarkShapes.swift`). The letters are espresso on light and cream on dark; the dots are always tomato.
 - **Tomato:** the app icon, and `TomatoMark` in the app. It appears only at the app's own moments: the setup welcome, loading (`TomatoLoader` breathes), empty states, errors (tipped over) and the end of a recipe. Don't scatter it as decoration.
 - **Food first, everywhere:** Tonight leads with a big swap photo, and the meal page has a 380pt hero with the name set over it. Browse cards have taller photos and two-line Fraunces titles.

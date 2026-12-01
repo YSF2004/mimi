@@ -264,8 +264,7 @@ struct WordmarkDots: Shape {
     }
 }
 
-/// A little calyx on each i-dot, so the dots read as tiny tomatoes: two side leaves and a short
-/// middle one, fanning up from the top of the dot.
+/// One small basil leaf on the last i-dot: a wink that the dots are tomatoes, without clutter.
 struct WordmarkDotLeaves: Shape {
     func path(in rect: CGRect) -> Path {
         let s = min(rect.width / Wordmark.unitsWide, rect.height / Wordmark.unitsHigh)
@@ -273,22 +272,18 @@ struct WordmarkDotLeaves: Shape {
             CGPoint(x: rect.minX + x * s, y: rect.minY + (y + Wordmark.topInset) * s)
         }
         var path = Path()
-        for dot in Wordmark.dots {
-            let base = CGPoint(x: dot.x, y: dot.y - dot.r + dot.r * 0.18)
-            let leaves: [(angle: CGFloat, length: CGFloat)] = [(210, 0.95), (330, 0.95), (270, 0.6)]
-            for leaf in leaves {
-                let a = leaf.angle * .pi / 180
-                let length = dot.r * leaf.length
-                let bulge = dot.r * 0.30 * 1.6
-                let tip = CGPoint(x: base.x + length * cos(a), y: base.y + length * sin(a))
-                let mid = CGPoint(x: base.x + length * 0.5 * cos(a), y: base.y + length * 0.5 * sin(a))
-                let normal = CGPoint(x: -sin(a) * bulge, y: cos(a) * bulge)
-                path.move(to: p(base.x, base.y))
-                path.addQuadCurve(to: p(tip.x, tip.y), control: p(mid.x + normal.x, mid.y + normal.y))
-                path.addQuadCurve(to: p(base.x, base.y), control: p(mid.x - normal.x, mid.y - normal.y))
-                path.closeSubpath()
-            }
-        }
+        guard let dot = Wordmark.dots.last else { return path }
+        let base = CGPoint(x: dot.x + dot.r * 0.15, y: dot.y - dot.r * 0.92)
+        let a: CGFloat = 300 * .pi / 180
+        let length = dot.r * 1.05
+        let bulge = dot.r * 0.30 * 1.6
+        let tip = CGPoint(x: base.x + length * cos(a), y: base.y + length * sin(a))
+        let mid = CGPoint(x: base.x + length * 0.5 * cos(a), y: base.y + length * 0.5 * sin(a))
+        let normal = CGPoint(x: -sin(a) * bulge, y: cos(a) * bulge)
+        path.move(to: p(base.x, base.y))
+        path.addQuadCurve(to: p(tip.x, tip.y), control: p(mid.x + normal.x, mid.y + normal.y))
+        path.addQuadCurve(to: p(base.x, base.y), control: p(mid.x - normal.x, mid.y - normal.y))
+        path.closeSubpath()
         return path
     }
 }
