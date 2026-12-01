@@ -2,20 +2,28 @@ import SwiftUI
 
 // Generated from Fraunces (SIL Open Font License) at 144pt optical size, Black weight,
 // SOFT 100, WONK 1: the "mimi" wordmark as vector outlines, with the i-dots drawn separately
-// so they can stay tomato on any background. Do not edit by hand.
+// so they can stay tomato on any background. The outlines are generated; the leaves on the
+// dots (WordmarkDotLeaves) and the headroom for them (topInset) are hand-written.
 
 enum Wordmark {
     /// Width / height of the full wordmark, dots included.
-    static let aspectRatio: CGFloat = 3.6858
+    static let aspectRatio: CGFloat = 3.3738
     static let unitsWide: CGFloat = 4608.0
-    static let unitsHigh: CGFloat = 1250.2
+    static let unitsHigh: CGFloat = 1365.8
+    /// Headroom above the dots for their leaves; everything is drawn this far down.
+    static let topInset: CGFloat = 115.6
+    /// The i-dots, as (centre x, centre y, radius), before topInset.
+    static let dots: [(x: CGFloat, y: CGFloat, r: CGFloat)] = [
+        (2019.5, 136.0, 136.0),
+        (4338.5, 136.0, 136.0),
+    ]
 }
 
 /// The letters "mımı" (dotless i's).
 struct WordmarkLetters: Shape {
     func path(in rect: CGRect) -> Path {
         let s = min(rect.width / Wordmark.unitsWide, rect.height / Wordmark.unitsHigh)
-        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * s, y: rect.minY + y * s) }
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: rect.minX + x * s, y: rect.minY + (y + Wordmark.topInset) * s) }
         var path = Path()
         path.move(to: p(491.0, 417.2))
         path.addLine(to: p(491.0, 984.2))
@@ -250,8 +258,37 @@ struct WordmarkDots: Shape {
     func path(in rect: CGRect) -> Path {
         let s = min(rect.width / Wordmark.unitsWide, rect.height / Wordmark.unitsHigh)
         var path = Path()
-        path.addEllipse(in: CGRect(x: s * 1883.5, y: s * 0.0, width: s * 272.0, height: s * 272.0).offsetBy(dx: rect.minX, dy: rect.minY))
-        path.addEllipse(in: CGRect(x: s * 4202.5, y: s * 0.0, width: s * 272.0, height: s * 272.0).offsetBy(dx: rect.minX, dy: rect.minY))
+        path.addEllipse(in: CGRect(x: s * 1883.5, y: s * 0.0, width: s * 272.0, height: s * 272.0).offsetBy(dx: rect.minX, dy: rect.minY + Wordmark.topInset * s))
+        path.addEllipse(in: CGRect(x: s * 4202.5, y: s * 0.0, width: s * 272.0, height: s * 272.0).offsetBy(dx: rect.minX, dy: rect.minY + Wordmark.topInset * s))
+        return path
+    }
+}
+
+/// A little calyx on each i-dot, so the dots read as tiny tomatoes: two side leaves and a short
+/// middle one, fanning up from the top of the dot.
+struct WordmarkDotLeaves: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width / Wordmark.unitsWide, rect.height / Wordmark.unitsHigh)
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + x * s, y: rect.minY + (y + Wordmark.topInset) * s)
+        }
+        var path = Path()
+        for dot in Wordmark.dots {
+            let base = CGPoint(x: dot.x, y: dot.y - dot.r + dot.r * 0.18)
+            let leaves: [(angle: CGFloat, length: CGFloat)] = [(210, 0.95), (330, 0.95), (270, 0.6)]
+            for leaf in leaves {
+                let a = leaf.angle * .pi / 180
+                let length = dot.r * leaf.length
+                let bulge = dot.r * 0.30 * 1.6
+                let tip = CGPoint(x: base.x + length * cos(a), y: base.y + length * sin(a))
+                let mid = CGPoint(x: base.x + length * 0.5 * cos(a), y: base.y + length * 0.5 * sin(a))
+                let normal = CGPoint(x: -sin(a) * bulge, y: cos(a) * bulge)
+                path.move(to: p(base.x, base.y))
+                path.addQuadCurve(to: p(tip.x, tip.y), control: p(mid.x + normal.x, mid.y + normal.y))
+                path.addQuadCurve(to: p(base.x, base.y), control: p(mid.x - normal.x, mid.y - normal.y))
+                path.closeSubpath()
+            }
+        }
         return path
     }
 }

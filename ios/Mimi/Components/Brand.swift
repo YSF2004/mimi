@@ -1,7 +1,7 @@
 import SwiftUI
 import MimiCore
 
-/// The "mimi" wordmark: soft, chunky Fraunces letters with tomato i-dots. Drawn as vector
+/// The "mimi" wordmark: soft, chunky Fraunces letters whose i-dots are little tomatoes. Drawn as vector
 /// shapes (see WordmarkShapes.swift) so it is sharp at any size. `size` is roughly the
 /// letter height in points.
 struct Logo: View {
@@ -16,6 +16,8 @@ struct Logo: View {
                 .fill(tone == .dark ? Color.mimiOnDark : Color.mimiInk)
             WordmarkDots()
                 .fill(Color.mimiActionFill)
+            WordmarkDotLeaves()
+                .fill(Color(hex: 0x3F8E52))
         }
         .aspectRatio(Wordmark.aspectRatio, contentMode: .fit)
         .frame(height: size)
