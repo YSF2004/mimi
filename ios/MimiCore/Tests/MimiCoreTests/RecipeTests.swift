@@ -31,3 +31,24 @@ final class RecipeTests: XCTestCase {
         }
     }
 }
+
+final class StepCueTests: XCTestCase {
+    func testFindsTimesAndTemperatures() {
+        let step = "Stir-fry the beef in a very hot oiled pan for 2-3 minutes, until browned and cooked to at least 145°F."
+        XCTAssertEqual(stepCues(step), [.time("2–3 min"), .temperature("145°F")])
+    }
+
+    func testWordsAndShortUnits() {
+        XCTAssertEqual(stepCues("Toss for a minute, then rest 30 seconds."), [.time("1 min"), .time("30 sec")])
+        XCTAssertEqual(stepCues("Simmer for 1 hour."), [.time("1 hr")])
+        XCTAssertEqual(stepCues("Cook the rice, or warm leftover rice."), [])
+    }
+
+    func testEveryStepParsesWithoutNoise() {
+        for meal in Fixtures.meals {
+            for step in meal.steps {
+                for cue in stepCues(step) { XCTAssertFalse(cue.text.isEmpty, step) }
+            }
+        }
+    }
+}

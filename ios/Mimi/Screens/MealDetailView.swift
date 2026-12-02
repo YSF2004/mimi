@@ -218,31 +218,38 @@ struct MealDetailView: View {
     @ViewBuilder
     private func stepsSection(_ meal: Meal) -> some View {
         if !meal.steps.isEmpty {
-            VStack(alignment: .leading, spacing: Space.md) {
-                Text("How to make it")
-                    .mimiText(.heading)
-                    .foregroundStyle(Color.mimiInk)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(Array(meal.steps.enumerated()), id: \.offset) { index, step in
-                    HStack(alignment: .firstTextBaseline, spacing: Space.md) {
-                        Text("\(index + 1)")
-                            .mimiText(.receiptCaps)
-                            .foregroundStyle(Color.mimiAccent)
-                            .frame(width: 18, alignment: .leading)
-                        Text(step)
-                            .mimiText(.body)
-                            .foregroundStyle(Color.mimiInk)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .accessibilityElement(children: .combine)
+            VStack(alignment: .leading, spacing: Space.lg) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("How to make it")
+                        .font(.custom(MimiFont.chunky, size: 26, relativeTo: .title2))
+                        .foregroundStyle(Color.mimiInk)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: Space.sm)
+                    Label("\(meal.steps.count) steps · \(meal.timeMinutes) min", systemImage: "clock")
+                        .font(.custom("Inter-SemiBold", size: 12, relativeTo: .caption))
+                        .foregroundStyle(Color.mimiInkMuted)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(Color.mimiSurface, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Color.mimiLine))
                 }
+
+                // A timeline: tomato step numbers joined by a dotted line, the ingredients in bold,
+                // and each step's time and heat pulled out as chips.
+                VStack(alignment: .leading, spacing: 0) {
+                    let keywords = stepKeywords(meal)
+                    ForEach(Array(meal.steps.enumerated()), id: \.offset) { index, step in
+                        StepRow(number: index + 1, text: step, isLast: index == meal.steps.count - 1, keywords: keywords)
+                    }
+                }
+
                 Button {
                     cookingMeal = meal
                 } label: {
-                    Label("Start cooking", systemImage: "frying.pan")
+                    Label("Start cooking · step by step", systemImage: "frying.pan.fill")
                 }
-                .buttonStyle(PrimaryButtonStyle(tone: .ink))
-                .padding(.top, Space.sm)
+                .buttonStyle(PrimaryButtonStyle(tone: .accent))
+                .padding(.top, Space.xs)
 
                 let planned = appState.weekPlan.contains(meal.id)
                 Button {
@@ -315,5 +322,104 @@ private struct HeroCircleIcon: View {
             .cardShadow()
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
+    }
+}
+
+/// Ingredient words worth bolding in the steps: "Sirloin steak" gives "sirloin steak" and "steak".
+private func stepKeywords(_ meal: Meal) -> [String] {
+    let generic: Set<String> = ["sauce", "mix", "blend", "oil", "broth", "wedge", "slice", "dressing", "seeds", "paste", "bits", "glaze"]
+    var words: Set<String> = []
+    for ingredient in meal.ingredients {
+        let name = ingredient.name.lowercased()
+        words.insert(name)
+        if let last = name.split(separator: " ").last.map(String.init), last.count > 3, !generic.contains(last) {
+            words.insert(last)
+        }
+    }
+    return words.sorted { $0.count > $1.count }
+}
+
+/// One step on the meal page's timeline.
+private struct StepRow: View {
+    let number: Int
+    let text: String
+    let isLast: Bool
+    let keywords: [String]
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Space.md) {
+            VStack(spacing: 0) {
+                Text("\(number)")
+                    .font(.custom(MimiFont.chunky, size: 17, relativeTo: .headline))
+                    .foregroundStyle(Color.mimiOnDark)
+                    .frame(width: 34, height: 34)
+                    .background(Color.mimiActionFill, in: Circle())
+                if !isLast {
+                    VerticalLine()
+                        .stroke(Color.mimiAction.opacity(0.4), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.1, 7]))
+                        .frame(width: 3)
+                        .frame(maxHeight: .infinity)
+                        .padding(.vertical, 6)
+                }
+            }
+            .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: Space.sm) {
+                Text(highlighted)
+                    .mimiText(.body)
+                    .foregroundStyle(Color.mimiInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                let cues = stepCues(text)
+                if !cues.isEmpty {
+                    HStack(spacing: 6) {
+                        ForEach(cues, id: \.self) { StepCueChip(cue: $0) }
+                    }
+                }
+            }
+            .padding(.top, 6)
+            .padding(.bottom, isLast ? 0 : Space.xl)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        // So the dotted line runs the full height of the step's text.
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Step \(number). \(text)")
+    }
+
+    private var highlighted: AttributedString {
+        var result = AttributedString(text)
+        for word in keywords {
+            var searchFrom = result.startIndex
+            while searchFrom < result.endIndex,
+                  let range = result[searchFrom...].range(of: word, options: .caseInsensitive) {
+                result[range].font = .custom("Inter-SemiBold", size: 15, relativeTo: .body)
+                searchFrom = range.upperBound
+            }
+        }
+        return result
+    }
+}
+
+private struct VerticalLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+        }
+    }
+}
+
+/// "2–3 min" on butter-yellow, "145°F" on tomato: the numbers a cook glances back for.
+private struct StepCueChip: View {
+    let cue: StepCue
+
+    var body: some View {
+        let isTime: Bool = { if case .time = cue { return true }; return false }()
+        Label(cue.text, systemImage: isTime ? "timer" : "thermometer.medium")
+            .font(.custom("IBMPlexMono-SemiBold", size: 12, relativeTo: .caption))
+            .foregroundStyle(isTime ? Color.mimiInk : Color.mimiAction)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 4)
+            .background(isTime ? Color.mimiHighlight.opacity(0.3) : Color.mimiAction.opacity(0.12), in: Capsule())
     }
 }

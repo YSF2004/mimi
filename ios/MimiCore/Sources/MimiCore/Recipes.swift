@@ -582,3 +582,42 @@ public enum RecipeSteps {
         ],
     ]
 }
+
+/// Something in a step worth seeing at a glance: how long, or how hot.
+public enum StepCue: Hashable, Sendable {
+    /// e.g. "2–3 min", "30 sec", "1 hr".
+    case time(String)
+    /// e.g. "145°F".
+    case temperature(String)
+
+    public var text: String {
+        switch self {
+        case .time(let t), .temperature(let t): return t
+        }
+    }
+}
+
+/// The times and temperatures a step mentions, in order, without repeats.
+public func stepCues(_ step: String) -> [StepCue] {
+    let words = ["a": "1", "an": "1", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "a few": "2–3"]
+    let pattern = #"(?i)\b(\d+(?:\s*[–-]\s*\d+)?|a few|an|a|one|two|three|four|five)\s+(minutes?|mins?|seconds?|secs?|hours?|hrs?)\b|(\d{2,3})\s?°\s?F"#
+    guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+    var cues: [StepCue] = []
+    let ns = step as NSString
+    for match in regex.matches(in: step, range: NSRange(location: 0, length: ns.length)) {
+        let cue: StepCue
+        if match.range(at: 3).location != NSNotFound {
+            cue = .temperature("\(ns.substring(with: match.range(at: 3)))°F")
+        } else {
+            let rawAmount = ns.substring(with: match.range(at: 1)).lowercased()
+            let amount = words[rawAmount] ?? rawAmount
+                .replacingOccurrences(of: " ", with: "")
+                .replacingOccurrences(of: "-", with: "–")
+            let unit = ns.substring(with: match.range(at: 2)).lowercased()
+            let short = unit.hasPrefix("s") ? "sec" : unit.hasPrefix("h") ? "hr" : "min"
+            cue = .time("\(amount) \(short)")
+        }
+        if !cues.contains(cue) { cues.append(cue) }
+    }
+    return cues
+}
