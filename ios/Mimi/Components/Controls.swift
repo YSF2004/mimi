@@ -258,6 +258,10 @@ struct GroceryRowView: View {
                         Text("US avg · \(USAveragePrices.periodLabel)")
                             .mimiText(.bodySmall)
                             .foregroundStyle(Color.mimiInkMuted)
+                    } else if case .store(let name) = row.priceSource {
+                        Text("Store price · median of \(StorePrices.byName[name]?.priceCount ?? 0)")
+                            .mimiText(.bodySmall)
+                            .foregroundStyle(Color.mimiInkMuted)
                     } else {
                         Text("Sample price · \(samplePriceMonth)")
                             .mimiText(.bodySmall)

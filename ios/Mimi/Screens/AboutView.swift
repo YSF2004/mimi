@@ -33,7 +33,8 @@ struct AboutView: View {
 
             section("Prices", [
                 "Staples like chicken breast, rice, eggs, beans and ground beef use U.S. city average retail prices from the Bureau of Labor Statistics (Average Price Data), for \(USAveragePrices.periodLabel), via FRED at the Federal Reserve Bank of St. Louis.",
-                "Everything else uses sample prices, labelled as such. Prices are estimates, not live store prices.",
+                "Many other ingredients, like pasta, feta, salmon, butter and canned tomatoes, use the median of real US shelf prices that people logged at stores between \(StorePrices.periodLabel), from Open Prices by Open Food Facts (prices.openfoodfacts.org, ODbL). Each one is the median of at least 3 prices from at least 2 stores. These prices lean toward the stores and brands that contributors shop at.",
+                "Everything else uses sample prices, labelled as such. All prices are estimates, not live prices at your store.",
                 "Prices you enter stay on this iPhone.",
             ])
             section("Photos", [

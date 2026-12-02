@@ -5,8 +5,16 @@ public let samplePriceMonth = "Nov 2026"
 public let samplePriceSource = "Sample prices · \(samplePriceMonth)"
 
 /// An ingredient with an illustrative sample price.
+/// An ingredient with its sample price, swapped for the median real US store price whenever
+/// Open Prices has enough of them for this ingredient (see StorePrices.swift).
 private func ing(_ id: String, _ name: String, _ qty: Double, _ unit: String, _ cents: Int) -> Ingredient {
-    Ingredient(id: id, name: name, quantityPerServing: qty, unit: unit, priceCentsPerServing: cents)
+    if let store = StorePrices.byName[name], let storeCents = store.cents(for: qty, unit: unit) {
+        return Ingredient(
+            id: id, name: name, quantityPerServing: qty, unit: unit,
+            priceCentsPerServing: storeCents, priceSource: .store(name: name)
+        )
+    }
+    return Ingredient(id: id, name: name, quantityPerServing: qty, unit: unit, priceCentsPerServing: cents)
 }
 
 /// An ingredient priced from a published U.S. average. `cookedYield` converts a cooked weight

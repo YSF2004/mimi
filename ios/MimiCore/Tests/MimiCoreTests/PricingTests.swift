@@ -38,3 +38,29 @@ final class PricingTests: XCTestCase {
         XCTAssertEqual(rows.first { $0.name == "Salsa" }?.priceSource, .sample)
     }
 }
+
+final class StorePriceTests: XCTestCase {
+    func testConvertsGramsTablespoonsAndItems() {
+        let perGram = StorePrice(centsPerGram: 0.5, gramsPerTbsp: 14, priceCount: 5, storeCount: 3, firstDate: "2026-01-01", lastDate: "2026-11-01")
+        XCTAssertEqual(perGram.cents(for: 100, unit: "g"), 50)
+        XCTAssertEqual(perGram.cents(for: 2, unit: "tbsp"), 14)
+        XCTAssertNil(perGram.cents(for: 1, unit: ""))
+        let perItem = StorePrice(centsPerItem: 137, priceCount: 18, storeCount: 12, firstDate: "2026-01-01", lastDate: "2026-11-01")
+        XCTAssertEqual(perItem.cents(for: 0.5, unit: ""), 69)
+        XCTAssertNil(perItem.cents(for: 100, unit: "g"))
+    }
+
+    func testStorePricedIngredientsAreLabelledAndBackedByEnoughPrices() {
+        let stored = Fixtures.meals.flatMap(\.ingredients).filter { $0.priceSource.isStore }
+        XCTAssertFalse(stored.isEmpty)
+        for ingredient in stored {
+            let price = StorePrices.byName[ingredient.name]
+            XCTAssertNotNil(price, ingredient.name)
+            XCTAssertGreaterThanOrEqual(price?.priceCount ?? 0, 3, ingredient.name)
+            XCTAssertGreaterThanOrEqual(price?.storeCount ?? 0, 2, ingredient.name)
+        }
+        let meal = Fixtures.meals.first { $0.ingredients.contains { $0.priceSource.isStore } }!
+        XCTAssertTrue(meal.priceSource.contains("Open Prices"))
+        XCTAssertTrue(meal.priceSource.contains(StorePrices.periodLabel))
+    }
+}

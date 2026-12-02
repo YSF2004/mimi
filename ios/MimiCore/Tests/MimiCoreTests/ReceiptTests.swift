@@ -34,7 +34,8 @@ final class ReceiptTests: XCTestCase {
         let salmon = meal("miso-salmon-bowl"), tofu = meal("sesame-tofu-bowl")
         let receipt = buildReceipt(original: salmon, swap: tofu, dateLabel: "")
         let c = compareMeals(salmon, tofu)
-        let label = "US avg (BLS, \(USAveragePrices.periodLabel)) + sample prices (\(samplePriceMonth))"
+        let label = priceSourceLabel(meals: [salmon, tofu])
+        XCTAssertTrue(label.contains("store prices (Open Prices, \(StorePrices.periodLabel))"))
         XCTAssertTrue(receipt.finePrint.contains(label))
         XCTAssertTrue(receipt.shareText.contains(
             "kept 75% of the protein and saved \(Format.money(c.priceSavingsCents)) (\(c.priceSavingsPct)% less)"

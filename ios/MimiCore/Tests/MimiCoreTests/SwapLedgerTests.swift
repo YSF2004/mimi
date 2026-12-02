@@ -15,8 +15,10 @@ final class SwapLedgerTests: XCTestCase {
     func testRecordsTheSavingFromTheMealData() {
         var ledger = SwapLedger()
         XCTAssertTrue(ledger.record(original: meal("miso-salmon-bowl"), swap: meal("sesame-tofu-bowl"), on: day(1), calendar: calendar))
-        XCTAssertEqual(ledger.entries.first?.savedCents, 190)
-        XCTAssertEqual(ledger.summary(today: day(1), calendar: calendar).totalSavedCents, 190)
+        let saved = compareMeals(meal("miso-salmon-bowl"), meal("sesame-tofu-bowl")).priceSavingsCents
+        XCTAssertGreaterThan(saved, 0)
+        XCTAssertEqual(ledger.entries.first?.savedCents, saved)
+        XCTAssertEqual(ledger.summary(today: day(1), calendar: calendar).totalSavedCents, saved)
     }
 
     func testSameSwapTwiceInOneDayCountsOnce() {

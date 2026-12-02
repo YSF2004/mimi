@@ -27,17 +27,69 @@ public struct USAveragePrice: Hashable, Sendable {
     }
 }
 
+/// The median of real US shelf prices people logged in Open Prices (Open Food Facts).
+public struct StorePrice: Hashable, Sendable {
+    public let centsPerGram: Double?
+    public let centsPerItem: Double?
+    /// For tablespoon-measured ingredients (butter, oil): grams in one tablespoon.
+    public let gramsPerTbsp: Double?
+    /// How many real prices, from how many stores, the median is taken over.
+    public let priceCount: Int
+    public let storeCount: Int
+    public let firstDate: String
+    public let lastDate: String
+
+    public init(
+        centsPerGram: Double? = nil, centsPerItem: Double? = nil, gramsPerTbsp: Double? = nil,
+        priceCount: Int, storeCount: Int, firstDate: String, lastDate: String
+    ) {
+        self.centsPerGram = centsPerGram
+        self.centsPerItem = centsPerItem
+        self.gramsPerTbsp = gramsPerTbsp
+        self.priceCount = priceCount
+        self.storeCount = storeCount
+        self.firstDate = firstDate
+        self.lastDate = lastDate
+    }
+
+    /// Cost in cents of `quantity` `unit`, or nil when this price can't measure that unit.
+    public func cents(for quantity: Double, unit: String) -> Int? {
+        let value: Double
+        switch unit {
+        case "g", "ml":
+            guard let perGram = centsPerGram else { return nil }
+            value = perGram * quantity
+        case "tbsp":
+            guard let perGram = centsPerGram, let grams = gramsPerTbsp else { return nil }
+            value = perGram * grams * quantity
+        case "":
+            guard let perItem = centsPerItem else { return nil }
+            value = perItem * quantity
+        default:
+            return nil
+        }
+        return max(1, Int(value.rounded()))
+    }
+}
+
 /// Where an ingredient's price comes from. Every price shown carries one of these.
 public enum PriceSource: Hashable, Sendable {
     /// An illustrative price, not a measured one.
     case sample
     /// A U.S. city average retail price published by BLS.
     case usAverage(seriesId: String)
+    /// The median of real US store prices from Open Prices, keyed by ingredient name.
+    case store(name: String)
     /// A price the person entered themselves.
     case yours
 
     public var isUSAverage: Bool {
         if case .usAverage = self { return true }
+        return false
+    }
+
+    public var isStore: Bool {
+        if case .store = self { return true }
         return false
     }
 }
@@ -46,17 +98,20 @@ public enum PriceSource: Hashable, Sendable {
 public func priceSourceLabel(_ ingredients: [Ingredient]) -> String {
     let yours = ingredients.contains { $0.priceSource == .yours }
     let measured = ingredients.contains { $0.priceSource.isUSAverage }
+    let store = ingredients.contains { $0.priceSource.isStore }
     let sample = ingredients.contains { $0.priceSource == .sample } || ingredients.isEmpty
     let month = USAveragePrices.periodLabel
 
-    switch (yours, measured, sample) {
-    case (false, false, _): return samplePriceSource
-    case (false, true, false): return "US avg prices (BLS) · \(month)"
-    case (true, false, false): return "Your prices"
+    switch (yours, measured, store, sample) {
+    case (false, false, false, _): return samplePriceSource
+    case (false, true, false, false): return "US avg prices (BLS) · \(month)"
+    case (false, false, true, false): return "US store prices (Open Prices) · \(StorePrices.periodLabel)"
+    case (true, false, false, false): return "Your prices"
     default:
         var parts: [String] = []
         if yours { parts.append("Your prices") }
         if measured { parts.append("US avg (BLS, \(month))") }
+        if store { parts.append("store prices (Open Prices, \(StorePrices.periodLabel))") }
         if sample { parts.append("sample prices (\(samplePriceMonth))") }
         return parts.joined(separator: " + ")
     }
@@ -64,7 +119,8 @@ public func priceSourceLabel(_ ingredients: [Ingredient]) -> String {
 
 /// Under savings totals, which mix every source: says the totals are estimates, and from when.
 public let estimatedSavingsNote =
-    "Estimated from US average (BLS, \(USAveragePrices.periodLabel)) and sample (\(samplePriceMonth)) prices."
+    "Estimated from US average (BLS, \(USAveragePrices.periodLabel)), US store (Open Prices, \(StorePrices.periodLabel)) "
+    + "and sample (\(samplePriceMonth)) prices."
 
 public func priceSourceLabel(meals: [Meal]) -> String {
     priceSourceLabel(meals.flatMap(\.ingredients))

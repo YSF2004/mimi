@@ -227,6 +227,9 @@ func sourceCaption(_ source: PriceSource) -> String {
     switch source {
     case .sample: return "Sample price"
     case .usAverage: return "US avg · BLS, \(USAveragePrices.periodLabel)"
+    case .store(let name):
+        let count = StorePrices.byName[name]?.priceCount ?? 0
+        return "US store median · \(count) prices, \(StorePrices.periodLabel)"
     case .yours: return "Yours"
     }
 }

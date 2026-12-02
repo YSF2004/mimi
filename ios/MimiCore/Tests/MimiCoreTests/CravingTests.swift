@@ -14,13 +14,15 @@ final class CravingTests: XCTestCase {
     }
 
     func testHeadlineSwapsUnderSaveTheMost() {
-        let expected = [
+        // With real store prices, Greek chicken salad (US-average chicken breast) is already the
+        // cheapest way to eat that craving at that protein, so it has no swap. That's the honest answer.
+        let expected: [String: String?] = [
             "miso-salmon-bowl": "sesame-tofu-bowl",
             "chicken-fajita-bowl": "black-bean-tacos",
             "turkey-chili": "three-bean-chili",
-            "greek-chicken-salad": "chickpea-egg-greek-salad",
+            "greek-chicken-salad": nil,
             "shrimp-stir-fry": "egg-fried-rice",
-            "beef-steak-bowl": "pork-chop-dinner",
+            "beef-steak-bowl": "chimichurri-chicken-bowl",
             "classic-cheeseburger": "black-bean-burger",
             "spaghetti-bolognese": "broccoli-white-bean-pasta",
             "butter-chicken": "red-lentil-dal",

@@ -5,10 +5,10 @@ final class PreferencesTests: XCTestCase {
     private func meal(_ id: String) -> Meal { Fixtures.meals.first { $0.id == id }! }
 
     func testEachGoalPicksItsOwnWinnerWithinTheProteinFloor() {
-        let original = meal("miso-salmon-bowl") // 32g, $4.85, 25 min
+        let original = meal("miso-salmon-bowl") // 32g, 25 min
         XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .budget)?.id, "sesame-tofu-bowl")
-        XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .protein)?.id, "teriyaki-chicken-bowl")
-        XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .speed)?.id, "teriyaki-chicken-bowl")
+        XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .protein)?.id, "ahi-poke-bowl")
+        XCTAssertEqual(rankSwaps(for: original, among: Fixtures.meals, goal: .speed)?.id, "spicy-tuna-poke")
 
         for goal in Goal.allCases {
             let swap = rankSwaps(for: original, among: Fixtures.meals, goal: goal)!
