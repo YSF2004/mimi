@@ -48,7 +48,7 @@ struct OnboardingView: View {
         }
         .padding(.horizontal, Space.xl)
         .padding(.vertical, Space.lg)
-        .background(Color.mimiSurfaceInverse.ignoresSafeArea())
+        .background { backdrop }
         .sensoryFeedback(.selection, trigger: goal)
         .animation(.easeOut(duration: 0.2), value: step)
     }
@@ -84,11 +84,66 @@ struct OnboardingView: View {
         .frame(minHeight: 44)
     }
 
+    /// Tonight's real swap: the same dish the feed will open on.
+    private var showcase: SwapPair? {
+        tonightsPair(swapPairs(appState.meals), on: .now)
+    }
+
+    /// Show, don't tell: tonight's dish fills the welcome screen, then blurs behind the questions.
+    @ViewBuilder private var backdrop: some View {
+        ZStack {
+            Color.mimiSurfaceInverse
+            if mode == .firstRun, let pair = showcase {
+                MealPhotoView(meal: pair.swap, monogramSize: 80)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipped()
+                    .blur(radius: step == 0 ? 0 : 22)
+                    .overlay {
+                        LinearGradient(
+                            stops: [
+                                .init(color: Color.mimiSurfaceInverse.opacity(step == 0 ? 0.25 : 0.82), location: 0),
+                                .init(color: Color.mimiSurfaceInverse.opacity(step == 0 ? 0.05 : 0.86), location: 0.22),
+                                .init(color: Color.mimiSurfaceInverse.opacity(0.92), location: 0.44),
+                                .init(color: Color.mimiSurfaceInverse, location: 0.6),
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    }
+                    .animation(.easeInOut(duration: 0.45), value: step)
+                    .accessibilityHidden(true)
+            }
+        }
+        .ignoresSafeArea()
+    }
+
     private var welcome: some View {
-        VStack(alignment: .leading, spacing: Space.xl) {
-            TomatoMark(size: 104)
-                .padding(.leading, -Space.md)
-            Logo(size: 44, tone: .dark)
+        VStack(alignment: .leading, spacing: Space.lg) {
+            if mode == .firstRun, let pair = showcase {
+                // Room for the dish to show above the words.
+                Spacer(minLength: 0).frame(height: 260)
+                let c = compareMeals(pair.original, pair.swap)
+                VStack(alignment: .leading, spacing: Space.sm) {
+                    Text("TONIGHT, FOR EXAMPLE")
+                        .mimiText(.receiptCaps)
+                        .foregroundStyle(Color.mimiHighlight)
+                    Text("\(pair.swap.name) instead of \(pair.original.name.lowercased())")
+                        .font(.custom(MimiFont.serif, size: 17, relativeTo: .headline))
+                        .foregroundStyle(Color.mimiOnDark)
+                    HStack(spacing: 8) {
+                        if c.priceSavingsCents > 0 {
+                            welcomeChip("Save \(Format.money(c.priceSavingsCents))", fill: Color.mimiAccentFill)
+                        }
+                        welcomeChip("\(c.proteinRetainedPct >= 100 ? "More" : "\(c.proteinRetainedPct)%") protein", fill: Color.mimiOnDark.opacity(0.16))
+                        welcomeChip("\(pair.swap.timeMinutes) min", fill: Color.mimiOnDark.opacity(0.16))
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            } else {
+                TomatoMark(size: 104)
+                    .padding(.leading, -Space.md)
+            }
+            Logo(size: 40, tone: .dark)
             Text("Same craving,\na smarter version.")
                 .mimiText(.display)
                 .foregroundStyle(Color.mimiOnDark)
@@ -97,6 +152,16 @@ struct OnboardingView: View {
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.8))
         }
+    }
+
+    private func welcomeChip(_ text: String, fill: Color) -> some View {
+        Text(text)
+            .font(.custom("Inter-SemiBold", size: 13, relativeTo: .footnote))
+            .foregroundStyle(Color.mimiOnDark)
+            .lineLimit(1)
+            .padding(.horizontal, 11)
+            .padding(.vertical, 6)
+            .background(fill, in: Capsule())
     }
 
     private var goalStep: some View {
@@ -230,7 +295,7 @@ struct OnboardingView: View {
         switch step {
         case 0: return "Get started"
         case 1: return "Continue"
-        default: return mode == .firstRun ? "Show tonight’s swap" : "Save"
+        default: return mode == .firstRun ? "Show me tonight’s swap" : "Save"
         }
     }
 
