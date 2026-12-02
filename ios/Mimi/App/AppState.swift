@@ -71,6 +71,8 @@ final class AppState {
     /// What a takeout dinner for one usually costs this person, in cents. Their own estimate;
     /// nil until they set it. Only used for the "vs takeout" comparison.
     var takeoutCents: Int? { didSet { save() } }
+    /// What the person seems to like, for "For you". Learned on this device only.
+    var taste: TasteProfile { didSet { save() } }
     /// Which list the List tab shows; not persisted.
     var listMode: ListMode = .tonight
 
@@ -108,6 +110,7 @@ final class AppState {
         var takeoutCents: Int?
         var soundsOn: Bool?
         var swipeHintSeen: Bool?
+        var taste: TasteProfile?
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -131,13 +134,21 @@ final class AppState {
         haveRowIds = Set(snapshot?.haveRowIds ?? [])
         weekHaveRowIds = Set(snapshot?.weekHaveRowIds ?? [])
         takeoutCents = snapshot?.takeoutCents
+        taste = snapshot?.taste ?? TasteProfile()
         SoundEffects.shared.isEnabled = soundsOn
         syncWidget()
     }
 
     /// Records a chosen swap; after the first one, offers the daily reminder once.
+    /// Teaches "For you" something about a dish.
+    func noteTaste(_ signal: TasteSignal, mealId: String) {
+        guard let meal = meals.first(where: { $0.id == mealId }) else { return }
+        taste.record(signal, for: meal)
+    }
+
     func recordSwap(original: Meal, swap: Meal) {
         guard ledger.record(original: original, swap: swap, on: .now) else { return }
+        taste.record(.swapped, for: swap)
         if !reminderOffered {
             reminderOffered = true
             // The list sheet opens at the same moment; ask once it's closed so the alert isn't lost.
@@ -162,6 +173,7 @@ final class AppState {
     /// Dinner is done: tonight's list closes, so the list bar goes away until the next pick.
     func finishDinner(_ mealId: String) {
         guard mealId == chosenMealId else { return }
+        noteTaste(.cooked, mealId: mealId)
         chosenMealId = nil
         currentMealId = nil
         checkedRowIds = []
@@ -183,8 +195,10 @@ final class AppState {
     func toggleSaved(_ mealId: String) {
         if let index = savedMealIds.firstIndex(of: mealId) {
             savedMealIds.remove(at: index)
+            noteTaste(.unsaved, mealId: mealId)
         } else {
             savedMealIds.append(mealId)
+            noteTaste(.saved, mealId: mealId)
         }
     }
 
@@ -265,7 +279,8 @@ final class AppState {
             weekHaveRowIds: Array(weekHaveRowIds),
             takeoutCents: takeoutCents,
             soundsOn: soundsOn,
-            swipeHintSeen: swipeHintSeen
+            swipeHintSeen: swipeHintSeen,
+            taste: taste
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: storageKey)

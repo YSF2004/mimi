@@ -25,6 +25,11 @@ struct TonightView: View {
     /// The "+$1.84 saved" stamp between tapping Swap it and the list opening.
     @State private var stamp: SavedStamp?
     @State private var stampLeaving = false
+    /// The feed's order for this visit. Re-sorted when the filter, preferences or day change,
+    /// never mid-scroll, so a page doesn't jump while you're looking at it.
+    @State private var frozen: [SwapPair]?
+    /// When the current page came on screen: a quick swipe past is a "not tonight".
+    @State private var enteredAt = Date.now
 
     private var dateLabel: String {
         Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day(.twoDigits)).uppercased()
@@ -38,14 +43,14 @@ struct TonightView: View {
         // Each dish once, under the craving where it saves the most; today's pick stays first.
         let ordered = uniqueSwaps(Array(pairs[start...] + pairs[..<start]))
         switch filter {
-        case .forYou: return ordered
+        case .forYou: return personalized(ordered, by: appState.taste)
         case .quick: return ordered.filter { $0.swap.tags.contains(.quick) || $0.swap.timeMinutes <= 20 }
         case .protein: return ordered.filter { $0.swap.tags.contains(.highProtein) }
         }
     }
 
     var body: some View {
-        let pairs = feed()
+        let pairs = frozen ?? feed()
         let atEnd = position == Self.endId
         let current = atEnd ? max(pairs.count - 1, 0) : (pairs.firstIndex { pageId($0) == position } ?? 0)
 
@@ -114,7 +119,11 @@ struct TonightView: View {
                 .presentationDetents([.medium])
         }
         .onChange(of: filter) { position = nil }
-        .onChange(of: position) { if position != nil { dismissHint() } }
+        .onChange(of: position) { old, new in
+            if new != nil { dismissHint() }
+            learnFromDwell(leaving: old, pairs: pairs)
+        }
+        .task(id: feedKey) { frozen = feed() }
         // Re-runs when setup finishes, so the hint isn't shown behind the setup screen.
         .task(id: appState.preferences != nil) { await runHint() }
         .task(id: "\(position ?? "")-\(appState.pricesVersion)") {
@@ -126,6 +135,24 @@ struct TonightView: View {
     }
 
     private static let endId = "end-of-feed"
+
+    /// What should re-sort the feed. Taste isn't in it: that waits for the next visit.
+    private var feedKey: String {
+        let day = Calendar.current.startOfDay(for: .now).timeIntervalSince1970
+        return "\(filter.rawValue)-\(appState.effectivePreferences.hashValue)-\(appState.pantry.hashValue)-\(appState.pricesVersion)-\(day)"
+    }
+
+    /// Under a second and a half on a page is a skip; lingering over six seconds is interest.
+    private func learnFromDwell(leaving id: String?, pairs: [SwapPair]) {
+        defer { enteredAt = .now }
+        guard let id, let pair = pairs.first(where: { pageId($0) == id }) else { return }
+        let dwell = Date.now.timeIntervalSince(enteredAt)
+        if dwell < 1.5 {
+            appState.noteTaste(.skipped, mealId: pair.swap.id)
+        } else if dwell > 6 {
+            appState.noteTaste(.lingered, mealId: pair.swap.id)
+        }
+    }
 
     private func pageId(_ pair: SwapPair) -> String { "\(pair.original.id)>\(pair.swap.id)" }
 
@@ -198,6 +225,7 @@ struct TonightView: View {
             if let pair {
                 Section(pair.swap.name) {
                     Button("Keep \(pair.original.name) instead", systemImage: "arrow.uturn.backward") {
+                        appState.noteTaste(.keptOriginal, mealId: pair.swap.id)
                         appState.choose(pair.original.id, comparedTo: pair.original.id)
                     }
                     Button("See the full comparison", systemImage: "list.bullet.rectangle") {
@@ -208,6 +236,18 @@ struct TonightView: View {
             Button { appState.showPreferences = true } label: { Label("Goal and foods to skip", systemImage: "slider.horizontal.3") }
             Button { showTakeout = true } label: { Label("Compare with takeout", image: MimiIcon.takeout.rawValue) }
             Button { showMonth = true } label: { Label("My month’s receipt", image: "tab-list") }
+            if !appState.taste.isEmpty {
+                Section("For you learns from what you save, swap and skip, on this phone only") {
+                    Button("Reset For you", systemImage: "arrow.counterclockwise") {
+                        appState.taste = TasteProfile()
+                        withAnimation(.snappy) {
+                            frozen = feed()
+                            position = nil
+                            toast = Toast(message: "For you is back to the daily order")
+                        }
+                    }
+                }
+            }
             Button("About mimi", systemImage: "info.circle") { showAbout = true }
             Toggle(isOn: Binding(get: { appState.soundsOn }, set: { appState.soundsOn = $0 })) {
                 Label("Sounds", systemImage: "speaker.wave.2")
@@ -236,7 +276,10 @@ struct TonightView: View {
             onDoubleTapSave: { if !appState.isSaved(pair.swap.id) { save(pair) } },
             onWeek: { addToWeek(pair) },
             onCompare: { compare = CompareRoute(originalId: pair.original.id) },
-            onOpen: { openMeal = MealRoute(mealId: pair.swap.id) },
+            onOpen: {
+                appState.noteTaste(.opened, mealId: pair.swap.id)
+                openMeal = MealRoute(mealId: pair.swap.id)
+            },
             onSwap: { commit(pair) }
         )
         .accessibilityAction(named: "Next swap") { step(by: 1, total: total, from: number - 1) }
@@ -244,7 +287,7 @@ struct TonightView: View {
     }
 
     private func step(by delta: Int, total: Int, from index: Int) {
-        let pairs = feed()
+        let pairs = frozen ?? feed()
         guard let target = pairs[safe: index + delta] else { return }
         withAnimation(.snappy) { position = pageId(target) }
     }
