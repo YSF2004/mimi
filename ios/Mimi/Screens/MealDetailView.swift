@@ -237,7 +237,7 @@ struct MealDetailView: View {
                 // A timeline: tomato step numbers joined by a dotted line, the ingredients in bold,
                 // and each step's time and heat pulled out as chips.
                 VStack(alignment: .leading, spacing: 0) {
-                    let keywords = stepKeywords(meal)
+                    let keywords = stepHighlightTerms(meal)
                     ForEach(Array(meal.steps.enumerated()), id: \.offset) { index, step in
                         StepRow(number: index + 1, text: step, isLast: index == meal.steps.count - 1, keywords: keywords)
                     }
@@ -325,20 +325,6 @@ private struct HeroCircleIcon: View {
     }
 }
 
-/// Ingredient words worth bolding in the steps: "Sirloin steak" gives "sirloin steak" and "steak".
-private func stepKeywords(_ meal: Meal) -> [String] {
-    let generic: Set<String> = ["sauce", "mix", "blend", "oil", "broth", "wedge", "slice", "dressing", "seeds", "paste", "bits", "glaze"]
-    var words: Set<String> = []
-    for ingredient in meal.ingredients {
-        let name = ingredient.name.lowercased()
-        words.insert(name)
-        if let last = name.split(separator: " ").last.map(String.init), last.count > 3, !generic.contains(last) {
-            words.insert(last)
-        }
-    }
-    return words.sorted { $0.count > $1.count }
-}
-
 /// One step on the meal page's timeline.
 private struct StepRow: View {
     let number: Int
@@ -388,12 +374,9 @@ private struct StepRow: View {
 
     private var highlighted: AttributedString {
         var result = AttributedString(text)
-        for word in keywords {
-            var searchFrom = result.startIndex
-            while searchFrom < result.endIndex,
-                  let range = result[searchFrom...].range(of: word, options: .caseInsensitive) {
-                result[range].font = .custom("Inter-SemiBold", size: 15, relativeTo: .body)
-                searchFrom = range.upperBound
+        for range in stepHighlightRanges(text, terms: keywords) {
+            if let attributed = Range(range, in: result) {
+                result[attributed].font = .custom("Inter-SemiBold", size: 15, relativeTo: .body)
             }
         }
         return result

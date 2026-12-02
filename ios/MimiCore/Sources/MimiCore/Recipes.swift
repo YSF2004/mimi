@@ -621,3 +621,46 @@ public func stepCues(_ step: String) -> [StepCue] {
     }
     return cues
 }
+
+/// Other words a step uses for an ingredient: a recipe says "beef" for sirloin steak.
+private let stepSynonyms: [String: [String]] = [
+    "steak": ["beef"], "sirloin": ["beef"], "ground beef": ["beef", "patty", "patties"],
+    "chicken breast": ["chicken"], "chicken thigh": ["chicken"], "chicken": ["chicken"],
+    "salmon fillet": ["salmon", "fish"], "salmon": ["salmon", "fish"],
+    "ahi tuna": ["tuna", "fish"], "canned tuna": ["tuna"],
+    "shrimp": ["shrimp"], "pork chop": ["pork", "chop"], "ground turkey": ["turkey", "meatballs"],
+    "firm tofu": ["tofu"], "egg": ["egg", "yolk"], "eggs": ["egg", "yolk"],
+    "dried pasta": ["pasta", "spaghetti", "noodles"], "rice noodles": ["noodles"],
+    "corn tortilla": ["tortilla"], "flour tortilla": ["tortilla"], "burger bun": ["bun"],
+    "lime wedge": ["lime"], "lemon wedge": ["lemon"], "bell pepper": ["pepper"],
+    "diced tomato": ["tomato"], "crushed tomatoes": ["tomato"], "cherry tomatoes": ["tomato"],
+    "green lentils": ["lentil"], "red lentils": ["lentil"], "black beans": ["beans"],
+    "white beans": ["beans"], "shredded cheese": ["cheese"], "cooked rice": ["rice"],
+]
+
+/// Words worth bolding in a meal's steps: each ingredient's name, its main noun ("Sirloin
+/// steak" gives "steak") and what recipes call it ("beef"). Longest first, so "ground beef"
+/// wins over "beef".
+public func stepHighlightTerms(_ meal: Meal) -> [String] {
+    let generic: Set<String> = ["sauce", "mix", "blend", "oil", "broth", "wedge", "slice", "dressing", "seeds", "paste", "bits", "glaze", "cloves"]
+    var terms: Set<String> = []
+    for ingredient in meal.ingredients {
+        let name = ingredient.name.lowercased()
+        terms.insert(name)
+        let words = name.split(separator: " ").map(String.init)
+        if let last = words.last, last.count > 3, !generic.contains(last) { terms.insert(last) }
+        for key in [name] + words { terms.formUnion(stepSynonyms[key] ?? []) }
+    }
+    return terms.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
+}
+
+/// Where those terms appear in a step, as whole words (plurals included, never inside "price").
+public func stepHighlightRanges(_ step: String, terms: [String]) -> [Range<String.Index>] {
+    guard !terms.isEmpty else { return [] }
+    let alternation = terms
+        .map { NSRegularExpression.escapedPattern(for: $0) }
+        .joined(separator: "|")
+    guard let regex = try? NSRegularExpression(pattern: "(?i)\\b(?:\(alternation))(?:e?s)?\\b") else { return [] }
+    let ns = step as NSString
+    return regex.matches(in: step, range: NSRange(location: 0, length: ns.length)).compactMap { Range($0.range, in: step) }
+}

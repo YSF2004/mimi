@@ -52,3 +52,21 @@ final class StepCueTests: XCTestCase {
         }
     }
 }
+
+final class StepHighlightTests: XCTestCase {
+    private func words(_ step: String, _ terms: [String]) -> [String] {
+        stepHighlightRanges(step, terms: terms).map { String(step[$0]) }
+    }
+
+    func testBeefCountsAsTheSteak() {
+        let meal = Fixtures.meals.first { $0.ingredients.contains { $0.name == "Sirloin steak" } }!
+        let terms = stepHighlightTerms(meal)
+        XCTAssertTrue(terms.contains("beef"))
+        XCTAssertEqual(words("Stir-fry the beef, then slice the steak.", terms), ["beef", "steak"])
+    }
+
+    func testWholeWordsAndPlurals() {
+        XCTAssertEqual(words("Warm the tortillas and the rice, check the price.", ["tortilla", "rice"]), ["tortillas", "rice"])
+        XCTAssertEqual(words("Add the ground beef, then more beef.", ["ground beef", "beef"]), ["ground beef", "beef"])
+    }
+}
