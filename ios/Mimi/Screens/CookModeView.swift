@@ -13,6 +13,8 @@ struct CookModeView: View {
     @State private var step = 0
     @State private var showIngredients = false
     @State private var timers: [CookTimer] = []
+    /// Timers that have rung. State, so their buttons stop saying "running" the moment they do.
+    @State private var finished: Set<UUID> = []
 
     private var steps: [String] { meal.steps }
     private var isDone: Bool { step >= steps.count }
@@ -49,7 +51,10 @@ struct CookModeView: View {
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .sensoryFeedback(.selection, trigger: step)
         .onChange(of: step) { _, new in
-            if new == steps.count { SoundEffects.shared.play(.stamp) }
+            guard new == steps.count else { return }
+            SoundEffects.shared.play(.stamp)
+            // Dinner's ready: rung timers have done their job.
+            withAnimation(.snappy) { timers.removeAll { finished.contains($0.id) } }
         }
         .sheet(isPresented: $showIngredients) {
             CookIngredientsSheet(meal: meal, servings: servings)
@@ -187,7 +192,7 @@ struct CookModeView: View {
     @ViewBuilder
     private func cueButton(_ cue: StepCue, step index: Int) -> some View {
         if let seconds = cue.seconds {
-            let running = timers.contains { $0.step == index && $0.label == cue.text && !$0.isFinished(at: .now) }
+            let running = timers.contains { $0.step == index && $0.label == cue.text && !finished.contains($0.id) }
             Button {
                 startTimer(seconds: seconds, label: cue.text, step: index)
             } label: {
@@ -220,6 +225,7 @@ struct CookModeView: View {
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(seconds))
             guard timers.contains(where: { $0.id == timer.id }) else { return }
+            withAnimation(.snappy) { _ = finished.insert(timer.id) }
             SoundEffects.shared.play(.stamp)
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             UIAccessibility.post(notification: .announcement, argument: "Timer done: \(label), step \(index + 1)")

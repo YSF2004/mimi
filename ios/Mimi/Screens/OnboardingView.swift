@@ -121,7 +121,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: Space.lg) {
             if mode == .firstRun, let pair = showcase {
                 // Room for the dish to show above the words.
-                Spacer(minLength: 0).frame(height: 260)
+                Spacer(minLength: 0).frame(height: 170)
                 let c = compareMeals(pair.original, pair.swap)
                 VStack(alignment: .leading, spacing: Space.sm) {
                     Text("TONIGHT, FOR EXAMPLE")
@@ -143,7 +143,7 @@ struct OnboardingView: View {
                 TomatoMark(size: 104)
                     .padding(.leading, -Space.md)
             }
-            Logo(size: 40, tone: .dark)
+            Logo(size: 32, tone: .dark)
             Text("Same craving,\na smarter version.")
                 .mimiText(.display)
                 .foregroundStyle(Color.mimiOnDark)
