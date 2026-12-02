@@ -292,7 +292,7 @@ struct SwapHero: View {
                             .saturation(0.4)
                             .overlay(Circle().strokeBorder(Color.mimiOnDark.opacity(0.6), lineWidth: 2))
                         Text("instead of")
-                            .font(.custom("Inter-Medium", size: 11, relativeTo: .caption2))
+                            .font(.custom("BricolageGrotesque-Medium", size: 11, relativeTo: .caption2))
                             .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                     }
                     }

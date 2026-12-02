@@ -36,7 +36,7 @@ struct MealCardContent: View {
                             .background(Color.mimiPaper, in: Capsule())
                         if let atHome {
                             Label { Text(atHome) } icon: { MiIcon(.pantryFill, size: 12, relativeTo: .caption2) }
-                                .font(.custom("Inter-SemiBold", size: 11, relativeTo: .caption2))
+                                .font(.custom("BricolageGrotesque-SemiBold", size: 11, relativeTo: .caption2))
                                 .foregroundStyle(Color.mimiOnDark)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 3)
@@ -50,7 +50,7 @@ struct MealCardContent: View {
                         .lineLimit(2)
                         .minimumScaleFactor(0.85)
                     Text("\(Format.number(meal.proteinG))g protein · \(meal.timeMinutes) min")
-                        .font(.custom("Inter-Medium", size: 12, relativeTo: .caption))
+                        .font(.custom("BricolageGrotesque-Medium", size: 12, relativeTo: .caption))
                         .foregroundStyle(Color.mimiOnDark.opacity(0.8))
                         .lineLimit(1)
                 }

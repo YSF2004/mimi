@@ -123,7 +123,7 @@ struct ScoreboardCard: View {
                     .mimiText(.eyebrow)
                     .foregroundStyle(side == .swap ? Color.mimiAccent : Color.mimiInkMuted)
                 Text(meal.name)
-                    .font(.custom("Inter-SemiBold", size: 13, relativeTo: .footnote))
+                    .font(.custom("BricolageGrotesque-SemiBold", size: 13, relativeTo: .footnote))
                     .foregroundStyle(Color.mimiInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -164,7 +164,7 @@ struct ScoreboardCard: View {
                 .mimiText(.eyebrow)
                 .foregroundStyle(Color.mimiInk)
             Text(row.unit)
-                .font(.custom("Inter-Regular", size: 12, relativeTo: .caption))
+                .font(.custom("BricolageGrotesque-Regular", size: 12, relativeTo: .caption))
                 .foregroundStyle(Color.mimiInkMuted)
         }
         .padding(.horizontal, 6)
@@ -186,7 +186,7 @@ struct ScoreboardCard: View {
                     .foregroundStyle(Color.mimiInk)
                 if !row.valueUnit.isEmpty {
                     Text(row.valueUnit)
-                        .font(.custom("Inter-Medium", size: 12, relativeTo: .caption))
+                        .font(.custom("BricolageGrotesque-Medium", size: 12, relativeTo: .caption))
                         .foregroundStyle(Color.mimiInkMuted)
                 }
             }
@@ -234,7 +234,7 @@ struct ScoreboardCard: View {
                 .font(.custom("IBMPlexMono-SemiBold", size: 17, relativeTo: .headline))
                 .foregroundStyle(tone)
             Text(row.deltaCaption)
-                .font(.custom("Inter-Regular", size: 12, relativeTo: .caption))
+                .font(.custom("BricolageGrotesque-Regular", size: 12, relativeTo: .caption))
                 .foregroundStyle(Color.mimiInkMuted)
         }
         .lineLimit(1)
@@ -255,7 +255,7 @@ struct ScoreboardCard: View {
             Circle().fill(Color.mimiHighlight).frame(width: 6, height: 6)
             Text("Better in this row")
         }
-        .font(.custom("Inter-Regular", size: 12, relativeTo: .caption))
+        .font(.custom("BricolageGrotesque-Regular", size: 12, relativeTo: .caption))
         .foregroundStyle(Color.mimiInkMuted)
         .padding(.horizontal, 6)
         .padding(.vertical, Space.md)

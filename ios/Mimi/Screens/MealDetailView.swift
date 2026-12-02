@@ -233,7 +233,7 @@ struct MealDetailView: View {
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: Space.sm)
                     Label("\(meal.steps.count) steps · \(meal.timeMinutes) min", systemImage: "clock")
-                        .font(.custom("Inter-SemiBold", size: 12, relativeTo: .caption))
+                        .font(.custom("BricolageGrotesque-SemiBold", size: 12, relativeTo: .caption))
                         .foregroundStyle(Color.mimiInkMuted)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
@@ -390,7 +390,7 @@ private struct StepRow: View {
         var result = AttributedString(text)
         for range in stepHighlightRanges(text, terms: keywords) {
             if let attributed = Range(range, in: result) {
-                result[attributed].font = .custom("Inter-SemiBold", size: 15, relativeTo: .body)
+                result[attributed].font = .custom("BricolageGrotesque-SemiBold", size: 15, relativeTo: .body)
             }
         }
         return result

@@ -156,7 +156,7 @@ struct OnboardingView: View {
 
     private func welcomeChip(_ text: String, fill: Color) -> some View {
         Text(text)
-            .font(.custom("Inter-SemiBold", size: 13, relativeTo: .footnote))
+            .font(.custom("BricolageGrotesque-SemiBold", size: 13, relativeTo: .footnote))
             .foregroundStyle(Color.mimiOnDark)
             .lineLimit(1)
             .padding(.horizontal, 11)

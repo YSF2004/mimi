@@ -128,7 +128,7 @@ struct DiscoverView: View {
                                     in: Circle()
                                 )
                             Text(section.craving.label)
-                                .font(.custom("Inter-SemiBold", size: 12, relativeTo: .caption))
+                                .font(.custom("BricolageGrotesque-SemiBold", size: 12, relativeTo: .caption))
                                 .foregroundStyle(Color.mimiInk)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2)

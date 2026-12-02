@@ -98,7 +98,7 @@ struct AboutView: View {
 
     private let fonts: [(name: String, file: String)] = [
         ("Fraunces", "OFL-Fraunces"),
-        ("Inter", "OFL-Inter"),
+        ("Bricolage Grotesque", "OFL-BricolageGrotesque"),
         ("IBM Plex Mono", "OFL-IBMPlexMono"),
     ]
 

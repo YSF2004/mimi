@@ -197,7 +197,7 @@ struct CookModeView: View {
                 startTimer(seconds: seconds, label: cue.text, step: index)
             } label: {
                 Label(running ? "\(cue.text) · running" : "Start \(cue.text) timer", systemImage: running ? "timer" : "play.fill")
-                    .font(.custom("Inter-SemiBold", size: 15, relativeTo: .subheadline))
+                    .font(.custom("BricolageGrotesque-SemiBold", size: 15, relativeTo: .subheadline))
                     .foregroundStyle(Color.mimiSurfaceInverse)
                     .padding(.horizontal, Space.lg)
                     .frame(minHeight: 44)
@@ -275,7 +275,7 @@ struct CookModeView: View {
                 .foregroundStyle(Color.mimiOnDark.opacity(0.75))
             if let todaysSaving, todaysSaving > 0 {
                 Text("About \(Format.money(todaysSaving)) saved by cooking this")
-                    .font(.custom("Inter-SemiBold", size: 14, relativeTo: .subheadline))
+                    .font(.custom("BricolageGrotesque-SemiBold", size: 14, relativeTo: .subheadline))
                     .foregroundStyle(Color.mimiSurfaceInverse)
                     .padding(.horizontal, Space.md)
                     .padding(.vertical, 6)

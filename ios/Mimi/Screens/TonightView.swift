@@ -191,7 +191,7 @@ struct TonightView: View {
                         withAnimation(.snappy) { filter = option }
                     } label: {
                         Text(option.rawValue)
-                            .font(.custom(filter == option ? "Inter-SemiBold" : "Inter-Medium", size: 15, relativeTo: .subheadline))
+                            .font(.custom(filter == option ? "BricolageGrotesque-SemiBold" : "BricolageGrotesque-Medium", size: 15, relativeTo: .subheadline))
                             .foregroundStyle(Color.mimiOnDark.opacity(filter == option ? 1 : 0.6))
                             .padding(.bottom, 4)
                             .overlay(alignment: .bottom) {
@@ -209,7 +209,7 @@ struct TonightView: View {
                 if summary.swapCount > 0 {
                     Button { showMonth = true } label: {
                         Text("\(Format.money(summary.totalSavedCents)) saved")
-                            .font(.custom("Inter-SemiBold", size: 12, relativeTo: .caption))
+                            .font(.custom("BricolageGrotesque-SemiBold", size: 12, relativeTo: .caption))
                             .foregroundStyle(Color.mimiSurfaceInverse)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 5)
@@ -495,7 +495,7 @@ private struct FeedPage: View {
                     .accessibilityHidden(true)
                 (Text("instead of ") + Text(pair.original.name).bold() + Text(" · ")
                     + Text(Format.money(pair.original.priceCentsPerServing)).strikethrough())
-                    .font(.custom("Inter-Regular", size: 13, relativeTo: .footnote))
+                    .font(.custom("BricolageGrotesque-Regular", size: 13, relativeTo: .footnote))
                     .foregroundStyle(Color.mimiOnDark.opacity(0.9))
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -569,7 +569,7 @@ private struct FeedPage: View {
                     .foregroundStyle(Color.mimiOnDark)
             }
             Text("Share")
-                .font(.custom("Inter-SemiBold", size: 11, relativeTo: .caption2))
+                .font(.custom("BricolageGrotesque-SemiBold", size: 11, relativeTo: .caption2))
                 .foregroundStyle(Color.mimiOnDark)
         }
     }
@@ -680,7 +680,7 @@ private struct RailButton<Icon: View>: View {
             VStack(spacing: 4) {
                 railCircle { icon }
                 Text(title)
-                    .font(.custom("Inter-SemiBold", size: 11, relativeTo: .caption2))
+                    .font(.custom("BricolageGrotesque-SemiBold", size: 11, relativeTo: .caption2))
                     .foregroundStyle(Color.mimiOnDark)
             }
         }
@@ -717,7 +717,7 @@ private struct FlowChips: View {
 
     private func chip(_ chip: Chip) -> some View {
         Text(chip.text)
-            .font(.custom("Inter-SemiBold", size: 13, relativeTo: .footnote))
+            .font(.custom("BricolageGrotesque-SemiBold", size: 13, relativeTo: .footnote))
             .foregroundStyle(Color.mimiOnDark)
             .lineLimit(1)
             .padding(.horizontal, 11)

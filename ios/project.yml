@@ -33,9 +33,9 @@ targets:
         UIAppFonts:
           - Fraunces-SemiBold.ttf
           - Fraunces-SoftBlack.ttf
-          - Inter-Regular.ttf
-          - Inter-Medium.ttf
-          - Inter-SemiBold.ttf
+          - BricolageGrotesque-Regular.ttf
+          - BricolageGrotesque-Medium.ttf
+          - BricolageGrotesque-SemiBold.ttf
           - IBMPlexMono-Medium.ttf
           - IBMPlexMono-SemiBold.ttf
         UILaunchScreen:
@@ -82,9 +82,9 @@ targets:
         UIAppFonts:
           - Fraunces-SemiBold.ttf
           - Fraunces-SoftBlack.ttf
-          - Inter-Regular.ttf
-          - Inter-Medium.ttf
-          - Inter-SemiBold.ttf
+          - BricolageGrotesque-Regular.ttf
+          - BricolageGrotesque-Medium.ttf
+          - BricolageGrotesque-SemiBold.ttf
           - IBMPlexMono-Medium.ttf
           - IBMPlexMono-SemiBold.ttf
         NSExtension:

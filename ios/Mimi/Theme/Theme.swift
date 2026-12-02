@@ -94,11 +94,11 @@ enum MimiTextStyle {
         case .heading: return ("Fraunces-SemiBold", 20, 26, 0, .title3)
         // Numbers read like a receipt: monospaced everywhere.
         case .data: return ("IBMPlexMono-SemiBold", 22, 28, -0.44, .title2)
-        case .body: return ("Inter-Regular", 15, 22, 0, .body)
-        case .bodySmall: return ("Inter-Regular", 13, 18, 0, .footnote)
-        case .label: return ("Inter-SemiBold", 14, 18, 0, .subheadline)
-        case .eyebrow: return ("Inter-SemiBold", 12, 16, 0.96, .caption)
-        case .nav: return ("Inter-Medium", 11, 14, 0, .caption2)
+        case .body: return ("BricolageGrotesque-Regular", 15, 22, 0, .body)
+        case .bodySmall: return ("BricolageGrotesque-Regular", 13, 18, 0, .footnote)
+        case .label: return ("BricolageGrotesque-SemiBold", 14, 18, 0, .subheadline)
+        case .eyebrow: return ("BricolageGrotesque-SemiBold", 12, 16, 0.96, .caption)
+        case .nav: return ("BricolageGrotesque-Medium", 11, 14, 0, .caption2)
         case .receipt: return ("IBMPlexMono-Medium", 13, 18, 0, .footnote)
         case .receiptCaps: return ("IBMPlexMono-SemiBold", 12, 16, 0.72, .caption)
         }
@@ -202,7 +202,7 @@ struct MimiPressStyle: ButtonStyle {
     }
 }
 
-/// System chrome in the brand: Fraunces titles on butter, Inter tab labels with tomato for the
+/// System chrome in the brand: Fraunces titles on butter, Bricolage Grotesque tab labels with tomato for the
 /// selected tab. Applied once at launch through UIKit appearance proxies.
 enum MimiAppearance {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> UIColor {
@@ -247,9 +247,9 @@ enum MimiAppearance {
 
         let item = UITabBarItemAppearance()
         item.normal.iconColor = muted
-        item.normal.titleTextAttributes = [.font: font("Inter-Medium", 11, .caption2), .foregroundColor: muted]
+        item.normal.titleTextAttributes = [.font: font("BricolageGrotesque-Medium", 11, .caption2), .foregroundColor: muted]
         item.selected.iconColor = tomato
-        item.selected.titleTextAttributes = [.font: font("Inter-SemiBold", 11, .caption2), .foregroundColor: tomato]
+        item.selected.titleTextAttributes = [.font: font("BricolageGrotesque-SemiBold", 11, .caption2), .foregroundColor: tomato]
 
         let tabs = UITabBarAppearance()
         tabs.configureWithOpaqueBackground()
@@ -264,7 +264,7 @@ enum MimiAppearance {
         let segments = UISegmentedControl.appearance()
         segments.selectedSegmentTintColor = UIColor(hex: 0xC8381F)
         segments.backgroundColor = surface
-        segments.setTitleTextAttributes([.font: font("Inter-SemiBold", 13, .footnote), .foregroundColor: UIColor(hex: 0xFFF4E6)], for: .selected)
-        segments.setTitleTextAttributes([.font: font("Inter-Medium", 13, .footnote), .foregroundColor: ink], for: .normal)
+        segments.setTitleTextAttributes([.font: font("BricolageGrotesque-SemiBold", 13, .footnote), .foregroundColor: UIColor(hex: 0xFFF4E6)], for: .selected)
+        segments.setTitleTextAttributes([.font: font("BricolageGrotesque-Medium", 13, .footnote), .foregroundColor: ink], for: .normal)
     }
 }
