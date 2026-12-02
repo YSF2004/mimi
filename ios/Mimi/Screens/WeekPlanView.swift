@@ -10,11 +10,12 @@ struct ListTabView: View {
         let planned = appState.weekPlan.picks.count
 
         VStack(spacing: 0) {
-            Picker("Which list", selection: $appState.listMode) {
-                Text("Tonight").tag(ListMode.tonight)
-                Text(planned == 0 ? "This week" : "This week · \(planned)").tag(ListMode.week)
-            }
-            .pickerStyle(.segmented)
+            MimiSegmented(selection: $appState.listMode, options: [
+                (ListMode.tonight, "Tonight"),
+                (ListMode.week, planned == 0 ? "This week" : "This week · \(planned)"),
+            ])
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Which list")
             .padding(.horizontal, Space.xl)
             .padding(.top, Space.sm)
             .padding(.bottom, Space.xs)

@@ -499,3 +499,43 @@ extension View {
         modifier(ToastModifier(toast: toast, action: action))
     }
 }
+
+/// Mimi's segmented switch: tomato pill on cream, in Mimi's type, so it grows with the
+/// person's text size (UIKit's segmented control doesn't) and each option reads as a button.
+struct MimiSegmented<Value: Hashable>: View {
+    @Binding var selection: Value
+    let options: [(value: Value, title: String)]
+    @Namespace private var pill
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(options.indices, id: \.self) { index in
+                let option = options[index]
+                let selected = option.value == selection
+                Button {
+                    withAnimation(.snappy) { selection = option.value }
+                } label: {
+                    Text(option.title)
+                        .mimiText(.label)
+                        .foregroundStyle(selected ? Color.mimiOnDark : Color.mimiInk)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .padding(.horizontal, Space.sm)
+                        .background {
+                            if selected {
+                                Capsule()
+                                    .fill(Color.mimiActionFill)
+                                    .matchedGeometryEffect(id: "pill", in: pill)
+                            }
+                        }
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+        .padding(4)
+        .background(Color.mimiSurface, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.mimiLine))
+    }
+}

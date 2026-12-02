@@ -312,7 +312,9 @@ struct DiscoverView: View {
     }
 
     private func filter(_ meals: [Meal]) -> [Meal] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        // Loose matching: "tex mex" finds Tex-Mex, "high protein" finds the High protein tag.
+        func norm(_ text: String) -> String { text.lowercased().replacingOccurrences(of: "-", with: " ") }
+        let q = norm(query.trimmingCharacters(in: .whitespaces))
         let matches = meals.filter { meal in
             guard appState.effectivePreferences.allows(meal) else { return false }
             if showSaved && !appState.isSaved(meal.id) { return false }
@@ -322,9 +324,11 @@ struct DiscoverView: View {
                 if coverage.have * 2 < coverage.total { return false }
             }
             let matchesQuery = q.isEmpty
-                || meal.name.lowercased().contains(q)
-                || meal.description.lowercased().contains(q)
-                || meal.ingredients.contains { $0.name.lowercased().contains(q) }
+                || norm(meal.name).contains(q)
+                || norm(meal.description).contains(q)
+                || norm(meal.craving.label).contains(q)
+                || meal.tags.contains { norm($0.label).contains(q) }
+                || meal.ingredients.contains { norm($0.name).contains(q) }
             return matchesQuery && activeTags.isSubset(of: meal.tags)
         }
         guard fromKitchen && !appState.pantry.isEmpty else { return matches }
