@@ -253,7 +253,7 @@ struct MealDetailView: View {
                 Button {
                     cookingMeal = meal
                 } label: {
-                    Label { Text("Start cooking · step by step") } icon: { MiIcon(.cookFill, size: 20) }
+                    Label { Text("Start cooking") } icon: { MiIcon(.cookFill, size: 20) }
                 }
                 .buttonStyle(PrimaryButtonStyle(tone: .accent))
                 .padding(.top, Space.xs)

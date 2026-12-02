@@ -353,7 +353,7 @@ struct TonightView: View {
             Image(systemName: "hand.point.up.left")
                 .font(.system(size: 15, weight: .semibold))
                 .accessibilityHidden(true)
-            Text("Swipe up for another swap · double-tap to save")
+            Text("Swipe up for the next swap. Double-tap to save.")
                 .mimiText(.label)
         }
         .foregroundStyle(Color.mimiOnDark)
@@ -455,7 +455,7 @@ private struct FeedPage: View {
                     rail
                 }
                 Button(action: onSwap) {
-                    Label { Text("Swap it · build my list") } icon: { MiIcon(.cookFill, size: 19) }
+                    Label { Text("Swap it and make my list") } icon: { MiIcon(.cookFill, size: 19) }
                 }
                 .buttonStyle(TonightButtonStyle(kind: .primary))
             }
@@ -585,7 +585,7 @@ private struct FeedEndCard: View {
         VStack(spacing: Space.lg) {
             Spacer()
             TomatoMark(size: 88)
-            Text("That’s tonight’s swaps")
+            Text("That’s all for tonight")
                 .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
                 .foregroundStyle(Color.mimiOnDark)
                 .multilineTextAlignment(.center)
@@ -599,7 +599,7 @@ private struct FeedEndCard: View {
                     .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
                     .foregroundStyle(Color.mimiOnDark.opacity(0.55))
             } else {
-                Text("New picks every day. Or look through every meal, craving by craving.")
+                Text("New picks tomorrow. You can browse every meal now.")
                     .mimiText(.body)
                     .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                     .multilineTextAlignment(.center)
@@ -642,7 +642,7 @@ private struct SavedStampView: View {
                     .font(.custom("IBMPlexMono-SemiBold", size: 16, relativeTo: .headline))
                     .tracking(3)
                     .foregroundStyle(Color.mimiOnDark)
-                Text("Estimated · writing your list…")
+                Text("Estimated. Opening your list…")
                     .font(.custom("IBMPlexMono-Medium", size: 12, relativeTo: .caption))
                     .foregroundStyle(Color.mimiOnDark.opacity(0.65))
                     .padding(.top, Space.xs)

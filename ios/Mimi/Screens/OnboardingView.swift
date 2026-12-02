@@ -144,11 +144,11 @@ struct OnboardingView: View {
                     .padding(.leading, -Space.md)
             }
             Logo(size: 32, tone: .dark)
-            Text("Same craving,\na smarter version.")
+            Text("Cheaper versions of\nthe dinners you crave.")
                 .mimiText(.display)
                 .foregroundStyle(Color.mimiOnDark)
                 .accessibilityAddTraits(.isHeader)
-            Text("Pick what you feel like eating. Mimi finds a cheaper version that keeps the protein, shows you the math, and writes your grocery list.")
+            Text("Pick what you feel like eating. Mimi finds a cheaper dinner like it that keeps most of the protein, then makes your grocery list.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.8))
         }

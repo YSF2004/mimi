@@ -13,7 +13,7 @@ enum TonightReminder {
 
         let content = UNMutableNotificationContent()
         content.title = "Tonight’s swap is ready"
-        content.body = "Same craving, a smarter version."
+        content.body = "See what it is and how much it saves."
         content.sound = .default
 
         var time = DateComponents()

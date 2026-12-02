@@ -20,7 +20,7 @@ struct TonightWidget: Widget {
             TonightWidgetView(entry: entry)
         }
         .configurationDisplayName("Tonight's swap")
-        .description("Your craving, the smarter version, and what it saves.")
+        .description("Tonight’s swap and how much it saves.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     }
 }

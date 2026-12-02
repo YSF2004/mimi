@@ -190,7 +190,7 @@ struct MonthPoster: View {
             Spacer(minLength: 0)
             HStack {
                 TomatoMark(size: 22)
-                Text("Same craving, smarter price")
+                Text("Made with Mimi")
                     .mimiText(.receipt)
                     .foregroundStyle(Color.mimiOnDark.opacity(0.75))
             }

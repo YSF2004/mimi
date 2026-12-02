@@ -48,7 +48,7 @@ public enum Fixtures {
                 ing("broccoli-1", "Broccoli", 80, "g", 25),
                 ing("miso-glaze", "Miso glaze", 1, "tbsp", 10),
             ],
-            note: "Best when recovery is the priority.", craving: .japaneseBowl
+            note: "Salmon and broccoli over rice with a miso glaze.", craving: .japaneseBowl
         ),
         Meal(
             id: "sesame-tofu-bowl", name: "Sesame tofu bowl",
@@ -62,7 +62,7 @@ public enum Fixtures {
                 ing("edamame-1", "Edamame", 60, "g", 70),
                 ing("sesame-sauce", "Sesame sauce", 1, "tbsp", 50),
             ],
-            note: "Eggs and edamame carry the protein for less.", craving: .japaneseBowl
+            note: "Crisped tofu and edamame do the work salmon did.", craving: .japaneseBowl
         ),
         Meal(
             id: "chicken-fajita-bowl", name: "Chicken fajita bowl",
@@ -77,7 +77,7 @@ public enum Fixtures {
                 ing("salsa-1", "Salsa", 2, "tbsp", 40),
                 ing("lime-1", "Lime wedge", 1, "", 10),
             ],
-            note: "Fastest way to hit your protein number.", craving: .texMex
+            note: "Chicken breast, peppers and onion over rice. Ready in 20 minutes.", craving: .texMex
         ),
         Meal(
             id: "black-bean-quesadilla", name: "Black bean quesadilla",
@@ -92,7 +92,7 @@ public enum Fixtures {
                 ing("sour-cream-1", "Sour cream", 1, "tbsp", 20),
                 ing("bell-pepper-2", "Bell pepper", 40, "g", 25),
             ],
-            note: "A cheaper stand-in for fajita night.", craving: .texMex
+            note: "Black beans and cheese in a flour tortilla, with peppers and salsa.", craving: .texMex
         ),
         Meal(
             id: "turkey-chili", name: "Turkey chili",
@@ -107,7 +107,7 @@ public enum Fixtures {
                 ing("chili-spice-1", "Chili spice blend", 1, "tsp", 10),
                 usAvg("cheddar-1", "Cheddar", 20, "g", US.cheddar),
             ],
-            note: "Make a double batch, it holds well.", craving: .chiliStew
+            note: "Turkey and kidney beans. Keeps for days, so make a double batch.", craving: .chiliStew
         ),
         Meal(
             id: "red-lentil-stew", name: "Red lentil stew",
@@ -122,7 +122,7 @@ public enum Fixtures {
                 ing("warm-spice-1", "Warm spice blend", 1, "tsp", 10),
                 ing("coconut-milk-1", "Coconut milk", 60, "ml", 70),
             ],
-            note: "The cheapest way to eat tonight.", craving: .chiliStew
+            note: "Red lentils cook down in 25 minutes, no soaking.", craving: .chiliStew
         ),
         Meal(
             id: "greek-chicken-salad", name: "Greek chicken salad",
@@ -138,7 +138,7 @@ public enum Fixtures {
                 ing("lemon-dressing-1", "Lemon dressing", 1, "tbsp", 30),
                 ing("pita-1", "Pita", 1, "", 30),
             ],
-            note: "The highest protein option tonight.", craving: .greekSalad
+            note: "Chicken breast with feta, olives and a lemon dressing, plus pita.", craving: .greekSalad
         ),
         Meal(
             id: "white-bean-salad", name: "White bean salad",
@@ -153,7 +153,7 @@ public enum Fixtures {
                 ing("olives-2", "Olives", 20, "g", 35),
                 ing("lemon-dressing-2", "Lemon dressing", 1, "tbsp", 30),
             ],
-            note: "No stove needed, ready in ten minutes.", craving: .greekSalad
+            note: "No stove needed. Ready in ten minutes.", craving: .greekSalad
         ),
         Meal(
             id: "beef-steak-bowl", name: "Beef steak bowl",
@@ -169,7 +169,7 @@ public enum Fixtures {
                 ing("lime-2", "Lime wedge", 1, "", 10),
                 ing("avocado-2", "Avocado", 0.3, "", 95),
             ],
-            note: "A steakhouse dinner for less than takeout.", craving: .steakNight
+            note: "Sliced sirloin over rice with chimichurri and roasted peppers.", craving: .steakNight
         ),
         Meal(
             id: "shrimp-stir-fry", name: "Shrimp stir fry",
@@ -184,7 +184,7 @@ public enum Fixtures {
                 ing("ginger-soy-1", "Ginger-soy sauce", 1, "tbsp", 25),
                 ing("garlic-1", "Garlic", 2, "cloves", 15),
             ],
-            note: "A weeknight stir-fry that still hits your number.", craving: .wok
+            note: "Shrimp and broccoli with rice noodles in ginger-soy sauce.", craving: .wok
         ),
         Meal(
             id: "egg-fried-rice", name: "Egg fried rice",
@@ -200,7 +200,7 @@ public enum Fixtures {
                 ing("sesame-oil-1", "Sesame oil", 1, "tsp", 20),
                 ing("char-siu-1", "Char siu bits", 40, "g", 80),
             ],
-            note: "Uses up whatever rice you already have.", craving: .wok
+            note: "Day-old rice fries best, so use whatever you have.", craving: .wok
         ),
         Meal(
             id: "veggie-power-bowl", name: "Veggie power bowl",
@@ -214,7 +214,7 @@ public enum Fixtures {
                 ing("tahini-1", "Tahini dressing", 1, "tbsp", 45),
                 ing("pumpkin-seeds-1", "Pumpkin seeds", 15, "g", 30),
             ],
-            note: "The smallest bowl, for a smaller dinner.", craving: .grainBowl
+            note: "Quinoa, chickpeas and roasted vegetables, with pumpkin seeds.", craving: .grainBowl
         ),
         Meal(
             id: "teriyaki-chicken-bowl", name: "Teriyaki chicken bowl",
@@ -229,7 +229,7 @@ public enum Fixtures {
                 ing("teriyaki-1", "Teriyaki sauce", 2, "tbsp", 60),
                 ing("sesame-seeds-1", "Sesame seeds", 1, "tsp", 30),
             ],
-            note: "More protein than salmon, for less.", craving: .japaneseBowl
+            note: "Chicken thigh instead of salmon, with the same rice and cucumber.", craving: .japaneseBowl
         ),
         Meal(
             id: "black-bean-burrito-bowl", name: "Black bean & egg burrito bowl",
@@ -245,7 +245,7 @@ public enum Fixtures {
                 ing("lime-3", "Lime wedge", 1, "", 10),
                 ing("bell-pepper-4", "Bell pepper", 40, "g", 15),
             ],
-            note: "All the fajita flavor, half the price.", craving: .texMex
+            note: "Black beans and eggs replace the chicken.", craving: .texMex
         ),
         Meal(
             id: "three-bean-chili", name: "Three-bean chili",
@@ -261,7 +261,7 @@ public enum Fixtures {
                 ing("chili-spice-2", "Chili spice blend", 1, "tsp", 10),
                 usAvg("cheddar-2", "Cheddar", 20, "g", US.cheddar),
             ],
-            note: "Still a bowl of chili, just beans instead of meat.", craving: .chiliStew
+            note: "Three kinds of beans instead of meat.", craving: .chiliStew
         ),
         Meal(
             id: "chickpea-egg-greek-salad", name: "Chickpea & egg Greek salad",
@@ -278,7 +278,7 @@ public enum Fixtures {
                 ing("lemon-dressing-3", "Lemon dressing", 1, "tbsp", 30),
                 ing("pita-2", "Pita", 1, "", 30),
             ],
-            note: "The same Greek salad, with the protein from pantry staples.", craving: .greekSalad
+            note: "Chickpeas and eggs replace the chicken.", craving: .greekSalad
         ),
         Meal(
             id: "chicken-broccoli-stir-fry", name: "Chicken & broccoli stir fry",
@@ -294,7 +294,7 @@ public enum Fixtures {
                 ing("scallion-3", "Scallion", 1, "", 10),
                 ing("sesame-oil-2", "Sesame oil", 1, "tsp", 15),
             ],
-            note: "More protein than shrimp, same wok, same sauce.", craving: .wok
+            note: "Chicken instead of shrimp, with the same noodles and sauce.", craving: .wok
         ),
         Meal(
             id: "chimichurri-chicken-bowl", name: "Chimichurri chicken bowl",
@@ -310,7 +310,7 @@ public enum Fixtures {
                 ing("lime-4", "Lime wedge", 1, "", 10),
                 ing("avocado-3", "Avocado", 0.3, "", 75),
             ],
-            note: "Steak-night flavors with chicken.", craving: .steakNight
+            note: "Chicken breast instead of steak, with the same chimichurri.", craving: .steakNight
         ),
         Meal(
             id: "ahi-poke-bowl", name: "Ahi poke bowl",
@@ -326,7 +326,7 @@ public enum Fixtures {
                 ing("soy-sauce-ahi-poke-bowl", "Soy sauce", 1, "tbsp", 15),
                 ing("sesame-seeds-ahi-poke-bowl", "Sesame seeds", 1, "tsp", 30),
             ],
-            note: "Restaurant poke, made at home.", craving: .japaneseBowl
+            note: "Raw ahi tuna over rice. Buy sushi-grade fish.", craving: .japaneseBowl
         ),
         Meal(
             id: "gyudon-beef-bowl", name: "Gyudon beef bowl",
@@ -341,7 +341,7 @@ public enum Fixtures {
                 ing("scallion-gyudon-beef-bowl", "Scallion", 1, "", 10),
                 usAvg("eggs-gyudon-beef-bowl", "Eggs", 1, "", US.eggs),
             ],
-            note: "Comfort food with serious protein.", craving: .japaneseBowl
+            note: "Thin-sliced beef simmered with onion and soy, topped with an egg.", craving: .japaneseBowl
         ),
         Meal(
             id: "carne-asada-tacos", name: "Carne asada tacos",
@@ -355,7 +355,7 @@ public enum Fixtures {
                 ing("salsa-carne-asada-tacos", "Salsa", 2, "tbsp", 40),
                 ing("lime-wedge-carne-asada-tacos", "Lime wedge", 1, "", 10),
             ],
-            note: "Taco night at its best.", craving: .texMex
+            note: "Seared sirloin in corn tortillas with onion and salsa.", craving: .texMex
         ),
         Meal(
             id: "chicken-tinga-tacos", name: "Chicken tinga tacos",
@@ -370,7 +370,7 @@ public enum Fixtures {
                 ing("chipotle-in-adobo-chicken-tinga-tacos", "Chipotle in adobo", 1, "tbsp", 25),
                 ing("lime-wedge-chicken-tinga-tacos", "Lime wedge", 1, "", 10),
             ],
-            note: "Smoky, saucy, and cheaper than takeout.", craving: .texMex
+            note: "Chicken thigh in a chipotle tomato sauce.", craving: .texMex
         ),
         Meal(
             id: "black-bean-tacos", name: "Black bean tacos",
@@ -385,7 +385,7 @@ public enum Fixtures {
                 ing("cabbage-black-bean-tacos", "Cabbage", 50, "g", 10),
                 ing("lime-wedge-black-bean-tacos", "Lime wedge", 1, "", 10),
             ],
-            note: "Fifteen minutes, almost no cost.", craving: .texMex
+            note: "Black beans and cheese in corn tortillas. Done in 15 minutes.", craving: .texMex
         ),
         Meal(
             id: "beef-bean-chili", name: "Beef & bean chili",
@@ -401,7 +401,7 @@ public enum Fixtures {
                 usAvg("cheddar-beef-bean-chili", "Cheddar", 20, "g", US.cheddar),
                 ing("sour-cream-beef-bean-chili", "Sour cream", 1, "tbsp", 20),
             ],
-            note: "The classic, with cheese on top.", craving: .chiliStew
+            note: "Ground beef and kidney beans, topped with cheddar and sour cream.", craving: .chiliStew
         ),
         Meal(
             id: "salmon-greek-salad", name: "Salmon Greek salad",
@@ -417,7 +417,7 @@ public enum Fixtures {
                 ing("olives-salmon-greek-salad", "Olives", 20, "g", 35),
                 ing("lemon-dressing-salmon-greek-salad", "Lemon dressing", 1, "tbsp", 30),
             ],
-            note: "A salad that's a full dinner.", craving: .greekSalad
+            note: "Salmon on romaine with feta and olives.", craving: .greekSalad
         ),
         Meal(
             id: "tuna-white-bean-salad", name: "Tuna & white bean salad",
@@ -433,7 +433,7 @@ public enum Fixtures {
                 ing("olives-tuna-white-bean-salad", "Olives", 20, "g", 35),
                 ing("lemon-dressing-tuna-white-bean-salad", "Lemon dressing", 1, "tbsp", 30),
             ],
-            note: "No cooking, big protein.", craving: .greekSalad
+            note: "Canned tuna and white beans. No cooking.", craving: .greekSalad
         ),
         Meal(
             id: "beef-and-broccoli", name: "Beef & broccoli",
@@ -447,7 +447,7 @@ public enum Fixtures {
                 ing("ginger-soy-sauce-beef-and-broccoli", "Ginger-soy sauce", 1, "tbsp", 25),
                 ing("garlic-beef-and-broccoli", "Garlic", 2, "cloves", 15),
             ],
-            note: "The takeout favorite, for less.", craving: .wok
+            note: "Sirloin and broccoli in ginger-soy sauce over rice.", craving: .wok
         ),
         Meal(
             id: "tofu-vegetable-stir-fry", name: "Tofu & vegetable stir fry",
@@ -462,7 +462,7 @@ public enum Fixtures {
                 ing("ginger-soy-sauce-tofu-vegetable-stir-fry", "Ginger-soy sauce", 1, "tbsp", 25),
                 ing("sesame-oil-tofu-vegetable-stir-fry", "Sesame oil", 1, "tsp", 15),
             ],
-            note: "Plant protein that actually fills you up.", craving: .wok
+            note: "Firm tofu, crisped, with peppers and broccoli.", craving: .wok
         ),
         Meal(
             id: "steak-and-potatoes", name: "Steak & potatoes",
@@ -476,7 +476,7 @@ public enum Fixtures {
                 ing("butter-steak-and-potatoes", "Butter", 1, "tbsp", 12),
                 ing("garlic-steak-and-potatoes", "Garlic", 2, "cloves", 15),
             ],
-            note: "Steakhouse dinner at home.", craving: .steakNight
+            note: "Sirloin with garlic-butter potatoes and green beans.", craving: .steakNight
         ),
         Meal(
             id: "pork-chop-dinner", name: "Pork chops & potatoes",
@@ -490,7 +490,7 @@ public enum Fixtures {
                 ing("butter-pork-chop-dinner", "Butter", 1, "tbsp", 12),
                 ing("garlic-pork-chop-dinner", "Garlic", 2, "cloves", 15),
             ],
-            note: "Steak-night plate, a fraction of the price.", craving: .steakNight
+            note: "A pork chop instead of steak, with the same potatoes and beans.", craving: .steakNight
         ),
         Meal(
             id: "classic-cheeseburger", name: "Classic cheeseburger",
@@ -505,7 +505,7 @@ public enum Fixtures {
                 usAvg("tomato-classic-cheeseburger", "Tomato", 40, "g", US.tomatoes),
                 ing("ketchup-classic-cheeseburger", "Ketchup", 1, "tbsp", 4),
             ],
-            note: "Exactly what it sounds like.", craving: .burger
+            note: "Beef patty, cheddar, lettuce and tomato.", craving: .burger
         ),
         Meal(
             id: "turkey-burger", name: "Turkey burger",
@@ -519,7 +519,7 @@ public enum Fixtures {
                 usAvg("tomato-turkey-burger", "Tomato", 40, "g", US.tomatoes),
                 ing("mustard-turkey-burger", "Mustard", 1, "tbsp", 4),
             ],
-            note: "A different patty, same burger night.", craving: .burger
+            note: "A turkey patty instead of beef.", craving: .burger
         ),
         Meal(
             id: "black-bean-burger", name: "Black bean burger",
@@ -535,7 +535,7 @@ public enum Fixtures {
                 usAvg("tomato-black-bean-burger", "Tomato", 40, "g", US.tomatoes),
                 ing("salsa-black-bean-burger", "Salsa", 1, "tbsp", 20),
             ],
-            note: "A burger for about a dollar fifty.", craving: .burger
+            note: "Black beans, egg and breadcrumbs make the patty.", craving: .burger
         ),
         Meal(
             id: "grilled-chicken-burger", name: "Grilled chicken burger",
@@ -549,7 +549,7 @@ public enum Fixtures {
                 usAvg("tomato-grilled-chicken-burger", "Tomato", 40, "g", US.tomatoes),
                 ing("mayo-grilled-chicken-burger", "Mayo", 1, "tbsp", 8),
             ],
-            note: "More protein than the beef version.", craving: .burger
+            note: "A grilled chicken breast instead of a beef patty.", craving: .burger
         ),
         Meal(
             id: "shrimp-scampi-pasta", name: "Shrimp scampi pasta",
@@ -564,7 +564,7 @@ public enum Fixtures {
                 ing("lemon-wedge-shrimp-scampi-pasta", "Lemon wedge", 1, "", 15),
                 ing("parmesan-shrimp-scampi-pasta", "Parmesan", 10, "g", 35),
             ],
-            note: "Date-night pasta in twenty minutes.", craving: .pasta
+            note: "Shrimp in garlic butter with lemon. Ready in 20 minutes.", craving: .pasta
         ),
         Meal(
             id: "chicken-pesto-pasta", name: "Chicken pesto pasta",
@@ -578,7 +578,7 @@ public enum Fixtures {
                 usAvg("tomato-chicken-pesto-pasta", "Tomato", 60, "g", US.tomatoes),
                 ing("parmesan-chicken-pesto-pasta", "Parmesan", 10, "g", 35),
             ],
-            note: "Green, fast, and very filling.", craving: .pasta
+            note: "Chicken breast and tomato tossed with pesto.", craving: .pasta
         ),
         Meal(
             id: "spaghetti-bolognese", name: "Spaghetti bolognese",
@@ -592,7 +592,7 @@ public enum Fixtures {
                 ing("onion-spaghetti-bolognese", "Onion", 30, "g", 10),
                 ing("parmesan-spaghetti-bolognese", "Parmesan", 10, "g", 35),
             ],
-            note: "Sunday sauce on a weeknight.", craving: .pasta
+            note: "Ground beef in marinara over pasta.", craving: .pasta
         ),
         Meal(
             id: "lentil-bolognese", name: "Lentil bolognese",
@@ -607,7 +607,7 @@ public enum Fixtures {
                 ing("carrot-lentil-bolognese", "Carrot", 50, "g", 15),
                 ing("parmesan-lentil-bolognese", "Parmesan", 10, "g", 35),
             ],
-            note: "Tastes like bolognese, costs half.", craving: .pasta
+            note: "Green lentils take the place of the beef.", craving: .pasta
         ),
         Meal(
             id: "tuna-white-bean-pasta", name: "Tuna & white bean pasta",
@@ -622,7 +622,7 @@ public enum Fixtures {
                 ing("lemon-wedge-tuna-white-bean-pasta", "Lemon wedge", 1, "", 15),
                 ing("garlic-tuna-white-bean-pasta", "Garlic", 2, "cloves", 15),
             ],
-            note: "Pantry pasta with a protein punch.", craving: .pasta
+            note: "Canned tuna and white beans, from the cupboard.", craving: .pasta
         ),
         Meal(
             id: "butter-chicken", name: "Butter chicken",
@@ -638,7 +638,7 @@ public enum Fixtures {
                 ing("curry-powder-butter-chicken", "Curry powder", 1, "tsp", 10),
                 ing("garlic-butter-chicken", "Garlic", 2, "cloves", 15),
             ],
-            note: "Rich, mild and crowd-pleasing.", craving: .curry
+            note: "Chicken thigh in a tomato, butter and cream sauce.", craving: .curry
         ),
         Meal(
             id: "thai-green-shrimp-curry", name: "Thai green shrimp curry",
@@ -652,7 +652,7 @@ public enum Fixtures {
                 usAvg("cooked-rice-thai-green-shrimp-curry", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
                 ing("green-curry-paste-thai-green-shrimp-curry", "Green curry paste", 1, "tbsp", 30),
             ],
-            note: "Fragrant, creamy, a little heat.", craving: .curry
+            note: "Shrimp in coconut milk with green curry paste.", craving: .curry
         ),
         Meal(
             id: "chicken-vegetable-curry", name: "Chicken & pea curry",
@@ -667,7 +667,7 @@ public enum Fixtures {
                 ing("curry-powder-chicken-vegetable-curry", "Curry powder", 1, "tsp", 10),
                 ing("onion-chicken-vegetable-curry", "Onion", 40, "g", 13),
             ],
-            note: "Weeknight curry, big on protein.", craving: .curry
+            note: "Chicken breast and peas in a coconut curry.", craving: .curry
         ),
         Meal(
             id: "red-lentil-dal", name: "Red lentil dal",
@@ -683,7 +683,7 @@ public enum Fixtures {
                 ing("curry-powder-red-lentil-dal", "Curry powder", 1, "tsp", 10),
                 ing("garlic-red-lentil-dal", "Garlic", 2, "cloves", 15),
             ],
-            note: "The cheapest curry worth eating.", craving: .curry
+            note: "Red lentils, tomato and coconut milk, over rice.", craving: .curry
         ),
         Meal(
             id: "chickpea-curry", name: "Chickpea curry",
@@ -699,7 +699,7 @@ public enum Fixtures {
                 ing("garlic-chickpea-curry", "Garlic", 2, "cloves", 15),
                 ing("greek-yogurt-chickpea-curry", "Greek yogurt", 50, "g", 30),
             ],
-            note: "Pantry staples, real curry flavor.", craving: .curry
+            note: "Chickpeas in a tomato curry, finished with yogurt.", craving: .curry
         ),
         Meal(
             id: "steak-and-eggs", name: "Steak & eggs",
@@ -712,7 +712,7 @@ public enum Fixtures {
                 usAvg("potatoes-steak-and-eggs", "Potatoes", 200, "g", US.potatoes),
                 ing("butter-steak-and-eggs", "Butter", 1, "tbsp", 12),
             ],
-            note: "Diner classic, high protein.", craving: .breakfast
+            note: "Sirloin, eggs and potatoes.", craving: .breakfast
         ),
         Meal(
             id: "shakshuka", name: "Shakshuka",
@@ -727,7 +727,7 @@ public enum Fixtures {
                 ing("feta-shakshuka", "Feta", 30, "g", 80),
                 ing("bread-slice-shakshuka", "Bread slice", 2, "", 34),
             ],
-            note: "One pan, three eggs, very little cost.", craving: .breakfast
+            note: "Eggs poached in a pepper and tomato sauce, in one pan.", craving: .breakfast
         ),
         Meal(
             id: "breakfast-burrito", name: "Breakfast burrito",
@@ -741,7 +741,7 @@ public enum Fixtures {
                 ing("shredded-cheese-breakfast-burrito", "Shredded cheese", 30, "g", 90),
                 ing("salsa-breakfast-burrito", "Salsa", 2, "tbsp", 40),
             ],
-            note: "Breakfast for dinner, done in fifteen.", craving: .breakfast
+            note: "Eggs, black beans and cheese in a tortilla. Done in 15 minutes.", craving: .breakfast
         ),
         Meal(
             id: "spinach-feta-omelette", name: "Spinach & feta omelette",
@@ -754,7 +754,7 @@ public enum Fixtures {
                 ing("feta-spinach-feta-omelette", "Feta", 30, "g", 80),
                 ing("bread-slice-spinach-feta-omelette", "Bread slice", 2, "", 34),
             ],
-            note: "Fast, simple and still filling.", craving: .breakfast
+            note: "Eggs, frozen spinach and feta, with toast.", craving: .breakfast
         ),
         Meal(
             id: "chicken-tortilla-soup", name: "Chicken tortilla soup",
@@ -770,7 +770,7 @@ public enum Fixtures {
                 ing("avocado-chicken-tortilla-soup", "Avocado", 0.5, "", 55),
                 ing("lime-wedge-chicken-tortilla-soup", "Lime wedge", 1, "", 10),
             ],
-            note: "Soup that eats like a meal.", craving: .soup
+            note: "Chicken thigh and black beans in a tomato broth.", craving: .soup
         ),
         Meal(
             id: "chicken-noodle-soup", name: "Chicken noodle soup",
@@ -784,7 +784,7 @@ public enum Fixtures {
                 ing("onion-chicken-noodle-soup", "Onion", 40, "g", 13),
                 ing("chicken-broth-chicken-noodle-soup", "Chicken broth", 400, "ml", 104),
             ],
-            note: "The original comfort food.", craving: .soup
+            note: "Chicken breast, pasta, carrot and onion in broth.", craving: .soup
         ),
         Meal(
             id: "minestrone", name: "White bean minestrone",
@@ -800,7 +800,7 @@ public enum Fixtures {
                 ing("vegetable-broth-minestrone", "Vegetable broth", 300, "ml", 78),
                 ing("parmesan-minestrone", "Parmesan", 10, "g", 35),
             ],
-            note: "A big bowl of vegetables for about two dollars.", craving: .soup
+            note: "White beans, pasta and vegetables in tomato broth.", craving: .soup
         ),
         Meal(
             id: "black-bean-soup", name: "Black bean soup",
@@ -815,7 +815,7 @@ public enum Fixtures {
                 ing("sour-cream-black-bean-soup", "Sour cream", 1, "tbsp", 20),
                 usAvg("cheddar-black-bean-soup", "Cheddar", 20, "g", US.cheddar),
             ],
-            note: "Thick, smoky and cheap.", craving: .soup
+            note: "Black beans blended with broth, topped with cheddar.", craving: .soup
         ),
         Meal(
             id: "chicken-quinoa-bowl", name: "Chicken quinoa bowl",
@@ -829,7 +829,7 @@ public enum Fixtures {
                 ing("tahini-dressing-chicken-quinoa-bowl", "Tahini dressing", 1, "tbsp", 45),
                 ing("avocado-chicken-quinoa-bowl", "Avocado", 0.5, "", 55),
             ],
-            note: "Meal-prep favorite, big protein.", craving: .grainBowl
+            note: "Chicken breast and quinoa with roasted vegetables. Holds well in the fridge.", craving: .grainBowl
         ),
         Meal(
             id: "salmon-grain-bowl", name: "Salmon grain bowl",
@@ -843,7 +843,7 @@ public enum Fixtures {
                 ing("edamame-salmon-grain-bowl", "Edamame", 50, "g", 36),
                 ing("tahini-dressing-salmon-grain-bowl", "Tahini dressing", 1, "tbsp", 45),
             ],
-            note: "Omega-rich and very satisfying.", craving: .grainBowl
+            note: "Salmon over quinoa with cucumber and edamame.", craving: .grainBowl
         ),
         Meal(
             id: "lentil-egg-grain-bowl", name: "Lentil & egg grain bowl",
@@ -857,7 +857,7 @@ public enum Fixtures {
                 ing("roasted-vegetable-mix-lentil-egg-grain-bowl", "Roasted vegetable mix", 120, "g", 55),
                 ing("tahini-dressing-lentil-egg-grain-bowl", "Tahini dressing", 1, "tbsp", 45),
             ],
-            note: "Plant-forward and still high protein.", craving: .grainBowl
+            note: "Lentils and eggs replace the meat.", craving: .grainBowl
         ),
         Meal(
             id: "spicy-tuna-poke", name: "Spicy tuna poke bowl",
@@ -873,7 +873,7 @@ public enum Fixtures {
                 ing("scallion-spicy-tuna-poke", "Scallion", 1, "", 10),
                 ing("soy-sauce-spicy-tuna-poke", "Soy sauce", 1, "tbsp", 15),
             ],
-            note: "Sushi-bar heat at home.", craving: .japaneseBowl
+            note: "Raw tuna in spicy mayo over rice. Buy sushi-grade fish.", craving: .japaneseBowl
         ),
         Meal(
             id: "egg-edamame-rice-bowl", name: "Egg & edamame rice bowl",
@@ -888,7 +888,7 @@ public enum Fixtures {
                 ing("soy-sauce-egg-edamame-rice-bowl", "Soy sauce", 1, "tbsp", 15),
                 ing("sesame-seeds-egg-edamame-rice-bowl", "Sesame seeds", 1, "tsp", 30),
             ],
-            note: "Fifteen minutes, pantry staples.", craving: .japaneseBowl
+            note: "A soft egg and edamame over rice. Done in 15 minutes.", craving: .japaneseBowl
         ),
         Meal(
             id: "shrimp-tacos", name: "Shrimp tacos",
@@ -903,7 +903,7 @@ public enum Fixtures {
                 ing("lime-wedge-shrimp-tacos", "Lime wedge", 1, "", 10),
                 ing("salsa-shrimp-tacos", "Salsa", 1, "tbsp", 20),
             ],
-            note: "Beach-shack tacos on a weeknight.", craving: .texMex
+            note: "Seared shrimp with cabbage slaw in corn tortillas.", craving: .texMex
         ),
         Meal(
             id: "chicken-enchiladas", name: "Chicken enchiladas",
@@ -917,7 +917,7 @@ public enum Fixtures {
                 ing("shredded-cheese-chicken-enchiladas", "Shredded cheese", 30, "g", 90),
                 ing("onion-chicken-enchiladas", "Onion", 30, "g", 10),
             ],
-            note: "Saucy, cheesy, comforting.", craving: .texMex
+            note: "Chicken breast rolled in tortillas and baked in sauce.", craving: .texMex
         ),
         Meal(
             id: "white-chicken-chili", name: "White chicken chili",
@@ -933,7 +933,7 @@ public enum Fixtures {
                 usAvg("cheddar-white-chicken-chili", "Cheddar", 20, "g", US.cheddar),
                 ing("sour-cream-white-chicken-chili", "Sour cream", 1, "tbsp", 20),
             ],
-            note: "Creamy chili without the beef.", craving: .chiliStew
+            note: "Chicken thigh and white beans in broth, no tomato.", craving: .chiliStew
         ),
         Meal(
             id: "chickpea-tomato-stew", name: "Chickpea & tomato stew",
@@ -947,7 +947,7 @@ public enum Fixtures {
                 ing("carrot-chickpea-tomato-stew", "Carrot", 50, "g", 15),
                 ing("warm-spice-blend-chickpea-tomato-stew", "Warm spice blend", 1, "tsp", 10),
             ],
-            note: "Cheap, cozy and freezer-friendly.", craving: .chiliStew
+            note: "Chickpeas and carrot in tomato. Freezes well.", craving: .chiliStew
         ),
         Meal(
             id: "shrimp-greek-salad", name: "Shrimp Greek salad",
@@ -963,7 +963,7 @@ public enum Fixtures {
                 ing("olives-shrimp-greek-salad", "Olives", 20, "g", 35),
                 ing("lemon-dressing-shrimp-greek-salad", "Lemon dressing", 1, "tbsp", 30),
             ],
-            note: "Bright, crunchy and filling.", craving: .greekSalad
+            note: "Shrimp instead of chicken, with the same salad.", craving: .greekSalad
         ),
         Meal(
             id: "lentil-greek-salad", name: "Lentil Greek salad",
@@ -978,7 +978,7 @@ public enum Fixtures {
                 ing("olives-lentil-greek-salad", "Olives", 20, "g", 35),
                 ing("lemon-dressing-lentil-greek-salad", "Lemon dressing", 1, "tbsp", 30),
             ],
-            note: "Make a big bowl, eat it twice.", craving: .greekSalad
+            note: "Lentils instead of meat. Keeps a day or two in the fridge.", craving: .greekSalad
         ),
         Meal(
             id: "kung-pao-chicken", name: "Kung pao chicken",
@@ -993,7 +993,7 @@ public enum Fixtures {
                 ing("ginger-soy-sauce-kung-pao-chicken", "Ginger-soy sauce", 1, "tbsp", 25),
                 ing("garlic-kung-pao-chicken", "Garlic", 2, "cloves", 15),
             ],
-            note: "Crunchy, spicy, takeout-style.", craving: .wok
+            note: "Chicken thigh with peanuts and peppers.", craving: .wok
         ),
         Meal(
             id: "vegetable-lo-mein", name: "Vegetable lo mein",
@@ -1008,7 +1008,7 @@ public enum Fixtures {
                 usAvg("eggs-vegetable-lo-mein", "Eggs", 1, "", US.eggs),
                 ing("ginger-soy-sauce-vegetable-lo-mein", "Ginger-soy sauce", 1, "tbsp", 25),
             ],
-            note: "Quicker than delivery.", craving: .wok
+            note: "Noodles with mushrooms, peppers, carrot and egg.", craving: .wok
         ),
         Meal(
             id: "salmon-and-potatoes", name: "Salmon & potatoes",
@@ -1022,7 +1022,7 @@ public enum Fixtures {
                 ing("butter-salmon-and-potatoes", "Butter", 1, "tbsp", 12),
                 ing("garlic-salmon-and-potatoes", "Garlic", 2, "cloves", 15),
             ],
-            note: "A restaurant plate, at home.", craving: .steakNight
+            note: "Salmon with garlic-butter potatoes and green beans.", craving: .steakNight
         ),
         Meal(
             id: "chicken-thigh-potatoes", name: "Chicken thighs & potatoes",
@@ -1036,7 +1036,7 @@ public enum Fixtures {
                 ing("butter-chicken-thigh-potatoes", "Butter", 1, "tbsp", 12),
                 ing("garlic-chicken-thigh-potatoes", "Garlic", 2, "cloves", 15),
             ],
-            note: "Steak-night comfort, chicken price.", craving: .steakNight
+            note: "Chicken thighs instead of steak, with the same potatoes and beans.", craving: .steakNight
         ),
         Meal(
             id: "salmon-burger", name: "Salmon burger",
@@ -1052,7 +1052,7 @@ public enum Fixtures {
                 usAvg("tomato-salmon-burger", "Tomato", 40, "g", US.tomatoes),
                 ing("tzatziki-salmon-burger", "Tzatziki", 1, "tbsp", 20),
             ],
-            note: "Burger night with a twist.", craving: .burger
+            note: "A salmon patty with tzatziki.", craving: .burger
         ),
         Meal(
             id: "chickpea-burger", name: "Chickpea burger",
@@ -1068,7 +1068,7 @@ public enum Fixtures {
                 usAvg("tomato-chickpea-burger", "Tomato", 40, "g", US.tomatoes),
                 ing("tzatziki-chickpea-burger", "Tzatziki", 1, "tbsp", 20),
             ],
-            note: "Crunchy outside, soft inside.", craving: .burger
+            note: "Chickpeas, egg and breadcrumbs make the patty.", craving: .burger
         ),
         Meal(
             id: "turkey-meatball-spaghetti", name: "Turkey meatball spaghetti",
@@ -1082,7 +1082,7 @@ public enum Fixtures {
                 ing("marinara-turkey-meatball-spaghetti", "Marinara", 120, "g", 53),
                 ing("parmesan-turkey-meatball-spaghetti", "Parmesan", 10, "g", 35),
             ],
-            note: "Meatballs, for less.", craving: .pasta
+            note: "Turkey meatballs instead of ground beef.", craving: .pasta
         ),
         Meal(
             id: "broccoli-white-bean-pasta", name: "Broccoli & white bean pasta",
@@ -1097,7 +1097,7 @@ public enum Fixtures {
                 ing("olive-oil-broccoli-white-bean-pasta", "Olive oil", 1, "tbsp", 10),
                 ing("parmesan-broccoli-white-bean-pasta", "Parmesan", 10, "g", 35),
             ],
-            note: "Green, garlicky and cheap.", craving: .pasta
+            note: "Broccoli and white beans instead of meat sauce.", craving: .pasta
         ),
         Meal(
             id: "beef-massaman-curry", name: "Beef massaman curry",
@@ -1112,7 +1112,7 @@ public enum Fixtures {
                 ing("curry-powder-beef-massaman-curry", "Curry powder", 1, "tsp", 10),
                 usAvg("cooked-rice-beef-massaman-curry", "Cooked rice", 150, "g", US.riceUncooked, cookedYield: 2.6),
             ],
-            note: "Slow-cooked flavor, weeknight speed.", craving: .curry
+            note: "Beef and potatoes in a coconut and peanut curry.", craving: .curry
         ),
         Meal(
             id: "tofu-tikka-masala", name: "Tofu tikka masala",
@@ -1128,7 +1128,7 @@ public enum Fixtures {
                 ing("onion-tofu-tikka-masala", "Onion", 40, "g", 13),
                 usAvg("cooked-rice-tofu-tikka-masala", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
             ],
-            note: "All the tikka, none of the chicken.", craving: .curry
+            note: "Tofu instead of chicken, in a tomato and yogurt sauce.", craving: .curry
         ),
         Meal(
             id: "huevos-rancheros", name: "Huevos rancheros",
@@ -1142,7 +1142,7 @@ public enum Fixtures {
                 ing("salsa-huevos-rancheros", "Salsa", 2, "tbsp", 40),
                 ing("shredded-cheese-huevos-rancheros", "Shredded cheese", 20, "g", 60),
             ],
-            note: "Brunch energy at dinner.", craving: .breakfast
+            note: "Fried eggs on corn tortillas with black beans and salsa.", craving: .breakfast
         ),
         Meal(
             id: "salmon-egg-breakfast-bowl", name: "Salmon & egg breakfast bowl",
@@ -1157,7 +1157,7 @@ public enum Fixtures {
                 ing("butter-salmon-egg-breakfast-bowl", "Butter", 1, "tbsp", 12),
                 ing("lemon-wedge-salmon-egg-breakfast-bowl", "Lemon wedge", 1, "", 15),
             ],
-            note: "Breakfast that eats like dinner.", craving: .breakfast
+            note: "Salmon, eggs, potatoes and spinach.", craving: .breakfast
         ),
         Meal(
             id: "thai-coconut-chicken-soup", name: "Thai coconut chicken soup",
@@ -1172,7 +1172,7 @@ public enum Fixtures {
                 ing("lime-wedge-thai-coconut-chicken-soup", "Lime wedge", 1, "", 10),
                 ing("curry-powder-thai-coconut-chicken-soup", "Curry powder", 1, "tsp", 10),
             ],
-            note: "Fragrant, creamy, soothing.", craving: .soup
+            note: "Chicken and mushrooms in coconut broth with lime.", craving: .soup
         ),
         Meal(
             id: "green-lentil-soup", name: "Green lentil soup",
@@ -1186,7 +1186,7 @@ public enum Fixtures {
                 ing("diced-tomato-green-lentil-soup", "Diced tomato", 100, "g", 30),
                 ing("vegetable-broth-green-lentil-soup", "Vegetable broth", 300, "ml", 78),
             ],
-            note: "Hearty soup for pennies.", craving: .soup
+            note: "Green lentils, carrot and onion in tomato broth.", craving: .soup
         ),
         Meal(
             id: "chicken-shawarma-bowl", name: "Chicken shawarma bowl",
@@ -1201,7 +1201,7 @@ public enum Fixtures {
                 ing("tzatziki-chicken-shawarma-bowl", "Tzatziki", 2, "tbsp", 40),
                 ing("warm-spice-blend-chicken-shawarma-bowl", "Warm spice blend", 1, "tsp", 10),
             ],
-            note: "Street-food flavor at home.", craving: .grainBowl
+            note: "Spiced chicken thigh over rice with tzatziki.", craving: .grainBowl
         ),
         Meal(
             id: "falafel-grain-bowl", name: "Chickpea falafel bowl",
@@ -1216,7 +1216,7 @@ public enum Fixtures {
                 ing("tahini-dressing-falafel-grain-bowl", "Tahini dressing", 1, "tbsp", 45),
                 ing("warm-spice-blend-falafel-grain-bowl", "Warm spice blend", 1, "tsp", 10),
             ],
-            note: "Falafel flavor, no frying.", craving: .grainBowl
+            note: "Spiced chickpeas, baked instead of fried.", craving: .grainBowl
         ),
         Meal(
             id: "steak-grain-bowl", name: "Steak grain bowl",
@@ -1230,7 +1230,7 @@ public enum Fixtures {
                 ing("avocado-steak-grain-bowl", "Avocado", 0.5, "", 55),
                 ing("chimichurri-steak-grain-bowl", "Chimichurri", 1, "tbsp", 40),
             ],
-            note: "The grain bowl that means business.", craving: .grainBowl
+            note: "Sirloin over quinoa with roasted vegetables and chimichurri.", craving: .grainBowl
         ),
     ]
 }

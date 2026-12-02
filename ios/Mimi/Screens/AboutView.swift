@@ -20,7 +20,7 @@ struct AboutView: View {
                         TomatoMark(size: 56)
                         Logo(size: 40)
                     }
-                    Text("Same craving, a smarter version.")
+                    Text("Cheaper versions of the dinners you crave.")
                         .mimiText(.body)
                         .foregroundStyle(Color.mimiInkMuted)
                     Text(version)
@@ -45,7 +45,7 @@ struct AboutView: View {
                 "Foods to skip is a preference, not an allergy filter. Check labels for allergens.",
             ])
             Section {
-                Text("Testing Mimi with TestFlight? Take a screenshot and tap Share Beta Feedback, or write to us below. Every note helps.")
+                Text("Testing Mimi with TestFlight? Take a screenshot and tap Share Beta Feedback, or write to us below.")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInk)
                     .fixedSize(horizontal: false, vertical: true)

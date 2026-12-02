@@ -274,7 +274,7 @@ struct CookModeView: View {
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.75))
             if let todaysSaving, todaysSaving > 0 {
-                Text("+\(Format.money(todaysSaving)) saved by cooking this · estimated")
+                Text("About \(Format.money(todaysSaving)) saved by cooking this")
                     .font(.custom("Inter-SemiBold", size: 14, relativeTo: .subheadline))
                     .foregroundStyle(Color.mimiSurfaceInverse)
                     .padding(.horizontal, Space.md)
@@ -296,7 +296,7 @@ struct CookModeView: View {
                     .buttonStyle(TonightButtonStyle(kind: .outline))
                     .frame(maxWidth: 120)
             }
-            Button(isDone ? "Done · enjoy" : step == steps.count - 1 ? "Finish" : "Next step") {
+            Button(isDone ? "Done" : step == steps.count - 1 ? "Finish" : "Next step") {
                 if isDone {
                     // Tonight's dinner is cooked: close out the evening's list.
                     appState.finishDinner(meal.id)
