@@ -76,3 +76,31 @@ Screenshots are in `ios/verify/screens/`, numbered in the order taken. Files wit
 - **"Check labels for allergens." appears on lists and meals: yes** — on the Tonight receipt, list footers (tonight and week), meal pages and About. The onboarding version is truncated (Broken 5).
 - **Nothing claims health or diet suitability: one borderline line.** The Egg & edamame rice bowl's Compare note says "**Keeps you near your nutrition goal.**" (`MimiCore/Sources/MimiCore/Fixtures.swift:55`). That implies a dietary goal. I didn't touch it, because VERIFY.md says not to edit meal data. `23-compare-why-mimi-chose.png`. Everything else frames protein and calories as estimates, and About says "Mimi doesn't give medical or dietary advice."
 - **The grocery list is never behind a paywall: yes.** I saw no paywall, sign-in or purchase prompt anywhere.
+
+## Re-check (after commit 4e6e3d3)
+
+Run on 2 Dec 2026 on the same iPhone 16 Pro simulator (iOS 18.6, locale `en_FR`), fresh install, following `ios/verify/RECHECK.md`. Screenshots are in `ios/verify/screens/recheck/`.
+
+**Build:** XcodeGen regenerated the project with the new `SwipeBack.swift`. The app and widget build with **0 errors and 0 warnings**, so no fixes were needed. `swift test`: **72 tests, 0 failures**.
+
+| # | Check | Result | Notes |
+|---|---|---|---|
+| 01 | Onboarding, no "…", full allergy caveat | **Pass** | All three steps show full text, and the headline reads "Same craving, a smarter version." The allergy sentence is complete ("…It isn't an allergy filter, so always check labels.") but sits below the fold on step 3, behind the fixed button, so you have to scroll to see it. `01a`–`01c` |
+| 02 | Espresso behind the clock, dark tab bar | **Fail (half)** | The tab bar is dark now ✓. But when Tonight scrolls, the clock still draws over the photo title ("TONIGHT / Egg & edamame…"), so there's no espresso band behind the status bar. Also seen in `09`, `11a` and `12a`. `02-tonight-scrolled-clock-and-tabbar.png` |
+| 03 | "48g protein" complete, no gap | **Pass** | `03-browse-cards.png` |
+| 04 | Round Back and heart; badge on the craving line; edge-swipe back | **Pass / not verified** | The round buttons and the badge placement are right. Swipe-back couldn't be checked: the automation's synthetic edge swipe didn't go back even on Compare, which uses the standard iOS gesture, so this is a tooling limit. Needs a manual check. `04-meal-page-buttons.png` |
+| 05 | Month receipt: no unreadable title; footer names Oct and Nov 2026 | **Pass** | Footer: "Estimated from US average (BLS, Oct 2026) and sample (Nov 2026) prices." `05-month-receipt.png` |
+| 06 | Bar "N LEFT" matches the list | **Pass** | With rice, eggs and salsa at home: the bar says "5 LEFT" and the list "5 of 5 items left". `06-listbar-count-matches.png` |
+| 07 | Sample rows say "Sample price · Nov 2026" | **Pass** | `07-list-sample-price-labels.png` |
+| 08 | "+4g more", not "118% kept" | **Pass** | Shown on the Tonight receipt, the meal-page pick and Compare ("+4g more protein"). Note: RECHECK.md names Sesame tofu → Egg & edamame as the example, but that pair *loses* protein (24g → 18g, correctly shown as "75% kept"). The gaining pair is Black bean quesadilla → Black bean tacos (22g → 26g). `08-more-protein-compare.png` |
+| 09 | Add to this week shows a toast | **Pass** | "Added to this week · 2 of 7" at the bottom. `09-add-to-week-toast.png` |
+| 10 | × then Undo restores in place; empty-state copy | **Fail / inconclusive** | The empty-state copy is fixed ("Add swaps from the More options button on Tonight…") ✓. **Bug:** removing the *last* dinner shows no Undo toast at all; the snapshot right after removal had none, and the empty state replaced the view (`10c`). With two dinners the "Removed … / Undo" toast appears (`10a`), but in two tries tapping Undo didn't bring the dinner back. The toast only lasts 4 s and automation taps arrive late, so this may be timing; one tap even fell through to the row underneath (`10b`). The code path looks correct, so check it by hand, and consider a longer timeout. |
+| 11 | XXXL: rows stack, no mid-word breaks, text capped | **Pass (with 02's issue)** | No mid-word breaks; List rows and summary cards stack cleanly. Long week-card names truncate ("Three-bean c…"). The Tonight stats still run under the clock (same as 02). `11a`–`11c` |
+| 12 | Dark mode: Tonight, Browse, Meal page | **Pass** | No regressions apart from the clock overlap on Tonight (02). `12a`–`12c` |
+
+**Also confirmed during the re-check:**
+- The list-savings fix (Broken 1) still holds: the bar kept "instead of $2.87" after I browsed the quesadilla page.
+- The "saved so far" card now names Oct and Nov 2026.
+- Browse search works when typed into after tapping the search button (earlier Rough note retracted).
+
+**Still open:** the status-bar overlap on Tonight (02), no Undo when the last dinner is removed (10), plus the items RECHECK.md already lists (segmented control at large text, the two unlabeled accessibility elements, and the widget on the home screen).
