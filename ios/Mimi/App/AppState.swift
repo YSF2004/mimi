@@ -188,8 +188,6 @@ final class AppState {
         }
     }
 
-    /// Adds a dinner to this week's plan. False if it's already there or the week is full.
-    @discardableResult
     /// "Removed … · Undo" after taking a dinner off this week, and the plan to restore.
     var weekToast: Toast?
     private var weekBeforeRemoval: WeekPlan?
@@ -208,6 +206,8 @@ final class AppState {
         weekBeforeRemoval = nil
     }
 
+    /// Adds a dinner to this week's plan. False if it's already there or the week is full.
+    @discardableResult
     func addToWeek(_ mealId: String, replacing originalId: String) -> Bool {
         weekPlan.add(mealId, replacing: originalId)
     }
