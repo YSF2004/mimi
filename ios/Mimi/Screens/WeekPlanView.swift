@@ -183,7 +183,7 @@ struct WeekPlanView: View {
             Button {
                 cookingMeal = meal
             } label: {
-                Label("Cook", systemImage: "frying.pan")
+                Label { Text("Cook") } icon: { MiIcon(.cook, size: 17, relativeTo: .subheadline) }
                     .mimiText(.label)
                     .foregroundStyle(Color.mimiAction)
                     .frame(minHeight: 32)

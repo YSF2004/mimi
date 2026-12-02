@@ -14,7 +14,7 @@ struct AtHomeSection: View {
         if !rows.isEmpty {
             VStack(spacing: 0) {
                 HStack {
-                    Label("ALREADY AT HOME", systemImage: "house.fill")
+                    Label { Text("ALREADY AT HOME") } icon: { MiIcon(.pantryFill, size: 14, relativeTo: .caption) }
                         .mimiText(.eyebrow)
                         .foregroundStyle(Color.mimiInkMuted)
                         .accessibilityAddTraits(.isHeader)
@@ -85,8 +85,7 @@ struct PantryPrompt: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: Space.md) {
-                Image(systemName: "house.fill")
-                    .font(.system(size: 16, weight: .semibold))
+                MiIcon(.pantryFill, size: 19)
                     .foregroundStyle(Color.mimiOnDark)
                     .frame(width: 40, height: 40)
                     .background(Color.mimiAccentFill, in: Circle())

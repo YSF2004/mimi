@@ -53,13 +53,14 @@ struct MealDetailView: View {
                 } label: {
                     if hasHero {
                         HeroCircleIcon(
-                            systemImage: appState.isSaved(mealId) ? "heart.fill" : "heart",
+                            icon: appState.isSaved(mealId) ? .heartFill : .heart,
                             tint: appState.isSaved(mealId) ? Color.mimiAction : Color.mimiInk
                         )
-                        .symbolEffect(.bounce, value: appState.isSaved(mealId))
+                        .pop(trigger: appState.isSaved(mealId))
                     } else {
-                        Image(systemName: appState.isSaved(mealId) ? "heart.fill" : "heart")
-                            .foregroundStyle(Color.mimiAccent)
+                        MiIcon(appState.isSaved(mealId) ? .heartFill : .heart, size: 20)
+                            .foregroundStyle(Color.mimiAction)
+                            .pop(trigger: appState.isSaved(mealId))
                     }
                 }
                 .buttonStyle(MimiPressStyle())
@@ -246,7 +247,7 @@ struct MealDetailView: View {
                 Button {
                     cookingMeal = meal
                 } label: {
-                    Label("Start cooking · step by step", systemImage: "frying.pan.fill")
+                    Label { Text("Start cooking · step by step") } icon: { MiIcon(.cookFill, size: 20) }
                 }
                 .buttonStyle(PrimaryButtonStyle(tone: .accent))
                 .padding(.top, Space.xs)
@@ -257,10 +258,11 @@ struct MealDetailView: View {
                         SoundEffects.shared.play(.pop)
                     }
                 } label: {
-                    Label(
-                        planned ? "In this week’s plan" : "Add to this week",
-                        systemImage: planned ? "checkmark.circle.fill" : "calendar.badge.plus"
-                    )
+                    Label {
+                        Text(planned ? "In this week’s plan" : "Add to this week")
+                    } icon: {
+                        MiIcon(planned ? .weekAdded : .weekAdd, size: 18, relativeTo: .subheadline)
+                    }
                     .mimiText(.label)
                     .foregroundStyle(planned ? Color.mimiAccent : Color.mimiAction)
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -310,12 +312,18 @@ struct MealDetailView: View {
 
 /// Back and save on the meal photo: a solid cream circle, legible over any dish.
 private struct HeroCircleIcon: View {
-    let systemImage: String
+    var systemImage: String?
+    var icon: MimiIcon?
     var tint: Color = .mimiInk
 
     var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 15, weight: .bold))
+        Group {
+            if let icon {
+                MiIcon(icon, size: 19)
+            } else if let systemImage {
+                Image(systemName: systemImage).font(.system(size: 15, weight: .bold))
+            }
+        }
             .foregroundStyle(tint)
             .frame(width: 36, height: 36)
             .background(Color.mimiSurface.opacity(0.94), in: Circle())
@@ -398,7 +406,7 @@ private struct StepCueChip: View {
 
     var body: some View {
         let isTime: Bool = { if case .time = cue { return true }; return false }()
-        Label(cue.text, systemImage: isTime ? "timer" : "thermometer.medium")
+        Label { Text(cue.text) } icon: { MiIcon(isTime ? .timer : .flame, size: 13, relativeTo: .caption) }
             .font(.custom("IBMPlexMono-SemiBold", size: 12, relativeTo: .caption))
             .foregroundStyle(isTime ? Color.mimiInk : Color.mimiAction)
             .padding(.horizontal, 9)

@@ -309,20 +309,22 @@ struct TonightView: View {
                         compare = CompareRoute(originalId: pair.original.id)
                     }
                     let planned = appState.weekPlan.contains(pair.swap.id)
-                    Button(
-                        planned ? "In this week’s plan" : "Add to this week",
-                        systemImage: planned ? "checkmark.circle" : "calendar.badge.plus"
-                    ) {
+                    Button {
                         if appState.addToWeek(pair.swap.id, replacing: pair.original.id) {
                             SoundEffects.shared.play(.pop)
                             withAnimation(.snappy) {
                                 toast = Toast(message: "Added to this week · \(appState.weekPlan.picks.count) of 7")
                             }
                         }
+                    } label: {
+                        Label(
+                            planned ? "In this week’s plan" : "Add to this week",
+                            image: planned ? MimiIcon.weekAdded.rawValue : MimiIcon.weekAdd.rawValue
+                        )
                     }
                     .disabled(planned || appState.weekPlan.isFull)
-                    Button("My month’s receipt", systemImage: "doc.plaintext") { showMonth = true }
-                    Button("My pantry", systemImage: "house") { showPantry = true }
+                    Button { showMonth = true } label: { Label("My month’s receipt", image: "tab-list") }
+                    Button { showPantry = true } label: { Label("My pantry", image: MimiIcon.pantry.rawValue) }
                     Button("About mimi", systemImage: "info.circle") { showAbout = true }
                     Toggle(isOn: Binding(get: { appState.soundsOn }, set: { appState.soundsOn = $0 })) {
                         Label("Sounds", systemImage: "speaker.wave.2")

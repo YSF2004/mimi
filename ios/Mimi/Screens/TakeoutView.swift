@@ -88,8 +88,7 @@ struct TakeoutStrip: View {
     var body: some View {
         Button(action: edit) {
             HStack(spacing: Space.md) {
-                Image(systemName: "bag")
-                    .font(.system(size: 16, weight: .semibold))
+                MiIcon(.takeout, size: 19)
                     .foregroundStyle(Color.mimiHighlight)
                     .frame(width: 36, height: 36)
                     .background(Color.mimiOnDark.opacity(0.1), in: Circle())

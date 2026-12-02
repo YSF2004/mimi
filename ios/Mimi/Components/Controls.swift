@@ -30,7 +30,7 @@ struct MealCardContent: View {
                 }
                 .overlay(alignment: .bottomTrailing) {
                     if let atHome {
-                        Label(atHome, systemImage: "house.fill")
+                        Label { Text(atHome) } icon: { MiIcon(.pantryFill, size: 12, relativeTo: .caption2) }
                             .font(.custom("Inter-SemiBold", size: 11, relativeTo: .caption2))
                             .foregroundStyle(Color.mimiOnDark)
                             .padding(.horizontal, 7)
@@ -77,10 +77,9 @@ struct SaveHeartButton: View {
             if !isSaved { SoundEffects.shared.play(.pop) }
             action()
         }) {
-            Image(systemName: isSaved ? "heart.fill" : "heart")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(isSaved ? Color.mimiAccent : Color.mimiInk)
-                .symbolEffect(.bounce, value: isSaved)
+            MiIcon(isSaved ? .heartFill : .heart, size: 17)
+                .foregroundStyle(isSaved ? Color.mimiAction : Color.mimiInk)
+                .pop(trigger: isSaved)
                 .frame(width: 32, height: 32)
                 .background(Color.mimiSurface.opacity(0.95), in: Circle())
                 .cardShadow()
@@ -328,8 +327,7 @@ struct SwipeToCheck<Content: View>: View {
                 HStack(spacing: 6) {
                     Text("At home")
                         .mimiText(.label)
-                    Image(systemName: "house.fill")
-                        .font(.system(size: 14, weight: .bold))
+                    MiIcon(.pantryFill, size: 17)
                         .scaleEffect(offset < -threshold ? 1.2 : 1)
                 }
                 .foregroundStyle(Color.mimiOnDark)
@@ -541,5 +539,48 @@ struct MimiSegmented<Value: Hashable>: View {
         .padding(4)
         .background(Color.mimiSurface, in: Capsule())
         .overlay(Capsule().strokeBorder(Color.mimiLine))
+    }
+}
+
+/// Mimi's own icons, drawn for the app (see Assets.xcassets/mi-*). Apple's symbols stay for
+/// universal controls: back, close, share, search, checkmarks.
+enum MimiIcon: String {
+    case pantry = "mi-pantry", pantryFill = "mi-pantry-fill"
+    case weekAdd = "mi-week-add", weekAdded = "mi-week-added"
+    case cook = "mi-cook", cookFill = "mi-cook-fill"
+    case takeout = "mi-takeout", tag = "mi-tag"
+    case heart = "mi-heart", heartFill = "mi-heart-fill"
+    case timer = "mi-timer", flame = "mi-flame"
+}
+
+/// One of Mimi's icons at `size` points, growing with the person's text size like a symbol.
+struct MiIcon: View {
+    let icon: MimiIcon
+    @ScaledMetric private var size: CGFloat
+
+    init(_ icon: MimiIcon, size: CGFloat = 18, relativeTo style: Font.TextStyle = .body) {
+        self.icon = icon
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+    }
+
+    var body: some View {
+        Image(icon.rawValue)
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// A quick spring "pop" whenever `trigger` changes, for saved hearts and ticks.
+    func pop<T: Equatable>(trigger: T) -> some View {
+        keyframeAnimator(initialValue: 1.0, trigger: trigger) { view, scale in
+            view.scaleEffect(scale)
+        } keyframes: { _ in
+            SpringKeyframe(1.28, duration: 0.12, spring: .snappy)
+            SpringKeyframe(1.0, duration: 0.3, spring: .bouncy)
+        }
     }
 }

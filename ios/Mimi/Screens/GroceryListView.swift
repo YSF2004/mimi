@@ -194,7 +194,7 @@ struct GroceryListView: View {
                     Button {
                         cookingMeal = chosen
                     } label: {
-                        Label("Start cooking", systemImage: "frying.pan")
+                        Label { Text("Start cooking") } icon: { MiIcon(.cookFill, size: 18) }
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .transition(.opacity)
@@ -224,7 +224,7 @@ struct GroceryListView: View {
                     Button {
                         showPrices = true
                     } label: {
-                        Label("Prices off? Enter what you pay", systemImage: "tag")
+                        Label { Text("Prices off? Enter what you pay") } icon: { MiIcon(.tag, size: 16, relativeTo: .subheadline) }
                             .mimiText(.label)
                             .foregroundStyle(Color.mimiAction)
                             .frame(minHeight: 44)
@@ -286,7 +286,7 @@ struct GroceryListView: View {
                 }
                 .contextMenu {
                     if let item = priceable.first(where: { $0.id == UserPrices.key(row.name) }) {
-                        Button("Edit price", systemImage: "tag") { editing = item }
+                        Button { editing = item } label: { Label("Edit price", image: MimiIcon.tag.rawValue) }
                     }
                 }
             }

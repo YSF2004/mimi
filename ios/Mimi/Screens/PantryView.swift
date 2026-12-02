@@ -72,8 +72,13 @@ struct PantryView: View {
             withAnimation(.snappy) { appState.pantry.toggle(name) }
         } label: {
             HStack(spacing: Space.sm) {
-                Image(systemName: have ? "house.fill" : "plus")
-                    .font(.system(size: 13, weight: .bold))
+                Group {
+                    if have {
+                        MiIcon(.pantryFill, size: 15)
+                    } else {
+                        Image(systemName: "plus").font(.system(size: 13, weight: .bold))
+                    }
+                }
                     .foregroundStyle(have ? Color.mimiOnDark : Color.mimiInkMuted)
                     .frame(width: 28, height: 28)
                     .background(have ? Color.mimiAccentFill : Color.mimiLine.opacity(0.6), in: Circle())
