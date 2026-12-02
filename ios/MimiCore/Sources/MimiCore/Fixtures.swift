@@ -1178,14 +1178,10 @@ public enum Fixtures {
             ],
             note: "Hearty soup for pennies.", craving: .soup
         ),
-    ]
-
-    /// Ready but not yet shown: these wait for their photos before joining `meals`.
-    static let awaitingPhotos: [Meal] = [
         Meal(
             id: "chicken-shawarma-bowl", name: "Chicken shawarma bowl",
             description: "Spiced chicken thigh over rice with cucumber, tomato and tzatziki.",
-            photo: .gradient(fromHex: 0xB86A2E, toHex: 0xF0B266), tags: [.highProtein, .under8],
+            photo: .asset("photo-chicken-shawarma-bowl"), tags: [.highProtein, .under8],
             timeMinutes: 30, proteinG: 39, kcal: 530,
             ingredients: [
                 ing("chicken-thigh-chicken-shawarma-bowl", "Chicken thigh", 160, "g", 230),
@@ -1200,7 +1196,7 @@ public enum Fixtures {
         Meal(
             id: "falafel-grain-bowl", name: "Chickpea falafel bowl",
             description: "Crisp spiced chickpeas over quinoa with cucumber, tomato and tahini.",
-            photo: .gradient(fromHex: 0x9E8A3A, toHex: 0xDACC8A), tags: [.under8],
+            photo: .asset("photo-falafel-grain-bowl"), tags: [.under8],
             timeMinutes: 25, proteinG: 22, kcal: 500,
             ingredients: [
                 ing("chickpeas-falafel-grain-bowl", "Chickpeas", 150, "g", 60),
@@ -1215,7 +1211,7 @@ public enum Fixtures {
         Meal(
             id: "steak-grain-bowl", name: "Steak grain bowl",
             description: "Sliced sirloin over quinoa with roasted vegetables, avocado and chimichurri.",
-            photo: .gradient(fromHex: 0x6A3E2A, toHex: 0xC48A62), tags: [.highProtein, .under8],
+            photo: .asset("photo-steak-grain-bowl"), tags: [.highProtein, .under8],
             timeMinutes: 30, proteinG: 41, kcal: 640,
             ingredients: [
                 usAvg("sirloin-steak-steak-grain-bowl", "Sirloin steak", 150, "g", US.sirloinSteak),
