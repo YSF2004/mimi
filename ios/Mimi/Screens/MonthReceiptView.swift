@@ -31,7 +31,7 @@ struct MonthReceiptView: View {
             .padding(.bottom, Space.xxl)
         }
         .background(Color.mimiSurfaceInverse.ignoresSafeArea())
-        .navigationTitle(receipt.monthLabel)
+        // No bar title: the receipt already names the month, in type that reads on espresso.
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
@@ -46,7 +46,7 @@ struct MonthReceiptView: View {
     private func shareMessage(_ receipt: MonthReceipt) -> String {
         "\(receipt.monthLabel) with mimi: \(receipt.swapCount) swap\(receipt.swapCount == 1 ? "" : "s"), "
             + "\(Format.money(receipt.totalSavedCents)) saved, \(receipt.averageProteinKeptPct)% of the protein kept on average. "
-            + "Estimated from US average and sample prices."
+            + estimatedSavingsNote
     }
 
     @MainActor
@@ -139,8 +139,8 @@ struct MonthReceiptCard: View {
                 .accessibilityElement(children: .combine)
                 ReceiptRule()
                 Text(takeoutCents == nil
-                     ? "Estimated from US average and sample prices."
-                     : "Estimated from US average and sample prices. Takeout is your own estimate.")
+                     ? estimatedSavingsNote
+                     : estimatedSavingsNote + " Takeout is your own estimate.")
                     .mimiText(.receipt)
                     .foregroundStyle(Color.mimiInkMuted)
             }

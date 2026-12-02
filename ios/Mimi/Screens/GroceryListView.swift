@@ -103,11 +103,11 @@ struct GroceryListView: View {
                 }
 
                 VStack(alignment: .leading, spacing: Space.sm) {
-                    HStack(alignment: .firstTextBaseline) {
+                    AdaptiveRow {
                         Text(originalTotal == nil ? "Estimated total" : "With Mimi's pick")
                             .mimiText(.body)
                             .foregroundStyle(Color.mimiInkMuted)
-                        Spacer()
+                    } trailing: {
                         Text(Format.money(list.totalCents))
                             .mimiText(.data)
                             .foregroundStyle(Color.mimiInk)
@@ -116,11 +116,11 @@ struct GroceryListView: View {
                     }
                     if let originalTotal {
                         Divider().overlay(Color.mimiLine)
-                        HStack(alignment: .firstTextBaseline) {
+                        AdaptiveRow {
                             Text("Without the swap")
                                 .mimiText(.bodySmall)
                                 .foregroundStyle(Color.mimiInkMuted)
-                            Spacer()
+                        } trailing: {
                             Text(Format.money(originalTotal))
                                 .mimiText(.label)
                                 .strikethrough()
@@ -136,11 +136,11 @@ struct GroceryListView: View {
                     }
                     if !split.atHome.isEmpty {
                         Divider().overlay(Color.mimiLine)
-                        HStack(alignment: .firstTextBaseline) {
+                        AdaptiveRow {
                             Text("To buy tonight")
                                 .mimiText(.label)
                                 .foregroundStyle(Color.mimiInk)
-                            Spacer()
+                        } trailing: {
                             Text(Format.money(split.toBuyCents))
                                 .mimiText(.data)
                                 .foregroundStyle(Color.mimiAction)
@@ -162,13 +162,13 @@ struct GroceryListView: View {
                     .animation(.snappy, value: itemsLeft)
                     .accessibilityHidden(true)
 
-                HStack {
+                AdaptiveRow {
                     Text(itemsLeft == 0 ? "All done. Enjoy dinner." : "\(itemsLeft) of \(split.toBuy.count) items left")
                         .mimiText(.label)
                         .foregroundStyle(itemsLeft == 0 ? Color.mimiAccent : Color.mimiInk)
                         .contentTransition(.numericText())
                         .animation(.snappy, value: itemsLeft)
-                    Spacer()
+                } trailing: {
                     ShareLink(
                         item: listShareText(meal: chosen, servings: servings, list: GroceryList(rows: split.toBuy, totalCents: split.toBuyCents)),
                         subject: Text("Mimi list: \(chosen.name)")
@@ -253,12 +253,12 @@ struct GroceryListView: View {
         let left = group.rows.filter { !appState.checkedRowIds.contains($0.id) }.count
 
         return VStack(spacing: 0) {
-            HStack {
+            AdaptiveRow {
                 Text(group.aisle.rawValue)
                     .mimiText(.eyebrow)
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
-                Spacer()
+            } trailing: {
                 Text(left == 0 ? "Done" : "\(left) left")
                     .mimiText(.eyebrow)
                     .foregroundStyle(left == 0 ? Color.mimiAccent : Color.mimiSavings)

@@ -18,7 +18,7 @@ final class PricingTests: XCTestCase {
         let month = USAveragePrices.periodLabel
         XCTAssertEqual(priceSourceLabel([sample]), samplePriceSource)
         XCTAssertEqual(priceSourceLabel([measured]), "US avg prices (BLS) · \(month)")
-        XCTAssertEqual(priceSourceLabel([sample, measured]), "US avg (BLS, \(month)) + sample prices")
+        XCTAssertEqual(priceSourceLabel([sample, measured]), "US avg (BLS, \(month)) + sample prices (\(samplePriceMonth))")
     }
 
     func testMeasuredPricesTraceToAPublishedSeries() {

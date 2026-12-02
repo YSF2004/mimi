@@ -34,11 +34,28 @@ final class ReceiptTests: XCTestCase {
         let salmon = meal("miso-salmon-bowl"), tofu = meal("sesame-tofu-bowl")
         let receipt = buildReceipt(original: salmon, swap: tofu, dateLabel: "")
         let c = compareMeals(salmon, tofu)
-        let label = "US avg (BLS, \(USAveragePrices.periodLabel)) + sample prices"
+        let label = "US avg (BLS, \(USAveragePrices.periodLabel)) + sample prices (\(samplePriceMonth))"
         XCTAssertTrue(receipt.finePrint.contains(label))
         XCTAssertTrue(receipt.shareText.contains(
             "kept 75% of the protein and saved \(Format.money(c.priceSavingsCents)) (\(c.priceSavingsPct)% less)"
         ))
         XCTAssertTrue(receipt.shareText.contains(label))
+    }
+}
+
+final class ProteinDeltaTests: XCTestCase {
+    func testMoreProteinShowsGramsNotAPercentOver100() {
+        let low = Fixtures.meals.min { $0.proteinG < $1.proteinG }!
+        let high = Fixtures.meals.max { $0.proteinG < $1.proteinG }!
+        let gain = (high.proteinG - low.proteinG).rounded()
+        XCTAssertEqual(proteinDelta(low, high), "+\(Format.number(gain))g")
+        XCTAssertTrue(buildReceipt(original: low, swap: high, dateLabel: "").rows[0].delta.hasSuffix(" more"))
+    }
+
+    func testLessProteinShowsPercentKept() {
+        let low = Fixtures.meals.min { $0.proteinG < $1.proteinG }!
+        let high = Fixtures.meals.max { $0.proteinG < $1.proteinG }!
+        XCTAssertEqual(proteinDelta(high, low), "\(compareMeals(high, low).proteinRetainedPct)%")
+        XCTAssertEqual(proteinGainG(high, low), 0)
     }
 }

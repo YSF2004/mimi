@@ -60,7 +60,7 @@ public func buildReceipt(original: Meal, swap: Meal, dateLabel: String) -> Recei
     let rows = scoreboardRows(original, swap).map { row -> Receipt.Row in
         let suffix: String
         switch row.kind {
-        case .protein: suffix = " kept"
+        case .protein: suffix = row.delta.hasPrefix("+") ? " more" : " kept"
         case .price: suffix = " less"
         case .time: suffix = ""
         }

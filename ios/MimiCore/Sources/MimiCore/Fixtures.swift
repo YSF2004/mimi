@@ -1,6 +1,8 @@
 import Foundation
 
-public let samplePriceSource = "Sample prices · Nov 2026"
+/// When the sample prices were set. Shown next to every sample price, never as live.
+public let samplePriceMonth = "Nov 2026"
+public let samplePriceSource = "Sample prices · \(samplePriceMonth)"
 
 /// An ingredient with an illustrative sample price.
 private func ing(_ id: String, _ name: String, _ qty: Double, _ unit: String, _ cents: Int) -> Ingredient {
@@ -52,7 +54,7 @@ public enum Fixtures {
                 ing("edamame-1", "Edamame", 60, "g", 70),
                 ing("sesame-sauce", "Sesame sauce", 1, "tbsp", 50),
             ],
-            note: "Keeps you near your nutrition goal.", craving: .japaneseBowl
+            note: "Eggs and edamame carry the protein for less.", craving: .japaneseBowl
         ),
         Meal(
             id: "chicken-fajita-bowl", name: "Chicken fajita bowl",
@@ -82,7 +84,7 @@ public enum Fixtures {
                 ing("sour-cream-1", "Sour cream", 1, "tbsp", 20),
                 ing("bell-pepper-2", "Bell pepper", 40, "g", 25),
             ],
-            note: "A lighter, cheaper stand-in for fajita night.", craving: .texMex
+            note: "A cheaper stand-in for fajita night.", craving: .texMex
         ),
         Meal(
             id: "turkey-chili", name: "Turkey chili",
@@ -204,7 +206,7 @@ public enum Fixtures {
                 ing("tahini-1", "Tahini dressing", 1, "tbsp", 45),
                 ing("pumpkin-seeds-1", "Pumpkin seeds", 15, "g", 30),
             ],
-            note: "The lightest option, best for a smaller dinner.", craving: .grainBowl
+            note: "The smallest bowl, for a smaller dinner.", craving: .grainBowl
         ),
         Meal(
             id: "teriyaki-chicken-bowl", name: "Teriyaki chicken bowl",
@@ -509,7 +511,7 @@ public enum Fixtures {
                 usAvg("tomato-turkey-burger", "Tomato", 40, "g", US.tomatoes),
                 ing("mustard-turkey-burger", "Mustard", 1, "tbsp", 4),
             ],
-            note: "Lighter patty, same burger night.", craving: .burger
+            note: "A different patty, same burger night.", craving: .burger
         ),
         Meal(
             id: "black-bean-burger", name: "Black bean burger",
@@ -744,7 +746,7 @@ public enum Fixtures {
                 ing("feta-spinach-feta-omelette", "Feta", 30, "g", 80),
                 ing("bread-slice-spinach-feta-omelette", "Bread slice", 2, "", 34),
             ],
-            note: "Fast, light, and still filling.", craving: .breakfast
+            note: "Fast, simple and still filling.", craving: .breakfast
         ),
         Meal(
             id: "chicken-tortilla-soup", name: "Chicken tortilla soup",
@@ -953,7 +955,7 @@ public enum Fixtures {
                 ing("olives-shrimp-greek-salad", "Olives", 20, "g", 35),
                 ing("lemon-dressing-shrimp-greek-salad", "Lemon dressing", 1, "tbsp", 30),
             ],
-            note: "Light, bright and filling.", craving: .greekSalad
+            note: "Bright, crunchy and filling.", craving: .greekSalad
         ),
         Meal(
             id: "lentil-greek-salad", name: "Lentil Greek salad",
@@ -1072,7 +1074,7 @@ public enum Fixtures {
                 ing("marinara-turkey-meatball-spaghetti", "Marinara", 120, "g", 53),
                 ing("parmesan-turkey-meatball-spaghetti", "Parmesan", 10, "g", 35),
             ],
-            note: "Meatballs, lighter.", craving: .pasta
+            note: "Meatballs, for less.", craving: .pasta
         ),
         Meal(
             id: "broccoli-white-bean-pasta", name: "Broccoli & white bean pasta",

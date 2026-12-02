@@ -7,6 +7,7 @@ struct TonightView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @State private var toast: Toast?
     @State private var index = 0
     @State private var shareImage: Image?
     /// Horizontal drag of the receipt card.
@@ -46,8 +47,10 @@ struct TonightView: View {
         }
         .background(Color.mimiSurfaceInverse.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .toolbarBackground(Color.mimiSurface, for: .tabBar)
+        // Tonight is set in espresso, so its tab bar is too; the other tabs keep the cream one.
+        .toolbarBackground(Color.mimiSurfaceInverse, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
+        .toolbarColorScheme(.dark, for: .tabBar)
         .navigationDestination(item: $compare) { CompareView(originalId: $0.originalId) }
         .sheet(isPresented: $showAbout) {
             NavigationStack { AboutView() }
@@ -66,6 +69,7 @@ struct TonightView: View {
         .task(id: appState.preferences != nil) { await runSwipeHint() }
         .sensoryFeedback(.success, trigger: appState.ledger.entries.count)
         .sensoryFeedback(.selection, trigger: index)
+        .toast($toast)
     }
 
     private func content(_ pair: SwapPair) -> some View {
@@ -125,6 +129,12 @@ struct TonightView: View {
             .padding(.bottom, Space.xxl)
         }
         .scrollBounceBehavior(.basedOnSize)
+        // A strip of espresso under the status bar, so the clock never sits on the food photo.
+        .overlay(alignment: .top) {
+            Color.mimiSurfaceInverse
+                .frame(height: 0)
+                .ignoresSafeArea(edges: .top)
+        }
         .task(id: "\(pair.original.id)-\(pair.swap.id)-\(appState.pricesVersion)") { renderShareImage(pair, receipt: receipt) }
     }
 
@@ -299,6 +309,9 @@ struct TonightView: View {
                     ) {
                         if appState.addToWeek(pair.swap.id, replacing: pair.original.id) {
                             SoundEffects.shared.play(.pop)
+                            withAnimation(.snappy) {
+                                toast = Toast(message: "Added to this week · \(appState.weekPlan.picks.count) of 7")
+                            }
                         }
                     }
                     .disabled(planned || appState.weekPlan.isFull)
@@ -376,15 +389,20 @@ struct TonightButtonStyle: ButtonStyle {
 /// "Saved so far" running total, swap count and streak, from the person's own swaps.
 private struct LedgerStrip: View {
     let summary: LedgerSummary
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            HStack(spacing: 0) {
+            // Three across normally; one under another at accessibility text sizes.
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.sm))
+                : AnyLayout(HStackLayout(spacing: 0))
+            layout {
                 stat(Format.money(summary.totalSavedCents), "saved so far", tint: .mimiHighlight)
                 stat("\(summary.swapCount)", summary.swapCount == 1 ? "swap" : "swaps", tint: .mimiOnDark)
                 stat("\(summary.streakDays)", "night streak", tint: .mimiOnDark)
             }
-            Text("Estimated from US average and sample prices")
+            Text(estimatedSavingsNote)
                 .mimiText(.receipt)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.6))
         }

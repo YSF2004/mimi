@@ -6,6 +6,7 @@ struct MealDetailView: View {
 
     @Environment(\.mealRepository) private var repository
     @Environment(AppState.self) private var appState
+    @Environment(\.dismiss) private var dismiss
 
     @State private var phase: LoadPhase<(meal: Meal, swap: Meal?)?> = .loading
     @State private var attempt = 0
@@ -32,16 +33,37 @@ struct MealDetailView: View {
         .mimiScreen()
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
-        // Back button and heart sit on the photo once it shows, so they go cream.
-        .tint(hasHero ? Color.mimiOnDark : Color.mimiAccent)
+        // On the photo, Back and the heart become solid round buttons so they read on any dish.
+        .navigationBarBackButtonHidden(hasHero)
+        .tint(Color.mimiAccent)
         .toolbar {
+            if hasHero {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { dismiss() } label: {
+                        HeroCircleIcon(systemImage: "chevron.backward")
+                    }
+                    .buttonStyle(MimiPressStyle())
+                    .accessibilityLabel("Back")
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
+                    if !appState.isSaved(mealId) { SoundEffects.shared.play(.pop) }
                     appState.toggleSaved(mealId)
                 } label: {
-                    Image(systemName: appState.isSaved(mealId) ? "heart.fill" : "heart")
-                        .foregroundStyle(hasHero ? Color.mimiOnDark : Color.mimiAccent)
+                    if hasHero {
+                        HeroCircleIcon(
+                            systemImage: appState.isSaved(mealId) ? "heart.fill" : "heart",
+                            tint: appState.isSaved(mealId) ? Color.mimiAction : Color.mimiInk
+                        )
+                        .symbolEffect(.bounce, value: appState.isSaved(mealId))
+                    } else {
+                        Image(systemName: appState.isSaved(mealId) ? "heart.fill" : "heart")
+                            .foregroundStyle(Color.mimiAccent)
+                    }
                 }
+                .buttonStyle(MimiPressStyle())
+                .sensoryFeedback(.selection, trigger: appState.isSaved(mealId))
                 .accessibilityLabel(appState.isSaved(mealId) ? "Remove from saved" : "Save this meal")
             }
         }
@@ -82,9 +104,20 @@ struct MealDetailView: View {
                     }
                     .overlay(alignment: .bottomLeading) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(meal.craving.label.uppercased())
-                                .mimiText(.receiptCaps)
-                                .foregroundStyle(Color.mimiHighlight)
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(meal.craving.label.uppercased())
+                                    .mimiText(.receiptCaps)
+                                    .foregroundStyle(Color.mimiHighlight)
+                                Spacer(minLength: Space.sm)
+                                if case .asset = meal.photo {
+                                    Text("Illustrative photo")
+                                        .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
+                                        .foregroundStyle(Color.mimiOnDark.opacity(0.85))
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 3)
+                                        .background(Color.mimiSurfaceInverse.opacity(0.55), in: Capsule())
+                                }
+                            }
                             Text(meal.name)
                                 .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
                                 .foregroundStyle(Color.mimiOnDark)
@@ -94,18 +127,6 @@ struct MealDetailView: View {
                         }
                         .padding(.horizontal, Space.xl)
                         .padding(.bottom, Radius.card + Space.lg)
-                    }
-                    .overlay(alignment: .topTrailing) {
-                        if case .asset = meal.photo {
-                            Text("Illustrative photo")
-                                .mimiText(.receipt)
-                                .foregroundStyle(Color.mimiOnDark)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(Color.mimiSurfaceInverse.opacity(0.55), in: Capsule())
-                                .padding(.top, 60)
-                                .padding(.trailing, Space.md)
-                        }
                     }
 
             VStack(alignment: .leading, spacing: Space.xl) {
@@ -148,7 +169,9 @@ struct MealDetailView: View {
                             tone: .dark,
                             eyebrow: "Mimi pick · Save \(Format.money(comparison.priceSavingsCents))",
                             title: "Swap for \(swap.name.lowercased()) tonight",
-                            subtitle: "Keep \(comparison.proteinRetainedPct)% of the protein · \(swap.timeMinutes) min",
+                            subtitle: (proteinGainG(meal, swap) > 0
+                                ? "\(proteinDelta(meal, swap)) more protein"
+                                : "Keep \(comparison.proteinRetainedPct)% of the protein") + " · \(swap.timeMinutes) min",
                             showsChevron: true
                         )
                     }
@@ -275,5 +298,22 @@ struct MealDetailView: View {
             .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
         }
+    }
+}
+
+/// Back and save on the meal photo: a solid cream circle, legible over any dish.
+private struct HeroCircleIcon: View {
+    let systemImage: String
+    var tint: Color = .mimiInk
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 15, weight: .bold))
+            .foregroundStyle(tint)
+            .frame(width: 36, height: 36)
+            .background(Color.mimiSurface.opacity(0.94), in: Circle())
+            .cardShadow()
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
     }
 }

@@ -25,7 +25,7 @@ struct TakeoutView: View {
                     Text("$")
                         .mimiText(.data)
                         .foregroundStyle(Color.mimiInkMuted)
-                    TextField("18.00", value: $dollars, format: .number.precision(.fractionLength(2)))
+                    TextField((18.0).formatted(.number.precision(.fractionLength(2))), value: $dollars, format: .number.precision(.fractionLength(2)))
                         .keyboardType(.decimalPad)
                         .mimiText(.data)
                         .accessibilityLabel("Takeout price, in dollars")

@@ -62,7 +62,8 @@ public func scoreboardRows(_ original: Meal, _ swap: Meal) -> [ScoreRow] {
             originalValue: Format.number(original.proteinG), swapValue: Format.number(swap.proteinG), valueUnit: "g",
             better: pickBetter(original.proteinG, swap.proteinG, higherIsBetter: true),
             originalBar: proteinBars.0, swapBar: proteinBars.1,
-            delta: "\(c.proteinRetainedPct)%", deltaCaption: "protein kept", tone: .accent
+            delta: proteinDelta(original, swap), deltaCaption: proteinGainG(original, swap) > 0 ? "more protein" : "protein kept",
+            tone: .accent
         ),
         ScoreRow(
             kind: .time, label: "Time", unit: "minutes",
@@ -79,4 +80,16 @@ public func scoreboardRows(_ original: Meal, _ swap: Meal) -> [ScoreRow] {
             delta: "\(abs(c.priceSavingsPct))%", deltaCaption: c.priceSavingsPct >= 0 ? "cheaper" : "pricier", tone: .savings
         ),
     ]
+}
+
+/// Grams of protein the swap adds, rounded; 0 when it keeps the same or less.
+public func proteinGainG(_ original: Meal, _ swap: Meal) -> Double {
+    let gain = (swap.proteinG - original.proteinG).rounded()
+    return gain > 0 ? gain : 0
+}
+
+/// "75%" of the protein kept, or "+4g" when the swap has more. "118% kept" reads oddly.
+public func proteinDelta(_ original: Meal, _ swap: Meal) -> String {
+    let gain = proteinGainG(original, swap)
+    return gain > 0 ? "+\(Format.number(gain))g" : "\(compareMeals(original, swap).proteinRetainedPct)%"
 }

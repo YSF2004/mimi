@@ -75,8 +75,8 @@ struct CompareView: View {
                 // The two numbers that matter, before the details.
                 HStack(spacing: Space.md) {
                     headlineStat(
-                        "\(comparison.proteinRetainedPct)%",
-                        label: "of the protein kept"
+                        proteinDelta(original, swap),
+                        label: proteinGainG(original, swap) > 0 ? "more protein" : "of the protein kept"
                     )
                     headlineStat(
                         Format.money(comparison.priceSavingsCents),

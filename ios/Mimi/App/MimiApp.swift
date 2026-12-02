@@ -15,6 +15,9 @@ struct MimiApp: App {
                 .environment(appState)
                 .environment(\.mealRepository, LocalMealRepository(meals: appState.meals, latency: .zero))
                 .tint(Color.mimiAction)
+                // Large text scales up to AX3. Past that, the receipt-style layouts stop
+                // being readable rather than getting more readable.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }
 }

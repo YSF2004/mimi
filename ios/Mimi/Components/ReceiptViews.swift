@@ -253,6 +253,7 @@ struct SwapHero: View {
     let original: Meal
     let swap: Meal
     var eyebrow = "TONIGHT"
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         MealPhotoView(meal: swap, monogramSize: 64)
@@ -281,6 +282,9 @@ struct SwapHero: View {
                             .minimumScaleFactor(0.8)
                     }
                     Spacer(minLength: 0)
+                    // At accessibility text sizes the name needs the room; the receipt below
+                    // still names the original.
+                    if !typeSize.isAccessibilitySize {
                     VStack(spacing: 4) {
                         MealPhotoView(meal: original, monogramSize: 20)
                             .frame(width: 52, height: 52)
@@ -291,8 +295,11 @@ struct SwapHero: View {
                             .font(.custom("Inter-Medium", size: 11, relativeTo: .caption2))
                             .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                     }
+                    }
                 }
                 .padding(Space.lg)
+                // The photo has a fixed height, so the text over it stops growing at AX1.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
             .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             .accessibilityElement(children: .ignore)

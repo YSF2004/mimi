@@ -27,17 +27,21 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: Space.xxl) {
             topBar
 
-            Group {
-                switch step {
-                case 0: welcome
-                case 1: goalStep
-                default: skipsStep
+            // Scrolls only when it has to (large text sizes), so no line is ever cut off.
+            ScrollView {
+                Group {
+                    switch step {
+                    case 0: welcome
+                    case 1: goalStep
+                    default: skipsStep
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .transition(.opacity)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .transition(.opacity)
-
-            Spacer(minLength: 0)
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
 
             Button(primaryTitle) { advance() }
                 .buttonStyle(TonightButtonStyle(kind: .primary))

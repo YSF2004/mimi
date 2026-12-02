@@ -15,6 +15,9 @@ struct MealCardContent: View {
                 .frame(height: 136)
                 .frame(maxWidth: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                // The zoom into the meal page starts from the photo, not the whole card: its
+                // rounded clip would otherwise shave the first letter off the line below.
+                .modifier(MealZoomSource(mealId: meal.id))
                 .overlay(alignment: .bottomLeading) {
                     Text(Format.money(meal.priceCentsPerServing))
                         .mimiText(.label)
@@ -52,7 +55,7 @@ struct MealCardContent: View {
             Text(meal.name)
                 .font(.custom("Fraunces-SemiBold", size: 17, relativeTo: .headline))
                 .foregroundStyle(Color.mimiInk)
-                .lineLimit(2, reservesSpace: true)
+                .lineLimit(2)
             Text("\(Format.number(meal.proteinG))g protein · \(meal.timeMinutes) min")
                 .mimiText(.bodySmall)
                 .foregroundStyle(Color.mimiInkMuted)
@@ -255,6 +258,10 @@ struct GroceryRowView: View {
                         Text("US avg · \(USAveragePrices.periodLabel)")
                             .mimiText(.bodySmall)
                             .foregroundStyle(Color.mimiInkMuted)
+                    } else {
+                        Text("Sample price · \(samplePriceMonth)")
+                            .mimiText(.bodySmall)
+                            .foregroundStyle(Color.mimiInkMuted)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -405,5 +412,90 @@ extension View {
     func mimiRow() -> some View {
         listRowBackground(Color.mimiSurface)
             .listRowSeparatorTint(Color.mimiLine)
+    }
+}
+
+/// A label-and-value row: side by side normally, stacked once text is at an accessibility
+/// size, so neither side has to break a word in half to fit.
+struct AdaptiveRow<Leading: View, Trailing: View>: View {
+    @ViewBuilder var leading: Leading
+    @ViewBuilder var trailing: Trailing
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: Space.xs) {
+                leading
+                trailing
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: .firstTextBaseline) {
+                leading
+                Spacer(minLength: Space.sm)
+                trailing
+            }
+        }
+    }
+}
+
+/// A short confirmation that slides up from the bottom, with an optional action like Undo.
+struct Toast: Equatable {
+    var message: String
+    var actionTitle: String?
+    var id = UUID()
+
+    static func == (a: Toast, b: Toast) -> Bool { a.id == b.id }
+}
+
+private struct ToastModifier: ViewModifier {
+    @Binding var toast: Toast?
+    var action: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .bottom) {
+                if let toast {
+                    HStack(spacing: Space.md) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(Color.mimiHighlight)
+                            .accessibilityHidden(true)
+                        Text(toast.message)
+                            .mimiText(.label)
+                            .foregroundStyle(Color.mimiOnDark)
+                        Spacer(minLength: 0)
+                        if let title = toast.actionTitle {
+                            Button(title) {
+                                action()
+                                withAnimation(.snappy) { self.toast = nil }
+                            }
+                            .mimiText(.label)
+                            .foregroundStyle(Color.mimiHighlight)
+                            .frame(minHeight: 44)
+                        }
+                    }
+                    .padding(.horizontal, Space.lg)
+                    .frame(minHeight: 52)
+                    .background(Color.mimiSurfaceInverse, in: Capsule())
+                    .shadow(color: Color.mimiSurfaceInverse.opacity(0.25), radius: 14, x: 0, y: 8)
+                    .padding(.horizontal, Space.lg)
+                    .padding(.bottom, Space.md)
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                    .accessibilityElement(children: .contain)
+                    .task(id: toast.id) {
+                        UIAccessibility.post(notification: .announcement, argument: toast.message)
+                        try? await Task.sleep(for: .seconds(toast.actionTitle == nil ? 2 : 4))
+                        withAnimation(.snappy) { self.toast = nil }
+                    }
+                }
+            }
+    }
+}
+
+extension View {
+    /// Shows `toast` over the bottom of the screen, then hides it; `action` runs its button.
+    func toast(_ toast: Binding<Toast?>, action: @escaping () -> Void = {}) -> some View {
+        modifier(ToastModifier(toast: toast, action: action))
     }
 }

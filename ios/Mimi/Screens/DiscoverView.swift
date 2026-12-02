@@ -207,7 +207,7 @@ struct DiscoverView: View {
             noMatches
         } else {
             LazyVGrid(
-                columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)],
+                columns: [GridItem(.flexible(), spacing: 14, alignment: .top), GridItem(.flexible(), spacing: 14, alignment: .top)],
                 alignment: .leading,
                 spacing: Space.xl
             ) {
@@ -226,7 +226,6 @@ struct DiscoverView: View {
     private func mealCard(_ meal: Meal, smartPick: Bool = false) -> some View {
         NavigationLink(value: MealRoute(mealId: meal.id)) {
             MealCardContent(meal: meal, badge: smartPick ? "SMART PICK" : nil, atHome: atHomeBadge(meal))
-                .modifier(MealZoomSource(mealId: meal.id))
         }
         .buttonStyle(.plain)
         .overlay(alignment: .topTrailing) {

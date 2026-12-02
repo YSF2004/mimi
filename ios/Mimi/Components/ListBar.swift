@@ -10,7 +10,9 @@ struct ListBar: View {
         if let chosen = appState.meals.first(where: { $0.id == appState.chosenMealId }) {
             let servings = appState.servings
             let list = buildList([chosen], servings: servings)
-            let left = list.rows.filter { !appState.checkedRowIds.contains($0.id) }.count
+            // Count what's still to buy, the same way the list does: things already at home don't count.
+            let toBuy = splitList(list, haveRowIds: appState.haveRowIds, pantry: appState.pantry).toBuy
+            let left = toBuy.filter { !appState.checkedRowIds.contains($0.id) }.count
             let original = appState.meals.first { $0.id == appState.currentMealId && $0.id != chosen.id }
             let originalTotal = original.map { buildList([$0], servings: servings).totalCents }
 

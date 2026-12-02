@@ -36,6 +36,9 @@ struct WeekPlanView: View {
     @Environment(AppState.self) private var appState
     @State private var cookingMeal: Meal?
     @State private var showPantry = false
+    @State private var toast: Toast?
+    /// The plan as it was before the last removal, for Undo.
+    @State private var beforeRemoval: WeekPlan?
 
     var body: some View {
         let summary = weekSummary(appState.weekPlan, meals: appState.meals, servings: appState.servings)
@@ -44,7 +47,7 @@ struct WeekPlanView: View {
             if summary.dinners.isEmpty {
                 EmptyStateView(
                     title: "Plan your week",
-                    message: "Add swaps from Tonight’s … menu or any meal page. Mimi merges them into one list, sorted by aisle.",
+                    message: "Add swaps from the More options button on Tonight, or from any meal page. Mimi merges them into one list, sorted by aisle.",
                     actionTitle: "See tonight’s swap",
                     action: { appState.selectedTab = .tonight }
                 )
@@ -54,6 +57,12 @@ struct WeekPlanView: View {
         }
         .mimiScreen()
         .toolbar(.hidden, for: .navigationBar)
+        .toast($toast) {
+            if let beforeRemoval {
+                withAnimation(.snappy) { appState.weekPlan = beforeRemoval }
+                self.beforeRemoval = nil
+            }
+        }
         .fullScreenCover(item: $cookingMeal) { CookModeView(meal: $0, servings: appState.servings) }
         .sheet(isPresented: $showPantry) {
             NavigationStack { PantryView() }
@@ -89,13 +98,13 @@ struct WeekPlanView: View {
 
                 totals(summary, split: split)
 
-                HStack {
+                AdaptiveRow {
                     Text(left == 0 ? "All done. Enjoy the week." : "\(left) of \(rows.count) items left")
                         .mimiText(.label)
                         .foregroundStyle(left == 0 ? Color.mimiAccent : Color.mimiInk)
                         .contentTransition(.numericText())
                         .animation(.snappy, value: left)
-                    Spacer()
+                } trailing: {
                     ShareLink(item: weekShareText(summary, rows: rows, servings: servings), subject: Text("Mimi · this week")) {
                         Label("Share list", systemImage: "square.and.arrow.up")
                             .mimiText(.label)
@@ -159,7 +168,11 @@ struct WeekPlanView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(alignment: .topTrailing) {
                     Button {
-                        withAnimation(.snappy) { appState.weekPlan.remove(meal.id) }
+                        beforeRemoval = appState.weekPlan
+                        withAnimation(.snappy) {
+                            appState.weekPlan.remove(meal.id)
+                            toast = Toast(message: "Removed \(meal.name)", actionTitle: "Undo")
+                        }
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 11, weight: .bold))
@@ -191,11 +204,11 @@ struct WeekPlanView: View {
 
     private func totals(_ summary: WeekSummary, split: SplitList) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            HStack(alignment: .firstTextBaseline) {
+            AdaptiveRow {
                 Text("Week total")
                     .mimiText(.body)
                     .foregroundStyle(Color.mimiInkMuted)
-                Spacer()
+            } trailing: {
                 Text(Format.money(summary.list.totalCents))
                     .mimiText(.data)
                     .foregroundStyle(Color.mimiInk)
@@ -204,11 +217,11 @@ struct WeekPlanView: View {
             }
             if summary.savedCents > 0 {
                 Divider().overlay(Color.mimiLine)
-                HStack(alignment: .firstTextBaseline) {
+                AdaptiveRow {
                     Text("The original cravings")
                         .mimiText(.bodySmall)
                         .foregroundStyle(Color.mimiInkMuted)
-                    Spacer()
+                } trailing: {
                     Text(Format.money(summary.originalTotalCents))
                         .mimiText(.label)
                         .strikethrough()
@@ -220,11 +233,11 @@ struct WeekPlanView: View {
             }
             if !split.atHome.isEmpty {
                 Divider().overlay(Color.mimiLine)
-                HStack(alignment: .firstTextBaseline) {
+                AdaptiveRow {
                     Text("To buy this week")
                         .mimiText(.label)
                         .foregroundStyle(Color.mimiInk)
-                    Spacer()
+                } trailing: {
                     Text(Format.money(split.toBuyCents))
                         .mimiText(.data)
                         .foregroundStyle(Color.mimiAction)
@@ -245,12 +258,12 @@ struct WeekPlanView: View {
             + group.rows.filter { appState.weekCheckedRowIds.contains($0.id) }
 
         return VStack(spacing: 0) {
-            HStack {
+            AdaptiveRow {
                 Text(group.aisle.rawValue)
                     .mimiText(.eyebrow)
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
-                Spacer()
+            } trailing: {
             }
             .padding(.top, Space.md)
             .padding(.bottom, Space.xs)

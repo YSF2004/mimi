@@ -57,10 +57,14 @@ public func priceSourceLabel(_ ingredients: [Ingredient]) -> String {
         var parts: [String] = []
         if yours { parts.append("Your prices") }
         if measured { parts.append("US avg (BLS, \(month))") }
-        if sample { parts.append("sample prices") }
+        if sample { parts.append("sample prices (\(samplePriceMonth))") }
         return parts.joined(separator: " + ")
     }
 }
+
+/// Under savings totals, which mix every source: says the totals are estimates, and from when.
+public let estimatedSavingsNote =
+    "Estimated from US average (BLS, \(USAveragePrices.periodLabel)) and sample (\(samplePriceMonth)) prices."
 
 public func priceSourceLabel(meals: [Meal]) -> String {
     priceSourceLabel(meals.flatMap(\.ingredients))
