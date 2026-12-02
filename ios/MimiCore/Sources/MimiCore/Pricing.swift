@@ -125,3 +125,53 @@ public let estimatedSavingsNote =
 public func priceSourceLabel(meals: [Meal]) -> String {
     priceSourceLabel(meals.flatMap(\.ingredients))
 }
+
+/// One short line for tight spaces, e.g. "US avg, store and sample prices, Dec 2025–Nov 2026":
+/// the same sources as `priceSourceLabel`, with a single date range covering all of them.
+public func compactPriceSourceLabel(_ meals: [Meal]) -> String {
+    let ingredients = meals.flatMap(\.ingredients)
+    var sources: [String] = []
+    var months: [String] = []
+    if ingredients.contains(where: { $0.priceSource == .yours }) { sources.append("your") }
+    if ingredients.contains(where: { $0.priceSource.isUSAverage }) {
+        sources.append("US avg")
+        months.append(USAveragePrices.periodLabel)
+    }
+    if ingredients.contains(where: { $0.priceSource.isStore }) {
+        sources.append("store")
+        months.append(StorePrices.periodLabel)
+    }
+    if ingredients.contains(where: { $0.priceSource == .sample }) || ingredients.isEmpty {
+        sources.append("sample")
+        months.append(samplePriceMonth)
+    }
+    let list: String
+    switch sources.count {
+    case 1: list = sources[0]
+    case 2: list = "\(sources[0]) and \(sources[1])"
+    default: list = sources.dropLast().joined(separator: ", ") + " and " + sources.last!
+    }
+    return "\(list.prefix(1).uppercased() + list.dropFirst()) prices, \(monthSpan(months))"
+}
+
+/// "Oct 2026" or "Dec 2025–Nov 2026" from labels like "Oct 2026" and "Dec 2025–Nov 2026".
+private func monthSpan(_ labels: [String]) -> String {
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.dateFormat = "MMM yyyy"
+    var dates: [Date] = []
+    for label in labels {
+        let parts = label.components(separatedBy: "–")
+        if parts.count == 2 {
+            // "Dec 2025–Nov 2026" or "Jun–Nov 2026"
+            let end = parts[1]
+            let start = parts[0].contains(" ") ? parts[0] : parts[0] + " " + end.suffix(4)
+            dates += [start, end].compactMap { formatter.date(from: $0) }
+        } else if let date = formatter.date(from: label) {
+            dates.append(date)
+        }
+    }
+    guard let first = dates.min(), let last = dates.max() else { return labels.first ?? "" }
+    let a = formatter.string(from: first), b = formatter.string(from: last)
+    return a == b ? a : "\(a)–\(b)"
+}

@@ -64,3 +64,21 @@ final class StorePriceTests: XCTestCase {
         XCTAssertTrue(meal.priceSource.contains(StorePrices.periodLabel))
     }
 }
+
+final class CompactSourceLabelTests: XCTestCase {
+    func testNamesEverySourceWithOneDateRange() {
+        let meal = Fixtures.meals.first { m in
+            m.ingredients.contains { $0.priceSource.isStore } && m.ingredients.contains { $0.priceSource.isUSAverage }
+                && m.ingredients.contains { $0.priceSource == .sample }
+        }!
+        let label = compactPriceSourceLabel([meal])
+        XCTAssertTrue(label.hasPrefix("US avg, store and sample prices, "), label)
+        XCTAssertTrue(label.contains("–"), label)
+        XCTAssertTrue(label.hasSuffix(samplePriceMonth) || label.contains("2026"), label)
+    }
+
+    func testSampleOnly() {
+        let meal = Fixtures.meals.first { $0.ingredients.allSatisfy { $0.priceSource == .sample } }
+        if let meal { XCTAssertEqual(compactPriceSourceLabel([meal]), "Sample prices, \(samplePriceMonth)") }
+    }
+}

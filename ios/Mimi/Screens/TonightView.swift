@@ -104,6 +104,13 @@ struct TonightView: View {
 
             topBar(number: current + 1, total: pairs.count, pair: atEnd ? nil : pairs[safe: current])
 
+            if !pairs.isEmpty {
+                FeedProgress(index: atEnd ? pairs.count : current, total: pairs.count + 1)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                    .padding(.trailing, 6)
+                    .allowsHitTesting(false)
+            }
+
             if let stamp {
                 SavedStampView(stamp: stamp, leaving: stampLeaving)
                     .transition(.opacity)
@@ -175,14 +182,6 @@ struct TonightView: View {
             HStack(spacing: Space.md) {
                 Logo(size: 24, tone: .dark)
                 Spacer(minLength: Space.sm)
-                if total > 0 {
-                    Text("\(number) / \(total)")
-                        .font(.custom("IBMPlexMono-Medium", size: 12, relativeTo: .caption))
-                        .foregroundStyle(Color.mimiOnDark.opacity(0.8))
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                        .accessibilityLabel("Swap \(number) of \(total)")
-                }
                 moreMenu(pair)
             }
             HStack(spacing: Space.lg) {
@@ -279,6 +278,7 @@ struct TonightView: View {
     private func page(_ pair: SwapPair, total: Int, number: Int) -> some View {
         FeedPage(
             pair: pair,
+            isActive: position == pageId(pair) || (position == nil && number == 1),
             isSaved: appState.isSaved(pair.swap.id),
             isPlanned: appState.weekPlan.contains(pair.swap.id),
             takeoutCents: appState.takeoutCents,
@@ -353,7 +353,7 @@ struct TonightView: View {
             Image(systemName: "hand.point.up.left")
                 .font(.system(size: 15, weight: .semibold))
                 .accessibilityHidden(true)
-            Text("Swipe up for the next swap. Double-tap to save.")
+            Text("Swipe up for the next swap. Double-tap to save, hold for more.")
                 .mimiText(.label)
         }
         .foregroundStyle(Color.mimiOnDark)
@@ -393,6 +393,8 @@ struct TonightView: View {
 /// One swap, full screen: the dish, the numbers that matter, and what you can do with it.
 private struct FeedPage: View {
     let pair: SwapPair
+    /// True while this page is the one on screen: its words rise in and its saving rolls up.
+    let isActive: Bool
     let isSaved: Bool
     let isPlanned: Bool
     let takeoutCents: Int?
@@ -408,6 +410,9 @@ private struct FeedPage: View {
     @State private var burst = 0
     /// A slow push-in on the photo while you look at it, so the feed feels alive.
     @State private var drift = false
+    /// The saving as shown: rolls up from zero each time the page arrives.
+    @State private var shownCents = 0
+    @State private var showSources = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -429,11 +434,12 @@ private struct FeedPage: View {
                 }
                 .onDisappear { drift = false }
                 .overlay {
+                    // Only as much shade as the words need; the food gets the rest.
                     LinearGradient(
                         stops: [
-                            .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.35),
-                            .init(color: Color.mimiSurfaceInverse.opacity(0.82), location: 0.68),
-                            .init(color: Color.mimiSurfaceInverse.opacity(0.97), location: 1),
+                            .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.5),
+                            .init(color: Color.mimiSurfaceInverse.opacity(0.75), location: 0.78),
+                            .init(color: Color.mimiSurfaceInverse.opacity(0.95), location: 1),
                         ],
                         startPoint: .top,
                         endPoint: .bottom
@@ -445,133 +451,190 @@ private struct FeedPage: View {
                     burst += 1
                 }
                 .onTapGesture { onOpen() }
+                .contextMenu { menu }
                 .accessibilityHidden(true)
 
             HeartBurst(trigger: burst)
 
-            VStack(alignment: .leading, spacing: Space.md) {
-                HStack(alignment: .bottom, spacing: Space.md) {
-                    info(c)
-                    rail
-                }
+            VStack(alignment: .leading, spacing: 0) {
+                info(c)
                 Button(action: onSwap) {
-                    Label { Text("Swap it and make my list") } icon: { MiIcon(.cookFill, size: 19) }
+                    Text("Swap it and make my list")
                 }
                 .buttonStyle(TonightButtonStyle(kind: .primary))
+                .padding(.top, Space.lg)
+                .rise(isActive, order: 4)
             }
             .padding(.horizontal, Space.xl)
             .padding(.bottom, Space.lg)
+        }
+        .onChange(of: isActive, initial: true) { _, active in
+            guard active else { return }
+            let target = max(c.priceSavingsCents, 0)
+            if still {
+                shownCents = target
+            } else {
+                shownCents = 0
+                withAnimation(.snappy(duration: 0.9).delay(0.15)) { shownCents = target }
+            }
         }
         .accessibilityElement(children: .contain)
     }
 
     private func info(_ c: MealComparison) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            Text("CRAVING \(pair.original.craving.phrase.uppercased())?")
-                .mimiText(.receiptCaps)
-                .foregroundStyle(Color.mimiHighlight)
-            Button(action: onOpen) {
-                Text(pair.swap.name)
-                    .font(.custom(MimiFont.chunky, size: 36, relativeTo: .largeTitle))
-                    .foregroundStyle(Color.mimiOnDark)
+            // The one number that matters, big.
+            if c.priceSavingsCents > 0 {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(Format.money(shownCents))
+                        .font(.custom(MimiFont.chunky, size: 54, relativeTo: .largeTitle))
+                        .foregroundStyle(Color.mimiHighlight)
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(shownCents)))
+                    Text("less tonight")
+                        .font(.custom("BricolageGrotesque-Medium", size: 17, relativeTo: .headline))
+                        .foregroundStyle(Color.mimiOnDark.opacity(0.8))
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Saves about \(Format.money(c.priceSavingsCents))")
+                .rise(isActive, order: 0)
+            }
+
+            HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+                Button(action: onOpen) {
+                    Text(pair.swap.name)
+                        .font(.custom(MimiFont.chunky, size: 32, relativeTo: .title))
+                        .foregroundStyle(Color.mimiOnDark)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.75)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityHint("Opens the meal page")
+                Spacer(minLength: 0)
+                Button(action: onSave) {
+                    MiIcon(isSaved ? .heartFill : .heart, size: 26)
+                        .foregroundStyle(isSaved ? Color.mimiAction : Color.mimiOnDark)
+                        .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
+                        .pop(trigger: isSaved)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(MimiPressStyle())
+                .sensoryFeedback(.selection, trigger: isSaved)
+                .accessibilityLabel(isSaved ? "Remove \(pair.swap.name) from saved" : "Save \(pair.swap.name)")
+            }
+            .rise(isActive, order: 1)
+
+            // Everything else in one quiet line. Tap it for the side-by-side comparison.
+            Button(action: onCompare) {
+                Text(detailLine(c))
+                    .font(.custom("BricolageGrotesque-Regular", size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.78))
                     .multilineTextAlignment(.leading)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.75)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .buttonStyle(.plain)
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityHint("Opens the meal page")
-
-            FlowChips(chips: chips(c))
-
-            // Tap "instead of …" for the full side-by-side comparison.
-            Button(action: onCompare) {
-            HStack(spacing: Space.sm) {
-                MealPhotoView(meal: pair.original, monogramSize: 14)
-                    .frame(width: 30, height: 30)
-                    .clipShape(Circle())
-                    .saturation(0.4)
-                    .overlay(Circle().strokeBorder(Color.mimiOnDark.opacity(0.6), lineWidth: 1.5))
-                    .accessibilityHidden(true)
-                (Text("instead of ") + Text(pair.original.name).bold() + Text(" · ")
-                    + Text(Format.money(pair.original.priceCentsPerServing)).strikethrough())
-                    .font(.custom("BricolageGrotesque-Regular", size: 13, relativeTo: .footnote))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.9))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.6))
-            }
-            .padding(.vertical, 4)
-            .padding(.trailing, Space.sm)
-            .contentShape(Rectangle())
-            }
-            .buttonStyle(MimiPressStyle())
             .accessibilityHint("Opens the full comparison")
+            .rise(isActive, order: 2)
 
-            Text("\(priceSourceLabel(meals: [pair.original, pair.swap])) · Check labels for allergens.")
-                .font(.custom("IBMPlexMono-Medium", size: 10, relativeTo: .caption2))
-                .foregroundStyle(Color.mimiOnDark.opacity(0.55))
-                .lineSpacing(1)
-                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                withAnimation(.snappy) { showSources.toggle() }
+            } label: {
+                Text(showSources
+                     ? "\(priceSourceLabel(meals: [pair.original, pair.swap])). Check labels for allergens."
+                     : "\(compactPriceSourceLabel([pair.original, pair.swap])). Check labels for allergens.")
+                    .font(.custom("IBMPlexMono-Medium", size: 10, relativeTo: .caption2))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.5))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(showSources ? "Shows the short version" : "Shows every price source")
+            .rise(isActive, order: 3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func chips(_ c: MealComparison) -> [FlowChips.Chip] {
-        var chips: [FlowChips.Chip] = []
-        if c.priceSavingsCents > 0 {
-            chips.append(.init(text: "Save \(Format.money(c.priceSavingsCents))", tone: .savings))
-        }
+    /// "Instead of sesame tofu bowl ($2.77). Keeps 75% of the protein, ready in 15 min."
+    private func detailLine(_ c: MealComparison) -> AttributedString {
+        var line = AttributedString("Instead of \(pair.original.name.lowercased()) (")
+        var price = AttributedString(Format.money(pair.original.priceCentsPerServing))
+        price.strikethroughStyle = .single
+        line += price
         let gain = proteinGainG(pair.original, pair.swap)
-        chips.append(.init(text: gain > 0 ? "+\(Format.number(gain))g protein" : "\(c.proteinRetainedPct)% protein", tone: .plain))
-        chips.append(.init(text: "\(pair.swap.timeMinutes) min", tone: .plain))
+        let protein = gain > 0 ? "\(Format.number(gain)) g more protein" : "keeps \(c.proteinRetainedPct)% of the protein"
+        var tail = "). \(protein.prefix(1).uppercased() + protein.dropFirst()), ready in \(pair.swap.timeMinutes) min"
         if let takeoutCents, takeoutCents > pair.swap.priceCentsPerServing {
-            chips.append(.init(text: "\(Format.money(takeoutCents - pair.swap.priceCentsPerServing)) less than takeout", tone: .plain))
+            tail += ", \(Format.money(takeoutCents - pair.swap.priceCentsPerServing)) less than your usual takeout"
         }
-        return chips
+        line += AttributedString(tail + ".")
+        return line
     }
 
-    private var rail: some View {
-        VStack(spacing: Space.md) {
-            RailButton(title: isSaved ? "Saved" : "Save", isOn: isSaved, action: onSave) {
-                MiIcon(isSaved ? .heartFill : .heart, size: 24)
-                    .foregroundStyle(isSaved ? Color.mimiAction : Color.mimiOnDark)
-                    .pop(trigger: isSaved)
+    /// Long-press the dish: everything the old button rail did.
+    @ViewBuilder private var menu: some View {
+        Button(action: onSave) {
+            Label(isSaved ? "Remove from saved" : "Save", image: isSaved ? MimiIcon.heartFill.rawValue : MimiIcon.heart.rawValue)
+        }
+        Button(action: onWeek) {
+            Label(isPlanned ? "In this week’s plan" : "Add to this week",
+                  image: isPlanned ? MimiIcon.weekAdded.rawValue : MimiIcon.weekAdd.rawValue)
+        }
+        .disabled(isPlanned)
+        Button(action: onCompare) { Label("Compare with the original", systemImage: "list.bullet.rectangle") }
+        if let shareImage {
+            ShareLink(item: shareImage, subject: Text("Tonight’s swap"), message: Text(shareText),
+                      preview: SharePreview("Tonight’s swap", image: shareImage)) {
+                Label("Share", systemImage: "square.and.arrow.up")
             }
-            .accessibilityLabel(isSaved ? "Remove \(pair.swap.name) from saved" : "Save \(pair.swap.name)")
-
-            RailButton(title: isPlanned ? "Planned" : "Week", isOn: isPlanned, action: onWeek) {
-                MiIcon(isPlanned ? .weekAdded : .weekAdd, size: 24)
-                    .foregroundStyle(isPlanned ? Color.mimiHighlight : Color.mimiOnDark)
-            }
-            .accessibilityLabel(isPlanned ? "In this week's plan" : "Add to this week")
-
-            Group {
-                if let shareImage {
-                    ShareLink(item: shareImage, subject: Text("Tonight’s swap"), message: Text(shareText),
-                              preview: SharePreview("Tonight’s swap", image: shareImage)) { shareLabel }
-                } else {
-                    ShareLink(item: shareText, subject: Text("Tonight’s swap")) { shareLabel }
-                }
-            }
-            .buttonStyle(MimiPressStyle())
-            .accessibilityLabel("Share this swap")
+        } else {
+            ShareLink(item: shareText, subject: Text("Tonight’s swap")) { Label("Share", systemImage: "square.and.arrow.up") }
         }
     }
+}
 
-    private var shareLabel: some View {
-        VStack(spacing: 4) {
-            railCircle {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.system(size: 19, weight: .semibold))
-                    .foregroundStyle(Color.mimiOnDark)
+private extension View {
+    /// Words rise into place, one after another, when their page arrives.
+    func rise(_ active: Bool, order: Int) -> some View {
+        modifier(Rise(active: active, order: order))
+    }
+}
+
+private struct Rise: ViewModifier {
+    let active: Bool
+    let order: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(active || reduceMotion ? 1 : 0)
+            .offset(y: active || reduceMotion ? 0 : 18)
+            .animation(reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.82).delay(active ? Double(order) * 0.06 : 0), value: active)
+    }
+}
+
+/// Where you are in the feed: a slim track on the right edge with a segment that slides.
+private struct FeedProgress: View {
+    let index: Int
+    let total: Int
+
+    var body: some View {
+        let height: CGFloat = 120
+        let segment = max(height / CGFloat(max(total, 1)), 10)
+        Capsule()
+            .fill(Color.mimiOnDark.opacity(0.18))
+            .frame(width: 3, height: height)
+            .overlay(alignment: .top) {
+                Capsule()
+                    .fill(Color.mimiOnDark.opacity(0.9))
+                    .frame(width: 3, height: segment)
+                    .offset(y: (height - segment) * CGFloat(index) / CGFloat(max(total - 1, 1)))
+                    .animation(.snappy, value: index)
             }
-            Text("Share")
-                .font(.custom("BricolageGrotesque-SemiBold", size: 11, relativeTo: .caption2))
-                .foregroundStyle(Color.mimiOnDark)
-        }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Swap \(index + 1) of \(total)")
     }
 }
 
@@ -665,64 +728,6 @@ private struct SavedStampView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Saved an estimated \(Format.money(stamp.cents)) tonight. Writing your list.")
         .accessibilityAddTraits(.updatesFrequently)
-    }
-}
-
-/// The round, frosted buttons down the right side of a feed page.
-private struct RailButton<Icon: View>: View {
-    let title: String
-    let isOn: Bool
-    let action: () -> Void
-    @ViewBuilder var icon: Icon
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 4) {
-                railCircle { icon }
-                Text(title)
-                    .font(.custom("BricolageGrotesque-SemiBold", size: 11, relativeTo: .caption2))
-                    .foregroundStyle(Color.mimiOnDark)
-            }
-        }
-        .buttonStyle(MimiPressStyle())
-        .sensoryFeedback(.selection, trigger: isOn)
-    }
-}
-
-private func railCircle<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-    content()
-        .frame(width: 50, height: 50)
-        .background(.ultraThinMaterial.opacity(0.9), in: Circle())
-        .environment(\.colorScheme, .dark)
-}
-
-/// Chips that wrap onto a second line when they don't fit.
-private struct FlowChips: View {
-    struct Chip: Hashable {
-        enum Tone { case savings, plain }
-        let text: String
-        let tone: Tone
-    }
-    let chips: [Chip]
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { ForEach(chips, id: \.self, content: chip) }
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) { ForEach(chips.prefix(2), id: \.self, content: chip) }
-                HStack(spacing: 8) { ForEach(chips.dropFirst(2), id: \.self, content: chip) }
-            }
-        }
-    }
-
-    private func chip(_ chip: Chip) -> some View {
-        Text(chip.text)
-            .font(.custom("BricolageGrotesque-SemiBold", size: 13, relativeTo: .footnote))
-            .foregroundStyle(Color.mimiOnDark)
-            .lineLimit(1)
-            .padding(.horizontal, 11)
-            .padding(.vertical, 6)
-            .background(chip.tone == .savings ? Color.mimiAccentFill : Color.mimiOnDark.opacity(0.16), in: Capsule())
     }
 }
 
