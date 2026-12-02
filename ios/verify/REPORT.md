@@ -13,13 +13,13 @@ Screenshots are in `ios/verify/screens/`, numbered in the order taken. Files wit
 
 ## Broken
 
-1. **The list shows the wrong "original" price and inflated savings after you open any meal page.**
+1. **Fixed:** the list showed the wrong "original" price and inflated savings after you opened any meal page. Meal pages no longer touch `currentMealId`; only `choose` sets it. I checked it in the simulator by choosing Egg & edamame (instead of $2.77, saving $1.57), opening the $7.38 Ahi poke bowl, and confirming both the bar and the list still showed $2.77 and $1.57. `54-FIXED-listbar-keeps-original-after-browsing.png`, `55-FIXED-list-keeps-savings-after-browsing.png`. What I originally found:
    - `MealDetailView` calls `appState.open(meal.id)`, which overwrites `currentMealId`.
    - `ListBar` and `GroceryListView` both use `currentMealId` as "the meal you were going to have".
    - Example: tonight's swap was Chicken fajita bowl ($2.87) → Black bean tacos ($2.03), a saving of $0.84. After merely viewing Shrimp tacos, the list bar said "instead of $3.78". After viewing Beef & broccoli, it said "instead of $5.52", and the list said "You're saving $3.49 tonight". The done stamp then said "Saved $3.49 tonight".
    - The month receipt (ledger) stays correct ($0.84), so only the display is wrong. But it overstates savings on the screen people see most.
    - `35-BUG-listbar-original-price-changed.png`, `39-BUG-listbar-original-price-changed-again.png`, `41-BUG-list-wrong-savings.png`, `42-BUG-list-done-stamp-wrong-savings.png`
-2. **After the dinner close-out, "Tonight" turns into a meal you only browsed.** Finishing cook mode correctly clears `chosenMealId`. The list then falls back to `currentMealId` and shows Beef & broccoli as "To buy tonight $5.20". Nobody picked that meal. Same root cause as 1. `43-closeout-list-falls-back-to-browsed-meal.png`
+2. **Fixed** by the same change: with no meal chosen, the Tonight list now shows its "No list yet" empty state, and the close-out also clears the original. What I originally found: **after the dinner close-out, "Tonight" turned into a meal you only browsed.** Finishing cook mode correctly clears `chosenMealId`. The list then falls back to `currentMealId` and shows Beef & broccoli as "To buy tonight $5.20". Nobody picked that meal. Same root cause as 1. `43-closeout-list-falls-back-to-browsed-meal.png`
 3. **Meal page: the "Illustrative photo" badge sits on top of the save heart**, in light and dark. The heart is hard to see and to hit. `33-meal-shrimp-tacos.png`, `48-dark-meal-detail.png`
 4. **Browse cards: the first digit of the protein line is clipped** ("48g" shows as "ʻ8g"). There's also a large gap above that line. `30-browse-shortcuts-badges-listbar.png`, `32-browse-smart-pick-badges.png`
 5. **Onboarding truncates important text with "…".**
@@ -35,6 +35,8 @@ Screenshots are in `ios/verify/screens/`, numbered in the order taken. Files wit
    - `50-xxl-list.png`, `51-xxl-tonight.png`
 8. **Month receipt sheet: the title "December 2026" is dark text on the dark espresso header**, so it's almost invisible. `15-month-share-sheet.png`, `45-month-receipt-two-swaps.png`
 9. **Tonight: the "…" (More options) button can end up under the tab bar.** At one scroll position, tapping it opened the List tab instead. The last list row (Salsa) had the same problem. `11-takeout-strip-filled.png`
+
+10. **The list bar counts items that are already at home.** With rice and eggs in the pantry, the list says "3 of 3 items left" but the floating bar says "YOUR LIST · 6 LEFT". `ListBar` counts every row instead of only the rows to buy. `54-FIXED-listbar-keeps-original-after-browsing.png`, `55-FIXED-list-keeps-savings-after-browsing.png`
 
 ## Rough
 
