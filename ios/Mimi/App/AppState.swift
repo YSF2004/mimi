@@ -27,7 +27,8 @@ final class AppState {
     var selectedTab: AppTab = .tonight
 
     var servings: Int { didSet { save() } }
-    /// The meal being looked at: the "original" on the Compare screen.
+    /// The original tonight's pick was compared against ("without the swap"). Only `choose`
+    /// sets it, so browsing other meals never changes tonight's savings.
     var currentMealId: String? { didSet { save() } }
     /// The meal picked on Compare; the grocery list is built from it.
     var chosenMealId: String? { didSet { save() } }
@@ -144,10 +145,6 @@ final class AppState {
         }
     }
 
-    func open(_ mealId: String) {
-        currentMealId = mealId
-    }
-
     /// Picks the meal to shop for, keeping the original it was compared against, and slides the
     /// list up over the current screen, so the person never loses their place.
     func choose(_ mealId: String, comparedTo originalId: String) {
@@ -166,6 +163,7 @@ final class AppState {
     func finishDinner(_ mealId: String) {
         guard mealId == chosenMealId else { return }
         chosenMealId = nil
+        currentMealId = nil
         checkedRowIds = []
         haveRowIds = []
     }

@@ -52,7 +52,6 @@ struct MealDetailView: View {
                     return
                 }
                 let swap = try await repository.bestSwap(for: meal, preferences: appState.effectivePreferences, pantry: appState.pantry)
-                appState.open(meal.id)
                 phase = .loaded((meal: meal, swap: swap))
             } catch {
                 phase = .failed

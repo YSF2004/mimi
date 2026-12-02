@@ -15,7 +15,8 @@ struct GroceryListView: View {
 
     private let priceable = priceableIngredients(Fixtures.meals)
 
-    private var activeMealId: String? { appState.chosenMealId ?? appState.currentMealId }
+    /// Tonight's list is only ever for a meal the person picked, never one they just browsed.
+    private var activeMealId: String? { appState.chosenMealId }
 
     var body: some View {
         Group {
