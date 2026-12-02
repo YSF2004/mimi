@@ -30,6 +30,9 @@ struct TonightView: View {
     @State private var frozen: [SwapPair]?
     /// When the current page came on screen: a quick swipe past is a "not tonight".
     @State private var enteredAt = Date.now
+    /// Height of the tab bar and home indicator. Pages fill the whole screen, so their buttons
+    /// are lifted by this much to sit above the tab bar.
+    @State private var bottomInset: CGFloat = 0
 
     private var dateLabel: String {
         Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day(.twoDigits)).uppercased()
@@ -71,6 +74,7 @@ struct TonightView: View {
                         // Keyed by the original: two cravings can share the same swap dish.
                         ForEach(Array(pairs.enumerated()), id: \.element.original.id) { offset, pair in
                             page(pair, total: pairs.count, number: offset + 1)
+                                .padding(.bottom, bottomInset)
                                 .containerRelativeFrame([.horizontal, .vertical])
                                 .id(pageId(pair))
                         }
@@ -79,6 +83,7 @@ struct TonightView: View {
                             onBrowse: { appState.selectedTab = .browse },
                             onRestart: { withAnimation(.snappy) { position = pairs.first.map(pageId) } }
                         )
+                        .padding(.bottom, bottomInset)
                         .containerRelativeFrame([.horizontal, .vertical])
                         .id(Self.endId)
                     }
@@ -87,7 +92,14 @@ struct TonightView: View {
                 .scrollTargetBehavior(.paging)
                 .scrollPosition(id: $position)
                 .scrollIndicators(.hidden)
-                .ignoresSafeArea(edges: .top)
+                .ignoresSafeArea()
+                .background {
+                    GeometryReader { geo in
+                        Color.clear
+                            .onAppear { bottomInset = geo.safeAreaInsets.bottom }
+                            .onChange(of: geo.safeAreaInsets.bottom) { _, inset in bottomInset = inset }
+                    }
+                }
             }
 
             topBar(number: current + 1, total: pairs.count, pair: atEnd ? nil : pairs[safe: current])
