@@ -664,3 +664,32 @@ public func stepHighlightRanges(_ step: String, terms: [String]) -> [Range<Strin
     let ns = step as NSString
     return regex.matches(in: step, range: NSRange(location: 0, length: ns.length)).compactMap { Range($0.range, in: step) }
 }
+
+extension StepCue {
+    /// How long a timer for this cue runs, in seconds. A range uses its longer end: easier to
+    /// stop early than to undercook. Temperatures have no timer.
+    public var seconds: Int? {
+        guard case .time(let text) = self else { return nil }
+        let parts = text.split(separator: " ")
+        guard parts.count == 2 else { return nil }
+        let amount = parts[0].split(separator: "–").compactMap { Int($0) }.max()
+        guard let amount else { return nil }
+        switch parts[1] {
+        case "sec": return amount
+        case "hr": return amount * 3600
+        default: return amount * 60
+        }
+    }
+}
+
+/// The ingredients a step talks about, in the meal's order, so cook mode can show
+/// "you'll need" for just that step.
+public func ingredientsMentioned(in step: String, meal: Meal) -> [Ingredient] {
+    meal.ingredients.filter { ingredient in
+        let single = Meal(
+            id: meal.id, name: meal.name, description: "", photo: meal.photo, tags: [],
+            timeMinutes: 0, proteinG: 0, kcal: 0, ingredients: [ingredient], note: ""
+        )
+        return !stepHighlightRanges(step, terms: stepHighlightTerms(single)).isEmpty
+    }
+}

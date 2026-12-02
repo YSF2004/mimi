@@ -70,3 +70,19 @@ final class StepHighlightTests: XCTestCase {
         XCTAssertEqual(words("Add the ground beef, then more beef.", ["ground beef", "beef"]), ["ground beef", "beef"])
     }
 }
+
+final class CookModeLogicTests: XCTestCase {
+    func testTimerLengths() {
+        XCTAssertEqual(StepCue.time("2–3 min").seconds, 180)
+        XCTAssertEqual(StepCue.time("30 sec").seconds, 30)
+        XCTAssertEqual(StepCue.time("1 hr").seconds, 3600)
+        XCTAssertNil(StepCue.temperature("145°F").seconds)
+    }
+
+    func testStepIngredients() {
+        let meal = Fixtures.meals.first { $0.ingredients.contains { $0.name == "Sirloin steak" } }!
+        let step = "Stir-fry the beef in a very hot oiled pan for 2–3 minutes."
+        XCTAssertTrue(ingredientsMentioned(in: step, meal: meal).contains { $0.name == "Sirloin steak" })
+        XCTAssertTrue(ingredientsMentioned(in: "Rest for a minute.", meal: meal).isEmpty)
+    }
+}
