@@ -204,19 +204,6 @@ struct TonightView: View {
                     .accessibilityAddTraits(filter == option ? [.isButton, .isSelected] : .isButton)
                 }
                 Spacer(minLength: 0)
-                let summary = appState.ledger.summary(today: .now)
-                if summary.swapCount > 0 {
-                    Button { showMonth = true } label: {
-                        Text("\(Format.money(summary.totalSavedCents)) saved")
-                            .font(.custom("BricolageGrotesque-SemiBold", size: 12, relativeTo: .caption))
-                            .foregroundStyle(Color.mimiSurfaceInverse)
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 5)
-                            .background(Color.mimiHighlight, in: Capsule())
-                    }
-                    .buttonStyle(MimiPressStyle())
-                    .accessibilityHint("Opens this month's savings receipt. Estimated.")
-                }
             }
         }
         .padding(.horizontal, Space.xl)
@@ -437,9 +424,10 @@ private struct FeedPage: View {
                     // Only as much shade as the words need; the food gets the rest.
                     LinearGradient(
                         stops: [
-                            .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.5),
-                            .init(color: Color.mimiSurfaceInverse.opacity(0.75), location: 0.78),
-                            .init(color: Color.mimiSurfaceInverse.opacity(0.95), location: 1),
+                            .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.38),
+                            .init(color: Color.mimiSurfaceInverse.opacity(0.7), location: 0.56),
+                            .init(color: Color.mimiSurfaceInverse.opacity(0.92), location: 0.72),
+                            .init(color: Color.mimiSurfaceInverse.opacity(0.97), location: 1),
                         ],
                         startPoint: .top,
                         endPoint: .bottom
@@ -491,6 +479,7 @@ private struct FeedPage: View {
                         .foregroundStyle(Color.mimiHighlight)
                         .monospacedDigit()
                         .contentTransition(.numericText(value: Double(shownCents)))
+                        .shadow(color: .black.opacity(0.45), radius: 12, y: 2)
                     Text("less tonight")
                         .font(.custom("BricolageGrotesque-Medium", size: 17, relativeTo: .headline))
                         .foregroundStyle(Color.mimiOnDark.opacity(0.8))
