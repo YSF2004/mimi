@@ -47,6 +47,18 @@ struct TonightView: View {
         }
         .background(Color.mimiSurfaceInverse.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        // A band of espresso exactly as tall as the status bar, over the scrolling content,
+        // so the clock never sits on the food photo or the stats.
+        .overlay {
+            GeometryReader { geo in
+                Color.mimiSurfaceInverse
+                    .frame(height: geo.safeAreaInsets.top)
+                    .frame(maxHeight: .infinity, alignment: .top)
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
         // Tonight is set in espresso, so its tab bar is too; the other tabs keep the cream one.
         .toolbarBackground(Color.mimiSurfaceInverse, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
@@ -129,12 +141,6 @@ struct TonightView: View {
             .padding(.bottom, Space.xxl)
         }
         .scrollBounceBehavior(.basedOnSize)
-        // A strip of espresso under the status bar, so the clock never sits on the food photo.
-        .overlay(alignment: .top) {
-            Color.mimiSurfaceInverse
-                .frame(height: 0)
-                .ignoresSafeArea(edges: .top)
-        }
         .task(id: "\(pair.original.id)-\(pair.swap.id)-\(appState.pricesVersion)") { renderShareImage(pair, receipt: receipt) }
     }
 

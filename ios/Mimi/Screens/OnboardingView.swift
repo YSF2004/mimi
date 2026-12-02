@@ -161,6 +161,14 @@ struct OnboardingView: View {
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.75))
 
+            Label {
+                Text("This hides meals by ingredient. It isn’t an allergy filter, so always check labels.")
+            } icon: {
+                Image(systemName: "exclamationmark.triangle")
+            }
+            .mimiText(.bodySmall)
+            .foregroundStyle(Color.mimiHighlight)
+
             LazyVGrid(
                 columns: [GridItem(.flexible(), spacing: Space.md), GridItem(.flexible(), spacing: Space.md)],
                 spacing: Space.md
@@ -171,13 +179,6 @@ struct OnboardingView: View {
             }
             .sensoryFeedback(.selection, trigger: skips)
 
-            Label {
-                Text("This hides meals by ingredient. It isn’t an allergy filter, so always check labels.")
-            } icon: {
-                Image(systemName: "exclamationmark.triangle")
-            }
-            .mimiText(.bodySmall)
-            .foregroundStyle(Color.mimiOnDark.opacity(0.7))
         }
     }
 

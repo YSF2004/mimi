@@ -28,6 +28,9 @@ struct ListTabView: View {
         .background(Color.mimiBg.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .sensoryFeedback(.selection, trigger: appState.listMode)
+        // Lives here, not on the week view, so it stays up when removing the last dinner
+        // swaps the plan for its empty state.
+        .toast($appState.weekToast) { appState.undoWeekRemoval() }
     }
 }
 
@@ -37,9 +40,6 @@ struct WeekPlanView: View {
     @Environment(AppState.self) private var appState
     @State private var cookingMeal: Meal?
     @State private var showPantry = false
-    @State private var toast: Toast?
-    /// The plan as it was before the last removal, for Undo.
-    @State private var beforeRemoval: WeekPlan?
 
     var body: some View {
         let summary = weekSummary(appState.weekPlan, meals: appState.meals, servings: appState.servings)
@@ -58,12 +58,6 @@ struct WeekPlanView: View {
         }
         .mimiScreen()
         .toolbar(.hidden, for: .navigationBar)
-        .toast($toast) {
-            if let beforeRemoval {
-                withAnimation(.snappy) { appState.weekPlan = beforeRemoval }
-                self.beforeRemoval = nil
-            }
-        }
         .fullScreenCover(item: $cookingMeal) { CookModeView(meal: $0, servings: appState.servings) }
         .sheet(isPresented: $showPantry) {
             NavigationStack { PantryView() }
@@ -169,11 +163,7 @@ struct WeekPlanView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(alignment: .topTrailing) {
                     Button {
-                        beforeRemoval = appState.weekPlan
-                        withAnimation(.snappy) {
-                            appState.weekPlan.remove(meal.id)
-                            toast = Toast(message: "Removed \(meal.name)", actionTitle: "Undo")
-                        }
+                        appState.removeFromWeek(meal)
                     } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 11, weight: .bold))

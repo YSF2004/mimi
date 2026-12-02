@@ -489,7 +489,7 @@ private struct ToastModifier: ViewModifier {
                     .accessibilityElement(children: .contain)
                     .task(id: toast.id) {
                         UIAccessibility.post(notification: .announcement, argument: toast.message)
-                        try? await Task.sleep(for: .seconds(toast.actionTitle == nil ? 2 : 4))
+                        try? await Task.sleep(for: .seconds(toast.actionTitle == nil ? 2.5 : 6))
                         withAnimation(.snappy) { self.toast = nil }
                     }
                 }

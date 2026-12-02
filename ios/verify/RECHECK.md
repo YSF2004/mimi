@@ -1,27 +1,23 @@
-# Re-check after the report fixes
+# Re-check, round 2
 
-These are the fixes for `REPORT.md`. They were made in the cloud session, which can't type-check SwiftUI, so build first.
+Round 1's results are in `REPORT.md` under "Re-check (after commit 4e6e3d3)". This round covers two things: the two items that failed there, and the new real store prices.
 
-1. `git pull`, then `cd ios && ~/.local/xcodegen/xcodegen/bin/xcodegen generate`. This regeneration is needed because of the new file `Mimi/App/SwipeBack.swift`.
+1. `git pull`, then `cd ios && ~/.local/xcodegen/xcodegen/bin/xcodegen generate`.
 2. Build and run with XcodeBuildMCP, and fix any compile errors with the smallest change that works.
-3. Run `cd ios/MimiCore && swift test`. Expect 72 tests and 0 failures.
-4. Take screenshots into `ios/verify/screens/recheck/`. Keep the numbers below.
+3. Run `cd ios/MimiCore && swift test`. Expect 74 tests and 0 failures.
+4. Take screenshots into `ios/verify/screens/recheck2/`. Keep the numbers below.
 
 | # | Check | Was |
 |---|---|---|
-| 01 | Onboarding: all 3 steps. No "…" anywhere, and the full allergy caveat shows. | Broken 5 |
-| 02 | Tonight, scrolled down a little: espresso behind the clock, and the tab bar dark too. | Broken 6, Rough |
-| 03 | Browse cards: "48g protein" is complete, with no big gap above it. | Broken 4 |
-| 04 | Meal page: round Back and heart on the photo. "Illustrative photo" sits on the craving line. Swipe from the left edge still goes back. | Broken 3, Rough |
-| 05 | Month receipt sheet: no unreadable title. The footer names Oct and Nov 2026. | Broken 8, Honesty |
-| 06 | Tonight list with rice and eggs at home: the floating bar's "N LEFT" matches the list's "N of N items left". | Broken 10 |
-| 07 | List rows: sample-priced rows say "Sample price · Nov 2026". | Honesty |
-| 08 | A swap with more protein (Sesame tofu → Egg & edamame): "+4g more", not "118% kept". | Rough |
-| 09 | Tonight's More options → Add to this week shows a confirmation toast. | Rough |
-| 10 | This week: tap × on a dinner, then Undo puts it back in the same place. Check the empty-state copy too. | Rough |
-| 11 | Accessibility XXXL: Tonight and List. Rows stack instead of breaking words, and text stops growing at AX3. | Broken 7 |
-| 12 | Dark mode: Tonight, Browse, Meal page. | Regression check |
+| 01 | Tonight, scrolled so the photo title is at the top: a solid espresso band sits behind the clock. Check at default text size and at AX3. | Round 1, item 02 |
+| 02 | This week with one dinner: tap ×. A "Removed … · Undo" toast shows over the empty state and stays about 6 s. Tap Undo and the dinner comes back. | Round 1, item 10 |
+| 03 | This week with three dinners: remove the middle one, then Undo. It returns in the middle. | Round 1, item 10 |
+| 04 | Onboarding step 3: the allergy caveat is above the food tiles, visible without scrolling. | Round 1, item 01 note |
+| 05 | List with a meal that uses pasta, feta or butter, such as Broccoli & white bean pasta: those rows say "Store price · median of N". | New: store prices |
+| 06 | A list footer and a meal-page footer name "store prices (Open Prices, Dec 2025–Nov 2026)". | New: store prices |
+| 07 | About → prices: the Open Prices paragraph and its credit. | New: store prices |
+| 08 | Prices screen (edit prices): store-priced items show "US store median · N prices, Dec 2025–Nov 2026". | New: store prices |
+| 09 | Browse: search "tex mex" and "high protein". Both return meals. | New: search |
+| 10 | List tab: the Tonight / This week switch is a tomato pill, and at AX3 it grows with the text. | New: switch |
 
-Append a short "Re-check" section to `REPORT.md`, with pass or fail for each number. Then commit and push to `main` (`git pull --rebase` first).
-
-Still known and not fixed yet: the segmented control doesn't scale with text size, the two unlabeled accessibility elements, and the widget needs adding by hand.
+Add a "Re-check 2" section to `REPORT.md` with pass or fail for each number. Then `git pull --rebase origin main` and push to `main`.
