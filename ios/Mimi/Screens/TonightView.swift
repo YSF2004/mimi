@@ -377,10 +377,26 @@ struct TonightButtonStyle: ButtonStyle {
             .foregroundStyle(kind == .primary ? Color.mimiSurfaceInverse : Color.mimiOnDark)
             .frame(maxWidth: .infinity, minHeight: kind == .primary ? 52 : 48)
             .padding(.horizontal, Space.lg)
-            .background(background, in: Capsule())
-            .overlay(Capsule().strokeBorder(kind == .outline ? Color.mimiOnDark.opacity(0.3) : Color.clear))
-            .pressable(configuration.isPressed)
-            .contentShape(Capsule())
+            .modifier(Face(kind: kind, background: background, isPressed: configuration.isPressed))
+    }
+
+    /// The yolk primary is tactile; outline and subtle buttons just squish.
+    private struct Face: ViewModifier {
+        let kind: Kind
+        let background: Color
+        let isPressed: Bool
+
+        func body(content: Content) -> some View {
+            if kind == .primary {
+                content.tactile(fill: background, isPressed: isPressed)
+            } else {
+                content
+                    .background(background, in: Capsule())
+                    .overlay(Capsule().strokeBorder(kind == .outline ? Color.mimiOnDark.opacity(0.3) : Color.clear))
+                    .pressable(isPressed)
+                    .contentShape(Capsule())
+            }
+        }
     }
 
     private var background: Color {

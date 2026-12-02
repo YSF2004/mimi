@@ -26,6 +26,16 @@ struct RootView: View {
     @Environment(AppState.self) private var appState
     @Namespace private var mealZoom
 
+    /// Mimi's own tab icons: an outline when idle, filled when it's the tab you're on.
+    private func tabLabel(_ title: String, icon: String, tab: AppTab) -> some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(appState.selectedTab == tab ? "\(icon)-fill" : icon)
+                .renderingMode(.template)
+        }
+    }
+
     var body: some View {
         @Bindable var appState = appState
 
@@ -34,24 +44,25 @@ struct RootView: View {
                 TonightView()
                     .withMealDetailDestination()
             }
-            .tabItem { Label("Tonight", systemImage: "fork.knife") }
+            .tabItem { tabLabel("Tonight", icon: "tab-tonight", tab: .tonight) }
             .tag(AppTab.tonight)
 
             NavigationStack {
                 DiscoverView()
                     .withMealDetailDestination()
             }
-            .tabItem { Label("Browse", systemImage: "magnifyingglass") }
+            .tabItem { tabLabel("Browse", icon: "tab-browse", tab: .browse) }
             .tag(AppTab.browse)
 
             NavigationStack {
                 ListTabView()
                     .withMealDetailDestination()
             }
-            .tabItem { Label("List", systemImage: "checklist") }
+            .tabItem { tabLabel("List", icon: "tab-list", tab: .list) }
             .tag(AppTab.list)
         }
         .environment(\.mealZoomNamespace, mealZoom)
+        .sensoryFeedback(.selection, trigger: appState.selectedTab)
         // Widget taps and links: mimi://tonight, mimi://week
         .onOpenURL { url in
             switch url.host {

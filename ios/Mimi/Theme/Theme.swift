@@ -134,9 +134,47 @@ struct PrimaryButtonStyle: ButtonStyle {
             .foregroundStyle(tone == .accent ? Color.mimiOnDark : Color.mimiBg)
             .frame(maxWidth: .infinity, minHeight: 48)
             .padding(.horizontal, Space.xxl)
-            .background(tone == .accent ? Color.mimiActionFill : Color.mimiInk, in: Capsule())
-            .pressable(configuration.isPressed)
+            .tactile(fill: tone == .accent ? Color.mimiActionFill : Color.mimiInk, isPressed: configuration.isPressed)
+    }
+}
+
+/// Mimi's main buttons have a darker lip under them, like a real key. Pressing pushes the face
+/// down onto the lip, with a soft tap you can feel; letting go springs it back.
+struct Tactile: ViewModifier {
+    let fill: Color
+    let isPressed: Bool
+    var depth: CGFloat = 4
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                Capsule()
+                    .fill(fill)
+                    .overlay {
+                        // A little light across the top, so the face reads as rounded.
+                        Capsule().fill(
+                            LinearGradient(colors: [.white.opacity(0.2), .white.opacity(0)], startPoint: .top, endPoint: .center)
+                        )
+                    }
+            }
+            .offset(y: isPressed ? depth - 1 : 0)
+            .background {
+                Capsule()
+                    .fill(fill)
+                    .brightness(-0.22)
+                    .offset(y: depth)
+            }
+            .padding(.bottom, depth)
             .contentShape(Capsule())
+            .animation(reduceMotion ? nil : .spring(response: 0.18, dampingFraction: 0.6), value: isPressed)
+            .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: isPressed) { _, pressed in pressed }
+    }
+}
+
+extension View {
+    func tactile(fill: Color, isPressed: Bool) -> some View {
+        modifier(Tactile(fill: fill, isPressed: isPressed))
     }
 }
 
