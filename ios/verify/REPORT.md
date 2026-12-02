@@ -104,3 +104,27 @@ Run on 2 Dec 2026 on the same iPhone 16 Pro simulator (iOS 18.6, locale `en_FR`)
 - Browse search works when typed into after tapping the search button (earlier Rough note retracted).
 
 **Still open:** the status-bar overlap on Tonight (02), no Undo when the last dinner is removed (10), plus the items RECHECK.md already lists (segmented control at large text, the two unlabeled accessibility elements, and the widget on the home screen).
+
+## Re-check 2 (after commits 9c323c7 and 48933ca)
+
+Run on 2 Dec 2026 on the same iPhone 16 Pro simulator (iOS 18.6, locale `en_FR`), fresh install, following round 2 of `ios/verify/RECHECK.md`. Screenshots are in `ios/verify/screens/recheck2/`.
+
+**Build:**
+- One compile error: `'@discardableResult' attribute cannot be applied to this declaration` (`AppState.swift:192`). The new `weekToast` property had been inserted between `addToWeek`'s doc comment plus `@discardableResult` and the function itself. Fix: moved both back onto `addToWeek` (commit `5a108d4`).
+- After that, app and widget build with **0 errors, 0 warnings**.
+- `swift test`: **74 tests, 0 failures**.
+
+| # | Check | Result | Notes |
+|---|---|---|---|
+| 01 | Espresso band behind the clock, default and AX3 | **Fail** | With the photo title at the top, the clock still draws over "TONIGHT / Egg & edamame…" (`01a`), and at AX3 over the header text (`01b`). Cause: the band is `Color.mimiSurfaceInverse.frame(height: geo.safeAreaInsets.top)` inside a `GeometryReader` that has `.ignoresSafeArea()`. Ignoring the safe area makes `safeAreaInsets.top` 0, so the band has zero height. Reading the inset from a GeometryReader that respects the safe area, or using `.safeAreaInset(edge: .top)`, should fix it. Also at AX3: the Tonight receipt's row labels break mid-word ("CRA/VIN/G", "SWA/P"). |
+| 02 | One dinner: × → toast over the empty state for ~6 s → Undo restores | **Fail (half)** | The "Removed Egg & edamame rice bowl · Undo" toast now shows over the empty state ✓ (`02a`). Tapping Undo closed the toast but the dinner did **not** come back; the week stayed empty (`02b`). |
+| 03 | Three dinners: remove the middle one, Undo, it returns in the middle | **Fail (intermittent)** | In four Undo taps (each within 1–3 s, well inside the 6 s), the dinner came back once (2 → 3 dinners, in its original place). The other three times the toast closed and nothing came back (`03a`, `03b`). The code path (`removeFromWeek` → `weekBeforeRemoval`, `undoWeekRemoval` restores it) looks right on paper, so something else is clearing or skipping the snapshot. Needs a debugger. |
+| 04 | Onboarding step 3: allergy caveat above the tiles, no scrolling | **Pass** | `04-onboarding-step3-caveat.png` |
+| 05 | Pasta/feta/butter rows say "Store price · median of N" | **Pass** | Broccoli & white bean pasta in the week list: Dried pasta (median of 70), Feta (14), Parmesan (4), Olive oil (42), Broccoli (3), Soy sauce (66), Green lentils (3). Butter isn't in these meals, but the Prices screen shows it as a store price (49 prices). `05a`, `05b` |
+| 06 | List and meal-page footers name "store prices (Open Prices, Dec 2025–Nov 2026)" | **Pass** | List: `06a`. Meal page: `06b`. Tonight's receipt and the "saved so far" card name it too. |
+| 07 | About → prices: Open Prices paragraph and credit | **Pass** | "…from Open Prices by Open Food Facts (prices.openfoodfacts.org, ODbL). Each one is the median of at least 3 prices from at least 2 stores…" `07-about-prices-open-prices.png` |
+| 08 | Prices screen: "US store median · N prices, Dec 2025–Nov 2026" | **Pass** | Avocado (18 prices), Broccoli (3), Butter (49). Minor: sample rows on this screen say just "Sample price", with no "· Nov 2026" as on the lists. `08-prices-screen-store-median.png` |
+| 09 | Search "tex mex" and "high protein" return meals | **Pass** | `09a`, `09b` |
+| 10 | List switch is a tomato pill and grows at AX3 | **Pass** | `10a`, `10b`. The empty unlabeled segment from round 1 is gone: the switch is now two labeled buttons. **New at AX3:** list rows break prices mid-number ("$0./25") and truncate quantities ("12…"), so rows don't stack (`10b`). |
+
+**Still open:** 01 (status-bar band height is 0), 02/03 (Undo doesn't reliably restore), the AX3 mid-word and mid-number breaks in the Tonight receipt and list rows, plus the items RECHECK.md already lists (widget on the home screen, the unlabeled button next to More options).
