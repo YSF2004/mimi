@@ -5,6 +5,8 @@ import MimiCore
 struct PantryView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
+    /// True on the List tab, where it's a section of its own rather than a sheet.
+    var embedded = false
 
     private var others: [String] {
         let common = Set(Pantry.commonStaples.map(UserPrices.key))
@@ -18,6 +20,12 @@ struct PantryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
+                if embedded {
+                    Text("Your pantry")
+                        .mimiText(.title)
+                        .foregroundStyle(Color.mimiInk)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 HStack(alignment: .top, spacing: Space.md) {
                     TomatoMark(size: 48)
                     Text("Tap what you always keep at home. Mimi leaves it off your lists and favours meals that use it. Meal prices stay the same, so every comparison stays fair.")
@@ -60,8 +68,10 @@ struct PantryView: View {
         .navigationTitle("Your pantry")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+            if !embedded {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
             }
         }
     }

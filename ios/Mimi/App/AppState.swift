@@ -4,7 +4,7 @@ import MimiCore
 import WidgetKit
 
 enum ListMode: Hashable {
-    case tonight, week
+    case tonight, week, pantry
 }
 
 enum AppTab: Hashable {

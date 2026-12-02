@@ -80,3 +80,22 @@ final class PlanningTests: XCTestCase {
         XCTAssertEqual(SharedStore.read(defaults), snapshot)
     }
 }
+
+final class UniqueSwapsTests: XCTestCase {
+    func testEachDishOnceTodaysPickFirstBestSavingKept() {
+        let pairs = swapPairs(Fixtures.meals)
+        let start = tonightsIndex(count: pairs.count, on: Date(timeIntervalSince1970: 1_796_000_000))
+        let ordered = Array(pairs[start...] + pairs[..<start])
+        let unique = uniqueSwaps(ordered)
+
+        XCTAssertEqual(unique.first?.original.id, ordered.first?.original.id)
+        XCTAssertEqual(Set(unique.map(\.swap.id)).count, unique.count, "a dish shows twice")
+        XCTAssertEqual(Set(unique.map(\.swap.id)), Set(ordered.map(\.swap.id)), "a dish went missing")
+        for pair in unique.dropFirst() {
+            let saving = compareMeals(pair.original, pair.swap).priceSavingsCents
+            for other in ordered where other.swap.id == pair.swap.id {
+                XCTAssertGreaterThanOrEqual(saving, compareMeals(other.original, other.swap).priceSavingsCents, pair.swap.name)
+            }
+        }
+    }
+}

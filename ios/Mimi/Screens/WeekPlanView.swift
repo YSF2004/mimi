@@ -13,6 +13,7 @@ struct ListTabView: View {
             MimiSegmented(selection: $appState.listMode, options: [
                 (ListMode.tonight, "Tonight"),
                 (ListMode.week, planned == 0 ? "This week" : "This week · \(planned)"),
+                (ListMode.pantry, "Pantry"),
             ])
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Which list")
@@ -23,6 +24,7 @@ struct ListTabView: View {
             switch appState.listMode {
             case .tonight: GroceryListView()
             case .week: WeekPlanView()
+            case .pantry: PantryView(embedded: true)
             }
         }
         .background(Color.mimiBg.ignoresSafeArea())

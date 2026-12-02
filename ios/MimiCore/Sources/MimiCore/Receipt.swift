@@ -86,3 +86,23 @@ public func buildReceipt(original: Meal, swap: Meal, dateLabel: String) -> Recei
             + "\(priceSourceLabel(meals: [original, swap]))."
     )
 }
+
+/// Each swap dish once. When several cravings share the same swap (black bean tacos for both
+/// fajitas and carne asada), the feed keeps the pairing that saves the most, at the spot where the
+/// dish first comes up. The first pair, today's pick, always stays exactly as it is.
+public func uniqueSwaps(_ ordered: [SwapPair]) -> [SwapPair] {
+    guard let first = ordered.first else { return [] }
+    var best: [String: SwapPair] = [:]
+    for pair in ordered.dropFirst() where pair.swap.id != first.swap.id {
+        let saving = compareMeals(pair.original, pair.swap).priceSavingsCents
+        if let current = best[pair.swap.id], compareMeals(current.original, current.swap).priceSavingsCents >= saving { continue }
+        best[pair.swap.id] = pair
+    }
+    var seen: Set<String> = [first.swap.id]
+    var result = [first]
+    for pair in ordered.dropFirst() where !seen.contains(pair.swap.id) {
+        seen.insert(pair.swap.id)
+        if let chosen = best[pair.swap.id] { result.append(chosen) }
+    }
+    return result
+}

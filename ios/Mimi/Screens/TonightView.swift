@@ -20,9 +20,10 @@ struct TonightView: View {
     @State private var openMeal: MealRoute?
     @State private var showAbout = false
     @State private var showMonth = false
-    @State private var showPantry = false
     @State private var showTakeout = false
     @State private var showHint = false
+    /// The "+$1.84 saved" stamp between tapping Swap it and the list opening.
+    @State private var stamp: SavedStamp?
 
     private var dateLabel: String {
         Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day(.twoDigits)).uppercased()
@@ -33,7 +34,8 @@ struct TonightView: View {
         let pairs = swapPairs(appState.meals, preferences: appState.effectivePreferences, pantry: appState.pantry)
         guard !pairs.isEmpty else { return [] }
         let start = tonightsIndex(count: pairs.count, on: .now)
-        let ordered = Array(pairs[start...] + pairs[..<start])
+        // Each dish once, under the craving where it saves the most; today's pick stays first.
+        let ordered = uniqueSwaps(Array(pairs[start...] + pairs[..<start]))
         switch filter {
         case .forYou: return ordered
         case .quick: return ordered.filter { $0.swap.tags.contains(.quick) || $0.swap.timeMinutes <= 20 }
@@ -74,7 +76,13 @@ struct TonightView: View {
                 .ignoresSafeArea(edges: .top)
             }
 
-            topBar(number: current + 1, total: pairs.count)
+            topBar(number: current + 1, total: pairs.count, pair: pairs[safe: current])
+
+            if let stamp {
+                SavedStampView(stamp: stamp)
+                    .transition(.opacity)
+                    .zIndex(2)
+            }
 
             if showHint {
                 hintPill
@@ -92,7 +100,6 @@ struct TonightView: View {
         .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId) }
         .sheet(isPresented: $showAbout) { NavigationStack { AboutView() } }
         .sheet(isPresented: $showMonth) { NavigationStack { MonthReceiptView() } }
-        .sheet(isPresented: $showPantry) { NavigationStack { PantryView() } }
         .sheet(isPresented: $showTakeout) {
             NavigationStack { TakeoutView() }
                 .presentationDetents([.medium])
@@ -113,7 +120,7 @@ struct TonightView: View {
 
     // MARK: Top bar
 
-    private func topBar(number: Int, total: Int) -> some View {
+    private func topBar(number: Int, total: Int, pair: SwapPair?) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             HStack(spacing: Space.md) {
                 Logo(size: 24, tone: .dark)
@@ -126,7 +133,7 @@ struct TonightView: View {
                         .contentTransition(.numericText())
                         .accessibilityLabel("Swap \(number) of \(total)")
                 }
-                moreMenu
+                moreMenu(pair)
             }
             HStack(spacing: Space.lg) {
                 ForEach(Filter.allCases) { option in
@@ -174,12 +181,22 @@ struct TonightView: View {
         }
     }
 
-    private var moreMenu: some View {
+    /// The one "…" menu on Tonight: this swap first, then settings and the rest.
+    private func moreMenu(_ pair: SwapPair?) -> some View {
         Menu {
+            if let pair {
+                Section(pair.swap.name) {
+                    Button("Keep \(pair.original.name) instead", systemImage: "arrow.uturn.backward") {
+                        appState.choose(pair.original.id, comparedTo: pair.original.id)
+                    }
+                    Button("See the full comparison", systemImage: "list.bullet.rectangle") {
+                        compare = CompareRoute(originalId: pair.original.id)
+                    }
+                }
+            }
             Button { appState.showPreferences = true } label: { Label("Goal and foods to skip", systemImage: "slider.horizontal.3") }
             Button { showTakeout = true } label: { Label("Compare with takeout", image: MimiIcon.takeout.rawValue) }
             Button { showMonth = true } label: { Label("My month’s receipt", image: "tab-list") }
-            Button { showPantry = true } label: { Label("My pantry", image: MimiIcon.pantry.rawValue) }
             Button("About mimi", systemImage: "info.circle") { showAbout = true }
             Toggle(isOn: Binding(get: { appState.soundsOn }, set: { appState.soundsOn = $0 })) {
                 Label("Sounds", systemImage: "speaker.wave.2")
@@ -209,8 +226,7 @@ struct TonightView: View {
             onWeek: { addToWeek(pair) },
             onCompare: { compare = CompareRoute(originalId: pair.original.id) },
             onOpen: { openMeal = MealRoute(mealId: pair.swap.id) },
-            onSwap: { commit(pair) },
-            onKeepOriginal: { appState.choose(pair.original.id, comparedTo: pair.original.id) }
+            onSwap: { commit(pair) }
         )
         .accessibilityAction(named: "Next swap") { step(by: 1, total: total, from: number - 1) }
         .accessibilityAction(named: "Previous swap") { step(by: -1, total: total, from: number - 1) }
@@ -244,11 +260,20 @@ struct TonightView: View {
         }
     }
 
+    /// Swap it: stamp the saving on screen for a beat, then open the list.
     private func commit(_ pair: SwapPair) {
+        guard stamp == nil else { return }
         dismissHint()
-        SoundEffects.shared.play(.print)
+        let saved = compareMeals(pair.original, pair.swap).priceSavingsCents
+        SoundEffects.shared.play(.stamp)
+        withAnimation(.snappy) { stamp = SavedStamp(cents: saved) }
         appState.recordSwap(original: pair.original, swap: pair.swap)
-        appState.choose(pair.swap.id, comparedTo: pair.original.id)
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 900 : 1300))
+            withAnimation(.easeOut(duration: 0.2)) { stamp = nil }
+            SoundEffects.shared.play(.print)
+            appState.choose(pair.swap.id, comparedTo: pair.original.id)
+        }
     }
 
     // MARK: First-run hint
@@ -309,7 +334,6 @@ private struct FeedPage: View {
     let onCompare: () -> Void
     let onOpen: () -> Void
     let onSwap: () -> Void
-    let onKeepOriginal: () -> Void
 
     @State private var burst = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -377,6 +401,8 @@ private struct FeedPage: View {
 
             FlowChips(chips: chips(c))
 
+            // Tap "instead of …" for the full side-by-side comparison.
+            Button(action: onCompare) {
             HStack(spacing: Space.sm) {
                 MealPhotoView(meal: pair.original, monogramSize: 14)
                     .frame(width: 30, height: 30)
@@ -389,7 +415,17 @@ private struct FeedPage: View {
                     .font(.custom("Inter-Regular", size: 13, relativeTo: .footnote))
                     .foregroundStyle(Color.mimiOnDark.opacity(0.9))
                     .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.6))
             }
+            .padding(.vertical, 4)
+            .padding(.trailing, Space.sm)
+            .contentShape(Rectangle())
+            }
+            .buttonStyle(MimiPressStyle())
+            .accessibilityHint("Opens the full comparison")
 
             Text("\(priceSourceLabel(meals: [pair.original, pair.swap])) · Check labels for allergens.")
                 .font(.custom("IBMPlexMono-Medium", size: 10, relativeTo: .caption2))
@@ -428,13 +464,6 @@ private struct FeedPage: View {
             }
             .accessibilityLabel(isPlanned ? "In this week's plan" : "Add to this week")
 
-            RailButton(title: "Compare", isOn: false, action: onCompare) {
-                Image("tab-list").renderingMode(.template).resizable().scaledToFit()
-                    .frame(width: 24, height: 24)
-                    .foregroundStyle(Color.mimiOnDark)
-            }
-            .accessibilityLabel("See the full comparison")
-
             Group {
                 if let shareImage {
                     ShareLink(item: shareImage, subject: Text("Tonight’s swap"), message: Text(shareText),
@@ -445,13 +474,6 @@ private struct FeedPage: View {
             }
             .buttonStyle(MimiPressStyle())
             .accessibilityLabel("Share this swap")
-
-            Menu {
-                Button("Keep the original instead", systemImage: "arrow.uturn.backward", action: onKeepOriginal)
-            } label: {
-                railCircle { Image(systemName: "ellipsis").font(.system(size: 18, weight: .bold)).foregroundStyle(Color.mimiOnDark) }
-            }
-            .accessibilityLabel("More for this swap")
         }
     }
 
@@ -466,6 +488,55 @@ private struct FeedPage: View {
                 .font(.custom("Inter-SemiBold", size: 11, relativeTo: .caption2))
                 .foregroundStyle(Color.mimiOnDark)
         }
+    }
+}
+
+struct SavedStamp: Equatable {
+    let cents: Int
+    let id = UUID()
+}
+
+/// The payoff after Swap it: the saving lands like a rubber stamp, then the list opens.
+private struct SavedStampView: View {
+    let stamp: SavedStamp
+    @State private var landed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        ZStack {
+            Color.mimiSurfaceInverse.opacity(0.86).ignoresSafeArea()
+            VStack(spacing: Space.sm) {
+                Text("+\(Format.money(stamp.cents))")
+                    .font(.custom(MimiFont.chunky, size: 72, relativeTo: .largeTitle))
+                    .foregroundStyle(Color.mimiHighlight)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
+                Text("SAVED TONIGHT")
+                    .font(.custom("IBMPlexMono-SemiBold", size: 16, relativeTo: .headline))
+                    .tracking(3)
+                    .foregroundStyle(Color.mimiOnDark)
+                Text("Estimated · writing your list…")
+                    .font(.custom("IBMPlexMono-Medium", size: 12, relativeTo: .caption))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.65))
+                    .padding(.top, Space.xs)
+            }
+            .padding(.horizontal, Space.xxl)
+            .padding(.vertical, Space.xl)
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(Color.mimiHighlight, style: StrokeStyle(lineWidth: 4, dash: [14, 5]))
+            )
+            .rotationEffect(.degrees(reduceMotion ? 0 : -6))
+            .scaleEffect(landed || reduceMotion ? 1 : 1.7)
+            .opacity(landed || reduceMotion ? 1 : 0)
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.55)) { landed = true }
+        }
+        .sensoryFeedback(.impact(weight: .heavy), trigger: landed) { _, now in now }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Saved an estimated \(Format.money(stamp.cents)) tonight. Writing your list.")
+        .accessibilityAddTraits(.updatesFrequently)
     }
 }
 
