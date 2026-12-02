@@ -1,2 +1,5 @@
 .DS_Store
 *.log
+
+# Photos waiting to be added to the app (originals stay out of git)
+ios/photos-inbox/

@@ -116,7 +116,7 @@ struct MealDetailView: View {
                                     .mimiText(.receiptCaps)
                                     .foregroundStyle(Color.mimiHighlight)
                                 Spacer(minLength: Space.sm)
-                                if case .asset = meal.photo {
+                                if case .asset(let name) = meal.photo, !RealPhotos.assetNames.contains(name) {
                                     Text("Illustrative photo")
                                         .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
                                         .foregroundStyle(Color.mimiOnDark.opacity(0.85))

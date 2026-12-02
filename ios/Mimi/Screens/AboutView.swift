@@ -38,7 +38,7 @@ struct AboutView: View {
                 "Prices you enter stay on this iPhone.",
             ])
             section("Photos", [
-                "Meal photos are illustrations generated with AI, to show the dish. They are not photos of the exact recipe.",
+                "Meals marked \"Illustrative photo\" use pictures generated with AI to show the dish. The rest are real photos of the recipe.",
             ])
             section("Nutrition and allergens", [
                 "Protein and calories are estimates from standard ingredient values. Mimi doesn't give medical or dietary advice.",
