@@ -1,7 +1,8 @@
 import SwiftUI
 import MimiCore
 
-/// Card/Meal content: photo, name, protein and price. Callers wrap it in a NavigationLink.
+/// Card/Meal content: a tall photo tile in the feed's style, with the price, name, protein and
+/// time set on the photo itself. Callers wrap it in a NavigationLink.
 struct MealCardContent: View {
     let meal: Meal
     /// A small yolk badge on the photo, e.g. "SMART PICK".
@@ -10,59 +11,67 @@ struct MealCardContent: View {
     var atHome: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            MealPhotoView(meal: meal)
-                .frame(height: 136)
-                .frame(maxWidth: .infinity)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                // The zoom into the meal page starts from the photo, not the whole card: its
-                // rounded clip would otherwise shave the first letter off the line below.
-                .modifier(MealZoomSource(mealId: meal.id))
-                .overlay(alignment: .bottomLeading) {
-                    Text(Format.money(meal.priceCentsPerServing))
-                        .mimiText(.label)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.mimiInk)
-                        .padding(.horizontal, Space.sm)
-                        .padding(.vertical, 2)
-                        .background(Color.mimiSurface.opacity(0.95), in: Capsule())
-                        .padding(Space.sm)
-                }
-                .overlay(alignment: .bottomTrailing) {
-                    if let atHome {
-                        Label { Text(atHome) } icon: { MiIcon(.pantryFill, size: 12, relativeTo: .caption2) }
-                            .font(.custom("Inter-SemiBold", size: 11, relativeTo: .caption2))
-                            .foregroundStyle(Color.mimiOnDark)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(Color.mimiAccentFill, in: Capsule())
-                            .padding(Space.sm)
-                            .accessibilityLabel("\(atHome) ingredients already at home")
-                    }
-                }
-                .overlay(alignment: .topLeading) {
-                    if let badge {
-                        Text(badge)
-                            .font(.custom("IBMPlexMono-SemiBold", size: 10, relativeTo: .caption2))
-                            .tracking(0.6)
+        MealPhotoView(meal: meal)
+            .aspectRatio(3 / 4, contentMode: .fit)
+            .frame(maxWidth: .infinity)
+            .overlay {
+                LinearGradient(
+                    stops: [
+                        .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.4),
+                        .init(color: Color.mimiSurfaceInverse.opacity(0.88), location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            .overlay(alignment: .bottomLeading) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 6) {
+                        Text(Format.money(meal.priceCentsPerServing))
+                            .font(.custom("IBMPlexMono-SemiBold", size: 13, relativeTo: .footnote))
+                            .monospacedDigit()
                             .foregroundStyle(Color.mimiSurfaceInverse)
                             .padding(.horizontal, 7)
-                            .padding(.vertical, 3)
-                            .background(Color.mimiHighlight, in: Capsule())
-                            .padding(Space.sm)
+                            .padding(.vertical, 2)
+                            .background(Color.mimiPaper, in: Capsule())
+                        if let atHome {
+                            Label { Text(atHome) } icon: { MiIcon(.pantryFill, size: 12, relativeTo: .caption2) }
+                                .font(.custom("Inter-SemiBold", size: 11, relativeTo: .caption2))
+                                .foregroundStyle(Color.mimiOnDark)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(Color.mimiAccentFill, in: Capsule())
+                                .accessibilityLabel("\(atHome) ingredients already at home")
+                        }
                     }
+                    Text(meal.name)
+                        .font(.custom(MimiFont.chunky, size: 19, relativeTo: .headline))
+                        .foregroundStyle(Color.mimiOnDark)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
+                    Text("\(Format.number(meal.proteinG))g protein · \(meal.timeMinutes) min")
+                        .font(.custom("Inter-Medium", size: 12, relativeTo: .caption))
+                        .foregroundStyle(Color.mimiOnDark.opacity(0.8))
+                        .lineLimit(1)
                 }
-            Text(meal.name)
-                .font(.custom("Fraunces-SemiBold", size: 17, relativeTo: .headline))
-                .foregroundStyle(Color.mimiInk)
-                .lineLimit(2)
-            Text("\(Format.number(meal.proteinG))g protein · \(meal.timeMinutes) min")
-                .mimiText(.bodySmall)
-                .foregroundStyle(Color.mimiInkMuted)
-                .lineLimit(1)
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+                .padding(10)
+            }
+            .overlay(alignment: .topLeading) {
+                if let badge {
+                    Text(badge)
+                        .font(.custom("IBMPlexMono-SemiBold", size: 10, relativeTo: .caption2))
+                        .tracking(0.6)
+                        .foregroundStyle(Color.mimiSurfaceInverse)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 3)
+                        .background(Color.mimiHighlight, in: Capsule())
+                        .padding(10)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .modifier(MealZoomSource(mealId: meal.id))
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
     }
 }
 

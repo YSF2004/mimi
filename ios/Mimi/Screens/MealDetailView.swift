@@ -89,8 +89,14 @@ struct MealDetailView: View {
         return ScrollView {
             VStack(spacing: -Radius.card) {
                 // Food first: a tall hero with the meal's name set over it.
+                // Full-bleed and tall, like the feed it opens from; pull down and the dish grows.
                 MealPhotoView(meal: meal, monogramSize: 72)
-                    .frame(height: 380)
+                    .visualEffect { content, proxy in
+                        let pull = max(0, proxy.frame(in: .scrollView(axis: .vertical)).minY)
+                        return content
+                            .scaleEffect(1 + pull / 420, anchor: .bottom)
+                    }
+                    .containerRelativeFrame(.vertical) { height, _ in max(380, height * 0.6) }
                     .overlay {
                         LinearGradient(
                             stops: [

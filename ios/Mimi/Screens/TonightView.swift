@@ -24,6 +24,7 @@ struct TonightView: View {
     @State private var showHint = false
     /// The "+$1.84 saved" stamp between tapping Swap it and the list opening.
     @State private var stamp: SavedStamp?
+    @State private var stampLeaving = false
 
     private var dateLabel: String {
         Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day(.twoDigits)).uppercased()
@@ -45,7 +46,8 @@ struct TonightView: View {
 
     var body: some View {
         let pairs = feed()
-        let current = pairs.firstIndex { pageId($0) == position } ?? 0
+        let atEnd = position == Self.endId
+        let current = atEnd ? max(pairs.count - 1, 0) : (pairs.firstIndex { pageId($0) == position } ?? 0)
 
         ZStack(alignment: .top) {
             if pairs.isEmpty {
@@ -67,6 +69,13 @@ struct TonightView: View {
                                 .containerRelativeFrame([.horizontal, .vertical])
                                 .id(pageId(pair))
                         }
+                        FeedEndCard(
+                            summary: appState.ledger.summary(today: .now),
+                            onBrowse: { appState.selectedTab = .browse },
+                            onRestart: { withAnimation(.snappy) { position = pairs.first.map(pageId) } }
+                        )
+                        .containerRelativeFrame([.horizontal, .vertical])
+                        .id(Self.endId)
                     }
                     .scrollTargetLayout()
                 }
@@ -76,10 +85,10 @@ struct TonightView: View {
                 .ignoresSafeArea(edges: .top)
             }
 
-            topBar(number: current + 1, total: pairs.count, pair: pairs[safe: current])
+            topBar(number: current + 1, total: pairs.count, pair: atEnd ? nil : pairs[safe: current])
 
             if let stamp {
-                SavedStampView(stamp: stamp)
+                SavedStampView(stamp: stamp, leaving: stampLeaving)
                     .transition(.opacity)
                     .zIndex(2)
             }
@@ -115,6 +124,8 @@ struct TonightView: View {
         .sensoryFeedback(.success, trigger: appState.ledger.entries.count)
         .toast($toast)
     }
+
+    private static let endId = "end-of-feed"
 
     private func pageId(_ pair: SwapPair) -> String { "\(pair.original.id)>\(pair.swap.id)" }
 
@@ -269,10 +280,14 @@ struct TonightView: View {
         withAnimation(.snappy) { stamp = SavedStamp(cents: saved) }
         appState.recordSwap(original: pair.original, swap: pair.swap)
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(reduceMotion ? 900 : 1300))
-            withAnimation(.easeOut(duration: 0.2)) { stamp = nil }
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 900 : 1200))
+            // The stamp drops down toward where the list slides up from.
+            withAnimation(.easeIn(duration: 0.3)) { stampLeaving = true }
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 260))
             SoundEffects.shared.play(.print)
             appState.choose(pair.swap.id, comparedTo: pair.original.id)
+            stamp = nil
+            stampLeaving = false
         }
     }
 
@@ -336,15 +351,28 @@ private struct FeedPage: View {
     let onSwap: () -> Void
 
     @State private var burst = 0
+    /// A slow push-in on the photo while you look at it, so the feed feels alive.
+    @State private var drift = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let c = compareMeals(pair.original, pair.swap)
+        let still = reduceMotion
 
         ZStack(alignment: .bottom) {
             MealPhotoView(meal: pair.swap, monogramSize: 96)
+                .scaleEffect(still ? 1 : (drift ? 1.2 : 1.1))
+                // The photo moves a little slower than the page as you swipe: depth.
+                .scrollTransition(.interactive, axis: .vertical) { content, phase in
+                    content.offset(y: still ? 0 : phase.value * 90)
+                }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
+                .onAppear {
+                    guard !still else { return }
+                    withAnimation(.easeInOut(duration: 14).repeatForever(autoreverses: true)) { drift = true }
+                }
+                .onDisappear { drift = false }
                 .overlay {
                     LinearGradient(
                         stops: [
@@ -429,7 +457,8 @@ private struct FeedPage: View {
 
             Text("\(priceSourceLabel(meals: [pair.original, pair.swap])) · Check labels for allergens.")
                 .font(.custom("IBMPlexMono-Medium", size: 10, relativeTo: .caption2))
-                .foregroundStyle(Color.mimiOnDark.opacity(0.6))
+                .foregroundStyle(Color.mimiOnDark.opacity(0.55))
+                .lineSpacing(1)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -491,6 +520,48 @@ private struct FeedPage: View {
     }
 }
 
+/// The last page of the feed: a calm ending instead of a dead stop.
+private struct FeedEndCard: View {
+    let summary: LedgerSummary
+    let onBrowse: () -> Void
+    let onRestart: () -> Void
+
+    var body: some View {
+        VStack(spacing: Space.lg) {
+            Spacer()
+            TomatoMark(size: 88)
+            Text("That’s tonight’s swaps")
+                .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
+                .foregroundStyle(Color.mimiOnDark)
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            if summary.swapCount > 0 {
+                Text("\(Format.money(summary.totalSavedCents)) saved so far ·\(summary.swapCount) swap\(summary.swapCount == 1 ? "" : "s")")
+                    .mimiText(.body)
+                    .foregroundStyle(Color.mimiHighlight)
+                    .multilineTextAlignment(.center)
+                Text("Estimated from the prices Mimi shows.")
+                    .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.55))
+            } else {
+                Text("New picks every day. Or look through every meal, craving by craving.")
+                    .mimiText(.body)
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.75))
+                    .multilineTextAlignment(.center)
+            }
+            Spacer()
+            Button("Browse all meals", action: onBrowse)
+                .buttonStyle(TonightButtonStyle(kind: .primary))
+            Button("Back to tonight’s first pick", action: onRestart)
+                .buttonStyle(TonightButtonStyle(kind: .outline))
+        }
+        .padding(.horizontal, Space.xl)
+        .padding(.bottom, Space.lg)
+        .padding(.top, 120)
+        .background(Color.mimiSurfaceInverse)
+    }
+}
+
 struct SavedStamp: Equatable {
     let cents: Int
     let id = UUID()
@@ -499,12 +570,13 @@ struct SavedStamp: Equatable {
 /// The payoff after Swap it: the saving lands like a rubber stamp, then the list opens.
 private struct SavedStampView: View {
     let stamp: SavedStamp
+    var leaving = false
     @State private var landed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
-            Color.mimiSurfaceInverse.opacity(0.86).ignoresSafeArea()
+            Color.mimiSurfaceInverse.opacity(leaving ? 0 : 0.86).ignoresSafeArea()
             VStack(spacing: Space.sm) {
                 Text("+\(Format.money(stamp.cents))")
                     .font(.custom(MimiFont.chunky, size: 72, relativeTo: .largeTitle))
@@ -527,8 +599,9 @@ private struct SavedStampView: View {
                     .strokeBorder(Color.mimiHighlight, style: StrokeStyle(lineWidth: 4, dash: [14, 5]))
             )
             .rotationEffect(.degrees(reduceMotion ? 0 : -6))
-            .scaleEffect(landed || reduceMotion ? 1 : 1.7)
-            .opacity(landed || reduceMotion ? 1 : 0)
+            .scaleEffect(leaving ? 0.22 : (landed || reduceMotion ? 1 : 1.7))
+            .offset(y: leaving && !reduceMotion ? 420 : 0)
+            .opacity(leaving ? 0 : (landed || reduceMotion ? 1 : 0))
         }
         .onAppear {
             withAnimation(.spring(response: 0.28, dampingFraction: 0.55)) { landed = true }

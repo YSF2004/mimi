@@ -113,17 +113,26 @@ struct DiscoverView: View {
                         jump(section.craving)
                     } label: {
                         VStack(spacing: 6) {
-                            // The smartest version is the craving's "face".
+                            // Story-style rings: the smartest version is the craving's "face".
                             MealPhotoView(meal: section.meals.last ?? section.meals[0], monogramSize: 22)
-                                .frame(width: 64, height: 64)
+                                .frame(width: 62, height: 62)
                                 .clipShape(Circle())
-                                .overlay(Circle().strokeBorder(Color.mimiLine, lineWidth: 1))
+                                .padding(3)
+                                .background(Color.mimiBg, in: Circle())
+                                .padding(2.5)
+                                .background(
+                                    AngularGradient(
+                                        colors: [Color.mimiActionFill, Color.mimiHighlight, Color.mimiActionFill],
+                                        center: .center
+                                    ),
+                                    in: Circle()
+                                )
                             Text(section.craving.label)
                                 .font(.custom("Inter-SemiBold", size: 12, relativeTo: .caption))
                                 .foregroundStyle(Color.mimiInk)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2)
-                                .frame(width: 76)
+                                .frame(width: 78)
                         }
                     }
                     .buttonStyle(MimiPressStyle())
@@ -162,7 +171,7 @@ struct DiscoverView: View {
         return VStack(alignment: .leading, spacing: Space.sm) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(section.craving.label)
-                    .mimiText(.heading)
+                    .font(.custom(MimiFont.chunky, size: 22, relativeTo: .title3))
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
                 Text(ladder)
@@ -174,7 +183,7 @@ struct DiscoverView: View {
                 LazyHStack(alignment: .top, spacing: 14) {
                     ForEach(section.meals) { meal in
                         mealCard(meal, smartPick: smartPicks.contains(meal.id))
-                            .frame(width: 172)
+                            .frame(width: 168)
                     }
                 }
                 .scrollTargetLayout()
