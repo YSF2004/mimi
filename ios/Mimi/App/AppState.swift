@@ -140,6 +140,22 @@ final class AppState {
     }
 
     /// Records a chosen swap; after the first one, offers the daily reminder once.
+    /// "Swapped · Undo" on the list that opens after Swap it, and the swap it would take back.
+    var swapToast: Toast?
+    private var lastSwap: (originalId: String, swapId: String)?
+
+    /// Takes back the last Swap it: removes the saving and closes the list.
+    func undoLastSwap() {
+        guard let swap = lastSwap else { return }
+        ledger.remove(originalId: swap.originalId, swapId: swap.swapId, on: .now)
+        if chosenMealId == swap.swapId {
+            chosenMealId = nil
+            currentMealId = nil
+        }
+        lastSwap = nil
+        showList = false
+    }
+
     /// Teaches "For you" something about a dish.
     func noteTaste(_ signal: TasteSignal, mealId: String) {
         guard let meal = meals.first(where: { $0.id == mealId }) else { return }
@@ -149,6 +165,8 @@ final class AppState {
     func recordSwap(original: Meal, swap: Meal) {
         guard ledger.record(original: original, swap: swap, on: .now) else { return }
         taste.record(.swapped, for: swap)
+        lastSwap = (original.id, swap.id)
+        swapToast = Toast(message: "Swapped to \(swap.name.lowercased())", actionTitle: "Undo")
         if !reminderOffered {
             reminderOffered = true
             // The list sheet opens at the same moment; ask once it's closed so the alert isn't lost.

@@ -33,6 +33,16 @@ public struct SwapLedger: Codable, Hashable, Sendable {
     /// Records a swap. Choosing the same swap twice on one day counts once, so
     /// tapping "Swap it" again never inflates the total.
     @discardableResult
+    /// Takes back the swap recorded for this pair on this day, for "Undo swap".
+    @discardableResult
+    public mutating func remove(originalId: String, swapId: String, on date: Date, calendar: Calendar = .current) -> Bool {
+        guard let index = entries.lastIndex(where: {
+            $0.originalId == originalId && $0.swapId == swapId && calendar.isDate($0.date, inSameDayAs: date)
+        }) else { return false }
+        entries.remove(at: index)
+        return true
+    }
+
     public mutating func record(original: Meal, swap: Meal, on date: Date, calendar: Calendar = .current) -> Bool {
         let saved = compareMeals(original, swap).priceSavingsCents
         guard original.id != swap.id, saved > 0 else { return false }

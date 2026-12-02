@@ -83,6 +83,7 @@ struct RootView: View {
                 GroceryListView()
                     .withMealDetailDestination()
             }
+            .toast($appState.swapToast) { appState.undoLastSwap() }
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(28)

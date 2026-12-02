@@ -48,3 +48,19 @@ final class SwapLedgerTests: XCTestCase {
                 .reduce(0) { $0 + compareMeals(meal($1.0), meal($1.1)).priceSavingsCents })
     }
 }
+
+final class SwapLedgerUndoTests: XCTestCase {
+    func testUndoRemovesOnlyThatSwap() {
+        let salmon = Fixtures.meals.first { $0.id == "miso-salmon-bowl" }!
+        let tofu = Fixtures.meals.first { $0.id == "sesame-tofu-bowl" }!
+        let fajita = Fixtures.meals.first { $0.id == "chicken-fajita-bowl" }!
+        let tacos = Fixtures.meals.first { $0.id == "black-bean-tacos" }!
+        var ledger = SwapLedger()
+        let now = Date()
+        ledger.record(original: salmon, swap: tofu, on: now)
+        ledger.record(original: fajita, swap: tacos, on: now)
+        XCTAssertTrue(ledger.remove(originalId: fajita.id, swapId: tacos.id, on: now))
+        XCTAssertEqual(ledger.entries.map(\.swapId), [tofu.id])
+        XCTAssertFalse(ledger.remove(originalId: fajita.id, swapId: tacos.id, on: now))
+    }
+}

@@ -105,7 +105,7 @@ struct TonightView: View {
             topBar(number: current + 1, total: pairs.count, pair: atEnd ? nil : pairs[safe: current])
 
             if !pairs.isEmpty {
-                FeedProgress(index: atEnd ? pairs.count : current, total: pairs.count + 1)
+                FeedProgress(index: atEnd ? pairs.count - 1 : current, total: pairs.count)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
                     .padding(.trailing, 6)
                     .allowsHitTesting(false)
@@ -184,6 +184,7 @@ struct TonightView: View {
                 Spacer(minLength: Space.sm)
                 moreMenu(pair)
             }
+            ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Space.lg) {
                 ForEach(Filter.allCases) { option in
                     Button {
@@ -203,8 +204,9 @@ struct TonightView: View {
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(filter == option ? [.isButton, .isSelected] : .isButton)
                 }
-                Spacer(minLength: 0)
             }
+            }
+            .scrollClipDisabled()
         }
         .padding(.horizontal, Space.xl)
         .padding(.top, Space.xs)
@@ -229,6 +231,30 @@ struct TonightView: View {
                     Button("See the full comparison", systemImage: "list.bullet.rectangle") {
                         compare = CompareRoute(originalId: pair.original.id)
                     }
+                    let planned = appState.weekPlan.contains(pair.swap.id)
+                    Button { addToWeek(pair) } label: {
+                        Label(planned ? "In this week’s plan" : "Add to this week",
+                              image: planned ? MimiIcon.weekAdded.rawValue : MimiIcon.weekAdd.rawValue)
+                    }
+                    .disabled(planned)
+                    let text = buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel).shareText
+                    if let image = shareImages[pageId(pair)] {
+                        ShareLink(item: image, subject: Text("Tonight’s swap"), message: Text(text),
+                                  preview: SharePreview("Tonight’s swap", image: image)) {
+                            Label("Share this swap", systemImage: "square.and.arrow.up")
+                        }
+                    } else {
+                        ShareLink(item: text, subject: Text("Tonight’s swap")) {
+                            Label("Share this swap", systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
+            }
+            Button("How the feed works", systemImage: "hand.point.up.left") {
+                withAnimation(.snappy) { showHint = true }
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(5))
+                    withAnimation(.snappy) { showHint = false }
                 }
             }
             Button { appState.showPreferences = true } label: { Label("Goal and foods to skip", systemImage: "slider.horizontal.3") }
@@ -401,6 +427,7 @@ private struct FeedPage: View {
     @State private var shownCents = 0
     @State private var showSources = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let c = compareMeals(pair.original, pair.swap)
@@ -455,6 +482,21 @@ private struct FeedPage: View {
             }
             .padding(.horizontal, Space.xl)
             .padding(.bottom, Space.lg)
+            .background(alignment: .bottom) {
+                // Shade that grows with the words, so large text never lands on bright food.
+                LinearGradient(
+                    stops: [
+                        .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0),
+                        .init(color: Color.mimiSurfaceInverse.opacity(0.75), location: 0.3),
+                        .init(color: Color.mimiSurfaceInverse.opacity(0.92), location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .padding(.top, -90)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
         }
         .onChange(of: isActive, initial: true) { _, active in
             guard active else { return }
@@ -473,11 +515,16 @@ private struct FeedPage: View {
         VStack(alignment: .leading, spacing: Space.sm) {
             // The one number that matters, big.
             if c.priceSavingsCents > 0 {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                let heroLayout = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                heroLayout {
                     Text(Format.money(shownCents))
                         .font(.custom(MimiFont.chunky, size: 54, relativeTo: .largeTitle))
                         .foregroundStyle(Color.mimiHighlight)
                         .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                         .contentTransition(.numericText(value: Double(shownCents)))
                         .shadow(color: .black.opacity(0.45), radius: 12, y: 2)
                     Text("less tonight")
@@ -518,7 +565,7 @@ private struct FeedPage: View {
 
             // Everything else in one quiet line. Tap it for the side-by-side comparison.
             Button(action: onCompare) {
-                Text(detailLine(c))
+                (Text(detailLine(c)) + Text("  ") + Text(Image(systemName: "chevron.right")).font(.system(size: 12, weight: .bold)))
                     .font(.custom("BricolageGrotesque-Regular", size: 15, relativeTo: .subheadline))
                     .foregroundStyle(Color.mimiOnDark.opacity(0.78))
                     .multilineTextAlignment(.leading)
@@ -538,6 +585,7 @@ private struct FeedPage: View {
                     .foregroundStyle(Color.mimiOnDark.opacity(0.5))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             .buttonStyle(.plain)
             .accessibilityHint(showSources ? "Shows the short version" : "Shows every price source")
@@ -546,9 +594,9 @@ private struct FeedPage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// "Instead of sesame tofu bowl ($2.77). Keeps 75% of the protein, ready in 15 min."
+    /// "$1.29 a serving, instead of sesame tofu bowl ($2.77). Keeps 75% of the protein, ready in 15 min."
     private func detailLine(_ c: MealComparison) -> AttributedString {
-        var line = AttributedString("Instead of \(pair.original.name.lowercased()) (")
+        var line = AttributedString("\(Format.money(pair.swap.priceCentsPerServing)) a serving, instead of \(pair.original.name.lowercased()) (")
         var price = AttributedString(Format.money(pair.original.priceCentsPerServing))
         price.strikethroughStyle = .single
         line += price
@@ -609,9 +657,21 @@ private struct FeedProgress: View {
     let index: Int
     let total: Int
 
+    @State private var showCount = false
+
     var body: some View {
         let height: CGFloat = 120
         let segment = max(height / CGFloat(max(total, 1)), 10)
+        HStack(spacing: 8) {
+        Text("\(min(index + 1, total)) of \(total)")
+            .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
+            .foregroundStyle(Color.mimiOnDark)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(Color.mimiSurfaceInverse.opacity(0.7), in: Capsule())
+            .opacity(showCount ? 1 : 0)
+            .offset(x: showCount ? 0 : 8)
+            .accessibilityHidden(true)
         Capsule()
             .fill(Color.mimiOnDark.opacity(0.18))
             .frame(width: 3, height: height)
@@ -623,7 +683,13 @@ private struct FeedProgress: View {
                     .animation(.snappy, value: index)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Swap \(index + 1) of \(total)")
+            .accessibilityLabel("Swap \(min(index + 1, total)) of \(total)")
+        }
+        .task(id: index) {
+            withAnimation(.snappy) { showCount = true }
+            try? await Task.sleep(for: .seconds(1.4))
+            withAnimation(.easeOut(duration: 0.4)) { showCount = false }
+        }
     }
 }
 
