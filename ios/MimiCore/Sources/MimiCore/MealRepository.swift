@@ -14,7 +14,8 @@ public struct LocalMealRepository: MealRepository {
     private let meals: [Meal]
     private let latency: Duration
 
-    public init(meals: [Meal] = Fixtures.meals, latency: Duration = .milliseconds(220)) {
+    /// `latency` simulates a network round trip (e.g. for previews); bundled data needs none.
+    public init(meals: [Meal] = Fixtures.meals, latency: Duration = .zero) {
         self.meals = meals
         self.latency = latency
     }

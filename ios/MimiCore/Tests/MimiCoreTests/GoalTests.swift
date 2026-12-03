@@ -15,3 +15,21 @@ final class GoalTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode([Goal].self, from: data), Goal.allCases)
     }
 }
+
+final class GoalCopyTests: XCTestCase {
+    func testRuleAndExplanationStateTheRealThreshold() {
+        for goal in Goal.allCases {
+            XCTAssertTrue(goal.swapRule.contains("\(minimumProteinRetainedPct)%+"), "\(goal)")
+            XCTAssertTrue(goal.swapExplanation.contains("at least \(minimumProteinRetainedPct)%"), "\(goal)")
+        }
+    }
+
+    func testCopyReadsAsExpected() {
+        XCTAssertEqual(Goal.budget.swapRule, "Biggest saving, among cheaper meals that keep 70%+ of the protein.")
+        XCTAssertEqual(
+            Goal.speed.swapExplanation,
+            "Mimi only suggests a meal that costs less and keeps at least 70% of the protein. "
+                + "Your goal is speed, so of those it picks the fastest one to make."
+        )
+    }
+}

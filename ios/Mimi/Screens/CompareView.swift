@@ -95,6 +95,20 @@ struct CompareView: View {
                     note(swap.note, highlighted: true)
                 }
                 .padding(.horizontal, Space.xs)
+
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    Text("Why this swap?")
+                        .mimiText(.label)
+                        .foregroundStyle(Color.mimiInk)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(appState.goal.swapExplanation)
+                        .mimiText(.bodySmall)
+                        .foregroundStyle(Color.mimiInkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(Space.lg)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.mimiSurfaceAccent, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             }
             .padding(.horizontal, Space.lg)
             .padding(.top, Space.sm)

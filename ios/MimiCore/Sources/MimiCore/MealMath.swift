@@ -89,3 +89,28 @@ public func rankSwaps(for meal: Meal, among candidates: [Meal], goal: Goal = .pr
     // `max(by:)` keeps the earlier element on a full tie.
     return qualifying.max { keys($0.comparison).lexicographicallyPrecedes(keys($1.comparison)) }?.meal
 }
+
+public extension Goal {
+    /// One line under the goal picker: how this goal picks, including the shared rule.
+    var swapRule: String {
+        let pick: String
+        switch self {
+        case .protein: pick = "Most protein kept"
+        case .budget: pick = "Biggest saving"
+        case .speed: pick = "Fastest to make"
+        }
+        return "\(pick), among cheaper meals that keep \(minimumProteinRetainedPct)%+ of the protein."
+    }
+
+    /// The full "Why this swap?" answer for the Compare screen.
+    var swapExplanation: String {
+        let pick: String
+        switch self {
+        case .protein: pick = "the one that keeps the most protein"
+        case .budget: pick = "the one that saves the most"
+        case .speed: pick = "the fastest one to make"
+        }
+        return "Mimi only suggests a meal that costs less and keeps at least \(minimumProteinRetainedPct)% of the protein. "
+            + "Your goal is \(label.lowercased()), so of those it picks \(pick)."
+    }
+}

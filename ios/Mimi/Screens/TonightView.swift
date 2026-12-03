@@ -54,7 +54,14 @@ struct TonightView: View {
                         .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                 }
 
-                GoalPicker(goal: $appState.goal, tone: .dark)
+                VStack(alignment: .leading, spacing: Space.sm) {
+                    GoalPicker(goal: $appState.goal, tone: .dark)
+                    Text(appState.goal.swapRule)
+                        .mimiText(.bodySmall)
+                        .foregroundStyle(Color.mimiOnDark.opacity(0.7))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .contentTransition(.opacity)
+                }
 
                 SwapPhotos(original: pair.original, swap: pair.swap)
                     .frame(maxWidth: .infinity)

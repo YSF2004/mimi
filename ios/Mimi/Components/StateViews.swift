@@ -6,8 +6,12 @@ enum LoadPhase<Value> {
     case failed
 }
 
+/// Shown only if loading takes longer than `delay`, so fast loads don't flash a spinner.
 struct LoadingStateView: View {
     var label: String = "Loading…"
+    var delay: Duration = .milliseconds(300)
+
+    @State private var isVisible = false
 
     var body: some View {
         VStack(spacing: Space.md) {
@@ -18,6 +22,13 @@ struct LoadingStateView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 64)
+        .opacity(isVisible ? 1 : 0)
+        .accessibilityHidden(!isVisible)
+        .task {
+            // Cancelled when loading finishes first: never show it then.
+            guard (try? await Task.sleep(for: delay)) != nil else { return }
+            withAnimation(.easeIn(duration: 0.2)) { isVisible = true }
+        }
     }
 }
 

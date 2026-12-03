@@ -8,7 +8,7 @@ struct GroceryListView: View {
     @State private var phase: LoadPhase<(chosen: Meal, original: Meal?)?> = .loading
     @State private var attempt = 0
 
-    private var activeMealId: String? { appState.chosenMealId ?? appState.currentMealId }
+    private var activeMealId: String? { appState.listMealId }
 
     var body: some View {
         Group {

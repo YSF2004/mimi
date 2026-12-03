@@ -56,15 +56,30 @@ final class AppState {
         savedMealIds = snapshot?.savedMealIds ?? []
     }
 
+    /// The meal the grocery list is built from: the chosen one, else the one being looked at.
+    var listMealId: String? { chosenMealId ?? currentMealId }
+
     func open(_ mealId: String) {
-        currentMealId = mealId
+        updateKeepingChecksForSameList { currentMealId = mealId }
     }
 
     /// Picks the meal to shop for, keeping the original it was compared against, and opens the list.
     func choose(_ mealId: String, comparedTo originalId: String) {
-        currentMealId = originalId
-        chosenMealId = mealId
+        updateKeepingChecksForSameList {
+            currentMealId = originalId
+            chosenMealId = mealId
+        }
         selectedTab = .list
+    }
+
+    /// Check marks belong to one list. Rows are keyed by ingredient, so a new meal's list
+    /// would otherwise show items like "Cooked rice" already ticked from the last one.
+    private func updateKeepingChecksForSameList(_ change: () -> Void) {
+        let before = listMealId
+        change()
+        if listMealId != before, !checkedRowIds.isEmpty {
+            checkedRowIds = []
+        }
     }
 
     func toggleChecked(_ rowId: String) {
