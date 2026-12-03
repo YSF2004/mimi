@@ -66,7 +66,8 @@ struct RootView: View {
         .sensoryFeedback(.selection, trigger: appState.selectedTab)
         #if DEBUG
         // Screenshot hooks for design reviews (debug builds only), used by ios/verify/shoot.sh:
-        // -mimiSkipOnboarding YES, -mimiTab browse|list, -mimiListMode week|pantry, -mimiMeal <meal id>
+        // -mimiSkipOnboarding YES, -mimiTab browse|list, -mimiListMode week|pantry, -mimiMeal <meal id>,
+        // -mimiCompare <meal id> (that meal against its best swap)
         .onAppear {
             let defaults = UserDefaults.standard
             if appState.preferences == nil, defaults.bool(forKey: "mimiSkipOnboarding") {
@@ -85,6 +86,10 @@ struct RootView: View {
             if let meal = defaults.string(forKey: "mimiMeal") {
                 appState.selectedTab = .browse
                 browsePath.append(MealRoute(mealId: meal))
+            }
+            if let original = defaults.string(forKey: "mimiCompare") {
+                appState.selectedTab = .browse
+                browsePath.append(CompareRoute(originalId: original))
             }
         }
         #endif

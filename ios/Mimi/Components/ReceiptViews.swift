@@ -281,21 +281,21 @@ struct SwapHero: View {
                             .foregroundStyle(Color.mimiOnDark)
                             .lineLimit(2)
                             .minimumScaleFactor(0.8)
+                        Text("instead of \(original.name.lowercased())")
+                            .font(.custom("BricolageGrotesque-Medium", size: 14, relativeTo: .subheadline))
+                            .foregroundStyle(Color.mimiOnDark.opacity(0.8))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
                     }
                     Spacer(minLength: 0)
-                    // At accessibility text sizes the name needs the room; the receipt below
+                    // At accessibility text sizes the name needs the room; the line above
                     // still names the original.
                     if !typeSize.isAccessibilitySize {
-                    VStack(spacing: 4) {
                         MealPhotoView(meal: original, monogramSize: 20)
                             .frame(width: 52, height: 52)
                             .clipShape(Circle())
                             .saturation(0.4)
                             .overlay(Circle().strokeBorder(Color.mimiOnDark.opacity(0.6), lineWidth: 2))
-                        Text("instead of")
-                            .font(.custom("BricolageGrotesque-Medium", size: 11, relativeTo: .caption2))
-                            .foregroundStyle(Color.mimiOnDark.opacity(0.75))
-                    }
                     }
                 }
                 .padding(Space.lg)
