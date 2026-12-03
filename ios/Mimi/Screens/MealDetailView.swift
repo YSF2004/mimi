@@ -7,6 +7,7 @@ struct MealDetailView: View {
     @Environment(\.mealRepository) private var repository
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var phase: LoadPhase<(meal: Meal, swap: Meal?)?> = .loading
     @State private var attempt = 0
@@ -125,6 +126,8 @@ struct MealDetailView: View {
                                         .background(Color.mimiSurfaceInverse.opacity(0.55), in: Capsule())
                                 }
                             }
+                            // Two small labels sharing one line over the photo.
+                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                             Text(meal.name)
                                 .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
                                 .foregroundStyle(Color.mimiOnDark)
@@ -220,7 +223,11 @@ struct MealDetailView: View {
     }
 
     private func actionBar(_ meal: Meal) -> some View {
-        HStack(spacing: Space.sm) {
+        // Side by side normally; stacked at accessibility sizes so neither label breaks mid-word.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: Space.sm))
+            : AnyLayout(HStackLayout(spacing: Space.sm))
+        return layout {
             Button {
                 SoundEffects.shared.play(.pop)
                 appState.choose(meal.id, comparedTo: meal.id)
@@ -243,7 +250,7 @@ struct MealDetailView: View {
                 Label { Text("Cook") } icon: { MiIcon(.cookFill, size: 18) }
             }
             .buttonStyle(PrimaryButtonStyle(tone: .ink))
-            .frame(maxWidth: 150)
+            .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 150)
         }
         .padding(.horizontal, Space.xl)
         .padding(.top, Space.sm)

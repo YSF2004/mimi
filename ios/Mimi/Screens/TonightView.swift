@@ -207,6 +207,9 @@ struct TonightView: View {
             }
             }
             .scrollClipDisabled()
+            // The filters sit over the photo with the dish's text below; past xxxLarge they run
+            // into it.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .padding(.horizontal, Space.xl)
         .padding(.top, Space.xs)
@@ -473,6 +476,9 @@ private struct FeedPage: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 info(c)
+                    // Over a full-screen photo there is a fixed height to fill; beyond AX2 the text
+                    // climbs into the filters at the top.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 Button(action: onSwap) {
                     Text("Swap it and make my list")
                 }

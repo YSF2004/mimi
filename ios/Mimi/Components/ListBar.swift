@@ -58,6 +58,9 @@ struct ListBar: View {
                 .shadow(color: Color.mimiSurfaceInverse.opacity(0.25), radius: 14, x: 0, y: 8)
             }
             .buttonStyle(MimiPressStyle())
+            // A floating bar over the page: at accessibility sizes it would cover the content it
+            // floats over. VoiceOver reads the full label below at any size.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .padding(.horizontal, Space.lg)
             .padding(.bottom, Space.sm)
             .accessibilityLabel(

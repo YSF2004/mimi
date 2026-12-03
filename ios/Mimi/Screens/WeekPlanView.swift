@@ -15,6 +15,8 @@ struct ListTabView: View {
                 (ListMode.week, planned == 0 ? "This week" : "This week · \(planned)"),
                 (ListMode.pantry, "Pantry"),
             ])
+            // Three words that must stay on one line each; past xxxLarge they break mid-word.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Which list")
             .padding(.horizontal, Space.xl)

@@ -114,6 +114,9 @@ struct DiscoverView: View {
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2)
                                 .frame(width: 78)
+                                // A fixed 78-pt column under each photo; the section headers below
+                                // repeat these names at full size.
+                                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         }
                     }
                     .buttonStyle(MimiPressStyle())
