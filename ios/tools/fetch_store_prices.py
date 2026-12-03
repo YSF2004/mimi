@@ -27,10 +27,11 @@ MIN_PRICES = 3
 MIN_STORES = 2
 MAX_PAGES = 6
 
-# name -> product categories to search, loose-produce category, name keywords (any must match),
-# name keywords to exclude, and whether the price is per item instead of per gram.
+# name -> product categories to search, loose-produce categories, name keywords (any must match),
+# name keywords to exclude, and whether the price is per item instead of per gram. `pieces` splits
+# a per-item price: a lime or lemon cut into 8 wedges, so a wedge costs an eighth of one.
 SPECS = {
-    "Onion": dict(cats=["en:onions"], loose="en:onions", want=["onion"], avoid=["chopped", "fried", "crisp", "powder", "ring", "soup", "dip", "green"]),
+    "Onion": dict(cats=["en:onions"], loose=["en:onions", "en:yellow-onions", "en:red-onions"], want=["onion"], avoid=["chopped", "fried", "crisp", "powder", "ring", "soup", "dip", "green"]),
     "Cucumber": dict(cats=["en:cucumbers"], loose="en:cucumbers", want=["cucumber"], avoid=["pickle"]),
     "Bell pepper": dict(cats=["en:sweet-peppers", "en:peppers"], loose="en:bell-peppers", want=["bell pepper", "sweet pepper"], avoid=["roasted", "jalape", "chili", "hot", "flake", "black", "ground", "stuffed", "corn"]),
     "Diced tomato": dict(cats=["en:canned-tomatoes"], want=["diced", "tomato"], avoid=["sauce", "paste", "soup", "ketchup", "sun"]),
@@ -88,6 +89,8 @@ SPECS = {
     "Tzatziki": dict(cats=["en:tzatziki", "en:dips"], want=["tzatziki"], avoid=["chip", "mix", "seasoning"]),
     "Teriyaki sauce": dict(cats=["en:teriyaki-sauces", "en:sauces", "en:marinades"], want=["teriyaki"], avoid=["jerky", "chicken", "noodle", "bowl", "rice", "beef", "salmon", "seasoning", "mix"]),
     "Green curry paste": dict(cats=["en:curry-pastes", "en:pastes", "en:thai-curry-pastes"], want=["green curry"], avoid=["kit", "meal", "soup", "sauce"]),
+    "Lime wedge": dict(cats=[], loose="en:limes", want=[], avoid=[], per_item=True, pieces=8),
+    "Lemon wedge": dict(cats=[], loose="en:lemons", want=[], avoid=[], per_item=True, pieces=8),
 }
 
 # Grams per kitchen measure for the tablespoon-measured ingredients above.
@@ -153,15 +156,16 @@ def collect(name, spec, since):
                 continue
             store = (it.get("location") or {}).get("osm_name") or f"location {it.get('location_id')}"
             obs.append((it["price"] / g, store, it["date"]))
-    if spec.get("loose"):
-        for it in prices({**base, "type": "CATEGORY", "category_tag": spec["loose"]}):
+    loose = spec.get("loose") or []
+    for tag in [loose] if isinstance(loose, str) else loose:
+        for it in prices({**base, "type": "CATEGORY", "category_tag": tag}):
             if it["id"] in seen or it.get("currency") != "USD":
                 continue
             seen.add(it["id"])
             per = it.get("price_per")
             store = (it.get("location") or {}).get("osm_name") or f"location {it.get('location_id')}"
             if spec.get("per_item") and per == "UNIT":
-                obs.append((it["price"], store, it["date"]))
+                obs.append((it["price"] / spec.get("pieces", 1), store, it["date"]))
             elif not spec.get("per_item") and per == "KILOGRAM":
                 obs.append((it["price"] / 1000, store, it["date"]))
     if len(obs) < MIN_PRICES:

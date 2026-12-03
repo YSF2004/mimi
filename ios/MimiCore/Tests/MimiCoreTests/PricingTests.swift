@@ -36,7 +36,8 @@ final class PricingTests: XCTestCase {
         let rows = buildList([fajita, fajita], servings: 1).rows
         XCTAssertTrue(rows.first { $0.name == "Chicken breast" }!.priceSource.isUSAverage)
         XCTAssertEqual(rows.first { $0.name == "Salsa" }?.priceSource, .store(name: "Salsa"))
-        XCTAssertEqual(rows.first { $0.name == "Lime wedge" }?.priceSource, .sample)
+        XCTAssertEqual(rows.first { $0.name == "Lime wedge" }?.priceSource, .store(name: "Lime wedge"))
+        XCTAssertEqual(rows.first { $0.name == "Bell pepper" }?.priceSource, .sample)
     }
 }
 
