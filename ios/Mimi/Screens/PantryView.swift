@@ -28,7 +28,7 @@ struct PantryView: View {
                 }
                 HStack(alignment: .top, spacing: Space.md) {
                     TomatoMark(size: 48)
-                    Text("Tap what you always keep at home. Mimi leaves it off your lists and favours meals that use it. Meal prices stay the same, so every comparison stays fair.")
+                    Text("Tap what you always keep at home. Mimi leaves it off your lists and favors meals that use it. Meal prices stay the same, so every comparison stays fair.")
                         .mimiText(.bodySmall)
                         .foregroundStyle(Color.mimiInkMuted)
                         .fixedSize(horizontal: false, vertical: true)

@@ -246,16 +246,18 @@ struct MealDetailView: View {
             .frame(maxWidth: 150)
         }
         .padding(.horizontal, Space.xl)
-        .padding(.top, Space.lg)
+        .padding(.top, Space.sm)
         .padding(.bottom, Space.sm)
         .background {
-            // Fades the page out under the buttons instead of drawing a hard bar.
-            LinearGradient(
-                stops: [.init(color: Color.mimiBg.opacity(0), location: 0), .init(color: Color.mimiBg, location: 0.4)],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .ignoresSafeArea(edges: .bottom)
+            // Solid behind the buttons, with a soft fade above them so the page slides under
+            // instead of meeting a hard edge.
+            Color.mimiBg
+                .overlay(alignment: .top) {
+                    LinearGradient(colors: [Color.mimiBg.opacity(0), Color.mimiBg], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 36)
+                        .offset(y: -36)
+                }
+                .ignoresSafeArea(edges: .bottom)
         }
     }
 
