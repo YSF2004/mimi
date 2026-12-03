@@ -161,6 +161,13 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(Format.money(5), "$0.05")
         XCTAssertEqual(Format.money(1200), "$12.00")
         XCTAssertEqual(Format.money(-100), "-$1.00")
+        XCTAssertEqual(Format.approxMoney(81), "$0.80")
+        XCTAssertEqual(Format.approxMoney(2), "$0.05")
+        XCTAssertEqual(Format.approxMoney(148), "$1.50")
+        XCTAssertEqual(Format.approxMoney(277), "$2.75")
+        XCTAssertEqual(Format.approxMoney(999), "$10")
+        XCTAssertEqual(Format.approxMoney(1249), "$12")
+        XCTAssertEqual(Format.approxMoney(0), "$0")
     }
 
     func testQuantity() {

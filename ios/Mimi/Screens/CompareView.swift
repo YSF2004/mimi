@@ -75,9 +75,10 @@ struct CompareView: View {
 
                 // The two numbers that matter, set large on the page, no boxes.
                 AdaptiveRow {
+                    // The percentage leads: it holds up when a store runs higher or lower than the estimate.
                     headlineStat(
-                        Format.money(comparison.priceSavingsCents),
-                        label: "saved · \(comparison.priceSavingsPct)% less"
+                        "\(comparison.priceSavingsPct)%",
+                        label: "less · about \(Format.approxMoney(comparison.priceSavingsCents)) a serving"
                     )
                 } trailing: {
                     headlineStat(

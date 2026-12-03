@@ -30,6 +30,7 @@ struct TonightEntry: TimelineEntry {
     let original: Meal?
     let swap: Meal?
     let savedCents: Int
+    let savedPct: Int
     let proteinKeptPct: Int
     let savedThisMonthCents: Int
 }
@@ -61,6 +62,7 @@ struct TonightProvider: TimelineProvider {
             original: pair?.original,
             swap: pair?.swap,
             savedCents: comparison?.priceSavingsCents ?? 0,
+            savedPct: comparison?.priceSavingsPct ?? 0,
             proteinKeptPct: comparison?.proteinRetainedPct ?? 0,
             savedThisMonthCents: snapshot.savedThisMonthCents
         )
@@ -97,8 +99,8 @@ struct TonightWidgetView: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
             if entry.savedCents > 0 {
-                // "est.": the widget has no room for the source, and must never look like a live price.
-                Text("Save \(Format.money(entry.savedCents)) · est.")
+                // A percentage and "est.": the widget has no room for the source, and must never look like a live price.
+                Text("\(entry.savedPct)% less · est.")
                     .font(.custom("IBMPlexMono-SemiBold", size: 12, relativeTo: .caption))
                     .foregroundStyle(Color.mimiOnDark)
             }
@@ -147,7 +149,7 @@ struct TonightWidgetView: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                 if entry.savedCents > 0 {
-                    Text("Keep \(entry.proteinKeptPct)% protein · save \(Format.money(entry.savedCents))")
+                    Text("Keep \(entry.proteinKeptPct)% protein · \(entry.savedPct)% less")
                         .font(.custom("IBMPlexMono-SemiBold", size: 11, relativeTo: .caption))
                         .foregroundStyle(Color.mimiHighlight)
                         .lineLimit(1)
@@ -181,7 +183,7 @@ struct TonightWidgetView: View {
                     .font(.caption)
                     .lineLimit(1)
             } else if entry.savedCents > 0 {
-                Text("Save about \(Format.money(entry.savedCents)) tonight")
+                Text("Save about \(Format.approxMoney(entry.savedCents)) tonight")
                     .font(.caption)
                     .lineLimit(1)
             }

@@ -183,7 +183,7 @@ struct MealDetailView: View {
                     NavigationLink(value: CompareRoute(originalId: meal.id)) {
                         InsightCard(
                             tone: .dark,
-                            eyebrow: "Mimi pick · Save \(Format.money(comparison.priceSavingsCents))",
+                            eyebrow: "Mimi pick · \(comparison.priceSavingsPct)% less",
                             title: "Swap for \(swap.name.lowercased()) tonight",
                             subtitle: (proteinGainG(meal, swap) > 0
                                 ? "\(proteinDelta(meal, swap)) more protein"

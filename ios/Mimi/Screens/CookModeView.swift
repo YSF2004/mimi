@@ -274,7 +274,7 @@ struct CookModeView: View {
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.75))
             if let todaysSaving, todaysSaving > 0 {
-                Text("About \(Format.money(todaysSaving)) saved by cooking this")
+                Text("About \(Format.approxMoney(todaysSaving)) saved by cooking this")
                     .font(.custom("BricolageGrotesque-SemiBold", size: 14, relativeTo: .subheadline))
                     .foregroundStyle(Color.mimiSurfaceInverse)
                     .padding(.horizontal, Space.md)

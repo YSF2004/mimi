@@ -424,7 +424,7 @@ private struct FeedPage: View {
     /// A slow push-in on the photo while you look at it, so the feed feels alive.
     @State private var drift = false
     /// The saving as shown: rolls up from zero each time the page arrives.
-    @State private var shownCents = 0
+    @State private var shownPct = 0
     @State private var showSources = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -500,12 +500,12 @@ private struct FeedPage: View {
         }
         .onChange(of: isActive, initial: true) { _, active in
             guard active else { return }
-            let target = max(c.priceSavingsCents, 0)
+            let target = max(c.priceSavingsPct, 0)
             if still {
-                shownCents = target
+                shownPct = target
             } else {
-                shownCents = 0
-                withAnimation(.snappy(duration: 0.9).delay(0.15)) { shownCents = target }
+                shownPct = 0
+                withAnimation(.snappy(duration: 0.9).delay(0.15)) { shownPct = target }
             }
         }
         .accessibilityElement(children: .contain)
@@ -513,26 +513,27 @@ private struct FeedPage: View {
 
     private func info(_ c: MealComparison) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            // The one number that matters, big.
+            // The one number that matters, big. A percentage holds up when a store's prices run
+            // higher or lower than the estimate; the rounded dollars follow in the line below.
             if c.priceSavingsCents > 0 {
                 let heroLayout = typeSize.isAccessibilitySize
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
                     : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
                 heroLayout {
-                    Text(Format.money(shownCents))
+                    Text("\(shownPct)%")
                         .font(.custom(MimiFont.chunky, size: 54, relativeTo: .largeTitle))
                         .foregroundStyle(Color.mimiHighlight)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                        .contentTransition(.numericText(value: Double(shownCents)))
+                        .contentTransition(.numericText(value: Double(shownPct)))
                         .shadow(color: .black.opacity(0.45), radius: 12, y: 2)
                     Text("less tonight")
                         .font(.custom("BricolageGrotesque-Medium", size: 17, relativeTo: .headline))
                         .foregroundStyle(Color.mimiOnDark.opacity(0.8))
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Saves about \(Format.money(c.priceSavingsCents))")
+                .accessibilityLabel("\(c.priceSavingsPct)% less tonight, about \(Format.approxMoney(c.priceSavingsCents)) a serving")
                 .rise(isActive, order: 0)
             }
 
@@ -594,17 +595,18 @@ private struct FeedPage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// "$1.29 a serving, instead of sesame tofu bowl ($2.77). Keeps 75% of the protein, ready in 15 min."
+    /// "About $1.25 a serving, instead of sesame tofu bowl ($2.75). Keeps 75% of the protein, ready in 15 min."
+    /// Rounded: these are estimates, and the cents would claim a precision they don't have.
     private func detailLine(_ c: MealComparison) -> AttributedString {
-        var line = AttributedString("\(Format.money(pair.swap.priceCentsPerServing)) a serving, instead of \(pair.original.name.lowercased()) (")
-        var price = AttributedString(Format.money(pair.original.priceCentsPerServing))
+        var line = AttributedString("About \(Format.approxMoney(pair.swap.priceCentsPerServing)) a serving, instead of \(pair.original.name.lowercased()) (")
+        var price = AttributedString(Format.approxMoney(pair.original.priceCentsPerServing))
         price.strikethroughStyle = .single
         line += price
         let gain = proteinGainG(pair.original, pair.swap)
         let protein = gain > 0 ? "\(Format.number(gain)) g more protein" : "keeps \(c.proteinRetainedPct)% of the protein"
         var tail = "). \(protein.prefix(1).uppercased() + protein.dropFirst()), ready in \(pair.swap.timeMinutes) min"
         if let takeoutCents, takeoutCents > pair.swap.priceCentsPerServing {
-            tail += ", \(Format.money(takeoutCents - pair.swap.priceCentsPerServing)) less than your usual takeout"
+            tail += ", about \(Format.approxMoney(takeoutCents - pair.swap.priceCentsPerServing)) less than your usual takeout"
         }
         line += AttributedString(tail + ".")
         return line
@@ -751,7 +753,7 @@ private struct SavedStampView: View {
         ZStack {
             Color.mimiSurfaceInverse.opacity(leaving ? 0 : 0.86).ignoresSafeArea()
             VStack(spacing: Space.sm) {
-                Text("+\(Format.money(stamp.cents))")
+                Text("+\(Format.approxMoney(stamp.cents))")
                     .font(.custom(MimiFont.chunky, size: 72, relativeTo: .largeTitle))
                     .foregroundStyle(Color.mimiHighlight)
                     .minimumScaleFactor(0.6)
@@ -781,7 +783,7 @@ private struct SavedStampView: View {
         }
         .sensoryFeedback(.impact(weight: .heavy), trigger: landed) { _, now in now }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Saved an estimated \(Format.money(stamp.cents)) tonight. Writing your list.")
+        .accessibilityLabel("Saved about \(Format.approxMoney(stamp.cents)) tonight. Writing your list.")
         .accessibilityAddTraits(.updatesFrequently)
     }
 }

@@ -132,7 +132,7 @@ struct OnboardingView: View {
                         .foregroundStyle(Color.mimiOnDark)
                     HStack(spacing: 8) {
                         if c.priceSavingsCents > 0 {
-                            welcomeChip("Save \(Format.money(c.priceSavingsCents))", fill: Color.mimiAccentFill)
+                            welcomeChip("\(c.priceSavingsPct)% less", fill: Color.mimiAccentFill)
                         }
                         welcomeChip("\(c.proteinRetainedPct >= 100 ? "More" : "\(c.proteinRetainedPct)%") protein", fill: Color.mimiOnDark.opacity(0.16))
                         welcomeChip("\(pair.swap.timeMinutes) min", fill: Color.mimiOnDark.opacity(0.16))
