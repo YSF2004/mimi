@@ -54,27 +54,8 @@ struct DiscoverView: View {
         return ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                HStack {
-                    Logo()
-                    Spacer()
-                    Button {
-                        searchFocused = true
-                    } label: {
-                        Image(systemName: "magnifyingglass")
-                            .font(.system(size: 17, weight: .medium))
-                            .foregroundStyle(Color.mimiInk)
-                            .frame(width: 44, height: 44)
-                            .background(Color.mimiSurface, in: Circle())
-                            .overlay(Circle().strokeBorder(Color.mimiLine))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Search")
-                }
-
-                Text("What are you craving?")
-                    .mimiText(.display)
-                    .foregroundStyle(Color.mimiInk)
-                    .accessibilityAddTraits(.isHeader)
+                Logo()
+                    .frame(minHeight: 44)
 
                 searchField
 
@@ -163,10 +144,8 @@ struct DiscoverView: View {
     }
 
     private func cravingRow(_ section: CravingSection, smartPicks: Set<String>) -> some View {
-        let prices = section.meals.map { Format.money($0.priceCentsPerServing) }
-        let ladder = prices.count > 4
-            ? [prices[0], prices[1], "…", prices[prices.count - 1]].joined(separator: " → ")
-            : prices.joined(separator: " → ")
+        let high = Format.money(section.meals.first?.priceCentsPerServing ?? 0)
+        let low = Format.money(section.meals.last?.priceCentsPerServing ?? 0)
 
         return VStack(alignment: .leading, spacing: Space.sm) {
             VStack(alignment: .leading, spacing: 2) {
@@ -174,10 +153,10 @@ struct DiscoverView: View {
                     .font(.custom(MimiFont.chunky, size: 22, relativeTo: .title3))
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
-                Text(ladder)
-                    .mimiText(.receipt)
+                // The price range in plain words, with where the prices come from and when.
+                Text("\(low) to \(high) a serving · \(compactPriceSourceLabel(section.meals))")
+                    .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInkMuted)
-                    .accessibilityLabel("From \(prices.first ?? "") down to \(prices.last ?? "") a serving")
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 14) {
@@ -250,7 +229,10 @@ struct DiscoverView: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(Color.mimiInkMuted)
                 .accessibilityHidden(true)
-            TextField("Search meals, ingredients or needs", text: $query)
+            // The question is the search: one field instead of a title, a button and a field.
+            TextField("What are you craving?", text: $query)
+                .accessibilityLabel("Search meals")
+                .accessibilityHint("Try a dish, an ingredient, Quick or High protein")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiInk)
                 .focused($searchFocused)

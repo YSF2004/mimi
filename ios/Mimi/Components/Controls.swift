@@ -253,11 +253,19 @@ struct GroceryRowView: View {
                     .font(.system(size: 22))
                     .foregroundStyle(isChecked ? Color.mimiAccent : Color.mimiInkMuted)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(row.name)
-                        .mimiText(.body)
-                        .strikethrough(isChecked)
-                        .foregroundStyle(isChecked ? Color.mimiInkMuted : Color.mimiInk)
-                        .lineLimit(1)
+                    // How much sits beside the name, so the source line below gets the full width.
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(row.name)
+                            .mimiText(.body)
+                            .strikethrough(isChecked)
+                            .foregroundStyle(isChecked ? Color.mimiInkMuted : Color.mimiInk)
+                            .lineLimit(1)
+                        Text(Format.quantity(row.quantity, unit: row.unit))
+                            .mimiText(.bodySmall)
+                            .foregroundStyle(Color.mimiInkMuted)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
                     if row.priceSource == .yours {
                         Text("Your price")
                             .mimiText(.bodySmall)
@@ -277,11 +285,6 @@ struct GroceryRowView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Text(Format.quantity(row.quantity, unit: row.unit))
-                    .mimiText(.bodySmall)
-                    .foregroundStyle(Color.mimiInkMuted)
-                    .lineLimit(1)
-                    .frame(width: 64, alignment: .trailing)
                 Text(Format.money(row.priceCents))
                     .mimiText(.label)
                     .monospacedDigit()

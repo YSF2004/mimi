@@ -83,29 +83,23 @@ struct PantryPrompt: View {
     let open: () -> Void
 
     var body: some View {
+        // One quiet line, not a card: the list is the point of this screen.
         Button(action: open) {
-            HStack(spacing: Space.md) {
-                MiIcon(.pantryFill, size: 19)
-                    .foregroundStyle(Color.mimiOnDark)
-                    .frame(width: 40, height: 40)
-                    .background(Color.mimiAccentFill, in: Circle())
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Got rice, oil or spices at home?")
-                        .mimiText(.label)
-                        .foregroundStyle(Color.mimiInk)
-                    Text("Set up your pantry and Mimi leaves them off your lists. Or swipe any item left.")
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(Color.mimiInkMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: Space.sm) {
+                MiIcon(.pantry, size: 17, relativeTo: .subheadline)
+                    .foregroundStyle(Color.mimiAccent)
+                Text("Rice or oil at home? Set up your pantry")
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Color.mimiInkMuted)
             }
-            .padding(Space.lg)
-            .background(Color.mimiSurfaceAccent, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(MimiPressStyle())
+        .accessibilityHint("Mimi leaves what you have off your lists. You can also swipe any item left.")
     }
 }

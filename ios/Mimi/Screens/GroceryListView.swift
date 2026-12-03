@@ -157,17 +157,19 @@ struct GroceryListView: View {
                 .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
                 .accessibilityElement(children: .combine)
 
-                ProgressView(value: Double(split.toBuy.count - itemsLeft), total: Double(max(split.toBuy.count, 1)))
-                    .tint(Color.mimiAccent)
-                    .animation(.snappy, value: itemsLeft)
-                    .accessibilityHidden(true)
-
+                // One status: the count, with its bar right under it.
                 AdaptiveRow {
-                    Text(itemsLeft == 0 ? "All done. Enjoy dinner." : "\(itemsLeft) of \(split.toBuy.count) items left")
-                        .mimiText(.label)
-                        .foregroundStyle(itemsLeft == 0 ? Color.mimiAccent : Color.mimiInk)
-                        .contentTransition(.numericText())
-                        .animation(.snappy, value: itemsLeft)
+                    VStack(alignment: .leading, spacing: Space.sm) {
+                        Text(itemsLeft == 0 ? "All done. Enjoy dinner." : "\(itemsLeft) of \(split.toBuy.count) items left")
+                            .mimiText(.label)
+                            .foregroundStyle(itemsLeft == 0 ? Color.mimiAccent : Color.mimiInk)
+                            .contentTransition(.numericText())
+                            .animation(.snappy, value: itemsLeft)
+                        ProgressView(value: Double(split.toBuy.count - itemsLeft), total: Double(max(split.toBuy.count, 1)))
+                            .tint(Color.mimiAccent)
+                            .animation(.snappy, value: itemsLeft)
+                            .accessibilityHidden(true)
+                    }
                 } trailing: {
                     ShareLink(
                         item: listShareText(meal: chosen, servings: servings, list: GroceryList(rows: split.toBuy, totalCents: split.toBuyCents)),
@@ -259,12 +261,13 @@ struct GroceryListView: View {
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
             } trailing: {
-                Text(left == 0 ? "Done" : "\(left) left")
-                    .mimiText(.eyebrow)
-                    .foregroundStyle(left == 0 ? Color.mimiAccent : Color.mimiSavings)
-                    .padding(.horizontal, Space.sm)
-                    .padding(.vertical, 2)
-                    .background(left == 0 ? Color.mimiSurfaceAccent : Color.mimiHighlight.opacity(0.15), in: Capsule())
+                // The overall count lives at the top; an aisle only speaks up when it's finished.
+                if left == 0 {
+                    Label("Done", systemImage: "checkmark")
+                        .mimiText(.eyebrow)
+                        .foregroundStyle(Color.mimiAccent)
+                        .transition(.scale.combined(with: .opacity))
+                }
             }
             .padding(.top, Space.md)
             .padding(.bottom, Space.xs)

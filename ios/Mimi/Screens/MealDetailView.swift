@@ -144,15 +144,24 @@ struct MealDetailView: View {
                 }
 
                 VStack(spacing: 0) {
+                    // Price leads: it's why you're here. Its source and date sit right under it.
                     HStack {
-                        StatView(value: "\(scaled.kcal)", label: "kcal")
-                        StatView(value: "\(Format.number(scaled.proteinG))g", label: "protein")
                         StatView(
                             value: Format.money(scaled.priceCents),
-                            label: scaled.servings > 1 ? "\(scaled.servings) servings" : "per serving"
+                            label: scaled.servings > 1 ? "\(scaled.servings) servings" : "a serving"
                         )
+                        StatView(value: "\(Format.number(scaled.proteinG))g", label: "protein")
+                        StatView(value: "\(scaled.kcal)", label: "kcal")
                     }
-                    .padding(.vertical, Space.lg)
+                    .padding(.top, Space.lg)
+
+                    Text(compactPriceSourceLabel([meal]))
+                        .mimiText(.bodySmall)
+                        .foregroundStyle(Color.mimiInkMuted)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, Space.sm)
+                        .padding(.bottom, Space.lg)
 
                     Divider().overlay(Color.mimiLine)
 
@@ -183,20 +192,6 @@ struct MealDetailView: View {
                         )
                     }
                     .buttonStyle(.plain)
-                } else {
-                    InsightCard(
-                        tone: .mint,
-                        eyebrow: "Mimi tip",
-                        title: "This is already a strong pick",
-                        subtitle: "No cheaper swap keeps enough protein tonight."
-                    )
-                }
-
-                if swap != nil {
-                    NavigationLink(value: CompareRoute(originalId: meal.id)) {
-                        Text("Compare both meals")
-                    }
-                    .buttonStyle(PrimaryButtonStyle())
                 }
 
                 ingredientsSection(scaled)
@@ -219,7 +214,49 @@ struct MealDetailView: View {
             }
         }
         .ignoresSafeArea(edges: .top)
+        // The two things you do with a dish, always in reach: shop for it, then cook it.
+        .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(meal) }
         .fullScreenCover(item: $cookingMeal) { CookModeView(meal: $0, servings: appState.servings) }
+    }
+
+    private func actionBar(_ meal: Meal) -> some View {
+        HStack(spacing: Space.sm) {
+            Button {
+                SoundEffects.shared.play(.pop)
+                appState.choose(meal.id, comparedTo: meal.id)
+            } label: {
+                Label {
+                    Text("Make my list")
+                } icon: {
+                    Image("tab-list-fill")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 18, height: 18)
+                }
+            }
+            .buttonStyle(PrimaryButtonStyle())
+
+            Button {
+                cookingMeal = meal
+            } label: {
+                Label { Text("Cook") } icon: { MiIcon(.cookFill, size: 18) }
+            }
+            .buttonStyle(PrimaryButtonStyle(tone: .ink))
+            .frame(maxWidth: 150)
+        }
+        .padding(.horizontal, Space.xl)
+        .padding(.top, Space.lg)
+        .padding(.bottom, Space.sm)
+        .background {
+            // Fades the page out under the buttons instead of drawing a hard bar.
+            LinearGradient(
+                stops: [.init(color: Color.mimiBg.opacity(0), location: 0), .init(color: Color.mimiBg, location: 0.4)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea(edges: .bottom)
+        }
     }
 
     @ViewBuilder
@@ -249,14 +286,6 @@ struct MealDetailView: View {
                         StepRow(number: index + 1, text: step, isLast: index == meal.steps.count - 1, keywords: keywords)
                     }
                 }
-
-                Button {
-                    cookingMeal = meal
-                } label: {
-                    Label { Text("Start cooking") } icon: { MiIcon(.cookFill, size: 20) }
-                }
-                .buttonStyle(PrimaryButtonStyle(tone: .accent))
-                .padding(.top, Space.xs)
 
                 let planned = appState.weekPlan.contains(meal.id)
                 Button {

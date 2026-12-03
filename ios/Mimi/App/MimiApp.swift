@@ -25,6 +25,7 @@ struct MimiApp: App {
 struct RootView: View {
     @Environment(AppState.self) private var appState
     @Namespace private var mealZoom
+    @State private var browsePath = NavigationPath()
 
     /// Mimi's own tab icons: an outline when idle, filled when it's the tab you're on.
     private func tabLabel(_ title: String, icon: String, tab: AppTab) -> some View {
@@ -47,7 +48,7 @@ struct RootView: View {
             .tabItem { tabLabel("Tonight", icon: "tab-tonight", tab: .tonight) }
             .tag(AppTab.tonight)
 
-            NavigationStack {
+            NavigationStack(path: $browsePath) {
                 DiscoverView()
                     .withMealDetailDestination()
             }
@@ -63,6 +64,30 @@ struct RootView: View {
         }
         .environment(\.mealZoomNamespace, mealZoom)
         .sensoryFeedback(.selection, trigger: appState.selectedTab)
+        #if DEBUG
+        // Screenshot hooks for design reviews (debug builds only), used by ios/verify/shoot.sh:
+        // -mimiSkipOnboarding YES, -mimiTab browse|list, -mimiListMode week|pantry, -mimiMeal <meal id>
+        .onAppear {
+            let defaults = UserDefaults.standard
+            if appState.preferences == nil, defaults.bool(forKey: "mimiSkipOnboarding") {
+                appState.preferences = .standard
+            }
+            switch defaults.string(forKey: "mimiTab") {
+            case "browse": appState.selectedTab = .browse
+            case "list": appState.selectedTab = .list
+            default: break
+            }
+            switch defaults.string(forKey: "mimiListMode") {
+            case "week": appState.listMode = .week
+            case "pantry": appState.listMode = .pantry
+            default: break
+            }
+            if let meal = defaults.string(forKey: "mimiMeal") {
+                appState.selectedTab = .browse
+                browsePath.append(MealRoute(mealId: meal))
+            }
+        }
+        #endif
         // Widget taps and links: mimi://tonight, mimi://week
         .onOpenURL { url in
             switch url.host {

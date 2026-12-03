@@ -50,7 +50,7 @@ struct WeekPlanView: View {
             if summary.dinners.isEmpty {
                 EmptyStateView(
                     title: "Plan your week",
-                    message: "Add swaps from the More options button on Tonight, or from any meal page. Mimi merges them into one list, sorted by aisle.",
+                    message: "Add dinners from any meal page, or from the ••• menu on Tonight. Mimi merges them into one list, sorted by aisle.",
                     actionTitle: "See tonight’s swap",
                     action: { appState.selectedTab = .tonight }
                 )
