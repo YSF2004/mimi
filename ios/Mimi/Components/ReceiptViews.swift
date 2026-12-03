@@ -253,11 +253,12 @@ struct SwapHero: View {
     let original: Meal
     let swap: Meal
     var eyebrow = "TONIGHT"
+    var height: CGFloat = 260
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         MealPhotoView(meal: swap, monogramSize: 64)
-            .frame(height: 260)
+            .frame(height: height)
             .frame(maxWidth: .infinity)
             .overlay {
                 LinearGradient(

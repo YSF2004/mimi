@@ -70,26 +70,26 @@ struct CompareView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.lg) {
                 // Food first: the swap, big, with the original as "instead of".
-                SwapHero(original: original, swap: swap, eyebrow: "MIMI’S PICK")
+                // Food first: the portrait photos deserve the height.
+                SwapHero(original: original, swap: swap, eyebrow: "MIMI’S PICK", height: 380)
 
-                // The two numbers that matter, before the details.
-                HStack(spacing: Space.md) {
-                    headlineStat(
-                        proteinDelta(original, swap),
-                        label: proteinGainG(original, swap) > 0 ? "more protein" : "of the protein kept"
-                    )
+                // The two numbers that matter, set large on the page, no boxes.
+                AdaptiveRow {
                     headlineStat(
                         Format.money(comparison.priceSavingsCents),
                         label: "saved · \(comparison.priceSavingsPct)% less"
                     )
+                } trailing: {
+                    headlineStat(
+                        proteinDelta(original, swap),
+                        label: proteinGainG(original, swap) > 0 ? "more protein" : "of the protein kept"
+                    )
                 }
+                .padding(.horizontal, Space.xs)
 
-                Text("Goal · \(appState.effectivePreferences.goal.label)")
-                    .mimiText(.eyebrow)
-                    .foregroundStyle(Color.mimiAccent)
-                    .padding(.horizontal, Space.md)
-                    .padding(.vertical, 6)
-                    .background(Color.mimiSurfaceAccent, in: Capsule())
+                Text("Picked for your goal: \(appState.effectivePreferences.goal.label.lowercased())")
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiInkMuted)
                     .padding(.horizontal, Space.xs)
 
                 ScoreboardCard(
@@ -146,9 +146,6 @@ struct CompareView: View {
                 .foregroundStyle(Color.mimiInkMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(Space.lg)
-        .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
         .accessibilityElement(children: .combine)
     }
 

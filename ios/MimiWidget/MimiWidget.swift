@@ -97,11 +97,13 @@ struct TonightWidgetView: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
             if entry.savedCents > 0 {
-                Text("Save \(Format.money(entry.savedCents))")
+                // "est.": the widget has no room for the source, and must never look like a live price.
+                Text("Save \(Format.money(entry.savedCents)) · est.")
                     .font(.custom("IBMPlexMono-SemiBold", size: 12, relativeTo: .caption))
                     .foregroundStyle(Color.mimiOnDark)
             }
         }
+        .accessibilityElement(children: .combine)
         .frame(maxWidth: .infinity, alignment: .leading)
         .containerBackground(for: .widget) {
             ZStack {
@@ -151,6 +153,13 @@ struct TonightWidgetView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
+                if let original = entry.original, let swap = entry.swap {
+                    Text(compactPriceSourceLabel([original, swap]))
+                        .font(.custom("IBMPlexMono-Medium", size: 9, relativeTo: .caption2))
+                        .foregroundStyle(Color.mimiOnDark.opacity(0.55))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -172,7 +181,7 @@ struct TonightWidgetView: View {
                     .font(.caption)
                     .lineLimit(1)
             } else if entry.savedCents > 0 {
-                Text("Save \(Format.money(entry.savedCents)) tonight")
+                Text("Save about \(Format.money(entry.savedCents)) tonight")
                     .font(.caption)
                     .lineLimit(1)
             }
