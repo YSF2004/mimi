@@ -66,10 +66,36 @@ SPECS = {
     "Mayo": dict(cats=["en:mayonnaises"], want=["mayo", "mayonnaise"], avoid=["chipotle", "sriracha", "garlic", "wasabi", "dressing", "spicy", "avocado", "packet"]),
     "Sour cream": dict(cats=["en:sour-creams"], want=["sour cream"], avoid=["dip", "onion", "chive"]),
     "Avocado": dict(cats=[], loose="en:avocados", want=[], avoid=[], per_item=True),
+    # Added Dec 2026: the most-used ingredients still on sample prices.
+    # Shredded cheese: tried Dec 2026; 3 stores gave a $10/lb median, far above the BLS cheddar
+    # average, so it stays a sample price until Open Prices has more.
+    # "Shredded cheese": dict(cats=["en:shredded-cheeses", "en:grated-cheeses", "en:cheeses"], want=["shredded"], avoid=["parm", "romano", "pizza", "vegan"]),
+    "Edamame": dict(cats=["en:edamame", "en:frozen-vegetables", "en:soybeans"], want=["edamame"], avoid=["dry roasted", "roasted", "snack", "pasta", "spaghetti", "chip", "crunch"]),
+    "Firm tofu": dict(cats=["en:tofu", "en:tofus"], want=["tofu"], avoid=["silken", "baked", "smoked", "dessert", "skin", "noodle", "seasoned", "marinated", "puff"]),
+    "Ground turkey": dict(cats=["en:ground-turkeys", "en:turkey-meats", "en:turkeys", "en:poultries"], want=["ground turkey"], avoid=["sausage", "patties", "patty", "burger", "meatball", "cooked", "chili"]),
+    "Red lentils": dict(cats=["en:lentils", "en:red-lentils"], want=["red lentil"], avoid=["soup", "pasta", "chip", "meal", "curry", "rotini", "penne"]),
+    "Breadcrumbs": dict(cats=["en:breadcrumbs", "en:bread-crumbs"], want=["bread crumb", "breadcrumb", "panko"], avoid=["stuffing", "coating mix", "gluten"]),
+    "Frozen peas": dict(cats=["en:frozen-peas", "en:peas", "en:green-peas"], want=["pea"], avoid=["chickpea", "snap", "snow", "peanut", "split", "soup", "protein", "wasabi", "carrot", "black-eyed", "black eyed", "pigeon"]),
+    "Enchilada sauce": dict(cats=["en:enchilada-sauces", "en:sauces"], want=["enchilada"], avoid=["kit", "meal", "frozen"]),
+    "Rice noodles": dict(cats=["en:rice-noodles", "en:noodles", "en:asian-noodles"], want=["rice noodle", "rice stick", "pad thai", "vermicelli"], avoid=["kit", "sauce", "bowl", "cup", "meal", "soup", "instant"]),
+    "Pumpkin seeds": dict(cats=["en:pumpkin-seeds", "en:seeds"], want=["pumpkin seed", "pepita"], avoid=["butter", "bar", "chocolate", "trail"]),
+    "Roasted peppers": dict(cats=["en:roasted-red-peppers", "en:roasted-peppers", "en:peppers"], want=["roasted red pepper", "roasted pepper", "fire roasted pepper"], avoid=["dip", "hummus", "soup", "sauce", "spread", "pasta"]),
+    "Salsa": dict(cats=["en:salsas", "en:salsa", "en:dips"], want=["salsa"], avoid=["queso", "dip mix", "cheese", "seasoning", "mix", "tortilla", "chip"]),
+    "Heavy cream": dict(cats=["en:heavy-creams", "en:creams", "en:whipping-creams"], want=["heavy cream", "heavy whipping", "whipping cream"], avoid=["whipped", "topping", "sour", "ice", "coffee", "creamer", "spray", "aerosol"]),
+    "Ketchup": dict(cats=["en:ketchup", "en:tomato-ketchups"], want=["ketchup", "catsup"], avoid=["packet", "mustard", "spicy", "sriracha"]),
+    "Mustard": dict(cats=["en:mustards", "en:mustard"], want=["mustard"], avoid=["greens", "seed", "powder", "honey", "dressing", "sauce", "ground"]),
+    "Pesto": dict(cats=["en:pestos", "en:pesto-sauces", "en:pesto"], want=["pesto"], avoid=["pasta", "chicken", "bread", "cracker", "pizza", "gnocchi", "ravioli"]),
+    "Tzatziki": dict(cats=["en:tzatziki", "en:dips"], want=["tzatziki"], avoid=["chip", "mix", "seasoning"]),
+    "Teriyaki sauce": dict(cats=["en:teriyaki-sauces", "en:sauces", "en:marinades"], want=["teriyaki"], avoid=["jerky", "chicken", "noodle", "bowl", "rice", "beef", "salmon", "seasoning", "mix"]),
+    "Green curry paste": dict(cats=["en:curry-pastes", "en:pastes", "en:thai-curry-pastes"], want=["green curry"], avoid=["kit", "meal", "soup", "sauce"]),
 }
 
 # Grams per kitchen measure for the tablespoon-measured ingredients above.
-GRAMS_PER_TBSP = {"Butter": 14.2, "Olive oil": 13.5, "Soy sauce": 16.0, "Mayo": 13.8, "Sour cream": 14.5}
+GRAMS_PER_TBSP = {
+    "Butter": 14.2, "Olive oil": 13.5, "Soy sauce": 16.0, "Mayo": 13.8, "Sour cream": 14.5,
+    "Salsa": 16.0, "Heavy cream": 15.0, "Ketchup": 17.0, "Mustard": 15.0, "Pesto": 16.0,
+    "Tzatziki": 15.0, "Teriyaki sauce": 18.0, "Green curry paste": 16.0,
+}
 
 
 def fetch(params):
