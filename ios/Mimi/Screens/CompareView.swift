@@ -43,16 +43,18 @@ struct CompareView: View {
         }
         .mimiScreen()
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: "\(originalId)-\(attempt)") {
+        .task(id: "\(originalId)-\(appState.goal.rawValue)-\(attempt)") {
             selected = .swap
             let mealId = originalId
-            phase = .loading
+            let goal = appState.goal
+            // Changing the goal keeps the current comparison on screen until the new one is in.
+            if case .loaded = phase {} else { phase = .loading }
             do {
                 guard let meal = try await repository.meal(id: mealId) else {
                     phase = .loaded(.noMeal)
                     return
                 }
-                if let swap = try await repository.bestSwap(for: meal, goal: .protein) {
+                if let swap = try await repository.bestSwap(for: meal, goal: goal) {
                     phase = .loaded(.pair(original: meal, swap: swap))
                 } else {
                     phase = .loaded(.noSwap(meal))
@@ -64,17 +66,16 @@ struct CompareView: View {
     }
 
     private func content(original: Meal, swap: Meal) -> some View {
+        @Bindable var appState = appState
         let chosen = selected == .original ? original : swap
 
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.lg) {
                 VStack(alignment: .leading, spacing: Space.md) {
-                    Text("Goal · Keep protein high")
+                    Text("Goal · \(appState.goal.summary)")
                         .mimiText(.eyebrow)
                         .foregroundStyle(Color.mimiAccent)
-                        .padding(.horizontal, Space.md)
-                        .padding(.vertical, 6)
-                        .background(Color.mimiSurfaceAccent, in: Capsule())
+                    GoalPicker(goal: $appState.goal)
                     Text("Here’s the math.")
                         .mimiText(.title)
                         .foregroundStyle(Color.mimiInk)

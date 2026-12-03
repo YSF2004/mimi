@@ -1,7 +1,26 @@
 import Foundation
 
-public enum Goal: String, Sendable {
+/// What a swap should optimize for. See `rankSwaps` for how each goal ranks.
+public enum Goal: String, CaseIterable, Codable, Sendable {
     case protein, budget, speed
+
+    /// Short name for the picker.
+    public var label: String {
+        switch self {
+        case .protein: return "Protein"
+        case .budget: return "Budget"
+        case .speed: return "Speed"
+        }
+    }
+
+    /// The goal as a sentence, e.g. on the Compare screen's "Goal ·" pill.
+    public var summary: String {
+        switch self {
+        case .protein: return "Keep protein high"
+        case .budget: return "Save the most"
+        case .speed: return "Get dinner on fast"
+        }
+    }
 }
 
 public enum MealTag: String, CaseIterable, Sendable {

@@ -235,3 +235,49 @@ struct GroceryRowView: View {
         .accessibilityHint(isChecked ? "Marks as not bought" : "Marks as bought")
     }
 }
+
+/// Goal picker: three segments in a capsule track, each at least 44pt tall.
+/// `.dark` sits on the Tonight screen; `.light` on cream pages.
+struct GoalPicker: View {
+    enum Tone { case dark, light }
+
+    @Binding var goal: Goal
+    var tone: Tone = .light
+
+    var body: some View {
+        HStack(spacing: Space.xs) {
+            ForEach(Goal.allCases, id: \.self) { option in
+                segment(option)
+            }
+        }
+        .padding(Space.xs)
+        .background(trackFill, in: Capsule())
+        .overlay(Capsule().strokeBorder(trackStroke))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Goal")
+    }
+
+    private func segment(_ option: Goal) -> some View {
+        let isSelected = option == goal
+        return Button {
+            withAnimation(.easeOut(duration: 0.2)) { goal = option }
+        } label: {
+            Text(option.label)
+                .mimiText(.label)
+                .foregroundStyle(isSelected ? selectedText : unselectedText)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(isSelected ? selectedFill : Color.clear, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(option.label)
+        .accessibilityHint(option.summary)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var trackFill: Color { tone == .dark ? Color.mimiOnDark.opacity(0.1) : Color.mimiSurface }
+    private var trackStroke: Color { tone == .dark ? Color.clear : Color.mimiLine }
+    private var selectedFill: Color { tone == .dark ? .mimiHighlight : .mimiAccent }
+    private var selectedText: Color { tone == .dark ? .mimiInk : .mimiOnDark }
+    private var unselectedText: Color { tone == .dark ? Color.mimiOnDark.opacity(0.8) : .mimiInk }
+}

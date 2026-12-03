@@ -22,6 +22,8 @@ final class AppState {
     var selectedTab: AppTab = .tonight
 
     var servings: Int { didSet { save() } }
+    /// What swaps are ranked by, everywhere a swap is suggested.
+    var goal: Goal { didSet { save() } }
     /// The meal being looked at: the "original" on the Compare screen.
     var currentMealId: String? { didSet { save() } }
     /// The meal picked on Compare; the grocery list is built from it.
@@ -34,6 +36,8 @@ final class AppState {
 
     private struct Snapshot: Codable {
         var servings: Int
+        /// Optional so state saved before the goal picker existed still decodes.
+        var goal: Goal?
         var currentMealId: String?
         var chosenMealId: String?
         var checkedRowIds: [String]
@@ -45,6 +49,7 @@ final class AppState {
         let snapshot = defaults.data(forKey: "mimi.app-state.v1")
             .flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) }
         servings = snapshot?.servings ?? 1
+        goal = snapshot?.goal ?? .protein
         currentMealId = snapshot?.currentMealId
         chosenMealId = snapshot?.chosenMealId
         checkedRowIds = Set(snapshot?.checkedRowIds ?? [])
@@ -85,6 +90,7 @@ final class AppState {
     private func save() {
         let snapshot = Snapshot(
             servings: servings,
+            goal: goal,
             currentMealId: currentMealId,
             chosenMealId: chosenMealId,
             checkedRowIds: Array(checkedRowIds),

@@ -8,27 +8,30 @@ struct TonightView: View {
     @State private var index = 0
     @State private var shareImage: Image?
 
-    private let pairs = swapPairs(Fixtures.meals)
-
     private var dateLabel: String {
         Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day(.twoDigits)).uppercased()
     }
 
     var body: some View {
+        let pairs = swapPairs(Fixtures.meals, goal: appState.goal)
+
         Group {
             if pairs.isEmpty {
                 EmptyStateView(title: "No swaps tonight", message: "Every meal is already its best version.")
             } else {
-                content(pairs[index % pairs.count])
+                content(pairs[index % pairs.count], position: index % pairs.count + 1, of: pairs.count)
             }
         }
+        // A new goal reorders the swaps, so start again from the featured meal.
+        .onChange(of: appState.goal) { index = 0 }
         .background(Color.mimiSurfaceInverse.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .toolbarBackground(Color.mimiSurface, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
     }
 
-    private func content(_ pair: SwapPair) -> some View {
+    private func content(_ pair: SwapPair, position: Int, of count: Int) -> some View {
+        @Bindable var appState = appState
         let receipt = buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel)
 
         return ScrollView {
@@ -51,11 +54,13 @@ struct TonightView: View {
                         .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                 }
 
+                GoalPicker(goal: $appState.goal, tone: .dark)
+
                 SwapPhotos(original: pair.original, swap: pair.swap)
                     .frame(maxWidth: .infinity)
 
-                ReceiptCard(receipt: receipt, footnote: "Swap \(index % pairs.count + 1) of \(pairs.count)")
-                    .id(pair.original.id)
+                ReceiptCard(receipt: receipt, footnote: "Swap \(position) of \(count)")
+                    .id("\(pair.original.id)-\(pair.swap.id)")
                     .transition(.move(edge: .top).combined(with: .opacity))
 
                 actions(pair, receipt: receipt)
@@ -64,7 +69,8 @@ struct TonightView: View {
             .padding(.top, Space.sm)
             .padding(.bottom, Space.xxl)
         }
-        .task(id: pair.original.id) { renderShareImage(pair, receipt: receipt) }
+        // Keyed on both meals: a new goal can change the swap while the original stays.
+        .task(id: "\(pair.original.id)-\(pair.swap.id)") { renderShareImage(pair, receipt: receipt) }
     }
 
     private func actions(_ pair: SwapPair, receipt: Receipt) -> some View {
