@@ -79,3 +79,23 @@ public func buildReceipt(original: Meal, swap: Meal, dateLabel: String) -> Recei
             + "\(original.priceSource)."
     )
 }
+
+/// The big line at the top of Tonight: the saving, then what else the swap gives,
+/// phrased for the goal. Every figure comes from the two meals.
+public struct SwapHeadline: Hashable, Sendable {
+    /// e.g. "$1.45"
+    public let savings: String
+    /// e.g. "and keep 94% of the protein."
+    public let detail: String
+}
+
+public func swapHeadline(original: Meal, swap: Meal, goal: Goal) -> SwapHeadline {
+    let c = compareMeals(original, swap)
+    let detail: String
+    if goal == .speed, c.extraMinutes < 0 {
+        detail = "and it’s ready \(-c.extraMinutes) min sooner."
+    } else {
+        detail = "and keep \(c.proteinRetainedPct)% of the protein."
+    }
+    return SwapHeadline(savings: Format.money(c.priceSavingsCents), detail: detail)
+}

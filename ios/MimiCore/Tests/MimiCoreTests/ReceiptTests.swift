@@ -43,3 +43,24 @@ final class ReceiptTests: XCTestCase {
         XCTAssertTrue(receipt.shareText.contains("Sample prices · Nov 2026"))
     }
 }
+
+final class SwapHeadlineTests: XCTestCase {
+    private func meal(_ id: String) -> Meal { Fixtures.meals.first { $0.id == id }! }
+
+    func testProteinAndBudgetLeadWithProteinKept() {
+        let h = swapHeadline(original: meal("miso-salmon-bowl"), swap: meal("turkey-chili"), goal: .protein)
+        XCTAssertEqual(h, SwapHeadline(savings: "$1.45", detail: "and keep 94% of the protein."))
+        let b = swapHeadline(original: meal("miso-salmon-bowl"), swap: meal("sesame-tofu-bowl"), goal: .budget)
+        XCTAssertEqual(b, SwapHeadline(savings: "$1.90", detail: "and keep 75% of the protein."))
+    }
+
+    func testSpeedLeadsWithTimeWhenFaster() {
+        let h = swapHeadline(original: meal("miso-salmon-bowl"), swap: meal("shrimp-stir-fry"), goal: .speed)
+        XCTAssertEqual(h, SwapHeadline(savings: "$0.45", detail: "and it’s ready 7 min sooner."))
+    }
+
+    func testSpeedFallsBackToProteinWhenNotFaster() {
+        let h = swapHeadline(original: meal("miso-salmon-bowl"), swap: meal("turkey-chili"), goal: .speed)
+        XCTAssertEqual(h.detail, "and keep 94% of the protein.")
+    }
+}
