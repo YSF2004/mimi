@@ -87,7 +87,7 @@ struct RegionPrompt: View {
             HStack(spacing: Space.sm) {
                 MiIcon(.tag, size: 17, relativeTo: .subheadline)
                     .foregroundStyle(Color.mimiAccent)
-                Text("U.S. average prices. Use your region’s")
+                Text("US average prices. Use your region’s")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInk)
                     .frame(maxWidth: .infinity, alignment: .leading)

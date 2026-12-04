@@ -12,7 +12,7 @@ struct RegionView: View {
     var body: some View {
         Form {
             Section {
-                Text("Prices change from place to place. Pick your region and Mimi uses its BLS averages, and real store prices logged there when there are enough. Everything else stays a U.S. average.")
+                Text("Prices change from place to place. Pick your region and Mimi uses its BLS averages, and real store prices logged there when there are enough. Everything else stays a US average.")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInkMuted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -52,7 +52,7 @@ struct RegionView: View {
                         appState.priceRegion = region
                     }
                 }
-                row("U.S. average", detail: "The same prices everywhere", selected: appState.priceRegion == nil) {
+                row("US average", detail: "The same prices everywhere", selected: appState.priceRegion == nil) {
                     appState.priceRegion = nil
                 }
             } header: {

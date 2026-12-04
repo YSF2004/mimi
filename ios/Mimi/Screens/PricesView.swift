@@ -36,7 +36,7 @@ struct YourPricesView: View {
                     HStack {
                         Text("Where you shop").mimiText(.body).foregroundStyle(Color.mimiInk)
                         Spacer()
-                        Text(appState.priceRegion?.name ?? "U.S. average")
+                        Text(appState.priceRegion?.name ?? "US average")
                             .mimiText(.bodySmall)
                             .foregroundStyle(Color.mimiInkMuted)
                     }
