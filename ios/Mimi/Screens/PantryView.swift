@@ -20,12 +20,6 @@ struct PantryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                if embedded {
-                    Text("Your pantry")
-                        .mimiText(.title)
-                        .foregroundStyle(Color.mimiInk)
-                        .accessibilityAddTraits(.isHeader)
-                }
                 HStack(alignment: .top, spacing: Space.md) {
                     TomatoMark(size: 48)
                     Text("Tap what you always keep at home. Mimi leaves it off your lists and favors meals that use it. Meal prices stay the same, so every comparison stays fair.")

@@ -25,6 +25,7 @@ struct MimiApp: App {
 struct RootView: View {
     @Environment(AppState.self) private var appState
     @Namespace private var mealZoom
+    @Environment(\.scenePhase) private var scenePhase
     @State private var browsePath = NavigationPath()
 
     /// Mimi's own tab icons: an outline when idle, filled when it's the tab you're on.
@@ -63,6 +64,12 @@ struct RootView: View {
             .tag(AppTab.list)
         }
         .environment(\.mealZoomNamespace, mealZoom)
+        // Each opening re-names the coming week's reminders (if they're on), so they always match
+        // the person's current goal, skips, pantry and prices.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            guard phase == .active else { return }
+            Task { await TonightReminder.refreshIfOn(pairs: appState.dailyPairs) }
+        }
         .sensoryFeedback(.selection, trigger: appState.selectedTab)
         #if DEBUG
         // Screenshot hooks for design reviews (debug builds only), used by ios/verify/shoot.sh:
@@ -129,10 +136,10 @@ struct RootView: View {
                 .environment(appState)
         }
         .alert("Get tonight’s swap at 5pm?", isPresented: $appState.showReminderOffer) {
-            Button("Remind me") { Task { await TonightReminder.enable() } }
+            Button("Remind me") { Task { await TonightReminder.enable(pairs: appState.dailyPairs) } }
             Button("Not now", role: .cancel) {}
         } message: {
-            Text("One reminder a day. You can turn it off in Settings anytime.")
+            Text("One reminder a day, naming that night’s dish. You can turn it off in Settings anytime.")
         }
     }
 }

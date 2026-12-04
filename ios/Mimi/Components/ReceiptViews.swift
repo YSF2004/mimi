@@ -320,3 +320,156 @@ struct ThermalGrain: View {
         }
     }
 }
+
+/// Tonight's math on a strip of till paper, the one object no other food app has: what the
+/// craving costs, what the swap costs, what you keep. It prints in when its page arrives.
+struct ReceiptStrip: View {
+    let pair: SwapPair
+    var takeoutCents: Int?
+    var isActive = true
+
+    @State private var printed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let c = compareMeals(pair.original, pair.swap)
+        let gain = proteinGainG(pair.original, pair.swap)
+        let protein = gain > 0 ? "+\(Format.number(gain)) g protein" : "\(c.proteinRetainedPct)% protein kept"
+        var footer = "\(protein) · \(pair.swap.timeMinutes) min · per serving"
+        if let takeoutCents, takeoutCents > pair.swap.priceCentsPerServing {
+            footer += " · \(Format.money(takeoutCents - pair.swap.priceCentsPerServing)) under your takeout"
+        }
+
+        return VStack(alignment: .leading, spacing: 4) {
+            row(pair.original.name, Format.money(pair.original.priceCentsPerServing), muted: true)
+            row(pair.swap.name, Format.money(pair.swap.priceCentsPerServing), muted: false)
+            ReceiptRule().padding(.vertical, -6)
+            HStack(alignment: .firstTextBaseline) {
+                Text("You keep")
+                    .mimiText(.receiptCaps)
+                    .foregroundStyle(Color.mimiInk)
+                Spacer(minLength: Space.sm)
+                Text(Format.money(max(c.priceSavingsCents, 0)))
+                    .font(.custom("IBMPlexMono-SemiBold", size: 20, relativeTo: .title3))
+                    .foregroundStyle(Color.mimiSavings)
+            }
+            Text(footer)
+                .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
+                .foregroundStyle(Color.mimiInkMuted)
+                .padding(.top, 2)
+            Text("\(compactPriceSourceLabel([pair.original, pair.swap])). Check labels for allergens.")
+                .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
+                .foregroundStyle(Color.mimiInkMuted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Space.lg)
+        .padding(.top, Space.md)
+        .padding(.bottom, Space.md + 6)
+        .background(Color.mimiPaper, in: TornPaperShape(tooth: 6))
+        .overlay {
+            ThermalGrain()
+                .clipShape(TornPaperShape(tooth: 6))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+        .environment(\.colorScheme, .light)
+        .shadow(color: .black.opacity(0.3), radius: 10, y: 4)
+        .mask(alignment: .top) {
+            Rectangle().scaleEffect(x: 1, y: printed || reduceMotion ? 1 : 0.02, anchor: .top)
+        }
+        .onChange(of: isActive, initial: true) { _, active in
+            guard active else { printed = false; return }
+            guard !reduceMotion else { printed = true; return }
+            withAnimation(.easeOut(duration: 0.5).delay(0.2)) { printed = true }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(pair.original.name) \(Format.money(pair.original.priceCentsPerServing)), \(pair.swap.name) \(Format.money(pair.swap.priceCentsPerServing)). You keep \(Format.money(max(c.priceSavingsCents, 0))) a serving. \(footer). Estimated prices. Check labels for allergens.")
+    }
+
+    private func row(_ name: String, _ price: String, muted: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+            Text(name.uppercased())
+                .mimiText(.receiptCaps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(price)
+                .mimiText(.receipt)
+        }
+        .foregroundStyle(muted ? Color.mimiInkMuted : Color.mimiInk)
+    }
+}
+
+/// This week at a glance: one dot a day, filled on days you swapped. It starts empty every
+/// week, so there is nothing to lose, only a week to fill.
+struct WeekDots: View {
+    let days: [Bool]
+    var onDark = true
+
+    var body: some View {
+        let calendar = Calendar.current
+        let symbols = calendar.veryShortWeekdaySymbols
+        let first = calendar.firstWeekday - 1
+        let todayIndex = (calendar.component(.weekday, from: .now) - 1 - first + 7) % 7
+        let ink = onDark ? Color.mimiOnDark : Color.mimiInk
+        HStack(spacing: Space.sm) {
+            ForEach(0..<7, id: \.self) { i in
+                VStack(spacing: 4) {
+                    Circle()
+                        .fill(days[safe: i] == true ? Color.mimiHighlight : ink.opacity(0.14))
+                        .overlay {
+                            if i == todayIndex {
+                                Circle().strokeBorder(ink.opacity(0.8), lineWidth: 1.5)
+                            }
+                        }
+                        .frame(width: 18, height: 18)
+                        .animation(.snappy, value: days[safe: i])
+                    Text(symbols[(i + first) % 7])
+                        .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
+                        .foregroundStyle(ink.opacity(i == todayIndex ? 1 : 0.6))
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(days.filter { $0 }.count) of 7 days with a swap this week")
+    }
+}
+
+/// Savings counted in dinners: a bar that fills toward the next dinner your swaps pay for.
+struct DinnerMeter: View {
+    let progress: DinnerProgress
+    var onDark = true
+
+    var body: some View {
+        let ink = onDark ? Color.mimiOnDark : Color.mimiInk
+        VStack(alignment: .leading, spacing: 6) {
+            Text(headline)
+                .mimiText(.label)
+                .foregroundStyle(ink)
+            GeometryReader { geo in
+                Capsule()
+                    .fill(ink.opacity(0.14))
+                    .overlay(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.mimiHighlight)
+                            .frame(width: max(8, geo.size.width * progress.fraction))
+                            .animation(.snappy(duration: 0.8), value: progress.fraction)
+                    }
+            }
+            .frame(height: 8)
+            Text("\(Format.money(progress.leftForNextCents)) to the next one · estimated")
+                .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
+                .foregroundStyle(ink.opacity(0.72))
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var headline: String {
+        switch progress.dinners {
+        case 0: "Your swaps are paying for a dinner"
+        case 1: "Your swaps have paid for 1 dinner"
+        default: "Your swaps have paid for \(progress.dinners) dinners"
+        }
+    }
+}

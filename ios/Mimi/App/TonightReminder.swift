@@ -1,34 +1,61 @@
 import Foundation
 import UserNotifications
+import MimiCore
 
-/// The one daily nudge: a local notification at 5pm, "Tonight's swap is ready".
+/// The one daily nudge, at 5pm. Each day's reminder names that day's actual swap ("Thursday dinner:
+/// black bean tacos"), so it reads like a menu, not an app asking for attention. A week is
+/// scheduled ahead and refreshed whenever the app opens, so the names stay right as goals,
+/// foods to skip and prices change. Still one a day, never more.
 enum TonightReminder {
-    static let identifier = "mimi.tonight-swap"
+    /// The old single repeating reminder, replaced by the named ones.
+    static let legacyIdentifier = "mimi.tonight-swap"
+    static let prefix = "mimi.dinner."
+    static let hour = 17
 
-    /// Asks for permission and schedules the repeating reminder. Returns false if declined.
+    /// Asks for permission and schedules the week. Returns false if declined.
     @discardableResult
-    static func enable(hour: Int = 17) async -> Bool {
+    static func enable(pairs: [SwapPair]) async -> Bool {
         let center = UNUserNotificationCenter.current()
         guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return false }
+        await schedule(pairs: pairs)
+        return true
+    }
 
-        let content = UNMutableNotificationContent()
-        content.title = "Tonight’s swap is ready"
-        content.body = "See what it is and how much it saves."
-        content.sound = .default
+    /// Re-names the coming week's reminders, but only if the person turned them on.
+    static func refreshIfOn(pairs: [SwapPair]) async {
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests()
+        let isOn = pending.contains { $0.identifier == legacyIdentifier || $0.identifier.hasPrefix(prefix) }
+        guard isOn, await center.notificationSettings().authorizationStatus == .authorized else { return }
+        await schedule(pairs: pairs)
+    }
 
-        var time = DateComponents()
-        time.hour = hour
-        time.minute = 0
-        let request = UNNotificationRequest(
-            identifier: identifier,
-            content: content,
-            trigger: UNCalendarNotificationTrigger(dateMatching: time, repeats: true)
-        )
-        do {
-            try await center.add(request)
-            return true
-        } catch {
-            return false
+    private static func schedule(pairs: [SwapPair]) async {
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests()
+        center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter {
+            $0 == legacyIdentifier || $0.hasPrefix(prefix)
+        })
+
+        let calendar = Calendar.current
+        let now = Date.now
+        let today = calendar.startOfDay(for: now)
+        for offset in 0..<7 {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: today),
+                  let fire = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day),
+                  fire > now else { continue }
+            let words = dinnerReminder(on: day, pair: tonightsPair(pairs, on: day, calendar: calendar), calendar: calendar)
+            let content = UNMutableNotificationContent()
+            content.title = words.title
+            content.body = words.body
+            content.sound = .default
+            let when = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
+            let id = prefix + fire.formatted(.iso8601.year().month().day())
+            try? await center.add(UNNotificationRequest(
+                identifier: id,
+                content: content,
+                trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
+            ))
         }
     }
 }

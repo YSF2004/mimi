@@ -180,7 +180,13 @@ struct TonightView: View {
     private func topBar(number: Int, total: Int, pair: SwapPair?) -> some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             HStack(spacing: Space.md) {
-                Logo(size: 24, tone: .dark)
+                // Anchored to the day, like a menu: "Thursday dinner".
+                Text("\(Date.now.formatted(.dateTime.weekday(.wide))) dinner")
+                    .font(.custom(MimiFont.chunky, size: 24, relativeTo: .title2))
+                    .foregroundStyle(Color.mimiOnDark)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.sm)
                 moreMenu(pair)
             }
@@ -351,7 +357,8 @@ struct TonightView: View {
         withAnimation(.snappy) { stamp = SavedStamp(cents: saved) }
         appState.recordSwap(original: pair.original, swap: pair.swap)
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(reduceMotion ? 900 : 1200))
+            // Long enough to watch today's dot fill and the dinner bar move.
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 1200 : 1800))
             // The stamp drops down toward where the list slides up from.
             withAnimation(.easeIn(duration: 0.3)) { stampLeaving = true }
             try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 260))
@@ -428,7 +435,6 @@ private struct FeedPage: View {
     @State private var drift = false
     /// The saving as shown: rolls up from zero each time the page arrives.
     @State private var shownPct = 0
-    @State private var showSources = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -583,51 +589,17 @@ private struct FeedPage: View {
             }
             .rise(isActive, order: 1)
 
-            // Everything else in one quiet line. Tap it for the side-by-side comparison.
+            // The math, printed on till paper. Tap it for the side-by-side comparison.
             Button(action: onCompare) {
-                (Text(detailLine(c)) + Text("  ") + Text(Image(systemName: "chevron.right")).font(.system(size: 12, weight: .bold)))
-                    .font(.custom("BricolageGrotesque-Regular", size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.78))
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                ReceiptStrip(pair: pair, takeoutCents: takeoutCents, isActive: isActive)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(MimiPressStyle())
             .accessibilityHint("Opens the full comparison")
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .padding(.top, Space.xs)
             .rise(isActive, order: 2)
-
-            Button {
-                withAnimation(.snappy) { showSources.toggle() }
-            } label: {
-                Text(showSources
-                     ? "\(priceSourceLabel(meals: [pair.original, pair.swap])). Check labels for allergens."
-                     : "\(compactPriceSourceLabel([pair.original, pair.swap])). Check labels for allergens.")
-                    .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.72))
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(showSources ? "Shows the short version" : "Shows every price source")
-            .rise(isActive, order: 3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// "About $1.25 a serving, instead of sesame tofu bowl. Keeps 75% of the protein, ready in 15 min."
-    /// Rounded: these are estimates, and the cents would claim a precision they don't have. The original's
-    /// price isn't repeated here: the percentage above already compares them, and a rounded "$2.75"
-    /// struck through next to the exact "$2.74" on Compare and the List read as two different prices.
-    private func detailLine(_ c: MealComparison) -> AttributedString {
-        var line = AttributedString("About \(Format.approxMoney(pair.swap.priceCentsPerServing)) a serving, instead of \(pair.original.name.lowercased())")
-        let gain = proteinGainG(pair.original, pair.swap)
-        let protein = gain > 0 ? "\(Format.number(gain)) g more protein" : "keeps \(c.proteinRetainedPct)% of the protein"
-        var tail = ". \(protein.prefix(1).uppercased() + protein.dropFirst()), ready in \(pair.swap.timeMinutes) min"
-        if let takeoutCents, takeoutCents > pair.swap.priceCentsPerServing {
-            tail += ", about \(Format.approxMoney(takeoutCents - pair.swap.priceCentsPerServing)) less than your usual takeout"
-        }
-        line += AttributedString(tail + ".")
-        return line
     }
 
     /// Long-press the dish: everything the old button rail did.
@@ -716,6 +688,7 @@ private struct FeedProgress: View {
 /// The last page of the feed: a calm ending instead of a dead stop.
 private struct FeedEndCard: View {
     let summary: LedgerSummary
+    @Environment(AppState.self) private var appState
     let onBrowse: () -> Void
     let onRestart: () -> Void
 
@@ -729,13 +702,11 @@ private struct FeedEndCard: View {
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             if summary.swapCount > 0 {
-                Text("\(Format.money(summary.totalSavedCents)) saved so far ·\(summary.swapCount) swap\(summary.swapCount == 1 ? "" : "s")")
-                    .mimiText(.body)
-                    .foregroundStyle(Color.mimiHighlight)
-                    .multilineTextAlignment(.center)
-                Text("Estimated from the prices Mimi shows.")
-                    .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.72))
+                WeekDots(days: appState.swapWeek)
+                    .padding(.top, Space.sm)
+                DinnerMeter(progress: appState.dinners)
+                    .frame(maxWidth: 300)
+                    .padding(.top, Space.sm)
             } else {
                 Text("New picks tomorrow. You can browse every meal now.")
                     .mimiText(.body)
@@ -765,6 +736,7 @@ private struct SavedStampView: View {
     let stamp: SavedStamp
     var leaving = false
     @State private var landed = false
+    @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -782,7 +754,7 @@ private struct SavedStampView: View {
                     .foregroundStyle(Color.mimiOnDark)
                 Text("Estimated. Opening your list…")
                     .font(.custom("IBMPlexMono-Medium", size: 12, relativeTo: .caption))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.65))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.72))
                     .padding(.top, Space.xs)
             }
             .padding(.horizontal, Space.xxl)
@@ -795,6 +767,17 @@ private struct SavedStampView: View {
             .scaleEffect(leaving ? 0.22 : (landed || reduceMotion ? 1 : 1.7))
             .offset(y: leaving && !reduceMotion ? 420 : 0)
             .opacity(leaving ? 0 : (landed || reduceMotion ? 1 : 0))
+
+            // Under the stamp: this week fills in, and the savings add up to dinners.
+            VStack(spacing: Space.lg) {
+                WeekDots(days: appState.swapWeek)
+                DinnerMeter(progress: appState.dinners)
+                    .frame(maxWidth: 280)
+            }
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .padding(.bottom, 140)
+            .opacity(leaving ? 0 : (landed || reduceMotion ? 1 : 0))
+            .animation(.easeOut(duration: 0.3).delay(landed ? 0.25 : 0), value: landed)
         }
         .onAppear {
             withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) { landed = true }

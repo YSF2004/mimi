@@ -14,6 +14,8 @@ struct GroceryListView: View {
     @State private var showPantry = false
 
     private let priceable = priceableIngredients(Fixtures.meals)
+    /// Off on the List tab, whose colored header already names the dinner.
+    var showsHeader = true
 
     /// Tonight's list is only ever for a meal the person picked, never one they just browsed.
     private var activeMealId: String? { appState.chosenMealId }
@@ -86,6 +88,7 @@ struct GroceryListView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
                 // The dinner this list is for, so it never feels like a generic checklist.
+                if showsHeader {
                 HStack(spacing: Space.md) {
                     MealPhotoView(meal: chosen, monogramSize: 24)
                         .frame(width: 64, height: 64)
@@ -100,6 +103,7 @@ struct GroceryListView: View {
                             .foregroundStyle(Color.mimiInkMuted)
                             .lineLimit(2)
                     }
+                }
                 }
 
                 VStack(alignment: .leading, spacing: Space.sm) {

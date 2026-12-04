@@ -10,21 +10,39 @@ struct ListTabView: View {
         let planned = appState.weekPlan.picks.count
 
         VStack(spacing: 0) {
-            MimiSegmented(selection: $appState.listMode, options: [
-                (ListMode.tonight, "Tonight"),
-                (ListMode.week, planned == 0 ? "This week" : "This week · \(planned)"),
-                (ListMode.pantry, "Pantry"),
-            ])
-            // Three words that must stay on one line each; past xxxLarge they break mid-word.
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Which list")
+            // Each list owns one bold color, edge to edge: tomato for tonight, yolk for the week,
+            // basil for the pantry. You know where you are before you read a word.
+            VStack(alignment: .leading, spacing: Space.md) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(bandTitle)
+                        .mimiText(.display)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(bandLine(planned: planned))
+                        .mimiText(.body)
+                        .opacity(0.85)
+                        .lineLimit(2)
+                }
+                .foregroundStyle(bandInk)
+                .contentTransition(.opacity)
+                MimiSegmented(selection: $appState.listMode, options: [
+                    (ListMode.tonight, "Tonight"),
+                    (ListMode.week, planned == 0 ? "This week" : "This week · \(planned)"),
+                    (ListMode.pantry, "Pantry"),
+                ], pillColor: .mimiSurfaceInverse)
+                // Three words that must stay on one line each; past xxxLarge they break mid-word.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Which list")
+            }
             .padding(.horizontal, Space.xl)
-            .padding(.top, Space.sm)
-            .padding(.bottom, Space.xs)
+            .padding(.top, Space.md)
+            .padding(.bottom, Space.lg)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(bandColor.ignoresSafeArea(edges: .top))
+            .animation(.easeOut(duration: 0.25), value: appState.listMode)
 
             switch appState.listMode {
-            case .tonight: GroceryListView()
+            case .tonight: GroceryListView(showsHeader: false)
             case .week: WeekPlanView()
             case .pantry: PantryView(embedded: true)
             }
@@ -35,6 +53,40 @@ struct ListTabView: View {
         // Lives here, not on the week view, so it stays up when removing the last dinner
         // swaps the plan for its empty state.
         .toast($appState.weekToast) { appState.undoWeekRemoval() }
+    }
+
+    private var bandColor: Color {
+        switch appState.listMode {
+        case .tonight: .mimiActionFill
+        case .week: .mimiHighlight
+        case .pantry: .mimiAccentFill
+        }
+    }
+
+    private var bandInk: Color { appState.listMode == .week ? .mimiSurfaceInverse : .mimiOnDark }
+
+    private var bandTitle: String {
+        switch appState.listMode {
+        case .tonight: "Tonight’s list"
+        case .week: "This week"
+        case .pantry: "Your pantry"
+        }
+    }
+
+    private func bandLine(planned: Int) -> String {
+        let servings = appState.servings
+        let each = "\(servings) serving\(servings == 1 ? "" : "s")"
+        switch appState.listMode {
+        case .tonight:
+            guard let id = appState.chosenMealId, let meal = appState.meals.first(where: { $0.id == id }) else {
+                return "Swap a dinner and its list lands here."
+            }
+            return "For \(meal.name.lowercased()) · \(each)"
+        case .week:
+            return planned == 0 ? "Up to 7 dinners, shopped on one list." : "\(planned) of 7 dinners · \(each) each"
+        case .pantry:
+            return "What you always have. Left off every list."
+        }
     }
 }
 
@@ -77,16 +129,6 @@ struct WeekPlanView: View {
 
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    Text("This week")
-                        .mimiText(.title)
-                        .foregroundStyle(Color.mimiInk)
-                        .accessibilityAddTraits(.isHeader)
-                    Text("\(summary.dinners.count) dinner\(summary.dinners.count == 1 ? "" : "s") · \(servings) serving\(servings == 1 ? "" : "s") each")
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(Color.mimiInkMuted)
-                }
-
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Space.md) {
                         ForEach(summary.dinners) { dinnerCard($0) }

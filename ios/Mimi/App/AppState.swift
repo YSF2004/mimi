@@ -263,6 +263,18 @@ final class AppState {
         if weekHaveRowIds.contains(rowId) { weekHaveRowIds.remove(rowId) } else { weekHaveRowIds.insert(rowId) }
     }
 
+    /// Every swap allowed by the person's goal, foods to skip and pantry, in the daily rotation's
+    /// order: tonightsPair(dailyPairs, on:) is that day's pick, on Tonight, the widget and the reminder.
+    var dailyPairs: [SwapPair] {
+        swapPairs(meals, preferences: effectivePreferences, pantry: pantry)
+    }
+
+    /// This week's swaps, one flag a day, and the savings counted in dinners.
+    var swapWeek: [Bool] { swapDays(ledger, weekOf: .now) }
+    var dinners: DinnerProgress {
+        dinnerProgress(savedCents: ledger.summary(today: .now).totalSavedCents, dinnerCents: typicalDinnerCents(meals))
+    }
+
     /// The month's savings receipt, from the person's own swaps.
     func monthReceiptNow() -> MonthReceipt {
         monthReceipt(ledger: ledger, meals: meals, month: .now)

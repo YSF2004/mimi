@@ -521,6 +521,8 @@ extension View {
 struct MimiSegmented<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(value: Value, title: String)]
+    /// The selected pill. Espresso on the List tab's colored headers, where tomato would vanish.
+    var pillColor: Color = .mimiActionFill
     @Namespace private var pill
 
     var body: some View {
@@ -540,7 +542,7 @@ struct MimiSegmented<Value: Hashable>: View {
                         .background {
                             if selected {
                                 Capsule()
-                                    .fill(Color.mimiActionFill)
+                                    .fill(pillColor)
                                     .matchedGeometryEffect(id: "pill", in: pill)
                             }
                         }
