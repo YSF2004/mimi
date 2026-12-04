@@ -447,7 +447,6 @@ private struct FeedPage: View {
     /// The saving as shown: rolls up from zero each time the page arrives.
     @State private var shownPct = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let c = compareMeals(pair.original, pair.swap)
@@ -539,12 +538,12 @@ private struct FeedPage: View {
             // The one number that matters, big. A percentage holds up when a store's prices run
             // higher or lower than the estimate; the rounded dollars follow in the line below.
             if c.priceSavingsCents > 0 {
-                let heroLayout = typeSize.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-                heroLayout {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("\(shownPct)%")
                         .font(.custom(MimiFont.chunky, size: 54, relativeTo: .largeTitle))
+                        // Already poster-sized; growing it further pushed the page up under the
+                        // filters at the largest text sizes. The words beside it still scale.
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
                         .foregroundStyle(Color.mimiHighlight)
                         .monospacedDigit()
                         .lineLimit(1)
@@ -554,6 +553,7 @@ private struct FeedPage: View {
                     Text("less tonight")
                         .font(.custom("BricolageGrotesque-Medium", size: 17, relativeTo: .headline))
                         .foregroundStyle(Color.mimiOnDark.opacity(0.8))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(c.priceSavingsPct)% less tonight, about \(Format.approxMoney(c.priceSavingsCents)) a serving")
@@ -564,6 +564,7 @@ private struct FeedPage: View {
                 Button(action: onOpen) {
                     Text(pair.swap.name)
                         .font(.custom(MimiFont.chunky, size: 32, relativeTo: .title))
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .foregroundStyle(Color.mimiOnDark)
                         .multilineTextAlignment(.leading)
                         .lineLimit(2)
@@ -752,9 +753,11 @@ private struct SavedStampView: View {
 
     var body: some View {
         ZStack {
-            Color.mimiSurfaceInverse.opacity(leaving ? 0 : 0.86).ignoresSafeArea()
+            // Dark enough that the bright receipt underneath doesn't show through the week dots.
+            Color.mimiSurfaceInverse.opacity(leaving ? 0 : 0.94).ignoresSafeArea()
             VStack(spacing: Space.sm) {
-                Text("+\(Format.approxMoney(stamp.cents))")
+                // The same figure as the receipt just above it, so the two never disagree.
+                Text("+\(Format.money(stamp.cents))")
                     .font(.custom(MimiFont.chunky, size: 72, relativeTo: .largeTitle))
                     .foregroundStyle(Color.mimiHighlight)
                     .minimumScaleFactor(0.6)
@@ -795,7 +798,7 @@ private struct SavedStampView: View {
         }
         .sensoryFeedback(.impact(weight: .heavy), trigger: landed) { _, now in now }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Saved about \(Format.approxMoney(stamp.cents)) tonight. Writing your list.")
+        .accessibilityLabel("Saved an estimated \(Format.money(stamp.cents)) tonight. Writing your list.")
         .accessibilityAddTraits(.updatesFrequently)
     }
 }

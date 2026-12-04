@@ -47,14 +47,17 @@ struct MealCardContent: View {
                     Text(meal.name)
                         .font(.custom(MimiFont.chunky, size: 19, relativeTo: .headline))
                         .foregroundStyle(Color.mimiOnDark)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.8)
                     Text("\(Format.number(meal.proteinG))g protein · \(meal.timeMinutes) min")
                         .font(.custom("BricolageGrotesque-Medium", size: 12, relativeTo: .caption))
                         .foregroundStyle(Color.mimiOnDark.opacity(0.8))
                         .lineLimit(1)
                 }
                 .padding(10)
+                // The words sit on a fixed-size photo: past xxxLarge the name gets cut off. The meal
+                // page and VoiceOver carry the full details at any size.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
             .overlay(alignment: .topLeading) {
                 if let badge {
