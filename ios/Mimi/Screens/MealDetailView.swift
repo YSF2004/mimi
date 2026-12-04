@@ -112,17 +112,7 @@ struct MealDetailView: View {
                     }
                     .overlay(alignment: .bottomLeading) {
                         VStack(alignment: .leading, spacing: 4) {
-                            // No craving label above the name: the name says what it is. Only the
-                            // honesty note for stand-in photos stays.
-                            if case .asset(let name) = meal.photo, !RealPhotos.assetNames.contains(name) {
-                                    Text("Illustrative photo")
-                                        .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
-                                        .foregroundStyle(Color.mimiOnDark.opacity(0.85))
-                                        .padding(.horizontal, 8)
-                                        .padding(.vertical, 3)
-                                        .background(Color.mimiSurfaceInverse.opacity(0.55), in: Capsule())
-                                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                            }
+                            // Just the name over the photo. How the photos were made is said once, in About.
                             Text(meal.name)
                                 .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
                                 .foregroundStyle(Color.mimiOnDark)
