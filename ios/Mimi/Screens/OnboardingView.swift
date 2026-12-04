@@ -81,6 +81,8 @@ struct OnboardingView: View {
                             .frame(width: index == step ? 20 : 8, height: 8)
                     }
                 }
+                // As tall as the row, so the element isn't an 8pt strip.
+                .frame(minHeight: 44)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Step \(step + 1) of 3")
             }
@@ -160,7 +162,7 @@ struct OnboardingView: View {
                 .accessibilityAddTraits(.isHeader)
             Text("Every swap keeps at least 70% of the protein and costs less. This decides which one wins.")
                 .mimiText(.body)
-                .foregroundStyle(Color.mimiOnDark.opacity(0.75))
+                .foregroundStyle(Color.mimiOnDark.opacity(0.85))
             ForEach(Goal.allCases, id: \.self) { option in
                 goalRow(option)
             }
@@ -212,7 +214,7 @@ struct OnboardingView: View {
                 .accessibilityAddTraits(.isHeader)
             Text("Mimi won’t suggest dinners with these. Eat everything? Skip ahead.")
                 .mimiText(.body)
-                .foregroundStyle(Color.mimiOnDark.opacity(0.75))
+                .foregroundStyle(Color.mimiOnDark.opacity(0.85))
 
             Label {
                 Text("This hides dinners by ingredient. It isn’t an allergy filter, so always check labels.")

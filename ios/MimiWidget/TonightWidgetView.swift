@@ -108,7 +108,8 @@ struct TonightWidgetView: View {
                         .minimumScaleFactor(0.8)
                 }
                 if let original = entry.original, let swap = entry.swap {
-                    Text(compactPriceSourceLabel([original, swap]))
+                    // The short label, so the date is never cut off on the medium widget.
+                    Text(shortPriceSourceLabel([original, swap]))
                         .font(.custom("IBMPlexMono-Medium", size: 10, relativeTo: .caption2))
                         .foregroundStyle(Color.mimiOnDark.opacity(0.72))
                         .lineLimit(1)

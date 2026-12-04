@@ -214,14 +214,15 @@ struct TonightView: View {
                     } label: {
                         Text(option.rawValue)
                             .font(.custom(filter == option ? "BricolageGrotesque-SemiBold" : "BricolageGrotesque-Medium", size: 15, relativeTo: .subheadline))
-                            .foregroundStyle(Color.mimiOnDark.opacity(filter == option ? 1 : 0.6))
+                            .foregroundStyle(Color.mimiOnDark.opacity(filter == option ? 1 : 0.75))
                             .padding(.bottom, 4)
                             .overlay(alignment: .bottom) {
                                 if filter == option {
                                     Capsule().fill(Color.mimiOnDark).frame(height: 2.5)
                                 }
                             }
-                            .frame(minHeight: 36)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(filter == option ? [.isButton, .isSelected] : .isButton)
@@ -679,7 +680,7 @@ private struct FeedProgress: View {
             .foregroundStyle(Color.mimiOnDark)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Color.mimiSurfaceInverse.opacity(0.7), in: Capsule())
+            .background(Color.mimiSurfaceInverse.opacity(0.85), in: Capsule())
             .opacity(showCount ? 1 : 0)
             .offset(x: showCount ? 0 : 8)
             .accessibilityHidden(true)
@@ -693,9 +694,10 @@ private struct FeedProgress: View {
                     .offset(y: (height - segment) * CGFloat(index) / CGFloat(max(total - 1, 1)))
                     .animation(.snappy, value: index)
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Swap \(min(index + 1, total)) of \(total)")
         }
+        // One element for the count and the track, so VoiceOver's frame isn't a 3pt sliver.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Swap \(min(index + 1, total)) of \(total)")
         .task(id: index) {
             withAnimation(.snappy) { showCount = true }
             try? await Task.sleep(for: .seconds(1.4))

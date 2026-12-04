@@ -42,7 +42,8 @@ struct ListBar: View {
                             Text(Format.money(originalTotal))
                                 .font(.custom("IBMPlexMono-Medium", size: 12, relativeTo: .caption))
                                 .strikethrough()
-                                .foregroundStyle(Color.mimiOnDark.opacity(0.9))
+                                // Full strength: at 90% it drops below 4.5:1 on the tomato bar.
+                                .foregroundStyle(Color.mimiOnDark)
                         }
                     }
                     Image(systemName: "chevron.up")

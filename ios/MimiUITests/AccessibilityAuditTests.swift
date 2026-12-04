@@ -8,13 +8,15 @@ final class AccessibilityAuditTests: XCTestCase {
         continueAfterFailure = true
     }
 
-    private func audit(_ screen: String, _ args: [String], wait: TimeInterval = 2.5) throws {
+    private func audit(_ screen: String, _ args: [String], wait: TimeInterval = 5) throws {
         let app = XCUIApplication()
         app.launchArguments = ["-mimiSkipOnboarding", "YES", "-mimiMute", "YES"] + args
         app.launch()
         Thread.sleep(forTimeInterval: wait)
         var issues: [String] = []
-        try app.performAccessibilityAudit { issue in
+        // Text size is capped at Accessibility 3 on purpose (MimiApp), so the Dynamic Type check
+        // flags every label for not growing past it; that one is left out.
+        try app.performAccessibilityAudit(for: .all.subtracting(.dynamicType)) { issue in
             let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' '\($0.identifier)'" } ?? "-"
             issues.append("AUDIT \(screen) | \(issue.auditType) | \(issue.compactDescription) | \(element)")
             return true
