@@ -18,9 +18,14 @@ if [[ "$1" == "done" ]]; then
   xcrun simctl shutdown all 2>/dev/null || true
   # The simulator's audio, rendering and streaming helpers outlive the device; the audio one keeps
   # the Mac's output open. They start again on their own the next time a simulator boots.
-  pkill -f SimAudioProcessorService || true
-  pkill -f SimRenderServer || true
-  pkill -f SimStreamProcessorService || true
+  # They ignore a polite stop while the simulator stack is warm, so ask, then force.
+  for helper in SimAudioProcessorService SimRenderServer SimStreamProcessorService; do
+    pkill -f $helper || true
+  done
+  sleep 1
+  for helper in SimAudioProcessorService SimRenderServer SimStreamProcessorService; do
+    pkill -9 -f $helper || true
+  done
   exit 0
 fi
 xcrun simctl boot $SIM 2>/dev/null || true
