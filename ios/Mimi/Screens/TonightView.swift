@@ -556,6 +556,19 @@ private struct FeedPage: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityHint("Opens the meal page")
                 Spacer(minLength: 0)
+                // Add to week and Save sit in plain sight; the long-press menu keeps the rest.
+                Button(action: onWeek) {
+                    MiIcon(isPlanned ? .weekAdded : .weekAdd, size: 26)
+                        .foregroundStyle(isPlanned ? Color.mimiHighlight : Color.mimiOnDark)
+                        .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
+                        .pop(trigger: isPlanned)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(MimiPressStyle())
+                .disabled(isPlanned)
+                .sensoryFeedback(.selection, trigger: isPlanned)
+                .accessibilityLabel(isPlanned ? "\(pair.swap.name) is in this week’s plan" : "Add \(pair.swap.name) to this week")
                 Button(action: onSave) {
                     MiIcon(isSaved ? .heartFill : .heart, size: 26)
                         .foregroundStyle(isSaved ? Color.mimiAction : Color.mimiOnDark)
@@ -589,7 +602,7 @@ private struct FeedPage: View {
                      ? "\(priceSourceLabel(meals: [pair.original, pair.swap])). Check labels for allergens."
                      : "\(compactPriceSourceLabel([pair.original, pair.swap])). Check labels for allergens.")
                     .font(.custom("IBMPlexMono-Medium", size: 10, relativeTo: .caption2))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.5))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.72))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -601,16 +614,15 @@ private struct FeedPage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// "About $1.25 a serving, instead of sesame tofu bowl ($2.75). Keeps 75% of the protein, ready in 15 min."
-    /// Rounded: these are estimates, and the cents would claim a precision they don't have.
+    /// "About $1.25 a serving, instead of sesame tofu bowl. Keeps 75% of the protein, ready in 15 min."
+    /// Rounded: these are estimates, and the cents would claim a precision they don't have. The original's
+    /// price isn't repeated here: the percentage above already compares them, and a rounded "$2.75"
+    /// struck through next to the exact "$2.74" on Compare and the List read as two different prices.
     private func detailLine(_ c: MealComparison) -> AttributedString {
-        var line = AttributedString("About \(Format.approxMoney(pair.swap.priceCentsPerServing)) a serving, instead of \(pair.original.name.lowercased()) (")
-        var price = AttributedString(Format.approxMoney(pair.original.priceCentsPerServing))
-        price.strikethroughStyle = .single
-        line += price
+        var line = AttributedString("About \(Format.approxMoney(pair.swap.priceCentsPerServing)) a serving, instead of \(pair.original.name.lowercased())")
         let gain = proteinGainG(pair.original, pair.swap)
         let protein = gain > 0 ? "\(Format.number(gain)) g more protein" : "keeps \(c.proteinRetainedPct)% of the protein"
-        var tail = "). \(protein.prefix(1).uppercased() + protein.dropFirst()), ready in \(pair.swap.timeMinutes) min"
+        var tail = ". \(protein.prefix(1).uppercased() + protein.dropFirst()), ready in \(pair.swap.timeMinutes) min"
         if let takeoutCents, takeoutCents > pair.swap.priceCentsPerServing {
             tail += ", about \(Format.approxMoney(takeoutCents - pair.swap.priceCentsPerServing)) less than your usual takeout"
         }
@@ -723,7 +735,7 @@ private struct FeedEndCard: View {
                     .multilineTextAlignment(.center)
                 Text("Estimated from the prices Mimi shows.")
                     .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.55))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.72))
             } else {
                 Text("New picks tomorrow. You can browse every meal now.")
                     .mimiText(.body)

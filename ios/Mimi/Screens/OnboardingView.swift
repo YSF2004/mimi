@@ -269,7 +269,7 @@ struct OnboardingView: View {
                     .lineLimit(2, reservesSpace: true)
                 Text(skipped ? "SKIPPING" : "ON THE MENU")
                     .mimiText(.receiptCaps)
-                    .foregroundStyle(skipped ? Color.mimiHighlight : Color.mimiOnDark.opacity(0.5))
+                    .foregroundStyle(skipped ? Color.mimiHighlight : Color.mimiOnDark.opacity(0.72))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Space.lg)

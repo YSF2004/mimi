@@ -152,7 +152,7 @@ struct CookModeView: View {
                     VStack(alignment: .leading, spacing: Space.sm) {
                         Text("FOR THIS STEP")
                             .mimiText(.receiptCaps)
-                            .foregroundStyle(Color.mimiOnDark.opacity(0.55))
+                            .foregroundStyle(Color.mimiOnDark.opacity(0.72))
                         ForEach(needs) { item in
                             HStack {
                                 Text(item.ingredient.name)
