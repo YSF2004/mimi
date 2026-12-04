@@ -32,6 +32,8 @@ targets:
       path: Mimi/Info.plist
       properties:
         CFBundleDisplayName: mimi
+        NSLocationWhenInUseUsageDescription: Mimi uses your approximate location once to find your state, so prices come from your region. Only the region is kept, on this iPhone.
+        NSLocationDefaultAccuracyReduced: true
         UIAppFonts:
           - Fraunces-SemiBold.ttf
           - Fraunces-SoftBlack.ttf

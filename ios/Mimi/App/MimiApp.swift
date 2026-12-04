@@ -82,8 +82,9 @@ struct RootView: View {
         // -mimiStamp <cents> (Tonight's after-Swap-it stamp, see TonightView),
         // -mimiSwap tab|sheet|clear (today's swap made, list on the List tab or in its sheet; clear undoes it),
         // -mimiCheck <n> (first n rows checked, see GroceryListView), -mimiCook <meal id> (cook mode),
-        // -mimiOnboarding YES (first-run setup), -mimiSheet about|month|takeout (see TonightView),
-        // -mimiPrices YES (Your prices, from the list), -mimiWidgets YES (every widget size, see WidgetGallery)
+        // -mimiOnboarding YES (first-run setup), -mimiSheet about|month|takeout|region (see TonightView),
+        // -mimiPrices YES (Your prices, from the list), -mimiWidgets YES (every widget size, see WidgetGallery),
+        // -mimiRegion northeast|midwest|south|west|us (where prices are for)
         .onAppear {
             let defaults = UserDefaults.standard
             if defaults.bool(forKey: "mimiMute") { SoundEffects.shared.isEnabled = false }
@@ -130,6 +131,9 @@ struct RootView: View {
             }
             if defaults.bool(forKey: "mimiOnboarding") { appState.preferences = nil }
             if defaults.bool(forKey: "mimiWidgets") { debugWidgets = true }
+            if let region = defaults.string(forKey: "mimiRegion") {
+                appState.priceRegion = PriceRegion(rawValue: region)
+            }
         }
         .fullScreenCover(item: $debugCook) { CookModeView(meal: $0, servings: appState.servings).environment(appState) }
         .fullScreenCover(isPresented: $debugWidgets) { WidgetGallery().environment(appState) }

@@ -61,6 +61,8 @@ final class AppState {
 
     /// Prices the person entered for ingredients ("$3.49 for a dozen eggs"). Stored on this device only.
     var userPrices: UserPrices { didSet { save(); syncWidget() } }
+    /// The Census region the person shops in, so prices come from the closest data (nil: U.S. averages).
+    var priceRegion: PriceRegion? { didSet { save(); syncWidget() } }
     /// Dinners planned for the week, shopped for on one combined list.
     var weekPlan: WeekPlan { didSet { save() } }
     var weekCheckedRowIds: Set<String> { didSet { save() } }
@@ -83,10 +85,15 @@ final class AppState {
     var effectivePreferences: Preferences { preferences ?? .standard }
 
     /// Every meal, priced with the person's own prices where they've set one.
-    var meals: [Meal] { applyingUserPrices(Fixtures.meals, userPrices) }
+    var meals: [Meal] { applyingUserPrices(applyingRegion(Fixtures.meals, priceRegion), userPrices) }
 
     /// Changes whenever a price is edited, so screens know to reload.
-    var pricesVersion: Int { userPrices.hashValue }
+    var pricesVersion: Int {
+        var hasher = Hasher()
+        hasher.combine(userPrices)
+        hasher.combine(priceRegion)
+        return hasher.finalize()
+    }
 
     func setPrice(_ price: UserPrice?, for ingredientName: String) {
         userPrices[ingredientName] = price
@@ -117,6 +124,7 @@ final class AppState {
         var swipeHintSeen: Bool?
         var taste: TasteProfile?
         var firstDay: Date?
+        var priceRegion: PriceRegion?
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -132,6 +140,7 @@ final class AppState {
         reminderOffered = snapshot?.reminderOffered ?? false
         preferences = snapshot?.preferences
         userPrices = snapshot?.userPrices ?? UserPrices()
+        priceRegion = snapshot?.priceRegion
         soundsOn = snapshot?.soundsEnabled ?? false
         swipeHintSeen = snapshot?.swipeHintSeen ?? false
         weekPlan = snapshot?.weekPlan ?? WeekPlan()
@@ -300,7 +309,8 @@ final class AppState {
             savedThisMonthCents: month.totalSavedCents,
             swapsThisMonth: month.swapCount,
             pantry: pantry,
-            firstDay: firstDay
+            firstDay: firstDay,
+            priceRegion: priceRegion
         ))
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -325,7 +335,8 @@ final class AppState {
             soundsEnabled: soundsOn,
             swipeHintSeen: swipeHintSeen,
             taste: taste,
-            firstDay: firstDay
+            firstDay: firstDay,
+            priceRegion: priceRegion
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: storageKey)

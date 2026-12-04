@@ -78,6 +78,31 @@ struct AtHomeSection: View {
     }
 }
 
+/// Shown on a list until the person says where they shop: prices are U.S. averages until then.
+struct RegionPrompt: View {
+    let open: () -> Void
+
+    var body: some View {
+        Button(action: open) {
+            HStack(spacing: Space.sm) {
+                MiIcon(.tag, size: 17, relativeTo: .subheadline)
+                    .foregroundStyle(Color.mimiAccent)
+                Text("U.S. average prices. Use your region’s")
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiInk)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.mimiInkMuted)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(MimiPressStyle())
+        .accessibilityHint("Prices change by region. Mimi can use your region’s averages instead.")
+    }
+}
+
 /// Shown on a list until the person has a pantry: one tap to set it up.
 struct PantryPrompt: View {
     let open: () -> Void

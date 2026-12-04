@@ -21,6 +21,7 @@ struct TonightView: View {
     @State private var showAbout = false
     @State private var showMonth = false
     @State private var showTakeout = false
+    @State private var showRegion = false
     @State private var showHint = false
     /// The "+$1.84 saved" stamp between tapping Swap it and the list opening.
     @State private var stamp: SavedStamp?
@@ -139,6 +140,7 @@ struct TonightView: View {
             case "about": showAbout = true
             case "month": showMonth = true
             case "takeout": showTakeout = true
+            case "region": showRegion = true
             default: break
             }
         }
@@ -149,6 +151,7 @@ struct TonightView: View {
         .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId) }
         .sheet(isPresented: $showAbout) { NavigationStack { AboutView() } }
         .sheet(isPresented: $showMonth) { NavigationStack { MonthReceiptView() } }
+        .sheet(isPresented: $showRegion) { NavigationStack { RegionView() } }
         .sheet(isPresented: $showTakeout) {
             NavigationStack { TakeoutView() }
                 .presentationDetents([.medium])
@@ -284,6 +287,7 @@ struct TonightView: View {
                 }
             }
             Button { appState.showPreferences = true } label: { Label("Goal and foods to skip", systemImage: "slider.horizontal.3") }
+            Button { showRegion = true } label: { Label("Where you shop", image: MimiIcon.tag.rawValue) }
             Button { showTakeout = true } label: { Label("Compare with takeout", image: MimiIcon.takeout.rawValue) }
             Button { showMonth = true } label: { Label("My month’s receipt", image: "tab-list") }
             if !appState.taste.isEmpty {

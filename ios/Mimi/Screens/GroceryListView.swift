@@ -12,8 +12,9 @@ struct GroceryListView: View {
     @State private var editing: PriceableIngredient?
     @State private var cookingMeal: Meal?
     @State private var showPantry = false
+    @State private var showRegion = false
 
-    private let priceable = priceableIngredients(Fixtures.meals)
+    private var priceable: [PriceableIngredient] { priceableIngredients(applyingRegion(Fixtures.meals, appState.priceRegion)) }
     /// Off on the List tab, whose colored header already names the dinner.
     var showsHeader = true
 
@@ -54,6 +55,9 @@ struct GroceryListView: View {
         .fullScreenCover(item: $cookingMeal) { CookModeView(meal: $0, servings: appState.servings) }
         .sheet(isPresented: $showPantry) {
             NavigationStack { PantryView() }
+        }
+        .sheet(isPresented: $showRegion) {
+            NavigationStack { RegionView() }
         }
         .task(id: "\(activeMealId ?? "none")-\(appState.currentMealId ?? "none")-\(attempt)-\(appState.pricesVersion)") {
             guard let activeMealId else {
@@ -217,7 +221,10 @@ struct GroceryListView: View {
                     .transition(.opacity)
                 }
 
-                if appState.pantry.isEmpty {
+                // One setup nudge at a time: where you shop first (it changes every price), then the pantry.
+                if appState.priceRegion == nil {
+                    RegionPrompt { showRegion = true }
+                } else if appState.pantry.isEmpty {
                     PantryPrompt { showPantry = true }
                 }
 

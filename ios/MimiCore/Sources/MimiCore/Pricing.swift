@@ -10,14 +10,20 @@ public struct USAveragePrice: Hashable, Sendable {
     /// The price is per this many grams, or per this many items.
     public let perGrams: Double?
     public let perCount: Double?
+    /// The same average in each Census region BLS publishes it for, in the same month.
+    public let regional: [PriceRegion: Double]
 
-    public init(seriesId: String, title: String, period: String, dollars: Double, perGrams: Double? = nil, perCount: Double? = nil) {
+    public init(
+        seriesId: String, title: String, period: String, dollars: Double,
+        perGrams: Double? = nil, perCount: Double? = nil, regional: [PriceRegion: Double] = [:]
+    ) {
         self.seriesId = seriesId
         self.title = title
         self.period = period
         self.dollars = dollars
         self.perGrams = perGrams
         self.perCount = perCount
+        self.regional = regional
     }
 
     /// Cost in cents of `amount` grams (or items, for a per-count price).
@@ -33,6 +39,8 @@ public struct StorePrice: Hashable, Sendable {
     public let centsPerItem: Double?
     /// For tablespoon-measured ingredients (butter, oil): grams in one tablespoon.
     public let gramsPerTbsp: Double?
+    /// For ingredients counted in pieces but priced by weight (a pita, a clove of garlic): grams in one.
+    public let gramsPerItem: Double?
     /// How many real prices, from how many stores, the median is taken over.
     public let priceCount: Int
     public let storeCount: Int
@@ -41,11 +49,12 @@ public struct StorePrice: Hashable, Sendable {
 
     public init(
         centsPerGram: Double? = nil, centsPerItem: Double? = nil, gramsPerTbsp: Double? = nil,
-        priceCount: Int, storeCount: Int, firstDate: String, lastDate: String
+        gramsPerItem: Double? = nil, priceCount: Int, storeCount: Int, firstDate: String, lastDate: String
     ) {
         self.centsPerGram = centsPerGram
         self.centsPerItem = centsPerItem
         self.gramsPerTbsp = gramsPerTbsp
+        self.gramsPerItem = gramsPerItem
         self.priceCount = priceCount
         self.storeCount = storeCount
         self.firstDate = firstDate
@@ -59,12 +68,17 @@ public struct StorePrice: Hashable, Sendable {
         case "g", "ml":
             guard let perGram = centsPerGram else { return nil }
             value = perGram * quantity
-        case "tbsp":
+        case "tbsp", "tsp":
             guard let perGram = centsPerGram, let grams = gramsPerTbsp else { return nil }
-            value = perGram * grams * quantity
-        case "":
-            guard let perItem = centsPerItem else { return nil }
-            value = perItem * quantity
+            value = perGram * grams * quantity / (unit == "tsp" ? 3 : 1)
+        case "", "cloves":
+            if let perItem = centsPerItem {
+                value = perItem * quantity
+            } else if let perGram = centsPerGram, let grams = gramsPerItem {
+                value = perGram * grams * quantity
+            } else {
+                return nil
+            }
         default:
             return nil
         }
@@ -76,10 +90,12 @@ public struct StorePrice: Hashable, Sendable {
 public enum PriceSource: Hashable, Sendable {
     /// An illustrative price, not a measured one.
     case sample
-    /// A U.S. city average retail price published by BLS.
+    /// An average retail price published by BLS: the U.S. city average (APU0000…) or a Census
+    /// region's (APU0100…–APU0400…).
     case usAverage(seriesId: String)
-    /// The median of real US store prices from Open Prices, keyed by ingredient name.
-    case store(name: String)
+    /// The median of real US store prices from Open Prices, keyed by ingredient name: across the
+    /// US, or within one region.
+    case store(name: String, region: PriceRegion? = nil)
     /// A price the person entered themselves.
     case yours
 
@@ -101,17 +117,19 @@ public func priceSourceLabel(_ ingredients: [Ingredient]) -> String {
     let store = ingredients.contains { $0.priceSource.isStore }
     let sample = ingredients.contains { $0.priceSource == .sample } || ingredients.isEmpty
     let month = USAveragePrices.periodLabel
+    let blsScope = scope(ingredients.filter(\.priceSource.isUSAverage))
+    let storeScope = scope(ingredients.filter(\.priceSource.isStore))
 
     switch (yours, measured, store, sample) {
     case (false, false, false, _): return samplePriceSource
-    case (false, true, false, false): return "US avg prices (BLS) · \(month)"
-    case (false, false, true, false): return "US store prices (Open Prices) · \(StorePrices.periodLabel)"
+    case (false, true, false, false): return "\(blsScope) avg prices (BLS) · \(month)"
+    case (false, false, true, false): return "\(storeScope) store prices (Open Prices) · \(StorePrices.periodLabel)"
     case (true, false, false, false): return "Your prices"
     default:
         var parts: [String] = []
         if yours { parts.append("Your prices") }
-        if measured { parts.append("US avg (BLS, \(month))") }
-        if store { parts.append("store prices (Open Prices, \(StorePrices.periodLabel))") }
+        if measured { parts.append("\(blsScope) avg (BLS, \(month))") }
+        if store { parts.append("\(storeScope == "US" ? "" : storeScope + " ")store prices (Open Prices, \(StorePrices.periodLabel))") }
         if sample { parts.append("sample prices (\(samplePriceMonth))") }
         return parts.joined(separator: " + ")
     }
@@ -119,7 +137,7 @@ public func priceSourceLabel(_ ingredients: [Ingredient]) -> String {
 
 /// Under savings totals, which mix every source: says the totals are estimates, and from when.
 public let estimatedSavingsNote =
-    "Estimated from US average (BLS, \(USAveragePrices.periodLabel)), US store (Open Prices, \(StorePrices.periodLabel)) "
+    "Estimated from BLS averages (\(USAveragePrices.periodLabel)), store prices (Open Prices, \(StorePrices.periodLabel)) "
     + "and sample (\(samplePriceMonth)) prices."
 
 public func priceSourceLabel(meals: [Meal]) -> String {
@@ -134,11 +152,12 @@ public func compactPriceSourceLabel(_ meals: [Meal]) -> String {
     var months: [String] = []
     if ingredients.contains(where: { $0.priceSource == .yours }) { sources.append("your") }
     if ingredients.contains(where: { $0.priceSource.isUSAverage }) {
-        sources.append("US avg")
+        sources.append("\(scope(ingredients.filter(\.priceSource.isUSAverage))) avg")
         months.append(USAveragePrices.periodLabel)
     }
     if ingredients.contains(where: { $0.priceSource.isStore }) {
-        sources.append("store")
+        let where_ = scope(ingredients.filter(\.priceSource.isStore))
+        sources.append(where_ == "US" ? "store" : "\(where_) store")
         months.append(StorePrices.periodLabel)
     }
     if ingredients.contains(where: { $0.priceSource == .sample }) || ingredients.isEmpty {

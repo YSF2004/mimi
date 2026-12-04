@@ -34,6 +34,7 @@ struct AboutView: View {
             section("Prices", [
                 "Staples like chicken breast, rice, eggs, beans and ground beef use U.S. city average retail prices from the Bureau of Labor Statistics (Average Price Data), for \(USAveragePrices.periodLabel), via FRED at the Federal Reserve Bank of St. Louis.",
                 "Many other ingredients, like pasta, feta, salmon, butter and canned tomatoes, use the median of real US shelf prices that people logged at stores between \(StorePrices.periodLabel), from Open Prices by Open Food Facts (prices.openfoodfacts.org, ODbL). Each one is the median of at least 3 prices from at least 2 stores. These prices lean toward the stores and brands that contributors shop at.",
+                "Set where you shop and Mimi uses your region’s BLS averages (Northeast, Midwest, South or West) where BLS publishes them, and the median of store prices logged in your region where there are at least 5 from 3 stores. BLS averages are never replaced by logged prices.",
                 "Everything else uses sample prices, labeled as such. All prices are estimates, not live prices at your store.",
                 "Prices you enter stay on this iPhone.",
             ])
@@ -62,7 +63,7 @@ struct AboutView: View {
                 MimiSectionHeader("Feedback")
             }
             section("Privacy", [
-                "No account, no ads, no tracking. Your swaps, saved dinners, list and prices are stored only on this iPhone.",
+                "No account, no ads, no tracking. Your swaps, saved dinners, list, prices and region are stored only on this iPhone. Finding your region with your location asks Apple’s location service for your state once.",
             ])
 
             Section {

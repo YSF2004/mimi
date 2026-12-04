@@ -7,7 +7,8 @@ struct YourPricesView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
 
-    private let items = priceableIngredients(Fixtures.meals)
+    /// Mimi's own prices, for the person's region, as the reference for each ingredient.
+    private var items: [PriceableIngredient] { priceableIngredients(applyingRegion(Fixtures.meals, appState.priceRegion)) }
 
     private var filtered: [PriceableIngredient] {
         let q = query.trimmingCharacters(in: .whitespaces)
@@ -27,6 +28,20 @@ struct YourPricesView: View {
                         .foregroundStyle(Color.mimiInkMuted)
                 }
                 .listRowBackground(Color.clear)
+            }
+            Section {
+                NavigationLink {
+                    RegionView()
+                } label: {
+                    HStack {
+                        Text("Where you shop").mimiText(.body).foregroundStyle(Color.mimiInk)
+                        Spacer()
+                        Text(appState.priceRegion?.name ?? "U.S. average")
+                            .mimiText(.bodySmall)
+                            .foregroundStyle(Color.mimiInkMuted)
+                    }
+                }
+                .mimiRow()
             }
             if !yours.isEmpty {
                 Section {
@@ -226,10 +241,10 @@ enum PriceText {
 func sourceCaption(_ source: PriceSource) -> String {
     switch source {
     case .sample: return "Sample price"
-    case .usAverage: return "US avg · BLS, \(USAveragePrices.periodLabel)"
-    case .store(let name):
-        let count = StorePrices.byName[name]?.priceCount ?? 0
-        return "US store median · \(count) prices, \(StorePrices.periodLabel)"
+    case .usAverage: return "\(source.scopeName) avg · BLS, \(USAveragePrices.periodLabel)"
+    case .store:
+        let count = source.storePrice?.priceCount ?? 0
+        return "\(source.scopeName) store median · \(count) prices, \(StorePrices.periodLabel)"
     case .yours: return "Yours"
     }
 }

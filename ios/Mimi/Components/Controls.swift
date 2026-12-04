@@ -276,11 +276,11 @@ struct GroceryRowView: View {
                             .mimiText(.bodySmall)
                             .foregroundStyle(Color.mimiAccent)
                     } else if row.priceSource.isUSAverage {
-                        Text("US avg · \(USAveragePrices.periodLabel)")
+                        Text("\(row.priceSource.scopeName) avg · \(USAveragePrices.periodLabel)")
                             .mimiText(.bodySmall)
                             .foregroundStyle(Color.mimiInkMuted)
-                    } else if case .store(let name) = row.priceSource {
-                        Text("Store price · median of \(StorePrices.byName[name]?.priceCount ?? 0)")
+                    } else if row.priceSource.isStore {
+                        Text("\(row.priceSource.region.map { "\($0.name) store" } ?? "Store") price · median of \(row.priceSource.storePrice?.priceCount ?? 0)")
                             .mimiText(.bodySmall)
                             .foregroundStyle(Color.mimiInkMuted)
                     } else {

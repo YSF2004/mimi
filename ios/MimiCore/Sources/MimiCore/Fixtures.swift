@@ -19,13 +19,14 @@ private func ing(_ id: String, _ name: String, _ qty: Double, _ unit: String, _ 
 
 /// An ingredient priced from a published U.S. average. `cookedYield` converts a cooked weight
 /// back to the dry weight the price is for: rice roughly 2.6x its dry weight, dried beans 2.4x.
+/// `gramsPerUnit` converts a recipe measure to the grams the price is for (butter: 14.2 g a tbsp).
 private func usAvg(
     _ id: String, _ name: String, _ qty: Double, _ unit: String,
-    _ price: USAveragePrice, cookedYield: Double = 1
+    _ price: USAveragePrice, cookedYield: Double = 1, gramsPerUnit: Double = 1
 ) -> Ingredient {
     Ingredient(
         id: id, name: name, quantityPerServing: qty, unit: unit,
-        priceCentsPerServing: price.cents(for: qty / cookedYield),
+        priceCentsPerServing: max(1, price.cents(for: qty * gramsPerUnit / cookedYield)),
         priceSource: .usAverage(seriesId: price.seriesId), purchaseYield: cookedYield
     )
 }
@@ -87,7 +88,7 @@ public enum Fixtures {
             ingredients: [
                 ing("tortilla-1", "Flour tortilla", 2, "", 60),
                 usAvg("black-beans-1", "Black beans", 150, "g", US.beansDried, cookedYield: 2.4),
-                ing("cheese-1", "Shredded cheese", 40, "g", 120),
+                usAvg("cheese-1", "Shredded cheese", 40, "g", US.cheddar),
                 ing("salsa-2", "Salsa", 2, "tbsp", 40),
                 ing("sour-cream-1", "Sour cream", 1, "tbsp", 20),
                 ing("bell-pepper-2", "Bell pepper", 40, "g", 25),
@@ -241,7 +242,7 @@ public enum Fixtures {
                 usAvg("eggs-2", "Eggs", 2, "", US.eggs),
                 usAvg("rice-7", "Cooked rice", 150, "g", US.riceUncooked, cookedYield: 2.6),
                 ing("salsa-3", "Salsa", 2, "tbsp", 40),
-                ing("cheese-2", "Shredded cheese", 30, "g", 90),
+                usAvg("cheese-2", "Shredded cheese", 30, "g", US.cheddar),
                 ing("lime-3", "Lime wedge", 1, "", 10),
                 ing("bell-pepper-4", "Bell pepper", 40, "g", 15),
             ],
@@ -380,7 +381,7 @@ public enum Fixtures {
             ingredients: [
                 usAvg("black-beans-black-bean-tacos", "Black beans", 150, "g", US.beansDried, cookedYield: 2.4),
                 ing("corn-tortilla-black-bean-tacos", "Corn tortilla", 3, "", 30),
-                ing("shredded-cheese-black-bean-tacos", "Shredded cheese", 30, "g", 90),
+                usAvg("shredded-cheese-black-bean-tacos", "Shredded cheese", 30, "g", US.cheddar),
                 ing("salsa-black-bean-tacos", "Salsa", 2, "tbsp", 40),
                 ing("cabbage-black-bean-tacos", "Cabbage", 50, "g", 10),
                 ing("lime-wedge-black-bean-tacos", "Lime wedge", 1, "", 10),
@@ -473,7 +474,7 @@ public enum Fixtures {
                 usAvg("sirloin-steak-steak-and-potatoes", "Sirloin steak", 200, "g", US.sirloinSteak),
                 usAvg("potatoes-steak-and-potatoes", "Potatoes", 250, "g", US.potatoes),
                 ing("green-beans-steak-and-potatoes", "Green beans", 100, "g", 44),
-                ing("butter-steak-and-potatoes", "Butter", 1, "tbsp", 12),
+                usAvg("butter-steak-and-potatoes", "Butter", 1, "tbsp", US.butter, gramsPerUnit: 14.2),
                 ing("garlic-steak-and-potatoes", "Garlic", 2, "cloves", 15),
             ],
             note: "Sirloin with garlic-butter potatoes and green beans.", craving: .steakNight
@@ -487,7 +488,7 @@ public enum Fixtures {
                 usAvg("pork-chop-pork-chop-dinner", "Pork chop", 180, "g", US.porkChops),
                 usAvg("potatoes-pork-chop-dinner", "Potatoes", 250, "g", US.potatoes),
                 ing("green-beans-pork-chop-dinner", "Green beans", 100, "g", 44),
-                ing("butter-pork-chop-dinner", "Butter", 1, "tbsp", 12),
+                usAvg("butter-pork-chop-dinner", "Butter", 1, "tbsp", US.butter, gramsPerUnit: 14.2),
                 ing("garlic-pork-chop-dinner", "Garlic", 2, "cloves", 15),
             ],
             note: "A pork chop instead of steak, with the same potatoes and beans.", craving: .steakNight
@@ -558,8 +559,8 @@ public enum Fixtures {
             timeMinutes: 20, proteinG: 47, kcal: 650,
             ingredients: [
                 ing("shrimp-shrimp-scampi-pasta", "Shrimp", 150, "g", 300),
-                ing("dried-pasta-shrimp-scampi-pasta", "Dried pasta", 100, "g", 33),
-                ing("butter-shrimp-scampi-pasta", "Butter", 1, "tbsp", 12),
+                usAvg("dried-pasta-shrimp-scampi-pasta", "Dried pasta", 100, "g", US.pasta),
+                usAvg("butter-shrimp-scampi-pasta", "Butter", 1, "tbsp", US.butter, gramsPerUnit: 14.2),
                 ing("garlic-shrimp-scampi-pasta", "Garlic", 2, "cloves", 15),
                 ing("lemon-wedge-shrimp-scampi-pasta", "Lemon wedge", 1, "", 15),
                 ing("parmesan-shrimp-scampi-pasta", "Parmesan", 10, "g", 35),
@@ -573,7 +574,7 @@ public enum Fixtures {
             timeMinutes: 25, proteinG: 53, kcal: 740,
             ingredients: [
                 usAvg("chicken-breast-chicken-pesto-pasta", "Chicken breast", 150, "g", US.chickenBreast),
-                ing("dried-pasta-chicken-pesto-pasta", "Dried pasta", 100, "g", 33),
+                usAvg("dried-pasta-chicken-pesto-pasta", "Dried pasta", 100, "g", US.pasta),
                 ing("pesto-chicken-pesto-pasta", "Pesto", 2, "tbsp", 72),
                 usAvg("tomato-chicken-pesto-pasta", "Tomato", 60, "g", US.tomatoes),
                 ing("parmesan-chicken-pesto-pasta", "Parmesan", 10, "g", 35),
@@ -587,7 +588,7 @@ public enum Fixtures {
             timeMinutes: 30, proteinG: 41, kcal: 740,
             ingredients: [
                 usAvg("ground-beef-spaghetti-bolognese", "Ground beef", 120, "g", US.groundBeef),
-                ing("dried-pasta-spaghetti-bolognese", "Dried pasta", 100, "g", 33),
+                usAvg("dried-pasta-spaghetti-bolognese", "Dried pasta", 100, "g", US.pasta),
                 ing("marinara-spaghetti-bolognese", "Marinara", 120, "g", 53),
                 ing("onion-spaghetti-bolognese", "Onion", 30, "g", 10),
                 ing("parmesan-spaghetti-bolognese", "Parmesan", 10, "g", 35),
@@ -601,7 +602,7 @@ public enum Fixtures {
             timeMinutes: 35, proteinG: 31, kcal: 680,
             ingredients: [
                 ing("green-lentils-lentil-bolognese", "Green lentils", 50, "g", 22),
-                ing("dried-pasta-lentil-bolognese", "Dried pasta", 100, "g", 33),
+                usAvg("dried-pasta-lentil-bolognese", "Dried pasta", 100, "g", US.pasta),
                 ing("marinara-lentil-bolognese", "Marinara", 120, "g", 53),
                 ing("onion-lentil-bolognese", "Onion", 30, "g", 10),
                 ing("carrot-lentil-bolognese", "Carrot", 50, "g", 15),
@@ -616,7 +617,7 @@ public enum Fixtures {
             timeMinutes: 15, proteinG: 54, kcal: 780,
             ingredients: [
                 ing("canned-tuna-tuna-white-bean-pasta", "Canned tuna", 120, "g", 144),
-                ing("dried-pasta-tuna-white-bean-pasta", "Dried pasta", 100, "g", 33),
+                usAvg("dried-pasta-tuna-white-bean-pasta", "Dried pasta", 100, "g", US.pasta),
                 usAvg("white-beans-tuna-white-bean-pasta", "White beans", 100, "g", US.beansDried, cookedYield: 2.4),
                 ing("olive-oil-tuna-white-bean-pasta", "Olive oil", 1, "tbsp", 10),
                 ing("lemon-wedge-tuna-white-bean-pasta", "Lemon wedge", 1, "", 15),
@@ -633,7 +634,7 @@ public enum Fixtures {
                 ing("chicken-thigh-butter-chicken", "Chicken thigh", 160, "g", 230),
                 usAvg("cooked-rice-butter-chicken", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
                 ing("crushed-tomatoes-butter-chicken", "Crushed tomatoes", 100, "g", 23),
-                ing("butter-butter-chicken", "Butter", 1, "tbsp", 12),
+                usAvg("butter-butter-chicken", "Butter", 1, "tbsp", US.butter, gramsPerUnit: 14.2),
                 ing("heavy-cream-butter-chicken", "Heavy cream", 2, "tbsp", 28),
                 ing("curry-powder-butter-chicken", "Curry powder", 1, "tsp", 10),
                 ing("garlic-butter-chicken", "Garlic", 2, "cloves", 15),
@@ -710,7 +711,7 @@ public enum Fixtures {
                 usAvg("sirloin-steak-steak-and-eggs", "Sirloin steak", 150, "g", US.sirloinSteak),
                 usAvg("eggs-steak-and-eggs", "Eggs", 2, "", US.eggs),
                 usAvg("potatoes-steak-and-eggs", "Potatoes", 200, "g", US.potatoes),
-                ing("butter-steak-and-eggs", "Butter", 1, "tbsp", 12),
+                usAvg("butter-steak-and-eggs", "Butter", 1, "tbsp", US.butter, gramsPerUnit: 14.2),
             ],
             note: "Sirloin, eggs and potatoes.", craving: .breakfast
         ),
@@ -725,7 +726,7 @@ public enum Fixtures {
                 ing("bell-pepper-shakshuka", "Bell pepper", 60, "g", 34),
                 ing("onion-shakshuka", "Onion", 40, "g", 13),
                 ing("feta-shakshuka", "Feta", 30, "g", 80),
-                ing("bread-slice-shakshuka", "Bread slice", 2, "", 34),
+                usAvg("bread-slice-shakshuka", "Bread slice", 2, "", US.whiteBread, gramsPerUnit: 28),
             ],
             note: "Eggs poached in a pepper and tomato sauce, in one pan.", craving: .breakfast
         ),
@@ -738,7 +739,7 @@ public enum Fixtures {
                 usAvg("eggs-breakfast-burrito", "Eggs", 3, "", US.eggs),
                 ing("flour-tortilla-breakfast-burrito", "Flour tortilla", 1, "", 30),
                 usAvg("black-beans-breakfast-burrito", "Black beans", 100, "g", US.beansDried, cookedYield: 2.4),
-                ing("shredded-cheese-breakfast-burrito", "Shredded cheese", 30, "g", 90),
+                usAvg("shredded-cheese-breakfast-burrito", "Shredded cheese", 30, "g", US.cheddar),
                 ing("salsa-breakfast-burrito", "Salsa", 2, "tbsp", 40),
             ],
             note: "Eggs, black beans and cheese in a tortilla. Done in 15 minutes.", craving: .breakfast
@@ -752,7 +753,7 @@ public enum Fixtures {
                 usAvg("eggs-spinach-feta-omelette", "Eggs", 3, "", US.eggs),
                 ing("frozen-spinach-spinach-feta-omelette", "Frozen spinach", 60, "g", 26),
                 ing("feta-spinach-feta-omelette", "Feta", 30, "g", 80),
-                ing("bread-slice-spinach-feta-omelette", "Bread slice", 2, "", 34),
+                usAvg("bread-slice-spinach-feta-omelette", "Bread slice", 2, "", US.whiteBread, gramsPerUnit: 28),
             ],
             note: "Eggs, frozen spinach and feta, with toast.", craving: .breakfast
         ),
@@ -779,7 +780,7 @@ public enum Fixtures {
             timeMinutes: 30, proteinG: 44, kcal: 460,
             ingredients: [
                 usAvg("chicken-breast-chicken-noodle-soup", "Chicken breast", 150, "g", US.chickenBreast),
-                ing("dried-pasta-chicken-noodle-soup", "Dried pasta", 60, "g", 20),
+                usAvg("dried-pasta-chicken-noodle-soup", "Dried pasta", 60, "g", US.pasta),
                 ing("carrot-chicken-noodle-soup", "Carrot", 50, "g", 15),
                 ing("onion-chicken-noodle-soup", "Onion", 40, "g", 13),
                 ing("chicken-broth-chicken-noodle-soup", "Chicken broth", 400, "ml", 104),
@@ -793,7 +794,7 @@ public enum Fixtures {
             timeMinutes: 35, proteinG: 26, kcal: 470,
             ingredients: [
                 usAvg("white-beans-minestrone", "White beans", 150, "g", US.beansDried, cookedYield: 2.4),
-                ing("dried-pasta-minestrone", "Dried pasta", 40, "g", 13),
+                usAvg("dried-pasta-minestrone", "Dried pasta", 40, "g", US.pasta),
                 ing("zucchini-minestrone", "Zucchini", 80, "g", 35),
                 ing("carrot-minestrone", "Carrot", 50, "g", 15),
                 ing("diced-tomato-minestrone", "Diced tomato", 100, "g", 30),
@@ -914,7 +915,7 @@ public enum Fixtures {
                 usAvg("chicken-breast-chicken-enchiladas", "Chicken breast", 150, "g", US.chickenBreast),
                 ing("flour-tortilla-chicken-enchiladas", "Flour tortilla", 2, "", 60),
                 ing("enchilada-sauce-chicken-enchiladas", "Enchilada sauce", 120, "g", 48),
-                ing("shredded-cheese-chicken-enchiladas", "Shredded cheese", 30, "g", 90),
+                usAvg("shredded-cheese-chicken-enchiladas", "Shredded cheese", 30, "g", US.cheddar),
                 ing("onion-chicken-enchiladas", "Onion", 30, "g", 10),
             ],
             note: "Chicken breast rolled in tortillas and baked in sauce.", craving: .texMex
@@ -1019,7 +1020,7 @@ public enum Fixtures {
                 ing("salmon-fillet-salmon-and-potatoes", "Salmon fillet", 160, "g", 384),
                 usAvg("potatoes-salmon-and-potatoes", "Potatoes", 250, "g", US.potatoes),
                 ing("green-beans-salmon-and-potatoes", "Green beans", 100, "g", 44),
-                ing("butter-salmon-and-potatoes", "Butter", 1, "tbsp", 12),
+                usAvg("butter-salmon-and-potatoes", "Butter", 1, "tbsp", US.butter, gramsPerUnit: 14.2),
                 ing("garlic-salmon-and-potatoes", "Garlic", 2, "cloves", 15),
             ],
             note: "Salmon with garlic-butter potatoes and green beans.", craving: .steakNight
@@ -1033,7 +1034,7 @@ public enum Fixtures {
                 ing("chicken-thigh-chicken-thigh-potatoes", "Chicken thigh", 180, "g", 259),
                 usAvg("potatoes-chicken-thigh-potatoes", "Potatoes", 250, "g", US.potatoes),
                 ing("green-beans-chicken-thigh-potatoes", "Green beans", 100, "g", 44),
-                ing("butter-chicken-thigh-potatoes", "Butter", 1, "tbsp", 12),
+                usAvg("butter-chicken-thigh-potatoes", "Butter", 1, "tbsp", US.butter, gramsPerUnit: 14.2),
                 ing("garlic-chicken-thigh-potatoes", "Garlic", 2, "cloves", 15),
             ],
             note: "Chicken thighs instead of steak, with the same potatoes and beans.", craving: .steakNight
@@ -1078,7 +1079,7 @@ public enum Fixtures {
             ingredients: [
                 ing("ground-turkey-turkey-meatball-spaghetti", "Ground turkey", 120, "g", 176),
                 ing("breadcrumbs-turkey-meatball-spaghetti", "Breadcrumbs", 10, "g", 4),
-                ing("dried-pasta-turkey-meatball-spaghetti", "Dried pasta", 100, "g", 33),
+                usAvg("dried-pasta-turkey-meatball-spaghetti", "Dried pasta", 100, "g", US.pasta),
                 ing("marinara-turkey-meatball-spaghetti", "Marinara", 120, "g", 53),
                 ing("parmesan-turkey-meatball-spaghetti", "Parmesan", 10, "g", 35),
             ],
@@ -1090,7 +1091,7 @@ public enum Fixtures {
             photo: .asset("photo-broccoli-white-bean-pasta"), tags: [.highProtein, .quick, .under8],
             timeMinutes: 20, proteinG: 30, kcal: 720,
             ingredients: [
-                ing("dried-pasta-broccoli-white-bean-pasta", "Dried pasta", 100, "g", 33),
+                usAvg("dried-pasta-broccoli-white-bean-pasta", "Dried pasta", 100, "g", US.pasta),
                 ing("broccoli-broccoli-white-bean-pasta", "Broccoli", 120, "g", 37),
                 usAvg("white-beans-broccoli-white-bean-pasta", "White beans", 100, "g", US.beansDried, cookedYield: 2.4),
                 ing("garlic-broccoli-white-bean-pasta", "Garlic", 2, "cloves", 15),
@@ -1140,7 +1141,7 @@ public enum Fixtures {
                 ing("corn-tortilla-huevos-rancheros", "Corn tortilla", 2, "", 20),
                 usAvg("black-beans-huevos-rancheros", "Black beans", 100, "g", US.beansDried, cookedYield: 2.4),
                 ing("salsa-huevos-rancheros", "Salsa", 2, "tbsp", 40),
-                ing("shredded-cheese-huevos-rancheros", "Shredded cheese", 20, "g", 60),
+                usAvg("shredded-cheese-huevos-rancheros", "Shredded cheese", 20, "g", US.cheddar),
             ],
             note: "Fried eggs on corn tortillas with black beans and salsa.", craving: .breakfast
         ),
@@ -1154,7 +1155,7 @@ public enum Fixtures {
                 usAvg("eggs-salmon-egg-breakfast-bowl", "Eggs", 1, "", US.eggs),
                 usAvg("potatoes-salmon-egg-breakfast-bowl", "Potatoes", 200, "g", US.potatoes),
                 ing("frozen-spinach-salmon-egg-breakfast-bowl", "Frozen spinach", 60, "g", 26),
-                ing("butter-salmon-egg-breakfast-bowl", "Butter", 1, "tbsp", 12),
+                usAvg("butter-salmon-egg-breakfast-bowl", "Butter", 1, "tbsp", US.butter, gramsPerUnit: 14.2),
                 ing("lemon-wedge-salmon-egg-breakfast-bowl", "Lemon wedge", 1, "", 15),
             ],
             note: "Salmon, eggs, potatoes and spinach.", craving: .breakfast

@@ -9,6 +9,10 @@ it can turn into a price per gram (a known pack weight, or a loose price per kg)
 drops outliers, and takes the median. An ingredient needs at least MIN_PRICES usable prices
 from at least MIN_STORES different stores. Otherwise it keeps its sample price.
 
+It also takes the same median within each U.S. Census region (Northeast, Midwest, South, West;
+the regions BLS uses), from the state in each store's address, wherever a region alone has
+enough prices. The app uses a region's median for people who shop there.
+
 Writes ios/MimiCore/Sources/MimiCore/StorePrices.swift. Run from the repo root:
     python3 ios/tools/fetch_store_prices.py
 """
@@ -25,6 +29,9 @@ API = "https://prices.openfoodfacts.org/api/v1/prices"
 OUT = Path(__file__).resolve().parents[1] / "MimiCore/Sources/MimiCore/StorePrices.swift"
 MIN_PRICES = 3
 MIN_STORES = 2
+# A region's median replaces the national one in the app, so it needs a little more behind it.
+MIN_REGION_PRICES = 5
+MIN_REGION_STORES = 3
 MAX_PAGES = 6
 
 # name -> product categories to search, loose-produce categories, name keywords (any must match),
@@ -89,6 +96,14 @@ SPECS = {
     "Tzatziki": dict(cats=["en:tzatziki", "en:dips"], want=["tzatziki"], avoid=["chip", "mix", "seasoning"]),
     "Teriyaki sauce": dict(cats=["en:teriyaki-sauces", "en:sauces", "en:marinades"], want=["teriyaki"], avoid=["jerky", "chicken", "noodle", "bowl", "rice", "beef", "salmon", "seasoning", "mix"]),
     "Green curry paste": dict(cats=["en:curry-pastes", "en:pastes", "en:thai-curry-pastes"], want=["green curry"], avoid=["kit", "meal", "soup", "sauce"]),
+    # Added Dec 2026 (2): more of the remaining sample-priced ingredients.
+    "Garlic": dict(cats=["en:garlic"], loose="en:garlic", want=["garlic"], avoid=["powder", "salt", "minced", "bread", "sauce", "granulated", "roasted", "paste", "pepper", "peeled", "jar", "chopped", "crushed"]),
+    "Corn tortilla": dict(cats=["en:corn-tortillas", "en:tortillas"], want=["corn tortilla"], avoid=["chip", "flour", "taco shell", "strip"]),
+    "Flour tortilla": dict(cats=["en:flour-tortillas", "en:tortillas", "en:wheat-tortillas"], want=["flour tortilla", "tortillas"], avoid=["corn", "chip", "whole wheat", "low carb", "keto", "spinach", "tomato"]),
+    "Burger bun": dict(cats=["en:hamburger-buns", "en:buns", "en:burger-buns"], want=["bun"], avoid=["hot dog", "sweet", "brioche", "pretzel", "gluten", "keto", "cinnamon"]),
+    "Scallion": dict(cats=["en:spring-onions", "en:green-onions"], loose="en:spring-onions", want=["green onion", "scallion"], avoid=["dip", "chip", "cracker"]),
+    "Sesame oil": dict(cats=["en:sesame-oils"], want=["sesame oil"], avoid=["chili", "blend"]),
+    "Pita": dict(cats=["en:pita-breads", "en:pitas", "en:flatbreads"], want=["pita"], avoid=["chip", "cracker", "pocket sandwich"]),
     "Lime wedge": dict(cats=[], loose="en:limes", want=[], avoid=[], per_item=True, pieces=8),
     "Lemon wedge": dict(cats=[], loose="en:lemons", want=[], avoid=[], per_item=True, pieces=8),
 }
@@ -97,7 +112,35 @@ SPECS = {
 GRAMS_PER_TBSP = {
     "Butter": 14.2, "Olive oil": 13.5, "Soy sauce": 16.0, "Mayo": 13.8, "Sour cream": 14.5,
     "Salsa": 16.0, "Heavy cream": 15.0, "Ketchup": 17.0, "Mustard": 15.0, "Pesto": 16.0,
-    "Tzatziki": 15.0, "Teriyaki sauce": 18.0, "Green curry paste": 16.0,
+    "Tzatziki": 15.0, "Teriyaki sauce": 18.0, "Green curry paste": 16.0, "Sesame oil": 13.6,
+}
+
+
+# U.S. Census regions, as BLS uses them.
+REGIONS = {
+    "northeast": "Connecticut Maine Massachusetts New_Hampshire Rhode_Island Vermont New_Jersey New_York Pennsylvania",
+    "midwest": "Illinois Indiana Michigan Ohio Wisconsin Iowa Kansas Minnesota Missouri Nebraska North_Dakota South_Dakota",
+    "south": "Delaware Florida Georgia Maryland North_Carolina South_Carolina Virginia District_of_Columbia West_Virginia "
+             "Alabama Kentucky Mississippi Tennessee Arkansas Louisiana Oklahoma Texas",
+    "west": "Arizona Colorado Idaho Montana Nevada New_Mexico Utah Wyoming Alaska California Hawaii Oregon Washington",
+}
+STATE_REGION = {state.replace("_", " "): region for region, states in REGIONS.items() for state in states.split()}
+
+
+def region_of(location):
+    """The Census region of a store, from the state named in its OpenStreetMap address."""
+    parts = [p.strip() for p in (location.get("osm_display_name") or "").split(",")]
+    for part in reversed(parts):
+        if part in STATE_REGION:
+            return STATE_REGION[part]
+    return None
+
+
+# Typical US weights for ingredients a recipe counts in pieces, so a per-gram shelf price can
+# price one piece: a pita, a tortilla, a bun, a green onion, a clove of garlic.
+GRAMS_PER_ITEM = {
+    "Pita": 60.0, "Corn tortilla": 26.0, "Flour tortilla": 45.0, "Burger bun": 55.0,
+    "Scallion": 15.0, "Garlic": 5.0,
 }
 
 
@@ -139,7 +182,7 @@ def grams(product):
 
 def collect(name, spec, since):
     base = {"location__osm_address_country_code": "US", "date__gte": since}
-    seen, obs = set(), []  # obs: (unit price, store, date)
+    seen, obs = set(), []  # obs: (unit price, store, date, region)
     for cat in spec["cats"]:
         for it in prices({**base, "product__categories_tags__contains": cat}):
             if it["id"] in seen or it.get("currency") != "USD":
@@ -154,8 +197,9 @@ def collect(name, spec, since):
             g = grams(product)
             if not g or spec.get("per_item"):
                 continue
-            store = (it.get("location") or {}).get("osm_name") or f"location {it.get('location_id')}"
-            obs.append((it["price"] / g, store, it["date"]))
+            location = it.get("location") or {}
+            store = f"{location.get('osm_name')} {location.get('osm_id')}" if location else f"location {it.get('location_id')}"
+            obs.append((it["price"] / g, store, it["date"], region_of(location)))
     loose = spec.get("loose") or []
     for tag in [loose] if isinstance(loose, str) else loose:
         for it in prices({**base, "type": "CATEGORY", "category_tag": tag}):
@@ -163,23 +207,39 @@ def collect(name, spec, since):
                 continue
             seen.add(it["id"])
             per = it.get("price_per")
-            store = (it.get("location") or {}).get("osm_name") or f"location {it.get('location_id')}"
+            location = it.get("location") or {}
+            store = f"{location.get('osm_name')} {location.get('osm_id')}" if location else f"location {it.get('location_id')}"
             if spec.get("per_item") and per == "UNIT":
-                obs.append((it["price"] / spec.get("pieces", 1), store, it["date"]))
+                obs.append((it["price"] / spec.get("pieces", 1), store, it["date"], region_of(location)))
             elif not spec.get("per_item") and per == "KILOGRAM":
-                obs.append((it["price"] / 1000, store, it["date"]))
+                obs.append((it["price"] / 1000, store, it["date"], region_of(location)))
+    return summarize(obs)
+
+
+def summarize(obs):
+    """The median of these prices, or None without enough prices from enough stores."""
     if len(obs) < MIN_PRICES:
         return None
     # Drop prices far from the median (multi-buys, typos, bulk club packs gone wrong), then re-take it.
-    mid = statistics.median(p for p, _, _ in obs)
+    mid = statistics.median(o[0] for o in obs)
     kept = [o for o in obs if mid / 4 <= o[0] <= mid * 4]
-    stores = {s for _, s, _ in kept}
+    stores = {o[1] for o in kept}
     if len(kept) < MIN_PRICES or len(stores) < MIN_STORES:
         return None
-    dates = sorted(d for _, _, d in kept)
+    dates = sorted(o[2] for o in kept)
+    regions = {}
+    for region in REGIONS:
+        here = [o for o in kept if o[3] == region]
+        here_stores = {o[1] for o in here}
+        if len(here) >= MIN_REGION_PRICES and len(here_stores) >= MIN_REGION_STORES:
+            here_dates = sorted(o[2] for o in here)
+            regions[region] = dict(
+                unit_price=statistics.median(o[0] for o in here), count=len(here), stores=len(here_stores),
+                first=here_dates[0], last=here_dates[-1],
+            )
     return dict(
-        unit_price=statistics.median(p for p, _, _ in kept),
-        count=len(kept), stores=len(stores), first=dates[0], last=dates[-1],
+        unit_price=statistics.median(o[0] for o in kept),
+        count=len(kept), stores=len(stores), first=dates[0], last=dates[-1], regions=regions,
     )
 
 
@@ -201,7 +261,10 @@ def main():
     found = {}
     for name, spec in SPECS.items():
         result = collect(name, spec, since)
-        status = "no" if result is None else f"{result['count']} prices, {result['stores']} stores"
+        status = "no" if result is None else (
+            f"{result['count']} prices, {result['stores']} stores"
+            + "".join(f"; {r} {v['count']}/{v['stores']}" for r, v in result["regions"].items())
+        )
         print(f"{name:16} {status}")
         if result:
             found[name] = result
@@ -219,16 +282,35 @@ def main():
         "",
         "    public static let byName: [String: StorePrice] = [",
     ]
-    for name, r in sorted(found.items()):
+    def entry(name, r):
         per_item = SPECS[name].get("per_item", False)
         value = round(r["unit_price"] * 100, 4)
         field = "centsPerItem" if per_item else "centsPerGram"
         tbsp = GRAMS_PER_TBSP.get(name)
         extra = f", gramsPerTbsp: {tbsp}" if tbsp else ""
-        lines.append(
-            f'        "{name}": StorePrice({field}: {value}{extra}, priceCount: {r["count"]}, storeCount: {r["stores"]}, '
+        item = GRAMS_PER_ITEM.get(name)
+        extra += f", gramsPerItem: {item}" if item else ""
+        return (
+            f'"{name}": StorePrice({field}: {value}{extra}, priceCount: {r["count"]}, storeCount: {r["stores"]}, '
             f'firstDate: "{r["first"][:10]}", lastDate: "{r["last"][:10]}"),'
         )
+
+    for name, r in sorted(found.items()):
+        lines.append("        " + entry(name, r))
+    lines += [
+        "    ]",
+        "",
+        "    /// The same medians within one Census region, where that region alone has enough prices.",
+        "    public static let byRegion: [PriceRegion: [String: StorePrice]] = [",
+    ]
+    for region in REGIONS:
+        here = {n: r["regions"][region] for n, r in sorted(found.items()) if region in r["regions"]}
+        if not here:
+            lines.append(f"        .{region}: [:],")
+            continue
+        lines.append(f"        .{region}: [")
+        lines += ["            " + entry(n, r) for n, r in here.items()]
+        lines.append("        ],")
     lines += ["    ]", "}", ""]
     OUT.write_text("\n".join(lines))
     print(f"\n{len(found)} of {len(SPECS)} ingredients have store prices. Wrote {OUT}")
