@@ -41,7 +41,7 @@ struct AboutView: View {
                 "Meals marked \"Illustrative photo\" use pictures generated with AI to show the dish. The rest are real photos of the recipe.",
             ])
             section("Nutrition and allergens", [
-                "Protein and calories are estimates from standard ingredient values. Mimi doesn't give medical or dietary advice.",
+                "Protein and calories are estimates from standard ingredient values. Mimi doesn’t give medical or dietary advice.",
                 "Foods to skip is a preference, not an allergy filter. Check labels for allergens.",
             ])
             Section {

@@ -13,7 +13,7 @@ struct TakeoutView: View {
     var body: some View {
         Form {
             Section {
-                Text("What does a takeout dinner for one usually cost you, with fees and tip? Mimi compares it with cooking at home. It's your estimate, and it's only used for this comparison.")
+                Text("What does a takeout dinner for one usually cost you, with fees and tip? Mimi compares it with cooking at home. It’s your estimate, and it’s only used for this comparison.")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInkMuted)
                     .fixedSize(horizontal: false, vertical: true)

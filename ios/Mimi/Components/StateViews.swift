@@ -76,8 +76,8 @@ struct EmptyStateView: View {
 }
 
 struct ErrorStateView: View {
-    var title: String = "Something went wrong"
-    var message: String = "That didn't load. Mind trying again?"
+    var title: String = "That didn’t load"
+    var message: String = "Nothing’s lost. Give it another try."
     let retry: () -> Void
 
     var body: some View {

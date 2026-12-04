@@ -20,7 +20,7 @@ struct DiscoverView: View {
         Group {
             switch phase {
             case .loading:
-                LoadingStateView(label: "Finding tonight's meals…")
+                LoadingStateView(label: "Setting the table…")
             case .failed:
                 ErrorStateView { attempt += 1 }
             case .loaded(let meals):
@@ -317,8 +317,8 @@ struct DiscoverView: View {
     private var noMatches: some View {
         VStack(spacing: Space.md) {
             Text(showSaved && appState.savedMealIds.isEmpty
-                 ? "Nothing saved yet. Tap the heart on any meal to keep it here."
-                 : "Nothing matches yet. Try another search or fewer filters.")
+                 ? "No saved dinners yet. Tap the heart on one you’d make again."
+                 : "Nothing by that name yet. Try a dish, an ingredient, or fewer filters.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiInkMuted)
                 .multilineTextAlignment(.center)

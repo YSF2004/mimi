@@ -136,11 +136,11 @@ struct RootView: View {
             OnboardingView(mode: .edit, initial: appState.effectivePreferences)
                 .environment(appState)
         }
-        .alert("Get tonight’s swap at 5pm?", isPresented: $appState.showReminderOffer) {
+        .alert("Want tonight’s dinner at 5pm?", isPresented: $appState.showReminderOffer) {
             Button("Remind me") { Task { await TonightReminder.enable(pairs: appState.dailyPairs, firstDay: appState.firstDay) } }
             Button("Not now", role: .cancel) {}
         } message: {
-            Text("One reminder a day, naming that night’s dish. You can turn it off in Settings anytime.")
+            Text("One nudge a day, naming the dish. Turn it off in Settings anytime.")
         }
     }
 }

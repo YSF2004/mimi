@@ -19,7 +19,7 @@ struct TonightWidget: Widget {
         StaticConfiguration(kind: kind, provider: TonightProvider()) { entry in
             TonightWidgetView(entry: entry)
         }
-        .configurationDisplayName("Tonight's swap")
+        .configurationDisplayName("Tonight’s swap")
         .description("Tonight’s swap and how much it saves.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     }
@@ -144,7 +144,7 @@ struct TonightWidgetView: View {
                         .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                         .lineLimit(1)
                 }
-                Text(entry.swap?.name ?? "Open mimi for tonight's swap")
+                Text(entry.swap?.name ?? "Open Mimi for tonight’s swap")
                     .font(.custom(MimiFont.chunky, size: 19, relativeTo: .headline))
                     .foregroundStyle(Color.mimiOnDark)
                     .lineLimit(2)

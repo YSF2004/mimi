@@ -63,10 +63,10 @@ struct TonightView: View {
         ZStack(alignment: .top) {
             if pairs.isEmpty {
                 EmptyStateView(
-                    title: filter == .forYou ? "No swaps tonight" : "Nothing \(filter.rawValue.lowercased()) tonight",
+                    title: filter == .forYou ? "Nothing to swap tonight" : "Nothing \(filter.rawValue.lowercased()) tonight",
                     message: filter == .forYou
-                        ? "Your foods to skip leave no cheaper swap that keeps the protein. Skipping fewer foods opens more options."
-                        : "None of tonight's swaps fit this filter. Try For you.",
+                        ? "Your skip list rules out every cheaper swap that keeps the protein. Skip fewer foods to open more."
+                        : "None of tonight’s swaps fit this one. Try For you.",
                     actionTitle: filter == .forYou ? "Edit foods to skip" : "Show all swaps",
                     action: { if filter == .forYou { appState.showPreferences = true } else { filter = .forYou } },
                     art: "empty-plate"
@@ -708,7 +708,7 @@ private struct FeedEndCard: View {
         VStack(spacing: Space.lg) {
             Spacer()
             TomatoMark(size: 88)
-            Text("That’s all for tonight")
+            Text("That’s tonight’s menu")
                 .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
                 .foregroundStyle(Color.mimiOnDark)
                 .multilineTextAlignment(.center)
@@ -720,7 +720,7 @@ private struct FeedEndCard: View {
                     .frame(maxWidth: 300)
                     .padding(.top, Space.sm)
             } else {
-                Text("New picks tomorrow. You can browse every meal now.")
+                Text("Fresh picks tomorrow. Everything else is in Browse.")
                     .mimiText(.body)
                     .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                     .multilineTextAlignment(.center)

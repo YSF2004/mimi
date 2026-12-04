@@ -24,7 +24,7 @@ struct GroceryListView: View {
         Group {
             switch phase {
             case .loading:
-                LoadingStateView(label: "Building your list…")
+                LoadingStateView(label: "Writing your list…")
             case .failed:
                 ErrorStateView { attempt += 1 }
             case .loaded(nil):
@@ -109,7 +109,7 @@ struct GroceryListView: View {
 
                 VStack(alignment: .leading, spacing: Space.sm) {
                     AdaptiveRow {
-                        Text(originalTotal == nil ? "Estimated total" : "With Mimi's pick")
+                        Text(originalTotal == nil ? "Estimated total" : "With Mimi’s pick")
                             .mimiText(.body)
                             .foregroundStyle(Color.mimiInkMuted)
                     } trailing: {
@@ -133,7 +133,7 @@ struct GroceryListView: View {
                         }
                     }
                     if let savings, savings > 0 {
-                        Text("You're saving \(Format.money(savings)) tonight")
+                        Text("You’re saving \(Format.money(savings)) tonight")
                             .mimiText(.label)
                             .foregroundStyle(Color.mimiSavings)
                             .contentTransition(.numericText(value: Double(savings)))
@@ -165,7 +165,7 @@ struct GroceryListView: View {
                 // One status: the count, with its bar right under it.
                 AdaptiveRow {
                     VStack(alignment: .leading, spacing: Space.sm) {
-                        Text(itemsLeft == 0 ? "All done. Enjoy dinner." : "\(itemsLeft) of \(split.toBuy.count) items left")
+                        Text(itemsLeft == 0 ? "All bought. Enjoy dinner." : "\(itemsLeft) of \(split.toBuy.count) items left")
                             .mimiText(.label)
                             .foregroundStyle(itemsLeft == 0 ? Color.mimiAccent : Color.mimiInk)
                             .contentTransition(.numericText())

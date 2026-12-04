@@ -22,21 +22,21 @@ struct CompareView: View {
         Group {
             switch phase {
             case .loading:
-                LoadingStateView(label: "Comparing tonight's options…")
+                LoadingStateView(label: "Doing the math…")
             case .failed:
                 ErrorStateView { attempt += 1 }
             case .loaded(.noMeal):
                 EmptyStateView(
-                    title: "Pick a meal first",
-                    message: "Open a meal from Browse to compare it with Mimi's pick.",
+                    title: "Pick a dinner first",
+                    message: "Open any dinner in Browse and Mimi will weigh it against a cheaper one.",
                     actionTitle: "Browse meals",
                     action: { appState.selectedTab = .browse },
                     art: "empty-compare"
                 )
             case .loaded(.noSwap(let meal)):
                 EmptyStateView(
-                    title: "Nothing to compare tonight",
-                    message: "No swap for \(meal.name.lowercased()) keeps enough protein for less. It's already a strong pick.",
+                    title: "Already a smart pick",
+                    message: "Nothing cheaper keeps enough of the protein in \(meal.name.lowercased()). Cook it as it is.",
                     art: "empty-compare"
                 )
             case .loaded(.pair(let original, let swap)):

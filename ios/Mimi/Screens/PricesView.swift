@@ -38,7 +38,7 @@ struct YourPricesView: View {
             Section {
                 ForEach(rest) { row($0) }
             } header: {
-                MimiSectionHeader(yours.isEmpty ? "Ingredients" : "Mimi's prices")
+                MimiSectionHeader(yours.isEmpty ? "Ingredients" : "Mimi’s prices")
             }
         }
         .scrollContentBackground(.hidden)
@@ -151,12 +151,12 @@ struct PriceEditorView: View {
                 }
                 .mimiRow()
             } header: {
-                MimiSectionHeader("Mimi's price")
+                MimiSectionHeader("Mimi’s price")
             }
 
             if existing != nil {
                 Section {
-                    Button("Use Mimi's price instead", role: .destructive) {
+                    Button("Use Mimi’s price instead", role: .destructive) {
                         appState.setPrice(nil, for: item.name)
                         dismiss()
                     }

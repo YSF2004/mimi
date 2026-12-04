@@ -146,7 +146,7 @@ struct OnboardingView: View {
                 .mimiText(.display)
                 .foregroundStyle(Color.mimiOnDark)
                 .accessibilityAddTraits(.isHeader)
-            Text("Pick what you feel like eating. Mimi finds a cheaper dinner like it that keeps most of the protein, then makes your grocery list.")
+            Text("Tell Mimi what you’re craving. It finds a cheaper dinner just like it that keeps most of the protein, then writes your grocery list.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.8))
         }
@@ -210,7 +210,7 @@ struct OnboardingView: View {
                 .mimiText(.title)
                 .foregroundStyle(Color.mimiOnDark)
                 .accessibilityAddTraits(.isHeader)
-            Text("Mimi won’t suggest meals with these. Skip this if you eat everything.")
+            Text("Mimi won’t suggest dinners with these. Eat everything? Skip ahead.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.75))
 

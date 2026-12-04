@@ -16,7 +16,7 @@ public enum Goal: String, CaseIterable, Codable, Sendable {
         switch self {
         case .budget: return "The biggest saving that still keeps at least 70% of the protein."
         case .protein: return "The cheaper swap that keeps the most protein."
-        case .speed: return "The cheaper swap that's quickest to cook."
+        case .speed: return "The cheaper swap that’s quickest to cook."
         }
     }
 }

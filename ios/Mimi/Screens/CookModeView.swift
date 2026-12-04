@@ -352,7 +352,7 @@ private struct TimerPill: View {
                 Text("STEP \(timer.step + 1)")
                     .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
                     .opacity(0.7)
-                Text(done ? "Done!" : String(format: "%d:%02d", left / 60, left % 60))
+                Text(done ? "Ready" : String(format: "%d:%02d", left / 60, left % 60))
                     .font(.custom("IBMPlexMono-SemiBold", size: 16, relativeTo: .headline))
                     .monospacedDigit()
             }

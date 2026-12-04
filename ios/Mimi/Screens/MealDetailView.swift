@@ -22,11 +22,11 @@ struct MealDetailView: View {
         Group {
             switch phase {
             case .loading:
-                LoadingStateView(label: "Finding tonight's meal…")
+                LoadingStateView(label: "Plating up…")
             case .failed:
                 ErrorStateView { attempt += 1 }
             case .loaded(nil):
-                EmptyStateView(title: "Meal not found", message: "That one isn't on the menu tonight.", art: "empty-plate")
+                EmptyStateView(title: "Not on the menu", message: "That dinner isn’t in Mimi’s kitchen anymore.", art: "empty-plate")
             case .loaded(let loaded?):
                 content(meal: loaded.meal, swap: loaded.swap)
             }

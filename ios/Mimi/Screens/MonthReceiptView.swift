@@ -18,9 +18,9 @@ struct MonthReceiptView: View {
                 if receipt.swapCount > 0, let shareImage {
                     ShareLink(
                         item: shareImage,
-                        subject: Text("My month with mimi"),
+                        subject: Text("My month with Mimi"),
                         message: Text(shareMessage(receipt)),
-                        preview: SharePreview("My month with mimi", image: shareImage)
+                        preview: SharePreview("My month with Mimi", image: shareImage)
                     ) {
                         Text("Share my month")
                     }

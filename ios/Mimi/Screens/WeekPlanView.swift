@@ -107,7 +107,7 @@ struct WeekPlanView: View {
             if summary.dinners.isEmpty {
                 EmptyStateView(
                     title: "Plan your week",
-                    message: "Add dinners from any meal page, or from the ••• menu on Tonight. Mimi merges them into one list, sorted by aisle.",
+                    message: "Add dinners from any meal page or the ••• menu on Tonight. Mimi shops them all on one list, sorted by aisle.",
                     actionTitle: "See tonight’s swap",
                     action: { appState.selectedTab = .tonight },
                     art: "empty-week"
@@ -144,7 +144,7 @@ struct WeekPlanView: View {
                 totals(summary, split: split)
 
                 AdaptiveRow {
-                    Text(left == 0 ? "All done. Enjoy the week." : "\(left) of \(rows.count) items left")
+                    Text(left == 0 ? "All bought. Enjoy the week’s dinners." : "\(left) of \(rows.count) items left")
                         .mimiText(.label)
                         .foregroundStyle(left == 0 ? Color.mimiAccent : Color.mimiInk)
                         .contentTransition(.numericText())
