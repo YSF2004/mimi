@@ -241,7 +241,7 @@ struct MealDetailView: View {
             } label: {
                 Text("Cook")
             }
-            .buttonStyle(PrimaryButtonStyle(tone: .ink, icon: .mimi(.cookFill)))
+            .buttonStyle(PrimaryButtonStyle(tone: .ink, icon: .asset(MimiIcon.cookFill.rawValue)))
             .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 136)
         }
         .padding(.horizontal, Space.xl)

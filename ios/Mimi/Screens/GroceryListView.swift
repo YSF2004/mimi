@@ -198,7 +198,7 @@ struct GroceryListView: View {
                     } label: {
                         Text("Start cooking")
                     }
-                    .buttonStyle(PrimaryButtonStyle(icon: .mimi(.cookFill)))
+                    .buttonStyle(PrimaryButtonStyle(icon: .asset(MimiIcon.cookFill.rawValue)))
                     .transition(.opacity)
                 }
 

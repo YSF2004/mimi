@@ -168,7 +168,8 @@ private struct Perforation: Shape {
 /// What a ticket's stub shows.
 enum TicketIcon {
     case arrow
-    case mimi(MimiIcon)
+    /// An image asset by name, e.g. one of Mimi's icons: `.asset(MimiIcon.cookFill.rawValue)`.
+    /// (MimiIcon itself isn't visible here: the widget shares this file but not Controls.swift.)
     case asset(String)
     case system(String)
 }
@@ -240,8 +241,6 @@ struct TicketButtonStyle: ButtonStyle {
                 Image(systemName: "arrow.right").font(.system(size: iconSize * 0.85, weight: .heavy))
             case .system(let name):
                 Image(systemName: name).font(.system(size: iconSize * 0.85, weight: .bold))
-            case .mimi(let mi):
-                Image(mi.rawValue).renderingMode(.template).resizable().scaledToFit()
             case .asset(let name):
                 Image(name).renderingMode(.template).resizable().scaledToFit()
             }
