@@ -82,7 +82,8 @@ struct OnboardingView: View {
                     }
                 }
                 // As tall as the row, so the element isn't an 8pt strip.
-                .frame(minHeight: 44)
+                .frame(height: 44)
+                .contentShape(Rectangle())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Step \(step + 1) of 3")
             }

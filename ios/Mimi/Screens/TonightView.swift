@@ -214,7 +214,7 @@ struct TonightView: View {
                     } label: {
                         Text(option.rawValue)
                             .font(.custom(filter == option ? "BricolageGrotesque-SemiBold" : "BricolageGrotesque-Medium", size: 15, relativeTo: .subheadline))
-                            .foregroundStyle(Color.mimiOnDark.opacity(filter == option ? 1 : 0.75))
+                            .foregroundStyle(Color.mimiOnDark.opacity(filter == option ? 1 : 0.85))
                             .padding(.bottom, 4)
                             .overlay(alignment: .bottom) {
                                 if filter == option {
