@@ -67,9 +67,10 @@ struct RootView: View {
         #if DEBUG
         // Screenshot hooks for design reviews (debug builds only), used by ios/verify/shoot.sh:
         // -mimiSkipOnboarding YES, -mimiTab browse|list, -mimiListMode week|pantry, -mimiMeal <meal id>,
-        // -mimiCompare <meal id> (that meal against its best swap)
+        // -mimiCompare <meal id> (that meal against its best swap), -mimiMute YES (no sound effects)
         .onAppear {
             let defaults = UserDefaults.standard
+            if defaults.bool(forKey: "mimiMute") { SoundEffects.shared.isEnabled = false }
             if appState.preferences == nil, defaults.bool(forKey: "mimiSkipOnboarding") {
                 appState.preferences = .standard
             }
