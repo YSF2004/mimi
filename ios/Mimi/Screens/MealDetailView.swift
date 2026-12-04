@@ -264,7 +264,7 @@ struct MealDetailView: View {
                         .foregroundStyle(Color.mimiInk)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: Space.sm)
-                    Label("\(meal.steps.count) steps · \(meal.timeMinutes) min", systemImage: "clock")
+                    Label { Text("\(meal.steps.count) steps · \(meal.timeMinutes) min") } icon: { MiIcon(.timer, size: 13, relativeTo: .caption) }
                         .font(.custom("BricolageGrotesque-SemiBold", size: 12, relativeTo: .caption))
                         .foregroundStyle(Color.mimiInkMuted)
                         .padding(.horizontal, 10)
