@@ -82,7 +82,7 @@ struct MonthReceiptCard: View {
             if receipt.lines.isEmpty {
                 VStack(spacing: Space.sm) {
                     TomatoMark(size: 48)
-                    Text("No swaps yet this month. Make tonight’s swap to start your receipt.")
+                    Text("No swaps yet this month. Make today’s swap to start your receipt.")
                         .mimiText(.receipt)
                         .foregroundStyle(Color.mimiInkMuted)
                         .multilineTextAlignment(.center)

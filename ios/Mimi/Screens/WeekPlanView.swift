@@ -25,7 +25,7 @@ struct ListTabView: View {
                 .foregroundStyle(bandInk)
                 .contentTransition(.opacity)
                 MimiSegmented(selection: $appState.listMode, options: [
-                    (ListMode.tonight, "Tonight"),
+                    (ListMode.tonight, "Today"),
                     (ListMode.week, planned == 0 ? "This week" : "This week · \(planned)"),
                     (ListMode.pantry, "Pantry"),
                 ], pillColor: .mimiSurfaceInverse)
@@ -70,7 +70,7 @@ struct ListTabView: View {
 
     private var bandTitle: String {
         switch appState.listMode {
-        case .tonight: "Tonight’s list"
+        case .tonight: "Today’s list"
         case .week: "This week"
         case .pantry: "Your pantry"
         }
@@ -108,7 +108,7 @@ struct WeekPlanView: View {
                 EmptyStateView(
                     title: "Plan your week",
                     message: "Add dinners from any recipe or the ••• menu on the Choice tab. Mimi shops them all on one list, sorted by aisle.",
-                    actionTitle: "See tonight’s swap",
+                    actionTitle: "See today’s swap",
                     action: { appState.selectedTab = .tonight },
                     art: "empty-week"
                 )

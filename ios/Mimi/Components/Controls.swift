@@ -390,7 +390,7 @@ struct DoneStamp: View {
                 .font(.custom("IBMPlexMono-SemiBold", size: 22, relativeTo: .title3))
                 .tracking(3)
             if let savedCents, savedCents > 0 {
-                Text("Saved \(Format.money(savedCents)) tonight")
+                Text("Saved \(Format.money(savedCents)) today")
                     .font(.custom("IBMPlexMono-Medium", size: 13, relativeTo: .footnote))
             }
         }
@@ -408,7 +408,7 @@ struct DoneStamp: View {
         .padding(.vertical, Space.md)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
-            savedCents.map { $0 > 0 ? "List done. Saved \(Format.money($0)) tonight." : "List done." } ?? "List done."
+            savedCents.map { $0 > 0 ? "List done. Saved \(Format.money($0)) today." : "List done." } ?? "List done."
         )
     }
 }

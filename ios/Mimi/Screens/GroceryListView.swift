@@ -30,8 +30,8 @@ struct GroceryListView: View {
             case .loaded(nil):
                 EmptyStateView(
                     title: "No list yet",
-                    message: "Swap tonight’s dinner and its groceries land here, sorted by aisle.",
-                    actionTitle: "See tonight’s swap",
+                    message: "Swap today’s dinner and its groceries land here, sorted by aisle.",
+                    actionTitle: "See today’s swap",
                     action: {
                         appState.showList = false
                         appState.selectedTab = .tonight
@@ -143,7 +143,7 @@ struct GroceryListView: View {
                         }
                     }
                     if let savings, savings > 0 {
-                        Text("You’re saving \(Format.money(savings)) tonight")
+                        Text("You’re saving \(Format.money(savings)) today")
                             .mimiText(.label)
                             .foregroundStyle(Color.mimiSavings)
                             .contentTransition(.numericText(value: Double(savings)))
@@ -152,7 +152,7 @@ struct GroceryListView: View {
                     if !split.atHome.isEmpty {
                         Divider().overlay(Color.mimiLine)
                         AdaptiveRow {
-                            Text("To buy tonight")
+                            Text("To buy today")
                                 .mimiText(.label)
                                 .foregroundStyle(Color.mimiInk)
                         } trailing: {

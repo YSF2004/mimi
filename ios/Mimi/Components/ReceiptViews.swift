@@ -70,7 +70,7 @@ struct ReceiptCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text("Mimi · Tonight’s swap")
+            Text("Mimi · Today’s swap")
                 .mimiText(.receiptCaps)
                 .foregroundStyle(Color.mimiInk)
             Text("Per serving · \(receipt.dateLabel)")
@@ -224,7 +224,7 @@ struct ReceiptPoster: View {
                     .mimiText(.receiptCaps)
                     .foregroundStyle(Color.mimiOnDark.opacity(0.7))
             }
-            Text("Tonight’s swap.")
+            Text("Today’s swap.")
                 .font(.custom(MimiFont.chunky, size: 28))
                 .foregroundStyle(Color.mimiOnDark)
                 .padding(.top, Space.md)

@@ -286,7 +286,7 @@ struct OnboardingView: View {
         switch step {
         case 0: return "Get started"
         case 1: return "Continue"
-        default: return mode == .firstRun ? "Show me tonight’s swap" : "Save"
+        default: return mode == .firstRun ? "Show me today’s swap" : "Save"
         }
     }
 

@@ -19,8 +19,8 @@ struct TonightWidget: Widget {
         StaticConfiguration(kind: kind, provider: TonightProvider()) { entry in
             TonightWidgetView(entry: entry)
         }
-        .configurationDisplayName("Tonight’s swap")
-        .description("Tonight’s swap and how much it saves.")
+        .configurationDisplayName("Today’s swap")
+        .description("Today’s swap and how much it saves.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     }
 }

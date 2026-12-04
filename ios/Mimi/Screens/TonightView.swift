@@ -63,10 +63,10 @@ struct TonightView: View {
         ZStack(alignment: .top) {
             if pairs.isEmpty {
                 EmptyStateView(
-                    title: filter == .forYou ? "Nothing to swap tonight" : "Nothing \(filter.rawValue.lowercased()) tonight",
+                    title: filter == .forYou ? "Nothing to swap today" : "Nothing \(filter.rawValue.lowercased()) today",
                     message: filter == .forYou
                         ? "Your skip list rules out every cheaper swap that keeps the protein. Skip fewer foods to open more."
-                        : "None of tonight’s swaps fit this one. Try For you.",
+                        : "None of today’s swaps fit this one. Try For you.",
                     actionTitle: filter == .forYou ? "Edit foods to skip" : "Show all swaps",
                     action: { if filter == .forYou { appState.showPreferences = true } else { filter = .forYou } },
                     art: "empty-plate"
@@ -265,12 +265,12 @@ struct TonightView: View {
                     .disabled(planned)
                     let text = buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel).shareText
                     if let image = shareImages[pageId(pair)] {
-                        ShareLink(item: image, subject: Text("Tonight’s swap"), message: Text(text),
-                                  preview: SharePreview("Tonight’s swap", image: image)) {
+                        ShareLink(item: image, subject: Text("Today’s swap"), message: Text(text),
+                                  preview: SharePreview("Today’s swap", image: image)) {
                             Label("Share this swap", systemImage: "square.and.arrow.up")
                         }
                     } else {
-                        ShareLink(item: text, subject: Text("Tonight’s swap")) {
+                        ShareLink(item: text, subject: Text("Today’s swap")) {
                             Label("Share this swap", systemImage: "square.and.arrow.up")
                         }
                     }
@@ -558,13 +558,13 @@ private struct FeedPage: View {
                         .minimumScaleFactor(0.5)
                         .contentTransition(.numericText(value: Double(shownPct)))
                         .shadow(color: .black.opacity(0.45), radius: 12, y: 2)
-                    Text("less tonight")
+                    Text("less today")
                         .font(.custom("BricolageGrotesque-Medium", size: 17, relativeTo: .headline))
                         .foregroundStyle(Color.mimiOnDark.opacity(0.8))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(c.priceSavingsPct)% less tonight, about \(Format.approxMoney(c.priceSavingsCents)) a serving")
+                .accessibilityLabel("\(c.priceSavingsPct)% less today, about \(Format.approxMoney(c.priceSavingsCents)) a serving")
                 .rise(isActive, order: 0)
             }
 
@@ -634,12 +634,12 @@ private struct FeedPage: View {
         .disabled(isPlanned)
         Button(action: onCompare) { Label("Compare with the original", systemImage: "list.bullet.rectangle") }
         if let shareImage {
-            ShareLink(item: shareImage, subject: Text("Tonight’s swap"), message: Text(shareText),
-                      preview: SharePreview("Tonight’s swap", image: shareImage)) {
+            ShareLink(item: shareImage, subject: Text("Today’s swap"), message: Text(shareText),
+                      preview: SharePreview("Today’s swap", image: shareImage)) {
                 Label("Share", systemImage: "square.and.arrow.up")
             }
         } else {
-            ShareLink(item: shareText, subject: Text("Tonight’s swap")) { Label("Share", systemImage: "square.and.arrow.up") }
+            ShareLink(item: shareText, subject: Text("Today’s swap")) { Label("Share", systemImage: "square.and.arrow.up") }
         }
     }
 }
@@ -717,7 +717,7 @@ private struct FeedEndCard: View {
         VStack(spacing: Space.lg) {
             Spacer()
             TomatoMark(size: 88)
-            Text("That’s tonight’s menu")
+            Text("That’s today’s menu")
                 .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
                 .foregroundStyle(Color.mimiOnDark)
                 .multilineTextAlignment(.center)
@@ -737,7 +737,7 @@ private struct FeedEndCard: View {
             Spacer()
             Button("Browse every dinner", action: onBrowse)
                 .buttonStyle(TonightButtonStyle(kind: .primary))
-            Button("Back to tonight’s first pick", action: onRestart)
+            Button("Back to today’s first pick", action: onRestart)
                 .buttonStyle(TonightButtonStyle(kind: .outline))
         }
         .padding(.horizontal, Space.xl)
@@ -771,7 +771,7 @@ private struct SavedStampView: View {
                     .foregroundStyle(Color.mimiHighlight)
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
-                Text("SAVED TONIGHT")
+                Text("SAVED TODAY")
                     .font(.custom("IBMPlexMono-SemiBold", size: 16, relativeTo: .headline))
                     .tracking(3)
                     .foregroundStyle(Color.mimiOnDark)
@@ -807,7 +807,7 @@ private struct SavedStampView: View {
         }
         .sensoryFeedback(.impact(weight: .heavy), trigger: landed) { _, now in now }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Saved an estimated \(Format.money(stamp.cents)) tonight. Writing your list.")
+        .accessibilityLabel("Saved an estimated \(Format.money(stamp.cents)) today. Writing your list.")
         .accessibilityAddTraits(.updatesFrequently)
     }
 }

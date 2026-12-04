@@ -58,7 +58,7 @@ struct TonightWidgetView: View {
     private var small: some View {
         VStack(alignment: .leading, spacing: 2) {
             Spacer(minLength: 0)
-            Text("TONIGHT")
+            Text("TODAY")
                 .mimiText(.receiptCaps)
                 .foregroundStyle(Color.mimiHighlight)
             Text(entry.swap?.name ?? "Open mimi")
@@ -95,7 +95,7 @@ struct TonightWidgetView: View {
                         .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                         .lineLimit(1)
                 }
-                Text(entry.swap?.name ?? "Open Mimi for tonight’s swap")
+                Text(entry.swap?.name ?? "Open Mimi for today’s swap")
                     .font(.custom(MimiFont.chunky, size: 19, relativeTo: .headline))
                     .foregroundStyle(Color.mimiOnDark)
                     .lineLimit(2)
@@ -119,7 +119,7 @@ struct TonightWidgetView: View {
 
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text("mimi · tonight")
+            Text("mimi · today")
                 .font(.headline)
                 .widgetAccentable()
             Text(entry.swap?.name ?? "Open mimi")
@@ -130,7 +130,7 @@ struct TonightWidgetView: View {
                     .font(.caption)
                     .lineLimit(1)
             } else if entry.savedCents > 0 {
-                Text("Save about \(Format.approxMoney(entry.savedCents)) tonight")
+                Text("Save about \(Format.approxMoney(entry.savedCents)) today")
                     .font(.caption)
                     .lineLimit(1)
             }
@@ -139,7 +139,7 @@ struct TonightWidgetView: View {
     }
 
     private var inline: some View {
-        Text(entry.swap.map { "Tonight: \($0.name)" } ?? "mimi")
+        Text(entry.swap.map { "Today: \($0.name)" } ?? "mimi")
             .containerBackground(for: .widget) { Color.clear }
     }
 }
