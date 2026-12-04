@@ -101,19 +101,13 @@ struct TonightWidgetView: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                 if entry.savedCents > 0 {
-                    Text("Keep \(entry.proteinKeptPct)% protein · \(entry.savedPct)% less")
+                    // Percentages and "est." only, like the small widget: no dollar amount here, so
+                    // no source line to cut off.
+                    Text("Keep \(entry.proteinKeptPct)% protein · \(entry.savedPct)% less · est.")
                         .font(.custom("IBMPlexMono-SemiBold", size: 11, relativeTo: .caption))
                         .foregroundStyle(Color.mimiHighlight)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
-                }
-                if let original = entry.original, let swap = entry.swap {
-                    // The short label, so the date is never cut off on the medium widget.
-                    Text(shortPriceSourceLabel([original, swap]))
-                        .font(.custom("IBMPlexMono-Medium", size: 10, relativeTo: .caption2))
-                        .foregroundStyle(Color.mimiOnDark.opacity(0.72))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

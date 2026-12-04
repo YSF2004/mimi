@@ -50,7 +50,7 @@ struct RootView: View {
                 TonightView()
                     .withMealDetailDestination()
             }
-            .tabItem { tabLabel("Tonight", icon: "tab-tonight", tab: .tonight) }
+            .tabItem { tabLabel("Today", icon: "tab-tonight", tab: .tonight) }
             .tag(AppTab.tonight)
 
             NavigationStack(path: $browsePath) {
