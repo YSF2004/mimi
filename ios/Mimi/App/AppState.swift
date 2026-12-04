@@ -46,7 +46,8 @@ final class AppState {
     var pendingReminderOffer = false
     /// Goal and foods to skip, set in onboarding. Nil until the person finishes it.
     var preferences: Preferences? { didSet { save(); syncWidget() } }
-    /// Interface sounds (receipt print, stamp, tick, pop). On by default; the silent switch still wins.
+    /// Interface sounds (receipt print, stamp, tick, pop). Off by default: the app is silent unless the
+    /// person turns Sounds on in the ••• menu. The silent switch still wins when they are on.
     var soundsOn: Bool {
         didSet {
             save()
@@ -108,7 +109,8 @@ final class AppState {
         var haveRowIds: [String]?
         var weekHaveRowIds: [String]?
         var takeoutCents: Int?
-        var soundsOn: Bool?
+        /// Stored under a new name so every install starts muted; the old `soundsOn` key is ignored.
+        var soundsEnabled: Bool?
         var swipeHintSeen: Bool?
         var taste: TasteProfile?
     }
@@ -126,7 +128,7 @@ final class AppState {
         reminderOffered = snapshot?.reminderOffered ?? false
         preferences = snapshot?.preferences
         userPrices = snapshot?.userPrices ?? UserPrices()
-        soundsOn = snapshot?.soundsOn ?? true
+        soundsOn = snapshot?.soundsEnabled ?? false
         swipeHintSeen = snapshot?.swipeHintSeen ?? false
         weekPlan = snapshot?.weekPlan ?? WeekPlan()
         weekCheckedRowIds = Set(snapshot?.weekCheckedRowIds ?? [])
@@ -296,7 +298,7 @@ final class AppState {
             haveRowIds: Array(haveRowIds),
             weekHaveRowIds: Array(weekHaveRowIds),
             takeoutCents: takeoutCents,
-            soundsOn: soundsOn,
+            soundsEnabled: soundsOn,
             swipeHintSeen: swipeHintSeen,
             taste: taste
         )

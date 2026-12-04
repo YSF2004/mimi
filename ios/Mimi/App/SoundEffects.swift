@@ -1,6 +1,6 @@
 import AVFoundation
 
-/// Four short, quiet sounds that make key moments feel physical. They use the "ambient" audio
+/// Four short, quiet sounds that make key moments feel physical, off unless the person turns them on. They use the "ambient" audio
 /// session: they respect the silent switch and mix with music or podcasts instead of stopping them.
 enum SoundEffect: String, CaseIterable {
     /// The receipt prints: committing a swap.
@@ -16,8 +16,8 @@ enum SoundEffect: String, CaseIterable {
 final class SoundEffects {
     static let shared = SoundEffects()
 
-    /// Mirrors the person's "Sounds" setting.
-    var isEnabled = true
+    /// Mirrors the person's "Sounds" setting, which is off by default.
+    var isEnabled = false
 
     private var players: [SoundEffect: AVAudioPlayer] = [:]
     private var isPrepared = false
