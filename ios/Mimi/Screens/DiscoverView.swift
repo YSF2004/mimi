@@ -85,36 +85,23 @@ struct DiscoverView: View {
         }
     }
 
-    /// DoorDash-style shortcuts: a round photo per craving; tapping jumps to its row.
+    /// The craving stickers: one drawing per craving on a tinted tile; tapping jumps to its row.
     private func cravingShortcuts(_ sections: [CravingSection], jump: @escaping (Craving) -> Void) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .top, spacing: Space.md) {
-                ForEach(sections) { section in
+                ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
                     Button {
                         jump(section.craving)
                     } label: {
                         VStack(spacing: 6) {
-                            // Story-style rings: the smartest version is the craving's "face".
-                            MealPhotoView(meal: section.meals.last ?? section.meals[0], monogramSize: 22)
-                                .frame(width: 62, height: 62)
-                                .clipShape(Circle())
-                                .padding(3)
-                                .background(Color.mimiBg, in: Circle())
-                                .padding(2.5)
-                                .background(
-                                    AngularGradient(
-                                        colors: [Color.mimiActionFill, Color.mimiHighlight, Color.mimiActionFill],
-                                        center: .center
-                                    ),
-                                    in: Circle()
-                                )
+                            CravingSticker(craving: section.craving, fallback: section.meals.last ?? section.meals[0], index: index)
                             Text(section.craving.label)
                                 .font(.custom("BricolageGrotesque-SemiBold", size: 12, relativeTo: .caption))
                                 .foregroundStyle(Color.mimiInk)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(2)
                                 .frame(width: 78)
-                                // A fixed 78-pt column under each photo; the section headers below
+                                // A fixed 78-pt column under each sticker; the section headers below
                                 // repeat these names at full size.
                                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         }
@@ -124,6 +111,7 @@ struct DiscoverView: View {
                 }
             }
             .padding(.horizontal, Space.xl)
+            .padding(.top, 4)
         }
         .padding(.horizontal, -Space.xl)
     }
@@ -152,10 +140,13 @@ struct DiscoverView: View {
 
         return VStack(alignment: .leading, spacing: Space.sm) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(section.craving.label)
-                    .font(.custom(MimiFont.chunky, size: 22, relativeTo: .title3))
-                    .foregroundStyle(Color.mimiInk)
-                    .accessibilityAddTraits(.isHeader)
+                HStack(spacing: 8) {
+                    CravingArt(craving: section.craving, size: 30)
+                    Text(section.craving.label)
+                        .font(.custom(MimiFont.chunky, size: 22, relativeTo: .title3))
+                        .foregroundStyle(Color.mimiInk)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 // The price range in plain words, with where the prices come from and when.
                 Text("\(low) to \(high) a serving · \(compactPriceSourceLabel(section.meals))")
                     .mimiText(.bodySmall)
@@ -327,5 +318,69 @@ struct DiscoverView: View {
         }
         guard fromKitchen && !appState.pantry.isEmpty else { return matches }
         return matches.sorted { pantryCoverage($0, appState.pantry).have > pantryCoverage($1, appState.pantry).have }
+    }
+}
+
+// MARK: Craving drawings
+
+/// Mimi's drawing for a craving (a taco for Tex-Mex, a pot of chili...), or nothing if there isn't one.
+struct CravingArt: View {
+    let craving: Craving
+    var size: CGFloat = 64
+
+    static func has(_ craving: Craving) -> Bool { UIImage(named: "craving-\(craving.rawValue)") != nil }
+
+    var body: some View {
+        if Self.has(craving) {
+            Image("craving-\(craving.rawValue)")
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// A craving drawn as a sticker on a tinted tile, slightly tilted like it was stuck on by hand.
+/// Stickers drop in one after another the first time the row shows.
+private struct CravingSticker: View {
+    let craving: Craving
+    let fallback: Meal
+    let index: Int
+    @State private var shown = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let tints: [Color] = [
+        Color(light: 0xFBE1DA, dark: 0x3A201A), // tomato
+        Color(light: 0xFDEBC4, dark: 0x3A2D14), // yolk
+        Color(light: 0xE6F2E4, dark: 0x1E2E21), // basil
+    ]
+
+    private var tilt: Double { index.isMultiple(of: 2) ? -3 : 3 }
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(Self.tints[index % Self.tints.count])
+                .frame(width: 70, height: 70)
+                .rotationEffect(.degrees(tilt))
+            if CravingArt.has(craving) {
+                CravingArt(craving: craving, size: 66)
+                    .offset(y: -2)
+            } else {
+                MealPhotoView(meal: fallback, monogramSize: 22)
+                    .frame(width: 58, height: 58)
+                    .clipShape(Circle())
+            }
+        }
+        .frame(width: 78, height: 74)
+        .scaleEffect(shown || reduceMotion ? 1 : 0.6)
+        .opacity(shown || reduceMotion ? 1 : 0)
+        .onAppear {
+            guard !shown else { return }
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.62).delay(Double(min(index, 6)) * 0.05)) {
+                shown = true
+            }
+        }
     }
 }
