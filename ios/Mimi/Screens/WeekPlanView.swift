@@ -106,7 +106,8 @@ struct WeekPlanView: View {
                     title: "Plan your week",
                     message: "Add dinners from any meal page, or from the ••• menu on Tonight. Mimi merges them into one list, sorted by aisle.",
                     actionTitle: "See tonight’s swap",
-                    action: { appState.selectedTab = .tonight }
+                    action: { appState.selectedTab = .tonight },
+                    art: "empty-week"
                 )
             } else {
                 content(summary)

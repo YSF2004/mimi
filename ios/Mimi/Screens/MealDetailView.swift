@@ -26,7 +26,7 @@ struct MealDetailView: View {
             case .failed:
                 ErrorStateView { attempt += 1 }
             case .loaded(nil):
-                EmptyStateView(title: "Meal not found", message: "That one isn't on the menu tonight.")
+                EmptyStateView(title: "Meal not found", message: "That one isn't on the menu tonight.", art: "empty-plate")
             case .loaded(let loaded?):
                 content(meal: loaded.meal, swap: loaded.swap)
             }

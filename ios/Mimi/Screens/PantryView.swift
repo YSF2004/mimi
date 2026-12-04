@@ -20,17 +20,14 @@ struct PantryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                HStack(alignment: .top, spacing: Space.md) {
-                    TomatoMark(size: 48)
-                    Text("Tap what you always keep at home. Mimi leaves it off your lists and favors meals that use it. Meal prices stay the same, so every comparison stays fair.")
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(Color.mimiInkMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                Text("Tap what’s always on your shelf. Mimi leaves it off your lists; prices stay the same, so comparisons stay fair.")
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiInkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 LazyVGrid(
-                    columns: [GridItem(.flexible(), spacing: Space.md), GridItem(.flexible(), spacing: Space.md)],
-                    spacing: Space.md
+                    columns: Array(repeating: GridItem(.flexible(), spacing: Space.sm), count: 3),
+                    spacing: Space.sm
                 ) {
                     ForEach(Pantry.commonStaples, id: \.self) { tile($0) }
                 }
@@ -70,35 +67,47 @@ struct PantryView: View {
         }
     }
 
+    /// A staple on the shelf: its drawing, faded until you have it; tap and it pops into colour with a check.
     private func tile(_ name: String) -> some View {
         let have = appState.pantry.has(name)
+        let art = "pantry-" + name.lowercased().replacingOccurrences(of: " ", with: "-")
         return Button {
-            withAnimation(.snappy) { appState.pantry.toggle(name) }
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { appState.pantry.toggle(name) }
         } label: {
-            HStack(spacing: Space.sm) {
-                Group {
-                    if have {
-                        MiIcon(.pantryFill, size: 15)
-                    } else {
-                        Image(systemName: "plus").font(.system(size: 13, weight: .bold))
-                    }
-                }
-                    .foregroundStyle(have ? Color.mimiOnDark : Color.mimiInkMuted)
-                    .frame(width: 28, height: 28)
-                    .background(have ? Color.mimiAccentFill : Color.mimiLine.opacity(0.6), in: Circle())
+            VStack(spacing: 4) {
+                Image(art)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 48, height: 48)
+                    .saturation(have ? 1 : 0.15)
+                    .opacity(have ? 1 : 0.55)
+                    .scaleEffect(have ? 1.06 : 1)
+                    .accessibilityHidden(true)
                 Text(name)
-                    .mimiText(.label)
-                    .foregroundStyle(Color.mimiInk)
+                    .font(.custom("BricolageGrotesque-SemiBold", size: 13, relativeTo: .footnote))
+                    .foregroundStyle(have ? Color.mimiInk : Color.mimiInkMuted)
+                    .multilineTextAlignment(.center)
                     .lineLimit(2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .minimumScaleFactor(0.85)
             }
-            .padding(Space.md)
-            .frame(minHeight: 60)
+            .frame(maxWidth: .infinity, minHeight: 104)
+            .padding(.horizontal, 6)
             .background(have ? Color.mimiSurfaceAccent : Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.button, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: Radius.button, style: .continuous)
                     .strokeBorder(have ? Color.mimiAccent : Color.mimiLine, lineWidth: have ? 1.5 : 1)
             )
+            .overlay(alignment: .topTrailing) {
+                if have {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 10, weight: .heavy))
+                        .foregroundStyle(Color.mimiOnDark)
+                        .frame(width: 20, height: 20)
+                        .background(Color.mimiAccentFill, in: Circle())
+                        .padding(6)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
         }
         .buttonStyle(MimiPressStyle())
         .accessibilityLabel(name)

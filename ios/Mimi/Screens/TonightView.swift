@@ -68,7 +68,8 @@ struct TonightView: View {
                         ? "Your foods to skip leave no cheaper swap that keeps the protein. Skipping fewer foods opens more options."
                         : "None of tonight's swaps fit this filter. Try For you.",
                     actionTitle: filter == .forYou ? "Edit foods to skip" : "Show all swaps",
-                    action: { if filter == .forYou { appState.showPreferences = true } else { filter = .forYou } }
+                    action: { if filter == .forYou { appState.showPreferences = true } else { filter = .forYou } },
+                    art: "empty-plate"
                 )
                 .padding(.top, 120)
             } else {

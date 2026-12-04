@@ -30,12 +30,14 @@ struct CompareView: View {
                     title: "Pick a meal first",
                     message: "Open a meal from Browse to compare it with Mimi's pick.",
                     actionTitle: "Browse meals",
-                    action: { appState.selectedTab = .browse }
+                    action: { appState.selectedTab = .browse },
+                    art: "empty-compare"
                 )
             case .loaded(.noSwap(let meal)):
                 EmptyStateView(
                     title: "Nothing to compare tonight",
-                    message: "No swap for \(meal.name.lowercased()) keeps enough protein for less. It's already a strong pick."
+                    message: "No swap for \(meal.name.lowercased()) keeps enough protein for less. It's already a strong pick.",
+                    art: "empty-compare"
                 )
             case .loaded(.pair(let original, let swap)):
                 content(original: original, swap: swap)

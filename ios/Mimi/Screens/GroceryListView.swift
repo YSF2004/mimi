@@ -30,12 +30,13 @@ struct GroceryListView: View {
             case .loaded(nil):
                 EmptyStateView(
                     title: "No list yet",
-                    message: "Pick a meal and compare it to build tonight's grocery list.",
-                    actionTitle: "Browse meals",
+                    message: "Swap tonight’s dinner and its groceries land here, sorted by aisle.",
+                    actionTitle: "See tonight’s swap",
                     action: {
                         appState.showList = false
-                        appState.selectedTab = .browse
-                    }
+                        appState.selectedTab = .tonight
+                    },
+                    art: "empty-list"
                 )
             case .loaded(let loaded?):
                 content(chosen: loaded.chosen, original: loaded.original)
