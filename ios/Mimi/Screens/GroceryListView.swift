@@ -238,7 +238,7 @@ struct GroceryListView: View {
             .padding(.top, Space.sm)
             .padding(.bottom, Space.xxl)
             // The stamp lands with a little bounce when the last item is checked.
-            .animation(reduceMotion ? .easeOut(duration: 0.2) : .bouncy, value: itemsLeft == 0)
+            .animation(reduceMotion ? .easeOut(duration: 0.2) : .snappy, value: itemsLeft == 0)
         }
         .sensoryFeedback(.success, trigger: itemsLeft) { old, new in old > 0 && new == 0 }
         .onChange(of: itemsLeft) { old, new in

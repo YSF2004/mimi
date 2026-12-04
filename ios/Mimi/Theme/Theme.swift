@@ -232,7 +232,7 @@ struct TicketButtonStyle: ButtonStyle {
             }
             .modifier(Tactile(shape: TicketShape(stub: stub), fill: fill, isPressed: isPressed))
             .opacity(isEnabled ? 1 : 0.45)
-            .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.5), value: isPressed)
+            .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.86), value: isPressed)
         }
 
         @ViewBuilder private func glyph(_ icon: TicketIcon) -> some View {
@@ -293,7 +293,7 @@ struct Tactile<S: Shape>: ViewModifier {
             }
             .padding(.bottom, depth)
             .contentShape(shape)
-            .animation(reduceMotion ? nil : .spring(response: 0.18, dampingFraction: 0.6), value: isPressed)
+            .animation(reduceMotion ? nil : .spring(response: 0.18, dampingFraction: 0.86), value: isPressed)
             .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: isPressed) { _, pressed in pressed }
     }
 }
@@ -307,7 +307,7 @@ struct Pressable: ViewModifier {
         content
             .scaleEffect(isPressed && !reduceMotion ? 0.96 : 1)
             .brightness(isPressed ? -0.04 : 0)
-            .animation(.spring(response: 0.22, dampingFraction: 0.55), value: isPressed)
+            .animation(.spring(response: 0.22, dampingFraction: 0.86), value: isPressed)
     }
 }
 

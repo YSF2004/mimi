@@ -252,7 +252,6 @@ struct ReceiptPoster: View {
 struct SwapHero: View {
     let original: Meal
     let swap: Meal
-    var eyebrow = "TONIGHT"
     var height: CGFloat = 260
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -273,9 +272,6 @@ struct SwapHero: View {
             .overlay(alignment: .bottomLeading) {
                 HStack(alignment: .bottom, spacing: Space.md) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(eyebrow)
-                            .mimiText(.receiptCaps)
-                            .foregroundStyle(Color.mimiHighlight)
                         Text(swap.name)
                             .font(.custom(MimiFont.chunky, size: 26, relativeTo: .title2))
                             .foregroundStyle(Color.mimiOnDark)
@@ -304,7 +300,7 @@ struct SwapHero: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(eyebrow.capitalized): \(swap.name), instead of \(original.name)")
+            .accessibilityLabel("Mimi’s pick: \(swap.name), instead of \(original.name)")
             .accessibilityAddTraits(.isImage)
     }
 }

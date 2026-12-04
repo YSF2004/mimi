@@ -262,8 +262,8 @@ struct CookModeView: View {
                     .keyframeAnimator(initialValue: 1.0, trigger: step == steps.count) { view, scale in
                         view.scaleEffect(scale)
                     } keyframes: { _ in
-                        SpringKeyframe(1.25, duration: 0.18, spring: .bouncy)
-                        SpringKeyframe(1.0, duration: 0.35, spring: .bouncy)
+                        SpringKeyframe(1.15, duration: 0.16, spring: .snappy)
+                        SpringKeyframe(1.0, duration: 0.28, spring: .smooth)
                     }
             }
             .frame(height: 200)
@@ -350,7 +350,7 @@ private struct TimerPill: View {
             .frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 0) {
                 Text("STEP \(timer.step + 1)")
-                    .font(.custom("IBMPlexMono-Medium", size: 10, relativeTo: .caption2))
+                    .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
                     .opacity(0.7)
                 Text(done ? "Done!" : String(format: "%d:%02d", left / 60, left % 60))
                     .font(.custom("IBMPlexMono-SemiBold", size: 16, relativeTo: .headline))
@@ -369,7 +369,7 @@ private struct TimerPill: View {
         .padding(.vertical, 6)
         .background(done ? Color.mimiActionFill : Color.mimiOnDark.opacity(0.12), in: Capsule())
         .scaleEffect(done ? 1.05 : 1)
-        .animation(.bouncy, value: done)
+        .animation(.snappy, value: done)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(done ? "Step \(timer.step + 1) timer done" : "Step \(timer.step + 1) timer, \(left / 60) minutes \(left % 60) seconds left")
     }

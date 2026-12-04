@@ -112,22 +112,17 @@ struct MealDetailView: View {
                     }
                     .overlay(alignment: .bottomLeading) {
                         VStack(alignment: .leading, spacing: 4) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(meal.craving.label.uppercased())
-                                    .mimiText(.receiptCaps)
-                                    .foregroundStyle(Color.mimiHighlight)
-                                Spacer(minLength: Space.sm)
-                                if case .asset(let name) = meal.photo, !RealPhotos.assetNames.contains(name) {
+                            // No craving label above the name: the name says what it is. Only the
+                            // honesty note for stand-in photos stays.
+                            if case .asset(let name) = meal.photo, !RealPhotos.assetNames.contains(name) {
                                     Text("Illustrative photo")
                                         .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
                                         .foregroundStyle(Color.mimiOnDark.opacity(0.85))
                                         .padding(.horizontal, 8)
                                         .padding(.vertical, 3)
                                         .background(Color.mimiSurfaceInverse.opacity(0.55), in: Capsule())
-                                }
+                                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                             }
-                            // Two small labels sharing one line over the photo.
-                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                             Text(meal.name)
                                 .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
                                 .foregroundStyle(Color.mimiOnDark)
@@ -186,8 +181,7 @@ struct MealDetailView: View {
                     NavigationLink(value: CompareRoute(originalId: meal.id)) {
                         InsightCard(
                             tone: .dark,
-                            eyebrow: "Mimi pick · \(comparison.priceSavingsPct)% less",
-                            title: "Swap for \(swap.name.lowercased()) tonight",
+                            title: "\(swap.name) costs \(comparison.priceSavingsPct)% less",
                             subtitle: (proteinGainG(meal, swap) > 0
                                 ? "\(proteinDelta(meal, swap)) more protein"
                                 : "Keep \(comparison.proteinRetainedPct)% of the protein") + " · \(swap.timeMinutes) min",

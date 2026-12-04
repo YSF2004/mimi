@@ -601,7 +601,7 @@ private struct FeedPage: View {
                 Text(showSources
                      ? "\(priceSourceLabel(meals: [pair.original, pair.swap])). Check labels for allergens."
                      : "\(compactPriceSourceLabel([pair.original, pair.swap])). Check labels for allergens.")
-                    .font(.custom("IBMPlexMono-Medium", size: 10, relativeTo: .caption2))
+                    .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
                     .foregroundStyle(Color.mimiOnDark.opacity(0.72))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -797,7 +797,7 @@ private struct SavedStampView: View {
             .opacity(leaving ? 0 : (landed || reduceMotion ? 1 : 0))
         }
         .onAppear {
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.55)) { landed = true }
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) { landed = true }
         }
         .sensoryFeedback(.impact(weight: .heavy), trigger: landed) { _, now in now }
         .accessibilityElement(children: .ignore)
@@ -819,7 +819,7 @@ private struct HeartBurst: View {
                 view.scaleEffect(state.scale).opacity(state.opacity).offset(y: state.lift)
             } keyframes: { _ in
                 KeyframeTrack(\.scale) {
-                    SpringKeyframe(1.15, duration: 0.18, spring: .bouncy)
+                    SpringKeyframe(1.15, duration: 0.18, spring: .snappy)
                     SpringKeyframe(1.0, duration: 0.2)
                     LinearKeyframe(1.0, duration: 0.35)
                 }

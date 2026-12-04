@@ -27,21 +27,25 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: Space.xxl) {
             topBar
 
-            // Scrolls only when it has to (large text sizes), so no line is ever cut off.
-            ScrollView {
-                Group {
-                    switch step {
-                    case 0: welcome
-                    case 1: goalStep
-                    default: skipsStep
+            // Scrolls only when it has to (large text sizes), so no line is ever cut off. The welcome
+            // sits on the button, so spare height goes to the photo, not a gap above Get started.
+            GeometryReader { geo in
+                ScrollView {
+                    Group {
+                        switch step {
+                        case 0: welcome
+                        case 1: goalStep
+                        default: skipsStep
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: step == 0 ? geo.size.height : nil, alignment: .bottomLeading)
+                    .transition(.opacity)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .transition(.opacity)
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollIndicators(.hidden)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollIndicators(.hidden)
 
             Button(primaryTitle) { advance() }
                 .buttonStyle(TonightButtonStyle(kind: .primary))
@@ -122,23 +126,17 @@ struct OnboardingView: View {
             if mode == .firstRun, let pair = showcase {
                 // Room for the dish to show above the words.
                 Spacer(minLength: 0).frame(height: 170)
+                // The photo's dish, said once as a sentence: no label above it, no row of badges.
                 let c = compareMeals(pair.original, pair.swap)
-                VStack(alignment: .leading, spacing: Space.sm) {
-                    Text("TONIGHT, FOR EXAMPLE")
-                        .mimiText(.receiptCaps)
-                        .foregroundStyle(Color.mimiHighlight)
-                    Text("\(pair.swap.name) instead of \(pair.original.name.lowercased())")
-                        .font(.custom(MimiFont.serif, size: 17, relativeTo: .headline))
-                        .foregroundStyle(Color.mimiOnDark)
-                    HStack(spacing: 8) {
-                        if c.priceSavingsCents > 0 {
-                            welcomeChip("\(c.priceSavingsPct)% less", fill: Color.mimiAccentFill)
-                        }
-                        welcomeChip("\(c.proteinRetainedPct >= 100 ? "More" : "\(c.proteinRetainedPct)%") protein", fill: Color.mimiOnDark.opacity(0.16))
-                        welcomeChip("\(pair.swap.timeMinutes) min", fill: Color.mimiOnDark.opacity(0.16))
-                    }
-                }
-                .accessibilityElement(children: .combine)
+                let saving = c.priceSavingsCents > 0
+                    ? Text(" for \(c.priceSavingsPct)% less").foregroundStyle(Color.mimiHighlight)
+                    : Text("")
+                (Text("Craving \(pair.original.name.lowercased())? Try \(pair.swap.name.lowercased())")
+                    + saving
+                    + Text(", ready in \(pair.swap.timeMinutes) min."))
+                    .font(.custom(MimiFont.serif, size: 17, relativeTo: .headline))
+                    .foregroundStyle(Color.mimiOnDark)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 TomatoMark(size: 104)
                     .padding(.leading, -Space.md)
@@ -152,16 +150,6 @@ struct OnboardingView: View {
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.8))
         }
-    }
-
-    private func welcomeChip(_ text: String, fill: Color) -> some View {
-        Text(text)
-            .font(.custom("BricolageGrotesque-SemiBold", size: 13, relativeTo: .footnote))
-            .foregroundStyle(Color.mimiOnDark)
-            .lineLimit(1)
-            .padding(.horizontal, 11)
-            .padding(.vertical, 6)
-            .background(fill, in: Capsule())
     }
 
     private var goalStep: some View {

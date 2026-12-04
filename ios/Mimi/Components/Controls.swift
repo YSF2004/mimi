@@ -59,7 +59,7 @@ struct MealCardContent: View {
             .overlay(alignment: .topLeading) {
                 if let badge {
                     Text(badge)
-                        .font(.custom("IBMPlexMono-SemiBold", size: 10, relativeTo: .caption2))
+                        .font(.custom("IBMPlexMono-SemiBold", size: 11, relativeTo: .caption2))
                         .tracking(0.6)
                         .foregroundStyle(Color.mimiSurfaceInverse)
                         .padding(.horizontal, 7)
@@ -192,7 +192,7 @@ struct InsightCard: View {
     enum Tone { case dark, mint }
 
     var tone: Tone = .dark
-    let eyebrow: String
+    var eyebrow: String? = nil
     let title: String
     var subtitle: String?
     var action: (() -> Void)?
@@ -211,9 +211,11 @@ struct InsightCard: View {
     private func content(showsChevron: Bool) -> some View {
         HStack(spacing: Space.md) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(eyebrow)
-                    .mimiText(.eyebrow)
-                    .foregroundStyle(tone == .dark ? Color.mimiHighlight : Color.mimiAccent)
+                if let eyebrow {
+                    Text(eyebrow)
+                        .mimiText(.eyebrow)
+                        .foregroundStyle(tone == .dark ? Color.mimiHighlight : Color.mimiAccent)
+                }
                 Text(title)
                     .mimiText(.label)
                     .foregroundStyle(tone == .dark ? Color.mimiOnDark : Color.mimiInk)
@@ -591,8 +593,8 @@ extension View {
         keyframeAnimator(initialValue: 1.0, trigger: trigger) { view, scale in
             view.scaleEffect(scale)
         } keyframes: { _ in
-            SpringKeyframe(1.28, duration: 0.12, spring: .snappy)
-            SpringKeyframe(1.0, duration: 0.3, spring: .bouncy)
+            SpringKeyframe(1.18, duration: 0.12, spring: .snappy)
+            SpringKeyframe(1.0, duration: 0.24, spring: .smooth)
         }
     }
 }

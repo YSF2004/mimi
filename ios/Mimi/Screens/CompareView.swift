@@ -71,7 +71,7 @@ struct CompareView: View {
             VStack(alignment: .leading, spacing: Space.lg) {
                 // Food first: the swap, big, with the original as "instead of".
                 // Food first: the portrait photos deserve the height.
-                SwapHero(original: original, swap: swap, eyebrow: "MIMI’S PICK", height: 380)
+                SwapHero(original: original, swap: swap, height: 380)
 
                 // The two numbers that matter, set large on the page, no boxes.
                 AdaptiveRow {

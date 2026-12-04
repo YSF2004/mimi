@@ -157,7 +157,7 @@ struct TonightWidgetView: View {
                 }
                 if let original = entry.original, let swap = entry.swap {
                     Text(compactPriceSourceLabel([original, swap]))
-                        .font(.custom("IBMPlexMono-Medium", size: 9, relativeTo: .caption2))
+                        .font(.custom("IBMPlexMono-Medium", size: 10, relativeTo: .caption2))
                         .foregroundStyle(Color.mimiOnDark.opacity(0.72))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
