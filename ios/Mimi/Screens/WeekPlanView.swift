@@ -29,6 +29,9 @@ struct ListTabView: View {
                     (ListMode.week, planned == 0 ? "This week" : "This week · \(planned)"),
                     (ListMode.pantry, "Pantry"),
                 ], pillColor: .mimiSurfaceInverse)
+                // The bands are fixed tomato, yolk and basil in both modes, so the switch on them
+                // stays cream with an espresso pill; in dark mode the pill would vanish into the track.
+                .environment(\.colorScheme, .light)
                 // Three words that must stay on one line each; past xxxLarge they break mid-word.
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .accessibilityElement(children: .contain)

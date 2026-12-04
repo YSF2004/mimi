@@ -78,7 +78,11 @@ struct PantryView: View {
                 Image(art)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 52, height: 52)
+                    .frame(width: 46, height: 46)
+                    // A cream label behind each staple, so dark bottles (soy sauce, sesame oil)
+                    // still read on the dark-mode shelf. On the light shelf it barely shows.
+                    .background(Circle().fill(Color(light: 0xFFF6EA, dark: 0xF3E6D6)).frame(width: 58, height: 58))
+                    .frame(width: 58, height: 58)
                     .saturation(have ? 1 : 0.35)
                     .opacity(have ? 1 : 0.7)
                     .scaleEffect(have ? 1.06 : 1)
