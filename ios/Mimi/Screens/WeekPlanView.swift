@@ -107,7 +107,7 @@ struct WeekPlanView: View {
             if summary.dinners.isEmpty {
                 EmptyStateView(
                     title: "Plan your week",
-                    message: "Add dinners from any recipe or the ••• menu on Today. Mimi shops them all on one list, sorted by aisle.",
+                    message: "Add dinners from any recipe or the ••• menu on Choice. Mimi shops them all on one list, sorted by aisle.",
                     actionTitle: "See tonight’s swap",
                     action: { appState.selectedTab = .tonight },
                     art: "empty-week"
