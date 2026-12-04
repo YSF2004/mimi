@@ -45,11 +45,12 @@ if [[ "$1" == "build" ]]; then
   exit 0
 fi
 if [[ "$1" == "audit" ]]; then
-  # Apple's accessibility audit on each main screen (MimiUITests). Prints one AUDIT line per issue.
+  # Apple's accessibility audit on each main screen (MimiUITests). AUDIT lines are real issues;
+  # REVIEW lines (contrast, clipped text) are pixel checks to confirm by eye.
   shift
   taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
     -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd test -only-testing:MimiUITests "$@" 2>&1 \
-    | grep -E "AUDIT|error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)|Executed" || true
+    | grep -E "AUDIT|REVIEW|error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)|Executed" || true
   exit 0
 fi
 name=$1; shift
