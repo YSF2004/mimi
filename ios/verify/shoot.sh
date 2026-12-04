@@ -15,11 +15,11 @@ APP_ID=com.ysf2004.mimi
 cd "${0:A:h}/.."
 if [[ "$1" == "done" ]]; then
   xcrun simctl shutdown all 2>/dev/null || true
-  # Stopping CoreSimulatorService takes the simulator's audio, rendering and streaming helpers with it.
-  # Xcode starts it again on its own the next time a simulator is needed.
-  killall com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null || true
-  sleep 1
-  killall SimAudioProcessorService SimRenderServer SimStreamProcessorService 2>/dev/null || true
+  # The simulator's audio, rendering and streaming helpers outlive the device; the audio one keeps
+  # the Mac's output open. They start again on their own the next time a simulator boots.
+  pkill -f SimAudioProcessorService || true
+  pkill -f SimRenderServer || true
+  pkill -f SimStreamProcessorService || true
   exit 0
 fi
 xcrun simctl boot $SIM 2>/dev/null || true
