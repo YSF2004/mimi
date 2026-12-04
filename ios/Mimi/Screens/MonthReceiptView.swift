@@ -22,9 +22,9 @@ struct MonthReceiptView: View {
                         message: Text(shareMessage(receipt)),
                         preview: SharePreview("My month with mimi", image: shareImage)
                     ) {
-                        Label("Share my month", systemImage: "square.and.arrow.up")
+                        Text("Share my month")
                     }
-                    .buttonStyle(TonightButtonStyle(kind: .primary))
+                    .buttonStyle(TonightButtonStyle(kind: .primary, icon: .system("square.and.arrow.up")))
                 }
             }
             .padding(.horizontal, Space.xl)

@@ -196,9 +196,9 @@ struct GroceryListView: View {
                     Button {
                         cookingMeal = chosen
                     } label: {
-                        Label { Text("Start cooking") } icon: { MiIcon(.cookFill, size: 18) }
+                        Text("Start cooking")
                     }
-                    .buttonStyle(PrimaryButtonStyle())
+                    .buttonStyle(PrimaryButtonStyle(icon: .mimi(.cookFill)))
                     .transition(.opacity)
                 }
 

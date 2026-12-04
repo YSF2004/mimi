@@ -482,7 +482,7 @@ private struct FeedPage: View {
                 Button(action: onSwap) {
                     Text("Swap it and make my list")
                 }
-                .buttonStyle(TonightButtonStyle(kind: .primary))
+                .buttonStyle(TonightButtonStyle(kind: .primary, icon: .asset("tab-list-fill")))
                 .padding(.top, Space.lg)
                 .rise(isActive, order: 4)
             }
@@ -849,45 +849,33 @@ extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
-/// Buttons on the dark Tonight screen: apricot primary, outlined, and a subtle filled one.
+/// Buttons on the dark Tonight screens: a yolk ticket for the one thing to tap, and a "clip along
+/// the dotted line" coupon outline for the way back.
 struct TonightButtonStyle: ButtonStyle {
     enum Kind { case primary, outline, subtle }
     let kind: Kind
+    var icon: TicketIcon? = .arrow
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .mimiText(.label)
-            .foregroundStyle(kind == .primary ? Color.mimiSurfaceInverse : Color.mimiOnDark)
-            .frame(maxWidth: .infinity, minHeight: kind == .primary ? 52 : 48)
-            .padding(.horizontal, Space.lg)
-            .modifier(Face(kind: kind, background: background, isPressed: configuration.isPressed))
-    }
-
-    /// The yolk primary is tactile; outline and subtle buttons just squish.
-    private struct Face: ViewModifier {
-        let kind: Kind
-        let background: Color
-        let isPressed: Bool
-
-        func body(content: Content) -> some View {
-            if kind == .primary {
-                content.tactile(fill: background, isPressed: isPressed)
-            } else {
-                content
-                    .background(background, in: Capsule())
-                    .overlay(Capsule().strokeBorder(kind == .outline ? Color.mimiOnDark.opacity(0.3) : Color.clear))
-                    .pressable(isPressed)
-                    .contentShape(Capsule())
-            }
-        }
-    }
-
-    private var background: Color {
-        switch kind {
-        case .primary: return .mimiHighlight
-        case .outline: return .clear
-        case .subtle: return Color.mimiOnDark.opacity(0.1)
+        if kind == .primary {
+            TicketButtonStyle(fill: .mimiHighlight, ink: .mimiSurfaceInverse, icon: icon)
+                .makeBody(configuration: configuration)
+        } else {
+            configuration.label
+                .font(.custom(MimiFont.chunky, size: 17, relativeTo: .headline))
+                .foregroundStyle(Color.mimiOnDark)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 50)
+                .padding(.horizontal, Space.lg)
+                .background(kind == .subtle ? Color.mimiOnDark.opacity(0.1) : .clear, in: TicketShape())
+                .overlay {
+                    if kind == .outline {
+                        TicketShape()
+                            .strokeBorder(Color.mimiOnDark.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [5, 5]))
+                    }
+                }
+                .contentShape(TicketShape())
+                .pressable(configuration.isPressed)
         }
     }
 }
-

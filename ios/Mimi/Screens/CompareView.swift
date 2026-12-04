@@ -122,7 +122,7 @@ struct CompareView: View {
                 }
                 appState.choose(chosen.id, comparedTo: original.id)
             }
-                .buttonStyle(PrimaryButtonStyle())
+                .buttonStyle(PrimaryButtonStyle(icon: .asset("tab-list-fill")))
                 .padding(.horizontal, Space.lg)
                 .padding(.top, Space.xxl)
                 .padding(.bottom, Space.lg)

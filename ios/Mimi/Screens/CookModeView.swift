@@ -305,7 +305,7 @@ struct CookModeView: View {
                     step += 1
                 }
             }
-            .buttonStyle(TonightButtonStyle(kind: .primary))
+            .buttonStyle(TonightButtonStyle(kind: .primary, icon: isDone || step == steps.count - 1 ? .system("checkmark") : .arrow))
         }
     }
 }

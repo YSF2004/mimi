@@ -123,24 +123,151 @@ extension View {
     }
 }
 
-/// Button/Primary: pill-shaped, accent or ink fill, at least 48pt tall.
+/// Mimi's buttons are tickets, not pills: a punched stub at the end, torn off along a perforation,
+/// because every main action here is a little deal you're taking. The label is set in the wordmark's
+/// face and sits left, like the name on a ticket; the stub holds the icon.
+struct TicketShape: InsettableShape {
+    /// Width of the stub after the perforation; 0 for a plain ticket with no notches.
+    var stub: CGFloat = 0
+    var radius: CGFloat = 18
+    var notch: CGFloat = 6
+    var inset: CGFloat = 0
+
+    func inset(by amount: CGFloat) -> TicketShape {
+        var shape = self
+        shape.inset += amount
+        return shape
+    }
+
+    func path(in fullRect: CGRect) -> Path {
+        let rect = fullRect.insetBy(dx: inset, dy: inset)
+        let body = Path(roundedRect: rect, cornerRadius: max(0, radius - inset), style: .continuous)
+        guard stub > 0, rect.width > stub + radius else { return body }
+        let x = rect.maxX - stub
+        var holes = Path()
+        holes.addEllipse(in: CGRect(x: x - notch, y: rect.minY - notch, width: notch * 2, height: notch * 2))
+        holes.addEllipse(in: CGRect(x: x - notch, y: rect.maxY - notch, width: notch * 2, height: notch * 2))
+        return body.subtracting(holes)
+    }
+}
+
+/// The perforation between a ticket and its stub: a short dashed tear line between the two notches.
+private struct Perforation: Shape {
+    var stub: CGFloat
+    var inset: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let x = rect.maxX - stub
+        p.move(to: CGPoint(x: x, y: rect.minY + inset))
+        p.addLine(to: CGPoint(x: x, y: rect.maxY - inset))
+        return p
+    }
+}
+
+/// What a ticket's stub shows.
+enum TicketIcon {
+    case arrow
+    case mimi(MimiIcon)
+    case asset(String)
+    case system(String)
+}
+
+/// A full ticket button: tactile lip, perforated stub, and an icon that slides toward the tear when
+/// pressed, as if it's about to be pulled off.
+struct TicketButtonStyle: ButtonStyle {
+    var fill: Color
+    var ink: Color
+    var icon: TicketIcon? = .arrow
+    var minHeight: CGFloat = 54
+
+    func makeBody(configuration: Configuration) -> some View {
+        TicketBody(label: configuration.label, isPressed: configuration.isPressed,
+                   fill: fill, ink: ink, icon: icon, minHeight: minHeight)
+    }
+
+    private struct TicketBody<L: View>: View {
+        let label: L
+        let isPressed: Bool
+        let fill: Color
+        let ink: Color
+        let icon: TicketIcon?
+        let minHeight: CGFloat
+        @ScaledMetric(relativeTo: .headline) private var stubWidth: CGFloat = 52
+        @ScaledMetric(relativeTo: .headline) private var iconSize: CGFloat = 19
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @Environment(\.isEnabled) private var isEnabled
+        @Environment(\.dynamicTypeSize) private var typeSize
+
+        var body: some View {
+            let stub = icon == nil ? 0 : stubWidth
+            HStack(spacing: 0) {
+                label
+                    .labelStyle(.titleOnly)
+                    .font(.custom(MimiFont.chunky, size: 18, relativeTo: .headline))
+                    .tracking(-0.2)
+                    // One line beside another button; wrapping only once text is accessibility-sized.
+                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(icon == nil ? .center : .leading)
+                    .frame(maxWidth: .infinity, alignment: icon == nil ? .center : .leading)
+                    .padding(.leading, icon == nil ? Space.lg : Space.xl)
+                    .padding(.trailing, icon == nil ? Space.lg : Space.md)
+                    .padding(.vertical, Space.sm)
+                if let icon {
+                    glyph(icon)
+                        .frame(width: iconSize, height: iconSize)
+                        .offset(x: isPressed && !reduceMotion ? 4 : 0)
+                        .frame(width: stub)
+                }
+            }
+            .foregroundStyle(ink)
+            .frame(maxWidth: .infinity, minHeight: minHeight)
+            .overlay {
+                if stub > 0 {
+                    Perforation(stub: stub, inset: 10)
+                        .stroke(ink.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [0.1, 5]))
+                }
+            }
+            .modifier(Tactile(shape: TicketShape(stub: stub), fill: fill, isPressed: isPressed))
+            .opacity(isEnabled ? 1 : 0.45)
+            .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.5), value: isPressed)
+        }
+
+        @ViewBuilder private func glyph(_ icon: TicketIcon) -> some View {
+            switch icon {
+            case .arrow:
+                Image(systemName: "arrow.right").font(.system(size: iconSize * 0.85, weight: .heavy))
+            case .system(let name):
+                Image(systemName: name).font(.system(size: iconSize * 0.85, weight: .bold))
+            case .mimi(let mi):
+                Image(mi.rawValue).renderingMode(.template).resizable().scaledToFit()
+            case .asset(let name):
+                Image(name).renderingMode(.template).resizable().scaledToFit()
+            }
+        }
+    }
+}
+
+/// Button/Primary on light pages: a tomato ticket, or an espresso one for the second action.
 struct PrimaryButtonStyle: ButtonStyle {
     enum Tone { case accent, ink }
     var tone: Tone = .accent
+    var icon: TicketIcon? = .arrow
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .mimiText(.label)
-            .foregroundStyle(tone == .accent ? Color.mimiOnDark : Color.mimiBg)
-            .frame(maxWidth: .infinity, minHeight: 48)
-            .padding(.horizontal, Space.xxl)
-            .tactile(fill: tone == .accent ? Color.mimiActionFill : Color.mimiInk, isPressed: configuration.isPressed)
+        TicketButtonStyle(
+            fill: tone == .accent ? Color.mimiActionFill : Color.mimiInk,
+            ink: tone == .accent ? Color.mimiOnDark : Color.mimiBg,
+            icon: icon
+        ).makeBody(configuration: configuration)
     }
 }
 
 /// Mimi's main buttons have a darker lip under them, like a real key. Pressing pushes the face
 /// down onto the lip, with a soft tap you can feel; letting go springs it back.
-struct Tactile: ViewModifier {
+struct Tactile<S: Shape>: ViewModifier {
+    let shape: S
     let fill: Color
     let isPressed: Bool
     var depth: CGFloat = 4
@@ -149,32 +276,26 @@ struct Tactile: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background {
-                Capsule()
+                shape
                     .fill(fill)
                     .overlay {
                         // A little light across the top, so the face reads as rounded.
-                        Capsule().fill(
+                        shape.fill(
                             LinearGradient(colors: [.white.opacity(0.2), .white.opacity(0)], startPoint: .top, endPoint: .center)
                         )
                     }
             }
             .offset(y: isPressed ? depth - 1 : 0)
             .background {
-                Capsule()
+                shape
                     .fill(fill)
                     .brightness(-0.22)
                     .offset(y: depth)
             }
             .padding(.bottom, depth)
-            .contentShape(Capsule())
+            .contentShape(shape)
             .animation(reduceMotion ? nil : .spring(response: 0.18, dampingFraction: 0.6), value: isPressed)
             .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: isPressed) { _, pressed in pressed }
-    }
-}
-
-extension View {
-    func tactile(fill: Color, isPressed: Bool) -> some View {
-        modifier(Tactile(fill: fill, isPressed: isPressed))
     }
 }
 

@@ -232,25 +232,17 @@ struct MealDetailView: View {
                 SoundEffects.shared.play(.pop)
                 appState.choose(meal.id, comparedTo: meal.id)
             } label: {
-                Label {
-                    Text("Make my list")
-                } icon: {
-                    Image("tab-list-fill")
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 18, height: 18)
-                }
+                Text("Make my list")
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .buttonStyle(PrimaryButtonStyle(icon: .asset("tab-list-fill")))
 
             Button {
                 cookingMeal = meal
             } label: {
-                Label { Text("Cook") } icon: { MiIcon(.cookFill, size: 18) }
+                Text("Cook")
             }
-            .buttonStyle(PrimaryButtonStyle(tone: .ink))
-            .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 150)
+            .buttonStyle(PrimaryButtonStyle(tone: .ink, icon: .mimi(.cookFill)))
+            .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 136)
         }
         .padding(.horizontal, Space.xl)
         .padding(.top, Space.sm)
