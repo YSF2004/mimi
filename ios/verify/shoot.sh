@@ -11,6 +11,8 @@
 #   -mimiStamp <cents>   (the after-Swap-it stamp with this week's dots and the dinner meter)
 #   -mimiSwap tab|sheet|clear   (today's swap made; its list on the List tab or in the sheet; clear undoes it)
 #   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet about|month|takeout   -mimiPrices YES
+#   -mimiWidgets YES   (every widget size)
+#   ios/verify/shoot.sh audit                    Apple's accessibility audit on the main screens (UI tests)
 #   Onboarding is skipped and app sounds are muted automatically. Set SHOT_WAIT=5 for a longer wait before the screenshot.
 set -e
 SIM=CF95A60F-A896-4037-8401-70874F9835BB
@@ -40,6 +42,14 @@ if [[ "$1" == "build" ]]; then
   taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
     -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd -quiet build 2>&1 | grep -E "error" | head -20 || true
   xcrun simctl install $SIM /tmp/mimi-dd/Build/Products/Debug-iphonesimulator/Mimi.app
+  exit 0
+fi
+if [[ "$1" == "audit" ]]; then
+  # Apple's accessibility audit on each main screen (MimiUITests). Prints one AUDIT line per issue.
+  shift
+  taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
+    -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd test -only-testing:MimiUITests "$@" 2>&1 \
+    | grep -E "AUDIT|error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)|Executed" || true
   exit 0
 fi
 name=$1; shift

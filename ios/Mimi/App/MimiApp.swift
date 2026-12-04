@@ -29,6 +29,7 @@ struct RootView: View {
     @State private var browsePath = NavigationPath()
     #if DEBUG
     @State private var debugCook: Meal?
+    @State private var debugWidgets = false
     #endif
 
     /// Mimi's own tab icons: an outline when idle, filled when it's the tab you're on.
@@ -82,7 +83,7 @@ struct RootView: View {
         // -mimiSwap tab|sheet|clear (today's swap made, list on the List tab or in its sheet; clear undoes it),
         // -mimiCheck <n> (first n rows checked, see GroceryListView), -mimiCook <meal id> (cook mode),
         // -mimiOnboarding YES (first-run setup), -mimiSheet about|month|takeout (see TonightView),
-        // -mimiPrices YES (Your prices, from the list)
+        // -mimiPrices YES (Your prices, from the list), -mimiWidgets YES (every widget size, see WidgetGallery)
         .onAppear {
             let defaults = UserDefaults.standard
             if defaults.bool(forKey: "mimiMute") { SoundEffects.shared.isEnabled = false }
@@ -128,8 +129,10 @@ struct RootView: View {
                 debugCook = appState.meals.first { $0.id == id }
             }
             if defaults.bool(forKey: "mimiOnboarding") { appState.preferences = nil }
+            if defaults.bool(forKey: "mimiWidgets") { debugWidgets = true }
         }
         .fullScreenCover(item: $debugCook) { CookModeView(meal: $0, servings: appState.servings).environment(appState) }
+        .fullScreenCover(isPresented: $debugWidgets) { WidgetGallery().environment(appState) }
         #endif
         // Widget taps and links: mimi://tonight, mimi://week
         .onOpenURL { url in

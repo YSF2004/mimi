@@ -18,6 +18,8 @@ targets:
     platform: iOS
     sources:
       - path: Mimi
+      # The widget's view, so debug builds can show it in the widget gallery.
+      - path: MimiWidget/TonightWidgetView.swift
     dependencies:
       - package: MimiCore
       - target: MimiWidget
@@ -55,6 +57,21 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+    scheme:
+      testTargets:
+        - MimiUITests
+  MimiUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: MimiUITests
+    dependencies:
+      - target: Mimi
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ysf2004.mimi.uitests
+        GENERATE_INFOPLIST_FILE: YES
         CODE_SIGN_STYLE: Automatic
   MimiWidget:
     type: app-extension
