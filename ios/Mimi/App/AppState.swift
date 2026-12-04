@@ -74,6 +74,9 @@ final class AppState {
     var takeoutCents: Int? { didSet { save() } }
     /// What the person seems to like, for "For you". Learned on this device only.
     var taste: TasteProfile { didSet { save() } }
+    /// The day Mimi was first opened: the daily pick starts its rotation here, so everyone's
+    /// first evening opens on the strongest swap rather than wherever the calendar happens to be.
+    let firstDay: Date
     /// Which list the List tab shows; not persisted.
     var listMode: ListMode = .tonight
 
@@ -113,6 +116,7 @@ final class AppState {
         var soundsEnabled: Bool?
         var swipeHintSeen: Bool?
         var taste: TasteProfile?
+        var firstDay: Date?
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -137,7 +141,9 @@ final class AppState {
         weekHaveRowIds = Set(snapshot?.weekHaveRowIds ?? [])
         takeoutCents = snapshot?.takeoutCents
         taste = snapshot?.taste ?? TasteProfile()
+        firstDay = snapshot?.firstDay ?? .now
         SoundEffects.shared.isEnabled = soundsOn
+        if snapshot?.firstDay == nil { save() }
         syncWidget()
     }
 
@@ -263,10 +269,15 @@ final class AppState {
         if weekHaveRowIds.contains(rowId) { weekHaveRowIds.remove(rowId) } else { weekHaveRowIds.insert(rowId) }
     }
 
-    /// Every swap allowed by the person's goal, foods to skip and pantry, in the daily rotation's
-    /// order: tonightsPair(dailyPairs, on:) is that day's pick, on Tonight, the widget and the reminder.
+    /// The swaps the daily pick walks through: those allowed by the person's goal, foods to skip and
+    /// pantry that clearly pay off, cravings taken in turn. pick(on:) is that day's swap, on Tonight,
+    /// the widget and the reminder.
     var dailyPairs: [SwapPair] {
-        swapPairs(meals, preferences: effectivePreferences, pantry: pantry)
+        dailyRotation(swapPairs(meals, preferences: effectivePreferences, pantry: pantry))
+    }
+
+    func pick(on date: Date) -> SwapPair? {
+        tonightsPair(dailyPairs, on: date, from: firstDay)
     }
 
     /// This week's swaps, one flag a day, and the savings counted in dinners.
@@ -288,7 +299,8 @@ final class AppState {
             userPrices: userPrices,
             savedThisMonthCents: month.totalSavedCents,
             swapsThisMonth: month.swapCount,
-            pantry: pantry
+            pantry: pantry,
+            firstDay: firstDay
         ))
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -312,7 +324,8 @@ final class AppState {
             takeoutCents: takeoutCents,
             soundsEnabled: soundsOn,
             swipeHintSeen: swipeHintSeen,
-            taste: taste
+            taste: taste,
+            firstDay: firstDay
         )
         if let data = try? JSONEncoder().encode(snapshot) {
             defaults.set(data, forKey: storageKey)

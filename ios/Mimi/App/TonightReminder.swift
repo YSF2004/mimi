@@ -14,23 +14,23 @@ enum TonightReminder {
 
     /// Asks for permission and schedules the week. Returns false if declined.
     @discardableResult
-    static func enable(pairs: [SwapPair]) async -> Bool {
+    static func enable(pairs: [SwapPair], firstDay: Date) async -> Bool {
         let center = UNUserNotificationCenter.current()
         guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return false }
-        await schedule(pairs: pairs)
+        await schedule(pairs: pairs, firstDay: firstDay)
         return true
     }
 
     /// Re-names the coming week's reminders, but only if the person turned them on.
-    static func refreshIfOn(pairs: [SwapPair]) async {
+    static func refreshIfOn(pairs: [SwapPair], firstDay: Date) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
         let isOn = pending.contains { $0.identifier == legacyIdentifier || $0.identifier.hasPrefix(prefix) }
         guard isOn, await center.notificationSettings().authorizationStatus == .authorized else { return }
-        await schedule(pairs: pairs)
+        await schedule(pairs: pairs, firstDay: firstDay)
     }
 
-    private static func schedule(pairs: [SwapPair]) async {
+    private static func schedule(pairs: [SwapPair], firstDay: Date) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
         center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter {
@@ -44,7 +44,7 @@ enum TonightReminder {
             guard let day = calendar.date(byAdding: .day, value: offset, to: today),
                   let fire = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day),
                   fire > now else { continue }
-            let words = dinnerReminder(on: day, pair: tonightsPair(pairs, on: day, calendar: calendar), calendar: calendar)
+            let words = dinnerReminder(on: day, pair: tonightsPair(pairs, on: day, from: firstDay, calendar: calendar), calendar: calendar)
             let content = UNMutableNotificationContent()
             content.title = words.title
             content.body = words.body

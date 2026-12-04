@@ -28,6 +28,34 @@ final class PlanningTests: XCTestCase {
         XCTAssertNil(tonightsPair([], on: day(2026, 12, 1), calendar: calendar))
     }
 
+    func testDailyRotationKeepsStrongSwapsAndAlternatesCravings() {
+        let pairs = swapPairs(Fixtures.meals)
+        let rotation = dailyRotation(pairs)
+        XCTAssertEqual(rotation.first?.original.id, Fixtures.featuredMealId, "featured pair opens the rotation")
+        XCTAssertGreaterThanOrEqual(rotation.count, 7)
+        for pair in rotation {
+            let c = compareMeals(pair.original, pair.swap)
+            XCTAssertGreaterThanOrEqual(c.priceSavingsCents, 100, pair.original.name)
+            XCTAssertGreaterThanOrEqual(c.priceSavingsPct, 25, pair.original.name)
+        }
+        XCTAssertEqual(Set(rotation).count, rotation.count, "each pair once")
+        // The first week never repeats a craving on back-to-back days.
+        for (a, b) in zip(rotation.prefix(7), rotation.dropFirst().prefix(6)) {
+            XCTAssertNotEqual(a.original.craving, b.original.craving)
+        }
+        // Too few strong swaps: falls back to every swap rather than showing nothing.
+        let few = Array(pairs.prefix(3))
+        XCTAssertEqual(Set(dailyRotation(few)), Set(few))
+        XCTAssertEqual(dailyRotation([]), [])
+    }
+
+    func testRotationStartsOnThePersonsFirstDay() {
+        let rotation = dailyRotation(swapPairs(Fixtures.meals))
+        let firstDay = day(2027, 3, 14, hour: 9)
+        XCTAssertEqual(tonightsPair(rotation, on: day(2027, 3, 14, hour: 21), from: firstDay, calendar: calendar), rotation[0])
+        XCTAssertEqual(tonightsPair(rotation, on: day(2027, 3, 15), from: firstDay, calendar: calendar), rotation[1])
+    }
+
     func testWeekPlanAddsOnceAndCapsAtSeven() {
         var plan = WeekPlan()
         XCTAssertTrue(plan.add("sesame-tofu-bowl", replacing: "miso-salmon-bowl"))

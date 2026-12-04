@@ -54,8 +54,12 @@ struct DiscoverView: View {
         return ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
-                Logo()
-                    .frame(minHeight: 44)
+                HStack {
+                    Logo()
+                    Spacer()
+                    savedButton
+                }
+                .frame(minHeight: 44)
 
                 searchField
 
@@ -65,7 +69,19 @@ struct DiscoverView: View {
                     }
                 }
 
-                filterChips
+                // Filters only show up while you're searching or filtering, so the food comes first.
+                if isFiltering || searchFocused {
+                    filterChips
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+
+                if !isFiltering {
+                    // Where every price on this page comes from, said once; each row repeats it short.
+                    Text("Prices are estimates: \(compactPriceSourceLabel(filtered)).")
+                        .mimiText(.bodySmall)
+                        .foregroundStyle(Color.mimiInkMuted)
+                        .padding(.bottom, -Space.md)
+                }
 
                 if isFiltering {
                     results(filtered: filtered, visible: visible, smartPicks: smartPicks)
@@ -80,6 +96,7 @@ struct DiscoverView: View {
             .padding(.top, Space.sm)
             .padding(.bottom, Space.xxl)
             .animation(.snappy, value: isFiltering)
+            .animation(.snappy, value: searchFocused)
         }
         .scrollDismissesKeyboard(.immediately)
         }
@@ -148,7 +165,7 @@ struct DiscoverView: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 // The price range in plain words, with where the prices come from and when.
-                Text("\(low) to \(high) a serving · \(compactPriceSourceLabel(section.meals))")
+                Text("\(low) to \(high) a serving · \(shortPriceSourceLabel(section.meals))")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInkMuted)
             }
@@ -250,15 +267,35 @@ struct DiscoverView: View {
         .cardShadow()
     }
 
+    /// Saved meals, one tap from the top: a heart that fills while you're looking at them.
+    private var savedButton: some View {
+        Button {
+            withAnimation(.snappy) { showSaved.toggle() }
+        } label: {
+            MiIcon(showSaved ? .heartFill : .heart, size: 24)
+                .foregroundStyle(showSaved ? Color.mimiAction : Color.mimiInk)
+                .frame(width: 44, height: 44)
+                .overlay(alignment: .topTrailing) {
+                    if !appState.savedMealIds.isEmpty && !showSaved {
+                        Text("\(appState.savedMealIds.count)")
+                            .font(.custom("BricolageGrotesque-SemiBold", size: 11, relativeTo: .caption2))
+                            .foregroundStyle(Color.mimiOnDark)
+                            .padding(.horizontal, 5)
+                            .frame(minWidth: 18, minHeight: 18)
+                            .background(Color.mimiActionFill, in: Capsule())
+                            .offset(x: 2, y: 2)
+                    }
+                }
+                .pop(trigger: showSaved)
+        }
+        .buttonStyle(MimiPressStyle())
+        .sensoryFeedback(.selection, trigger: showSaved)
+        .accessibilityLabel(showSaved ? "Back to all meals" : "Saved meals, \(appState.savedMealIds.count)")
+    }
+
     private var filterChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Space.sm) {
-                ChipButton(
-                    title: appState.savedMealIds.isEmpty ? "Saved" : "Saved · \(appState.savedMealIds.count)",
-                    isSelected: showSaved
-                ) {
-                    showSaved.toggle()
-                }
                 if !appState.pantry.isEmpty {
                     ChipButton(title: "From my kitchen", isSelected: fromKitchen) {
                         fromKitchen.toggle()

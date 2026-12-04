@@ -41,10 +41,13 @@ struct TonightView: View {
     /// All swaps, starting from today's pick, narrowed by the filter.
     private func feed() -> [SwapPair] {
         let pairs = swapPairs(appState.meals, preferences: appState.effectivePreferences, pantry: appState.pantry)
-        guard !pairs.isEmpty else { return [] }
-        let start = tonightsIndex(count: pairs.count, on: .now)
-        // Each dish once, under the craving where it saves the most; today's pick stays first.
-        let ordered = uniqueSwaps(Array(pairs[start...] + pairs[..<start]))
+        let rotation = appState.dailyPairs
+        guard !pairs.isEmpty, !rotation.isEmpty else { return [] }
+        let start = tonightsIndex(count: rotation.count, on: .now, from: appState.firstDay)
+        // Today's pick first, then the rest of the strong swaps in rotation order, then the smaller
+        // savings. Each dish once, under the craving where it saves the most.
+        let inRotation = Set(rotation)
+        let ordered = uniqueSwaps(Array(rotation[start...] + rotation[..<start]) + pairs.filter { !inRotation.contains($0) })
         switch filter {
         case .forYou: return personalized(ordered, by: appState.taste)
         case .quick: return ordered.filter { $0.swap.tags.contains(.quick) || $0.swap.timeMinutes <= 20 }
@@ -304,6 +307,7 @@ struct TonightView: View {
             isSaved: appState.isSaved(pair.swap.id),
             isPlanned: appState.weekPlan.contains(pair.swap.id),
             takeoutCents: appState.takeoutCents,
+            servings: appState.servings,
             shareImage: shareImages[pageId(pair)],
             shareText: buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel).shareText,
             onSave: { save(pair) },
@@ -421,6 +425,7 @@ private struct FeedPage: View {
     let isSaved: Bool
     let isPlanned: Bool
     let takeoutCents: Int?
+    let servings: Int
     let shareImage: Image?
     let shareText: String
     let onSave: () -> Void
@@ -591,7 +596,7 @@ private struct FeedPage: View {
 
             // The math, printed on till paper. Tap it for the side-by-side comparison.
             Button(action: onCompare) {
-                ReceiptStrip(pair: pair, takeoutCents: takeoutCents, isActive: isActive)
+                ReceiptStrip(pair: pair, takeoutCents: takeoutCents, isActive: isActive, servings: servings)
             }
             .buttonStyle(MimiPressStyle())
             .accessibilityHint("Opens the full comparison")

@@ -327,6 +327,8 @@ struct ReceiptStrip: View {
     let pair: SwapPair
     var takeoutCents: Int?
     var isActive = true
+    /// Servings the person cooks for. Above one, the saving is also shown for the whole pot.
+    var servings = 1
 
     @State private var printed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -349,6 +351,11 @@ struct ReceiptStrip: View {
                     .mimiText(.receiptCaps)
                     .foregroundStyle(Color.mimiInk)
                 Spacer(minLength: Space.sm)
+                if servings > 1, c.priceSavingsCents > 0 {
+                    Text("\(Format.money(c.priceSavingsCents * servings)) for \(servings) ·")
+                        .font(.custom("IBMPlexMono-Medium", size: 12, relativeTo: .caption))
+                        .foregroundStyle(Color.mimiInkMuted)
+                }
                 Text(Format.money(max(c.priceSavingsCents, 0)))
                     .font(.custom("IBMPlexMono-SemiBold", size: 20, relativeTo: .title3))
                     .foregroundStyle(Color.mimiSavings)
@@ -383,7 +390,7 @@ struct ReceiptStrip: View {
             withAnimation(.easeOut(duration: 0.5).delay(0.2)) { printed = true }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(pair.original.name) \(Format.money(pair.original.priceCentsPerServing)), \(pair.swap.name) \(Format.money(pair.swap.priceCentsPerServing)). You keep \(Format.money(max(c.priceSavingsCents, 0))) a serving. \(footer). Estimated prices. Check labels for allergens.")
+        .accessibilityLabel("\(pair.original.name) \(Format.money(pair.original.priceCentsPerServing)), \(pair.swap.name) \(Format.money(pair.swap.priceCentsPerServing)). You keep \(Format.money(max(c.priceSavingsCents, 0))) a serving\(servings > 1 ? ", \(Format.money(max(c.priceSavingsCents, 0) * servings)) for \(servings)" : ""). \(footer). Estimated prices. Check labels for allergens.")
     }
 
     private func row(_ name: String, _ price: String, muted: Bool) -> some View {

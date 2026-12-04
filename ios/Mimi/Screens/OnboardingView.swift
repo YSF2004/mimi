@@ -90,7 +90,7 @@ struct OnboardingView: View {
 
     /// Tonight's real swap: the same dish the feed will open on.
     private var showcase: SwapPair? {
-        tonightsPair(swapPairs(appState.meals), on: .now)
+        appState.pick(on: .now)
     }
 
     /// Show, don't tell: tonight's dish fills the welcome screen, then blurs behind the questions.

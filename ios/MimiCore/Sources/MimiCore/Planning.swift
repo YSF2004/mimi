@@ -2,19 +2,52 @@ import Foundation
 
 // MARK: Tonight's pick
 
-/// The swap for a given day. Both the app and the widget use this, so they always agree. It
-/// rotates once a day through the allowed pairs, starting from the featured pair on day zero.
-public func tonightsPair(_ pairs: [SwapPair], on date: Date, calendar: Calendar = .current) -> SwapPair? {
+/// The swap for a given day. The app, the widget and the reminder all use this, so they always agree.
+/// It rotates once a day through `pairs` (normally `dailyRotation`), starting on the first pair on
+/// `start`: the person's first day, so everyone's first evening opens on the strongest swap.
+public func tonightsPair(_ pairs: [SwapPair], on date: Date, from start: Date? = nil, calendar: Calendar = .current) -> SwapPair? {
     guard !pairs.isEmpty else { return nil }
-    return pairs[tonightsIndex(count: pairs.count, on: date, calendar: calendar)]
+    return pairs[tonightsIndex(count: pairs.count, on: date, from: start, calendar: calendar)]
 }
 
-public func tonightsIndex(count: Int, on date: Date, calendar: Calendar = .current) -> Int {
+public func tonightsIndex(count: Int, on date: Date, from start: Date? = nil, calendar: Calendar = .current) -> Int {
     guard count > 0 else { return 0 }
-    // Days since launch day (2026-12-01) in the person's calendar, so launch day opens on the featured pair.
-    let dayZero = calendar.date(from: DateComponents(year: 2026, month: 12, day: 1)) ?? date
+    // Days since day zero in the person's calendar. Without a start, day zero is launch day (2026-12-01).
+    let dayZero = start ?? calendar.date(from: DateComponents(year: 2026, month: 12, day: 1)) ?? date
     let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: dayZero), to: calendar.startOfDay(for: date)).day ?? 0
     return (days % count + count) % count
+}
+
+/// The swaps the daily pick walks through: only ones that clearly pay off (at least `minSavingCents`
+/// a serving and `minSavingPct` percent), strongest first, taking the cravings in turn so two days
+/// in a row never repeat a craving. The first pair of `pairs` (the featured one) stays first when it
+/// qualifies. If skips and goals leave fewer than a week of strong swaps, every swap is used instead.
+public func dailyRotation(_ pairs: [SwapPair], minSavingCents: Int = 100, minSavingPct: Int = 25) -> [SwapPair] {
+    guard let featured = pairs.first else { return [] }
+    let saving = Dictionary(pairs.map { ($0, compareMeals($0.original, $0.swap)) }, uniquingKeysWith: { a, _ in a })
+    let strong = pairs.filter { saving[$0].map { $0.priceSavingsCents >= minSavingCents && $0.priceSavingsPct >= minSavingPct } ?? false }
+    let pool = strong.count >= 7 ? strong : pairs
+    func cents(_ p: SwapPair) -> Int { saving[p]?.priceSavingsCents ?? 0 }
+
+    var groups: [Craving: [SwapPair]] = [:]
+    for pair in pool { groups[pair.original.craving, default: []].append(pair) }
+    for key in groups.keys { groups[key]?.sort { cents($0) > cents($1) } }
+    let rank = Dictionary(uniqueKeysWithValues: Craving.allCases.enumerated().map { ($1, $0) })
+    let cravings = groups.keys.sorted {
+        let a = cents(groups[$0]![0]), b = cents(groups[$1]![0])
+        return a != b ? a > b : rank[$0]! < rank[$1]!
+    }
+    var result: [SwapPair] = []
+    var round = 0
+    while result.count < pool.count {
+        for craving in cravings where round < groups[craving]!.count { result.append(groups[craving]![round]) }
+        round += 1
+    }
+    if let i = result.firstIndex(of: featured), i > 0 {
+        result.remove(at: i)
+        result.insert(featured, at: 0)
+    }
+    return result
 }
 
 // MARK: This week
@@ -135,16 +168,19 @@ public struct WidgetSnapshot: Codable, Hashable, Sendable {
     public var swapsThisMonth: Int
     /// So the widget breaks close calls the same way the app does. Optional: older snapshots lack it.
     public var pantry: Pantry?
+    /// The person's first day, where the daily rotation starts. Optional: older snapshots lack it.
+    public var firstDay: Date?
 
     public init(
         preferences: Preferences, userPrices: UserPrices, savedThisMonthCents: Int, swapsThisMonth: Int,
-        pantry: Pantry? = nil
+        pantry: Pantry? = nil, firstDay: Date? = nil
     ) {
         self.preferences = preferences
         self.userPrices = userPrices
         self.savedThisMonthCents = savedThisMonthCents
         self.swapsThisMonth = swapsThisMonth
         self.pantry = pantry
+        self.firstDay = firstDay
     }
 
     public static let empty = WidgetSnapshot(

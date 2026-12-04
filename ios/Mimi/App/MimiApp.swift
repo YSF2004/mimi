@@ -68,7 +68,7 @@ struct RootView: View {
         // the person's current goal, skips, pantry and prices.
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
-            Task { await TonightReminder.refreshIfOn(pairs: appState.dailyPairs) }
+            Task { await TonightReminder.refreshIfOn(pairs: appState.dailyPairs, firstDay: appState.firstDay) }
         }
         .sensoryFeedback(.selection, trigger: appState.selectedTab)
         #if DEBUG
@@ -136,7 +136,7 @@ struct RootView: View {
                 .environment(appState)
         }
         .alert("Get tonight’s swap at 5pm?", isPresented: $appState.showReminderOffer) {
-            Button("Remind me") { Task { await TonightReminder.enable(pairs: appState.dailyPairs) } }
+            Button("Remind me") { Task { await TonightReminder.enable(pairs: appState.dailyPairs, firstDay: appState.firstDay) } }
             Button("Not now", role: .cancel) {}
         } message: {
             Text("One reminder a day, naming that night’s dish. You can turn it off in Settings anytime.")

@@ -154,6 +154,15 @@ public func compactPriceSourceLabel(_ meals: [Meal]) -> String {
     return "\(list.prefix(1).uppercased() + list.dropFirst()) prices, \(monthSpan(months))"
 }
 
+/// The short label for places that repeat it, like each craving row in Browse: "est. prices,
+/// Nov 2026" (the most recent month), or "your + est. prices, Nov 2026". The full source sits once nearby.
+public func shortPriceSourceLabel(_ meals: [Meal]) -> String {
+    let span = compactPriceSourceLabel(meals).components(separatedBy: ", ").last ?? ""
+    let latest = span.components(separatedBy: "–").last ?? span
+    let yours = meals.flatMap(\.ingredients).contains { $0.priceSource == .yours }
+    return "\(yours ? "your + est." : "est.") prices, \(latest)"
+}
+
 /// "Oct 2026" or "Dec 2025–Nov 2026" from labels like "Oct 2026" and "Dec 2025–Nov 2026".
 private func monthSpan(_ labels: [String]) -> String {
     let formatter = DateFormatter()

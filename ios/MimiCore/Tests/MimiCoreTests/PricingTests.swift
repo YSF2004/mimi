@@ -77,6 +77,12 @@ final class CompactSourceLabelTests: XCTestCase {
         XCTAssertTrue(label.hasPrefix("US avg, store and sample prices, "), label)
         XCTAssertTrue(label.contains("–"), label)
         XCTAssertTrue(label.hasSuffix(samplePriceMonth) || label.contains("2026"), label)
+
+        // The short form keeps the most recent month only.
+        let short = shortPriceSourceLabel([meal])
+        XCTAssertTrue(short.hasPrefix("est. prices, "), short)
+        XCTAssertFalse(short.contains("–"), short)
+        XCTAssertTrue(label.hasSuffix(String(short.dropFirst("est. prices, ".count))), short)
     }
 
     func testSampleOnly() {
