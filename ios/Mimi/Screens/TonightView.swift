@@ -130,10 +130,17 @@ struct TonightView: View {
         .background(Color.mimiSurfaceInverse.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         #if DEBUG
-        // Screenshot hook (debug builds only): -mimiStamp <cents> shows the after-Swap-it stamp and stays on it.
+        // Screenshot hooks (debug builds only): -mimiStamp <cents> shows the after-Swap-it stamp and
+        // stays on it; -mimiSheet about|month|takeout opens that sheet.
         .onAppear {
             let cents = UserDefaults.standard.integer(forKey: "mimiStamp")
             if cents > 0, stamp == nil { stamp = SavedStamp(cents: cents) }
+            switch UserDefaults.standard.string(forKey: "mimiSheet") {
+            case "about": showAbout = true
+            case "month": showMonth = true
+            case "takeout": showTakeout = true
+            default: break
+            }
         }
         #endif
         // The tab bar stays the same on every tab. (A toolbarBackground or toolbarColorScheme here

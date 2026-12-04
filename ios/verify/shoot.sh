@@ -9,6 +9,8 @@
 # Launch args (debug builds only, see RootView in MimiApp.swift):
 #   -mimiTab browse|list   -mimiListMode week|pantry   -mimiMeal <meal id>   -mimiCompare <meal id>
 #   -mimiStamp <cents>   (the after-Swap-it stamp with this week's dots and the dinner meter)
+#   -mimiSwap tab|sheet|clear   (today's swap made; its list on the List tab or in the sheet; clear undoes it)
+#   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet about|month|takeout   -mimiPrices YES
 #   Onboarding is skipped and app sounds are muted automatically. Set SHOT_WAIT=5 for a longer wait before the screenshot.
 set -e
 SIM=CF95A60F-A896-4037-8401-70874F9835BB

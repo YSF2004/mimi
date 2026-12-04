@@ -70,6 +70,16 @@ struct GroceryListView: View {
                     original = try await repository.meal(id: currentId)
                 }
                 phase = .loaded((chosen: chosen, original: original))
+                #if DEBUG
+                // Screenshot hooks (debug builds only): -mimiCheck <n> checks the first n rows to buy,
+                // -mimiPrices YES opens Your prices.
+                let checks = UserDefaults.standard.integer(forKey: "mimiCheck")
+                if checks > 0, appState.checkedRowIds.isEmpty {
+                    let split = splitList(buildList([chosen], servings: appState.servings), haveRowIds: appState.haveRowIds, pantry: appState.pantry)
+                    appState.checkedRowIds = Set(split.toBuy.prefix(checks).map(\.id))
+                }
+                if UserDefaults.standard.bool(forKey: "mimiPrices") { showPrices = true }
+                #endif
             } catch {
                 phase = .failed
             }

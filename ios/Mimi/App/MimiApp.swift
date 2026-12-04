@@ -27,6 +27,9 @@ struct RootView: View {
     @Namespace private var mealZoom
     @Environment(\.scenePhase) private var scenePhase
     @State private var browsePath = NavigationPath()
+    #if DEBUG
+    @State private var debugCook: Meal?
+    #endif
 
     /// Mimi's own tab icons: an outline when idle, filled when it's the tab you're on.
     private func tabLabel(_ title: String, icon: String, tab: AppTab) -> some View {
@@ -75,7 +78,11 @@ struct RootView: View {
         // Screenshot hooks for design reviews (debug builds only), used by ios/verify/shoot.sh:
         // -mimiSkipOnboarding YES, -mimiTab browse|list, -mimiListMode week|pantry, -mimiMeal <meal id>,
         // -mimiCompare <meal id> (that meal against its best swap), -mimiMute YES (no sound effects),
-        // -mimiStamp <cents> (Tonight's after-Swap-it stamp, see TonightView)
+        // -mimiStamp <cents> (Tonight's after-Swap-it stamp, see TonightView),
+        // -mimiSwap tab|sheet|clear (today's swap made, list on the List tab or in its sheet; clear undoes it),
+        // -mimiCheck <n> (first n rows checked, see GroceryListView), -mimiCook <meal id> (cook mode),
+        // -mimiOnboarding YES (first-run setup), -mimiSheet about|month|takeout (see TonightView),
+        // -mimiPrices YES (Your prices, from the list)
         .onAppear {
             let defaults = UserDefaults.standard
             if defaults.bool(forKey: "mimiMute") { SoundEffects.shared.isEnabled = false }
@@ -100,7 +107,29 @@ struct RootView: View {
                 appState.selectedTab = .browse
                 browsePath.append(CompareRoute(originalId: original))
             }
+            switch defaults.string(forKey: "mimiSwap") {
+            case "clear":
+                appState.chosenMealId = nil
+                appState.currentMealId = nil
+            case let mode?:
+                if let pair = appState.pick(on: .now) {
+                    appState.recordSwap(original: pair.original, swap: pair.swap)
+                    appState.choose(pair.swap.id, comparedTo: pair.original.id)
+                    appState.pendingReminderOffer = false
+                    if mode != "sheet" {
+                        appState.showList = false
+                        appState.swapToast = nil
+                        appState.selectedTab = .list
+                    }
+                }
+            case nil: break
+            }
+            if let id = defaults.string(forKey: "mimiCook") {
+                debugCook = appState.meals.first { $0.id == id }
+            }
+            if defaults.bool(forKey: "mimiOnboarding") { appState.preferences = nil }
         }
+        .fullScreenCover(item: $debugCook) { CookModeView(meal: $0, servings: appState.servings).environment(appState) }
         #endif
         // Widget taps and links: mimi://tonight, mimi://week
         .onOpenURL { url in
