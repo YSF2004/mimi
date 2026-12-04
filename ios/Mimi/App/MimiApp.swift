@@ -156,11 +156,9 @@ extension View {
         }
     }
 
-    /// Cream page background, and a white tab bar with the hairline the design uses.
+    /// Cream page background. The tab and navigation bars come from MimiAppearance: setting a
+    /// toolbarBackground here would replace that appearance and drop the brand's tab colors and fonts.
     func mimiScreen() -> some View {
         background(Color.mimiBg.ignoresSafeArea())
-            .toolbarBackground(Color.mimiSurface, for: .tabBar)
-            .toolbarBackground(.visible, for: .tabBar)
-            .toolbarBackground(Color.mimiBg, for: .navigationBar)
     }
 }

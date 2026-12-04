@@ -129,9 +129,8 @@ struct TonightView: View {
         }
         .background(Color.mimiSurfaceInverse.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        // Tonight is set in espresso, so its tab bar is too; the other tabs keep the cream one.
-        .toolbarBackground(Color.mimiSurfaceInverse, for: .tabBar)
-        .toolbarBackground(.visible, for: .tabBar)
+        // Tonight is set in espresso, so its tab bar takes the dark version of the brand colors.
+        // (A toolbarBackground here would replace MimiAppearance and lose the brand's tab colors.)
         .toolbarColorScheme(.dark, for: .tabBar)
         .navigationDestination(item: $compare) { CompareView(originalId: $0.originalId) }
         .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId) }
