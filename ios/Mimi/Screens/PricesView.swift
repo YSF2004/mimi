@@ -106,7 +106,7 @@ struct PriceEditorView: View {
                         .mimiText(.data)
                         .foregroundStyle(Color.mimiInkMuted)
                     TextField(
-                        String(format: "%.2f", Double(item.referenceCents) / 100),
+                        (Double(item.referenceCents) / 100).formatted(.number.precision(.fractionLength(2))),
                         value: $dollars,
                         format: .number.precision(.fractionLength(2))
                     )

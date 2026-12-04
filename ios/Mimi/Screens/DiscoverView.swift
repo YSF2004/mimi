@@ -75,14 +75,6 @@ struct DiscoverView: View {
                         .transition(.opacity.combined(with: .move(edge: .top)))
                 }
 
-                if !isFiltering {
-                    // Where every price on this page comes from, said once; each row repeats it short.
-                    Text("Prices are estimates: \(compactPriceSourceLabel(filtered)).")
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(Color.mimiInkMuted)
-                        .padding(.bottom, -Space.md)
-                }
-
                 if isFiltering {
                     results(filtered: filtered, visible: visible, smartPicks: smartPicks)
                 } else {
@@ -90,6 +82,12 @@ struct DiscoverView: View {
                         cravingRow(section, smartPicks: smartPicks)
                             .id(section.craving)
                     }
+                    // Where every price on this page comes from, said once at the foot (each row
+                    // carries it short), so nothing sits between the cravings and the food.
+                    Text("Prices are estimates: \(compactPriceSourceLabel(filtered)).")
+                        .mimiText(.bodySmall)
+                        .foregroundStyle(Color.mimiInkMuted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .padding(.horizontal, Space.xl)
