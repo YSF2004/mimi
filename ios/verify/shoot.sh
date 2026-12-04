@@ -30,6 +30,9 @@ if [[ "$1" == "done" ]]; then
 fi
 xcrun simctl boot $SIM 2>/dev/null || true
 if [[ "$1" == "build" ]]; then
+  # Regenerate Mimi.xcodeproj from project.yml (XcodeGen, installed in ~/.local/bin), so new files are picked up.
+  XCODEGEN=$(command -v xcodegen || echo "$HOME/.local/bin/xcodegen")
+  [[ -x "$XCODEGEN" ]] && "$XCODEGEN" generate --quiet --spec project.yml
   # taskpolicy -b: background QoS (efficiency cores, throttled I/O), and only 2 jobs. Slower, but a
   # full-speed build on every core starves coreaudiod and makes the speakers crackle.
   taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
