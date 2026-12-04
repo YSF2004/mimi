@@ -149,7 +149,7 @@ struct ScoreboardCard: View {
         .buttonStyle(.plain)
         .accessibilityLabel(side == .swap ? "Mimi’s pick, swap: \(meal.name)" : "\(who): \(meal.name)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityHint("Selects this meal for your list")
+        .accessibilityHint("Puts this dinner on your list")
     }
 
     private func rule(isFirst: Bool) -> some View {

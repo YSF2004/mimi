@@ -29,7 +29,7 @@ struct CompareView: View {
                 EmptyStateView(
                     title: "Pick a dinner first",
                     message: "Open any dinner in Browse and Mimi will weigh it against a cheaper one.",
-                    actionTitle: "Browse meals",
+                    actionTitle: "Browse dinners",
                     action: { appState.selectedTab = .browse },
                     art: "empty-compare"
                 )

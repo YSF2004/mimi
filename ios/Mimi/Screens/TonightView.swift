@@ -572,7 +572,7 @@ private struct FeedPage: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(.isHeader)
-                .accessibilityHint("Opens the meal page")
+                .accessibilityHint("Opens the recipe")
                 Spacer(minLength: 0)
                 // Add to week and Save sit in plain sight; the long-press menu keeps the rest.
                 Button(action: onWeek) {
@@ -726,7 +726,7 @@ private struct FeedEndCard: View {
                     .multilineTextAlignment(.center)
             }
             Spacer()
-            Button("Browse all meals", action: onBrowse)
+            Button("Browse every dinner", action: onBrowse)
                 .buttonStyle(TonightButtonStyle(kind: .primary))
             Button("Back to tonight’s first pick", action: onRestart)
                 .buttonStyle(TonightButtonStyle(kind: .outline))

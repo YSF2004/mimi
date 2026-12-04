@@ -215,7 +215,7 @@ struct OnboardingView: View {
                 .foregroundStyle(Color.mimiOnDark.opacity(0.75))
 
             Label {
-                Text("This hides meals by ingredient. It isn’t an allergy filter, so always check labels.")
+                Text("This hides dinners by ingredient. It isn’t an allergy filter, so always check labels.")
             } icon: {
                 Image(systemName: "exclamationmark.triangle")
             }

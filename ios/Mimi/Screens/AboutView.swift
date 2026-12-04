@@ -38,7 +38,7 @@ struct AboutView: View {
                 "Prices you enter stay on this iPhone.",
             ])
             section("Photos", [
-                "Meals marked \"Illustrative photo\" use pictures generated with AI to show the dish. The rest are real photos of the recipe.",
+                "Dinners marked \"Illustrative photo\" use pictures generated with AI to show the dish. The rest are real photos of the recipe.",
             ])
             section("Nutrition and allergens", [
                 "Protein and calories are estimates from standard ingredient values. Mimi doesn’t give medical or dietary advice.",
@@ -62,7 +62,7 @@ struct AboutView: View {
                 MimiSectionHeader("Feedback")
             }
             section("Privacy", [
-                "No account, no ads, no tracking. Your swaps, saved meals, list and prices are stored only on this iPhone.",
+                "No account, no ads, no tracking. Your swaps, saved dinners, list and prices are stored only on this iPhone.",
             ])
 
             Section {

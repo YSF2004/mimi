@@ -189,7 +189,7 @@ struct DiscoverView: View {
     @ViewBuilder
     private func results(filtered: [Meal], visible: [Meal], smartPicks: Set<String>) -> some View {
         HStack {
-            Text(showSaved ? "Saved" : "\(filtered.count) meal\(filtered.count == 1 ? "" : "s")")
+            Text(showSaved ? "Saved" : "\(filtered.count) dinner\(filtered.count == 1 ? "" : "s")")
                 .mimiText(.heading)
                 .foregroundStyle(Color.mimiInk)
                 .accessibilityAddTraits(.isHeader)
@@ -242,7 +242,7 @@ struct DiscoverView: View {
                 .accessibilityHidden(true)
             // The question is the search: one field instead of a title, a button and a field.
             TextField("What are you craving?", text: $query)
-                .accessibilityLabel("Search meals")
+                .accessibilityLabel("Search dinners")
                 .accessibilityHint("Try a dish, an ingredient, Quick or High protein")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiInk)
@@ -290,7 +290,7 @@ struct DiscoverView: View {
         }
         .buttonStyle(MimiPressStyle())
         .sensoryFeedback(.selection, trigger: showSaved)
-        .accessibilityLabel(showSaved ? "Back to all meals" : "Saved meals, \(appState.savedMealIds.count)")
+        .accessibilityLabel(showSaved ? "Back to all dinners" : "Saved dinners, \(appState.savedMealIds.count)")
     }
 
     private var filterChips: some View {

@@ -22,7 +22,7 @@ struct YourPricesView: View {
             Section {
                 HStack(alignment: .top, spacing: Space.md) {
                     TomatoMark(size: 40)
-                    Text("Enter what you pay at your store. Mimi uses it in every meal, swap and list, on this iPhone only.")
+                    Text("Enter what you pay at your store. Mimi uses it in every dinner, swap and list, on this iPhone only.")
                         .mimiText(.bodySmall)
                         .foregroundStyle(Color.mimiInkMuted)
                 }
@@ -167,7 +167,7 @@ struct PriceEditorView: View {
             Section {
                 EmptyView()
             } footer: {
-                Text("Saved on this iPhone. Used in every meal with \(item.name.lowercased()).")
+                Text("Saved on this iPhone. Used in every dinner with \(item.name.lowercased()).")
             }
         }
         .scrollContentBackground(.hidden)

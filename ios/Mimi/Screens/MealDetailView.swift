@@ -66,7 +66,7 @@ struct MealDetailView: View {
                 }
                 .buttonStyle(MimiPressStyle())
                 .sensoryFeedback(.selection, trigger: appState.isSaved(mealId))
-                .accessibilityLabel(appState.isSaved(mealId) ? "Remove from saved" : "Save this meal")
+                .accessibilityLabel(appState.isSaved(mealId) ? "Remove from saved" : "Save this dinner")
             }
         }
         .task(id: "\(mealId)-\(attempt)-\(appState.effectivePreferences.hashValue)-\(appState.pricesVersion)-\(appState.pantry.hashValue)") {
