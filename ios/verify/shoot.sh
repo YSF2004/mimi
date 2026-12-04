@@ -2,7 +2,9 @@
 # Design-review screenshots on the iPhone 16 Pro simulator (debug build). Run on the Mac.
 #   ios/verify/shoot.sh build                    build and install (background priority, so audio and
 #                                                the rest of the Mac stay responsive)
-#   ios/verify/shoot.sh done                     shut the simulator down when finished
+#   ios/verify/shoot.sh done                     shut the simulator down when finished, and stop its
+#                                                background services (its audio service otherwise keeps
+#                                                the Mac's speakers open, which can crackle)
 #   ios/verify/shoot.sh <name> [launch args…]    launch with args, screenshot to ios/verify/shots/<name>.png
 # Launch args (debug builds only, see RootView in MimiApp.swift):
 #   -mimiTab browse|list   -mimiListMode week|pantry   -mimiMeal <meal id>   -mimiCompare <meal id>
@@ -12,14 +14,19 @@ SIM=CF95A60F-A896-4037-8401-70874F9835BB
 APP_ID=com.ysf2004.mimi
 cd "${0:A:h}/.."
 if [[ "$1" == "done" ]]; then
-  xcrun simctl shutdown $SIM 2>/dev/null || true
+  xcrun simctl shutdown all 2>/dev/null || true
+  # Stopping CoreSimulatorService takes the simulator's audio, rendering and streaming helpers with it.
+  # Xcode starts it again on its own the next time a simulator is needed.
+  killall com.apple.CoreSimulator.CoreSimulatorService 2>/dev/null || true
+  sleep 1
+  killall SimAudioProcessorService SimRenderServer SimStreamProcessorService 2>/dev/null || true
   exit 0
 fi
 xcrun simctl boot $SIM 2>/dev/null || true
 if [[ "$1" == "build" ]]; then
-  # taskpolicy -b: background QoS (efficiency cores, throttled I/O). Slower, but a full-speed
-  # build on every core starves coreaudiod and makes the speakers crackle.
-  taskpolicy -b xcodebuild -jobs 4 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
+  # taskpolicy -b: background QoS (efficiency cores, throttled I/O), and only 2 jobs. Slower, but a
+  # full-speed build on every core starves coreaudiod and makes the speakers crackle.
+  taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
     -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd -quiet build 2>&1 | grep -E "error" | head -20 || true
   xcrun simctl install $SIM /tmp/mimi-dd/Build/Products/Debug-iphonesimulator/Mimi.app
   exit 0
