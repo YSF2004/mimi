@@ -182,6 +182,17 @@ struct WeekPlanView: View {
                     }
                 }
 
+                if !appState.weekPlan.isFull {
+                    LeftoverSection(
+                        dinners: dinnersForLeftovers(
+                            rows, among: appState.meals, servings: servings,
+                            excluding: Set(summary.dinners.map(\.id))
+                        ),
+                        leftoverCents: checkout(rows).leftoverCents,
+                        onAdd: { appState.addToWeek($0.id, replacing: $0.id) }
+                    )
+                }
+
                 VStack(alignment: .leading, spacing: Space.xs) {
                     SourceLabel(text: priceSourceLabel(meals: summary.dinners))
                     AllergenNote()

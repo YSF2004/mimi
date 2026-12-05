@@ -10,7 +10,7 @@
 #   -mimiTab browse|list   -mimiListMode week|pantry   -mimiMeal <meal id>   -mimiCompare <meal id>
 #   -mimiStamp <cents>   (the after-Swap-it stamp with this week's dots and the dinner meter)
 #   -mimiSwap tab|sheet|clear   (today's swap made; its list on the List tab or in the sheet; clear undoes it)
-#   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet about|month|takeout|region   -mimiPrices YES
+#   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet about|month|takeout|region   -mimiPrices YES   -mimiScroll leftovers
 #   -mimiWidgets YES   (every widget size)   -mimiRegion northeast|midwest|south|west|us
 #   ios/verify/shoot.sh audit                    Apple's accessibility audit on the main screens (UI tests)
 #   Onboarding is skipped, app sounds are muted and the simulator's audio helper is stopped automatically. Set SHOT_WAIT=5 for a longer wait before the screenshot.

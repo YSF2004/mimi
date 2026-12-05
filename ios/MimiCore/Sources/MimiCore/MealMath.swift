@@ -41,7 +41,7 @@ public func buildList(_ meals: [Meal], servings: Int) -> GroceryList {
         for item in scaleMeal(meal, servings: servings).ingredients {
             let name = item.ingredient.name
             let unit = item.ingredient.unit
-            let key = "\(name.trimmingCharacters(in: .whitespaces).lowercased())|\(unit.trimmingCharacters(in: .whitespaces).lowercased())"
+            let key = groceryKey(name, unit)
             if let existing = rows[key] {
                 rows[key] = GroceryRow(
                     id: key, name: existing.name, unit: existing.unit,
