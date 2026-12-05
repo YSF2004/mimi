@@ -50,7 +50,10 @@ final class FlowTests: XCTestCase {
                 let kinds = ["Button", "StaticText", "Image", "Cell", "Switch", "Slider", "TextField", "SearchField", "Link"]
                 guard let kind = kinds.first(where: { text.hasPrefix($0 + ",") }) else { continue }
                 let label = text.range(of: "label: '").map { String(text[$0.upperBound...].prefix { $0 != "'" }) } ?? ""
-                if kind == "Button" && label.isEmpty { unnamed += 1 }
+                if kind == "Button" && label.isEmpty {
+                    unnamed += 1
+                    print("VO \(screen) | unnamed | \(text)")
+                }
                 if !label.isEmpty || kind == "Button" {
                     print("VO \(screen) | \(kind) | \(label.isEmpty ? "<no label>" : label)")
                 }
