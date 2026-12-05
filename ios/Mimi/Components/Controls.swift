@@ -268,8 +268,8 @@ struct GroceryRowView: View {
     }
 
     /// "Uses 400g · Store price · median of 3"; "Your price" stays green.
-    private var sourceLine: Text {
-        let uses = plan == nil ? Text("") : Text("Uses \(Format.quantity(row.quantity, unit: row.unit)) · ")
+    private func sourceLine(withUses: Bool) -> Text {
+        let uses = plan == nil || !withUses ? Text("") : Text("Uses \(Format.quantity(row.quantity, unit: row.unit)) · ")
         if row.priceSource == .yours {
             return uses + Text("Your price").foregroundStyle(Color.mimiAccent)
         }
@@ -302,11 +302,14 @@ struct GroceryRowView: View {
                             buyText
                         }
                     }
-                    // How much the recipe uses, then where the price comes from.
-                    sourceLine
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(Color.mimiInkMuted)
-                        .lineLimit(2)
+                    // How much the recipe uses, then where the price comes from. The source always
+                    // shows; the amount drops when both won't fit on one line.
+                    ViewThatFits(in: .horizontal) {
+                        sourceLine(withUses: true).lineLimit(1)
+                        sourceLine(withUses: false).lineLimit(2)
+                    }
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiInkMuted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text(Format.money(row.priceCents))
