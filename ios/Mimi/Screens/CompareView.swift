@@ -90,14 +90,9 @@ struct CompareView: View {
                 }
                 .padding(.horizontal, Space.xs)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Picked for your goal: \(appState.effectivePreferences.goal.label.lowercased())")
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(Color.mimiInkMuted)
-                    // Every price on screen carries its source and date.
-                    SourceLabel(text: compactPriceSourceLabel([original, swap]))
-                }
-                .padding(.horizontal, Space.xs)
+                // Every price on screen carries its source and date.
+                SourceLabel(text: compactPriceSourceLabel([original, swap]))
+                    .padding(.horizontal, Space.xs)
 
                 ScoreboardCard(
                     original: original,

@@ -351,13 +351,8 @@ struct ReceiptStrip: View {
                     .mimiText(.receiptCaps)
                     .foregroundStyle(Color.mimiInk)
                 Spacer(minLength: Space.sm)
-                if servings > 1, c.priceSavingsCents > 0 {
-                    Text("\(Format.money(c.priceSavingsCents * servings)) for \(servings) ·")
-                        .font(.custom("IBMPlexMono-Medium", size: 12, relativeTo: .caption))
-                        .foregroundStyle(Color.mimiInkMuted)
-                }
                 Text(Format.money(max(c.priceSavingsCents, 0)))
-                    .font(.custom("IBMPlexMono-SemiBold", size: 20, relativeTo: .title3))
+                    .font(.custom("IBMPlexMono-SemiBold", size: 24, relativeTo: .title3))
                     .foregroundStyle(Color.mimiSavings)
             }
             Text(footer)
