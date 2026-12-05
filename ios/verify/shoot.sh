@@ -13,7 +13,7 @@
 #   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet about|month|takeout|region   -mimiPrices YES
 #   -mimiWidgets YES   (every widget size)   -mimiRegion northeast|midwest|south|west|us
 #   ios/verify/shoot.sh audit                    Apple's accessibility audit on the main screens (UI tests)
-#   Onboarding is skipped and app sounds are muted automatically. Set SHOT_WAIT=5 for a longer wait before the screenshot.
+#   Onboarding is skipped, app sounds are muted and the simulator's audio helper is stopped automatically. Set SHOT_WAIT=5 for a longer wait before the screenshot.
 set -e
 SIM=CF95A60F-A896-4037-8401-70874F9835BB
 APP_ID=com.ysf2004.mimi
@@ -33,6 +33,10 @@ if [[ "$1" == "done" ]]; then
   exit 0
 fi
 xcrun simctl boot $SIM 2>/dev/null || true
+# The simulator's audio helper opens the Mac's speakers as soon as a device boots, and you can hear it.
+# Nothing here needs sound (the app is muted too), so stop it now and again after each launch.
+silence() { pkill -9 -f SimAudioProcessorService 2>/dev/null || true; }
+silence
 if [[ "$1" == "build" ]]; then
   # Regenerate Mimi.xcodeproj from project.yml (XcodeGen, installed in ~/.local/bin), so new files are picked up.
   XCODEGEN=$(command -v xcodegen || echo "$HOME/.local/bin/xcodegen")
@@ -57,7 +61,9 @@ name=$1; shift
 mkdir -p verify/shots
 xcrun simctl terminate $SIM $APP_ID 2>/dev/null || true
 xcrun simctl launch $SIM $APP_ID -mimiSkipOnboarding YES -mimiMute YES "$@" >/dev/null
+silence
 sleep ${SHOT_WAIT:-3}
+silence
 xcrun simctl io $SIM screenshot verify/shots/$name.png >/dev/null 2>&1
 sips -Z 900 verify/shots/$name.png >/dev/null
 echo verify/shots/$name.png
