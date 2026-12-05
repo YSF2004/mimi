@@ -10,8 +10,9 @@
 #   -mimiTab browse|list   -mimiListMode week|pantry   -mimiMeal <meal id>   -mimiCompare <meal id>
 #   -mimiStamp <cents>   (the after-Swap-it stamp with this week's dots and the dinner meter)
 #   -mimiSwap tab|sheet|clear   (today's swap made; its list on the List tab or in the sheet; clear undoes it)
-#   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet about|month|takeout|region   -mimiPrices YES   -mimiScroll leftovers   -mimiServings <1–8>
+#   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet about|month|takeout|region   -mimiPrices YES   -mimiScroll leftovers   -mimiServings <1–8>   -mimiWeek clear
 #   -mimiWidgets YES   (every widget size)   -mimiRegion northeast|midwest|south|west|us
+#   ios/verify/shoot.sh uitest <Class[/test]>    one UI test, e.g. FlowTests (prints FLOW and VO lines)
 #   ios/verify/shoot.sh audit                    Apple's accessibility audit on the main screens (UI tests)
 #   Onboarding is skipped, app sounds are muted and the simulator's audio helper is stopped automatically. Set SHOT_WAIT=5 for a longer wait before the screenshot.
 set -e
@@ -46,6 +47,13 @@ if [[ "$1" == "build" ]]; then
   taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
     -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd -quiet build 2>&1 | grep -E "error" | head -20 || true
   xcrun simctl install $SIM /tmp/mimi-dd/Build/Products/Debug-iphonesimulator/Mimi.app
+  exit 0
+fi
+if [[ "$1" == "uitest" ]]; then
+  # One UI test class or method, e.g. FlowTests or FlowTests/testLeftoverDinnerJoinsTheWeek.
+  taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
+    -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd test -only-testing:MimiUITests/$2 2>&1 \
+    | grep -E "^(FLOW|VO) |error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)" || true
   exit 0
 fi
 if [[ "$1" == "audit" ]]; then

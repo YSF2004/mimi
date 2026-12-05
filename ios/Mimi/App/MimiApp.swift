@@ -84,7 +84,8 @@ struct RootView: View {
         // -mimiCheck <n> (first n rows checked, see GroceryListView), -mimiCook <meal id> (cook mode),
         // -mimiOnboarding YES (first-run setup), -mimiSheet about|month|takeout|region (see TonightView),
         // -mimiPrices YES (Your prices, from the list), -mimiWidgets YES (every widget size, see WidgetGallery),
-        // -mimiRegion northeast|midwest|south|west|us (where prices are for), -mimiServings <1–8>
+        // -mimiRegion northeast|midwest|south|west|us (where prices are for), -mimiServings <1–8>,
+        // -mimiWeek clear (an empty week plan)
         .onAppear {
             let defaults = UserDefaults.standard
             if defaults.bool(forKey: "mimiMute") { SoundEffects.shared.isEnabled = false }
@@ -109,6 +110,7 @@ struct RootView: View {
                 appState.selectedTab = .browse
                 browsePath.append(CompareRoute(originalId: original))
             }
+            if defaults.string(forKey: "mimiWeek") == "clear" { appState.weekPlan.clear() }
             let servings = defaults.integer(forKey: "mimiServings")
             if (1...8).contains(servings) { appState.servings = servings }
             switch defaults.string(forKey: "mimiSwap") {
