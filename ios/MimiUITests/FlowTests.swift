@@ -44,21 +44,31 @@ final class FlowTests: XCTestCase {
         for (screen, args) in screens {
             let app = launch(args)
             Thread.sleep(forTimeInterval: 4)
-            var unnamed = 0
+            var namedFrames = Set<String>()
+            var unnamedFrames: [String] = []
             for line in app.debugDescription.split(separator: "\n") {
                 let text = line.trimmingCharacters(in: .whitespaces)
                 let kinds = ["Button", "StaticText", "Image", "Cell", "Switch", "Slider", "TextField", "SearchField", "Link"]
                 guard let kind = kinds.first(where: { text.hasPrefix($0 + ",") }) else { continue }
                 let label = text.range(of: "label: '").map { String(text[$0.upperBound...].prefix { $0 != "'" }) } ?? ""
-                if kind == "Button" && label.isEmpty {
-                    unnamed += 1
-                    print("VO \(screen) | unnamed | \(text)")
+                // "{{338.0, 66.0}, {44.0, 44.0}}": the element's frame.
+                let rect: String = {
+                    guard let start = text.range(of: "{{") else { return "" }
+                    let rest = text[start.lowerBound...]
+                    return rest.range(of: "}}").map { String(rest[..<$0.upperBound]) } ?? String(rest)
+                }()
+                if kind == "Button" {
+                    if label.isEmpty { unnamedFrames.append(rect) } else { namedFrames.insert(rect) }
                 }
                 if !label.isEmpty || kind == "Button" {
                     print("VO \(screen) | \(kind) | \(label.isEmpty ? "<no label>" : label)")
                 }
             }
-            XCTAssertEqual(unnamed, 0, "\(screen): \(unnamed) buttons VoiceOver can't name")
+            // SwiftUI hosts a Menu in a UIKit button with the same frame as the named one; that's
+            // one control, not a second stop. Anything else without a name fails.
+            let unnamed = unnamedFrames.filter { !namedFrames.contains($0) }
+            unnamed.forEach { print("VO \(screen) | unnamed | \($0)") }
+            XCTAssertEqual(unnamed.count, 0, "\(screen): \(unnamed.count) buttons VoiceOver can't name")
             app.terminate()
         }
     }
