@@ -129,32 +129,3 @@ struct PantryPrompt: View {
     }
 }
 
-
-/// The register estimate under a list's totals: whole packs, not just the share the dinners use.
-struct RegisterEstimate: View {
-    let rows: [GroceryRow]
-
-    var body: some View {
-        let total = checkout(rows)
-        if total.leftoverCents > 0 {
-            VStack(alignment: .leading, spacing: Space.sm) {
-                Divider().overlay(Color.mimiLine)
-                AdaptiveRow {
-                    Text("At the register, about")
-                        .mimiText(.label)
-                        .foregroundStyle(Color.mimiInk)
-                } trailing: {
-                    Text(Format.approxMoney(total.registerCents))
-                        .mimiText(.data)
-                        .foregroundStyle(Color.mimiInk)
-                        .contentTransition(.numericText(value: Double(total.registerCents)))
-                        .animation(.snappy, value: total.registerCents)
-                }
-                Text("Whole packs. About \(Format.approxMoney(total.leftoverCents)) of that is left over for another day.")
-                    .mimiText(.bodySmall)
-                    .foregroundStyle(Color.mimiInkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-}

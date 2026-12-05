@@ -99,6 +99,11 @@ struct GroceryListView: View {
         let originalTotal = original.map { buildList([$0], servings: servings).totalCents }
         let savings = originalTotal.map { $0 - list.totalCents }
         let itemsLeft = split.toBuy.filter { !appState.checkedRowIds.contains($0.id) }.count
+        let leftoverDinners = dinnersForLeftovers(
+            split.toBuy, among: appState.meals, servings: servings,
+            excluding: Set([chosen.id, original?.id].compactMap { $0 }),
+            avoiding: [chosen.craving, .breakfast]
+        )
 
         return ScrollViewReader { proxy in
         ScrollView {
@@ -122,61 +127,16 @@ struct GroceryListView: View {
                 }
                 }
 
-                VStack(alignment: .leading, spacing: Space.sm) {
-                    AdaptiveRow {
-                        Text(originalTotal == nil ? "Estimated total" : "With Mimi’s pick")
-                            .mimiText(.body)
-                            .foregroundStyle(Color.mimiInkMuted)
-                    } trailing: {
-                        Text(Format.money(list.totalCents))
-                            .mimiText(.data)
-                            .foregroundStyle(Color.mimiInk)
-                            .contentTransition(.numericText(value: Double(list.totalCents)))
-                            .animation(.snappy, value: list.totalCents)
-                    }
-                    if let originalTotal {
-                        Divider().overlay(Color.mimiLine)
-                        AdaptiveRow {
-                            Text("Without the swap")
-                                .mimiText(.bodySmall)
-                                .foregroundStyle(Color.mimiInkMuted)
-                        } trailing: {
-                            Text(Format.money(originalTotal))
-                                .mimiText(.label)
-                                .strikethrough()
-                                .foregroundStyle(Color.mimiInkMuted)
-                        }
-                    }
-                    if let savings, savings > 0 {
-                        Text("You’re saving \(Format.money(savings)) today")
-                            .mimiText(.label)
-                            .foregroundStyle(Color.mimiSavings)
-                            .contentTransition(.numericText(value: Double(savings)))
-                            .animation(.snappy, value: savings)
-                    }
-                    if !split.atHome.isEmpty {
-                        Divider().overlay(Color.mimiLine)
-                        AdaptiveRow {
-                            Text("To buy today")
-                                .mimiText(.label)
-                                .foregroundStyle(Color.mimiInk)
-                        } trailing: {
-                            Text(Format.money(split.toBuyCents))
-                                .mimiText(.data)
-                                .foregroundStyle(Color.mimiAction)
-                                .contentTransition(.numericText(value: Double(split.toBuyCents)))
-                                .animation(.snappy, value: split.toBuyCents)
-                        }
-                        Text("\(Format.money(split.atHomeCents)) of it is already at home")
-                            .mimiText(.bodySmall)
-                            .foregroundStyle(Color.mimiInkMuted)
-                    }
-                    RegisterEstimate(rows: split.toBuy)
-                }
-                .padding(Space.lg)
-                .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
-                .accessibilityElement(children: .combine)
+                ListTotalsCard(
+                    toBuy: split.toBuy,
+                    usesCents: list.totalCents,
+                    usesLabel: "This dinner uses",
+                    atHomeCents: split.atHomeCents,
+                    savedCents: savings,
+                    savedAgainst: original.map { "the \($0.name.lowercased())" } ?? "",
+                    leftoverDinnerCents: leftoverDinners.first?.usedCents,
+                    onLeftovers: { withAnimation(.snappy) { proxy.scrollTo("leftovers", anchor: .top) } }
+                )
 
                 // One status: the count, with its bar right under it.
                 AdaptiveRow {
@@ -245,11 +205,7 @@ struct GroceryListView: View {
                 }
 
                 LeftoverSection(
-                    dinners: dinnersForLeftovers(
-                        split.toBuy, among: appState.meals, servings: servings,
-                        excluding: Set([chosen.id, original?.id].compactMap { $0 })
-                    ),
-                    leftoverCents: checkout(split.toBuy).leftoverCents,
+                    dinners: leftoverDinners,
                     onAdd: { meal in
                         // Both dinners go on one week list, so the packs are shared and the register total drops.
                         appState.addToWeek(chosen.id, replacing: original?.id ?? chosen.id)

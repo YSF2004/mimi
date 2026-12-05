@@ -251,6 +251,39 @@ struct GroceryRowView: View {
     let isChecked: Bool
     let onToggle: () -> Void
 
+    private var plan: PackPlan? { packPlan(for: row) }
+
+    private var nameText: some View {
+        Text(row.name)
+            .mimiText(.body)
+            .strikethrough(isChecked)
+            .foregroundStyle(isChecked ? Color.mimiInkMuted : Color.mimiInk)
+    }
+
+    /// "1 block (14 oz)", or the recipe amount when Mimi doesn't know the pack.
+    private var buyText: some View {
+        Text(plan?.text(needed: row.quantity) ?? Format.quantity(row.quantity, unit: row.unit))
+            .mimiText(.bodySmall)
+            .foregroundStyle(isChecked ? Color.mimiInkMuted : Color.mimiInk)
+    }
+
+    /// "Uses 400g · Store price · median of 3"; "Your price" stays green.
+    private var sourceLine: Text {
+        let uses = plan == nil ? Text("") : Text("Uses \(Format.quantity(row.quantity, unit: row.unit)) · ")
+        if row.priceSource == .yours {
+            return uses + Text("Your price").foregroundStyle(Color.mimiAccent)
+        }
+        let source: String
+        if row.priceSource.isUSAverage {
+            source = "\(row.priceSource.scopeName) avg · \(USAveragePrices.periodLabel)"
+        } else if row.priceSource.isStore {
+            source = "\(row.priceSource.region.map { "\($0.name) store" } ?? "Store") price · median of \(row.priceSource.storePrice?.priceCount ?? 0)"
+        } else {
+            source = "Sample price · \(samplePriceMonth)"
+        }
+        return uses + Text(source)
+    }
+
     var body: some View {
         Button(action: onToggle) {
             HStack(spacing: Space.md) {
@@ -258,41 +291,22 @@ struct GroceryRowView: View {
                     .font(.system(size: 22))
                     .foregroundStyle(isChecked ? Color.mimiAccent : Color.mimiInkMuted)
                 VStack(alignment: .leading, spacing: 1) {
-                    // How much sits beside the name, so the source line below gets the full width.
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(row.name)
-                            .mimiText(.body)
-                            .strikethrough(isChecked)
-                            .foregroundStyle(isChecked ? Color.mimiInkMuted : Color.mimiInk)
-                            .lineLimit(1)
-                        Text(Format.quantity(row.quantity, unit: row.unit))
-                            .mimiText(.bodySmall)
-                            .foregroundStyle(Color.mimiInkMuted)
-                            .lineLimit(1)
-                            .fixedSize()
+                    // What to pick up sits beside the name; it drops under it only when it won't fit.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            nameText.lineLimit(1)
+                            buyText.lineLimit(1).fixedSize()
+                        }
+                        VStack(alignment: .leading, spacing: 1) {
+                            nameText.lineLimit(2)
+                            buyText
+                        }
                     }
-                    if let plan = packPlan(for: row) {
-                        Text("Buy \(plan.text(needed: row.quantity))")
-                            .mimiText(.bodySmall)
-                            .foregroundStyle(isChecked ? Color.mimiInkMuted : Color.mimiInk)
-                    }
-                    if row.priceSource == .yours {
-                        Text("Your price")
-                            .mimiText(.bodySmall)
-                            .foregroundStyle(Color.mimiAccent)
-                    } else if row.priceSource.isUSAverage {
-                        Text("\(row.priceSource.scopeName) avg · \(USAveragePrices.periodLabel)")
-                            .mimiText(.bodySmall)
-                            .foregroundStyle(Color.mimiInkMuted)
-                    } else if row.priceSource.isStore {
-                        Text("\(row.priceSource.region.map { "\($0.name) store" } ?? "Store") price · median of \(row.priceSource.storePrice?.priceCount ?? 0)")
-                            .mimiText(.bodySmall)
-                            .foregroundStyle(Color.mimiInkMuted)
-                    } else {
-                        Text("Sample price · \(samplePriceMonth)")
-                            .mimiText(.bodySmall)
-                            .foregroundStyle(Color.mimiInkMuted)
-                    }
+                    // How much the recipe uses, then where the price comes from.
+                    sourceLine
+                        .mimiText(.bodySmall)
+                        .foregroundStyle(Color.mimiInkMuted)
+                        .lineLimit(2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Text(Format.money(row.priceCents))

@@ -40,13 +40,18 @@ public func leftovers(_ rows: [GroceryRow]) -> [Leftover] {
 
 /// Dinners that use the most of what's left (by what it cost), at the same servings.
 /// A dinner has to use at least `minimumCents` of leftovers to be worth suggesting, so a
-/// teaspoon of the same spice never makes the cut. Ties go to the cheaper dinner.
+/// teaspoon of the same spice never makes the cut. Cravings in `avoiding` (the one just
+/// planned, or breakfast-for-dinner) still count, but rank as if they used a quarter less,
+/// so a different dinner wins when it's close. Ties go to the cheaper dinner.
 public func dinnersForLeftovers(
     _ rows: [GroceryRow], among meals: [Meal], servings: Int,
-    excluding: Set<String> = [], limit: Int = 2, minimumCents: Int = 100
+    excluding: Set<String> = [], avoiding: Set<Craving> = [], limit: Int = 2, minimumCents: Int = 100
 ) -> [LeftoverDinner] {
     let left = leftovers(rows)
     guard !left.isEmpty else { return [] }
+    func rank(_ dinner: LeftoverDinner) -> Double {
+        Double(dinner.usedCents) * (avoiding.contains(dinner.meal.craving) ? 0.75 : 1)
+    }
     let byKey = Dictionary(left.map { (groceryKey($0.name, $0.unit), $0) }, uniquingKeysWith: { a, _ in a })
 
     return meals
@@ -68,9 +73,8 @@ public func dinnersForLeftovers(
             return LeftoverDinner(meal: meal, uses: uses, usedCents: usedCents)
         }
         .sorted {
-            $0.usedCents != $1.usedCents
-                ? $0.usedCents > $1.usedCents
-                : $0.meal.priceCentsPerServing < $1.meal.priceCentsPerServing
+            let a = rank($0), b = rank($1)
+            return a != b ? a > b : $0.meal.priceCentsPerServing < $1.meal.priceCentsPerServing
         }
         .prefix(limit)
         .map { $0 }

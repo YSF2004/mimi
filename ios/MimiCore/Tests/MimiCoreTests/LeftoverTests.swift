@@ -62,6 +62,23 @@ final class LeftoverTests: XCTestCase {
         XCTAssertLessThanOrEqual(picks.first!.usedCents, checkout(rows).leftoverCents)
     }
 
+    func testADifferentCravingWinsWhenClose() {
+        let rows = [row("Eggs", 2, "", cents: 60)]
+        let eggs = Ingredient(id: "e", name: "Eggs", quantityPerServing: 3, unit: "", priceCentsPerServing: 90)
+        let omelet = Meal(id: "omelet", name: "omelet", description: "", photo: Fixtures.meals[0].photo, tags: [],
+                          timeMinutes: 10, proteinG: 20, kcal: 400, priceCentsPerServing: 200,
+                          ingredients: [eggs], note: "", craving: .breakfast)
+        // Uses a little less (5 eggs a serving would be more), but it's dinner, not breakfast.
+        let friedRice = Meal(id: "fried-rice", name: "fried rice", description: "", photo: Fixtures.meals[0].photo, tags: [],
+                             timeMinutes: 15, proteinG: 20, kcal: 500, priceCentsPerServing: 250,
+                             ingredients: [Ingredient(id: "e2", name: "Eggs", quantityPerServing: 2.5, unit: "", priceCentsPerServing: 75)],
+                             note: "", craving: .wok)
+        let plain = dinnersForLeftovers(rows, among: [omelet, friedRice], servings: 2)
+        XCTAssertEqual(plain.first?.meal.id, "omelet")
+        let varied = dinnersForLeftovers(rows, among: [omelet, friedRice], servings: 2, avoiding: [.breakfast])
+        XCTAssertEqual(varied.first?.meal.id, "fried-rice")
+    }
+
     func testPhrase() {
         XCTAssertEqual(leftoverPhrase(["Firm tofu"]), "firm tofu")
         XCTAssertEqual(leftoverPhrase(["Firm tofu", "Cooked rice"]), "firm tofu and cooked rice")

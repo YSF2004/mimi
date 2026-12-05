@@ -130,8 +130,14 @@ struct WeekPlanView: View {
         let rows = split.toBuy
         let left = rows.filter { !appState.weekCheckedRowIds.contains($0.id) }.count
         let servings = appState.servings
+        let weekLeftovers = appState.weekPlan.isFull ? [] : dinnersForLeftovers(
+            rows, among: appState.meals, servings: servings,
+            excluding: Set(summary.dinners.map(\.id)),
+            avoiding: Set(summary.dinners.map(\.craving)).union([.breakfast])
+        )
 
-        return ScrollView {
+        return ScrollViewReader { proxy in
+        ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Space.md) {
@@ -141,7 +147,16 @@ struct WeekPlanView: View {
                 }
                 .padding(.horizontal, -Space.xl)
 
-                totals(summary, split: split)
+                ListTotalsCard(
+                    toBuy: rows,
+                    usesCents: summary.list.totalCents,
+                    usesLabel: summary.dinners.count == 1 ? "This dinner uses" : "These dinners use",
+                    atHomeCents: split.atHomeCents,
+                    savedCents: summary.savedCents,
+                    savedAgainst: "the original cravings",
+                    leftoverDinnerCents: weekLeftovers.first?.usedCents,
+                    onLeftovers: { withAnimation(.snappy) { proxy.scrollTo("leftovers", anchor: .top) } }
+                )
 
                 AdaptiveRow {
                     Text(left == 0 ? "All bought. Enjoy the week’s dinners." : "\(left) of \(rows.count) items left")
@@ -182,16 +197,11 @@ struct WeekPlanView: View {
                     }
                 }
 
-                if !appState.weekPlan.isFull {
-                    LeftoverSection(
-                        dinners: dinnersForLeftovers(
-                            rows, among: appState.meals, servings: servings,
-                            excluding: Set(summary.dinners.map(\.id))
-                        ),
-                        leftoverCents: checkout(rows).leftoverCents,
-                        onAdd: { appState.addToWeek($0.id, replacing: $0.id) }
-                    )
-                }
+                LeftoverSection(
+                    dinners: weekLeftovers,
+                    onAdd: { appState.addToWeek($0.id, replacing: $0.id) }
+                )
+                .id("leftovers")
 
                 VStack(alignment: .leading, spacing: Space.xs) {
                     SourceLabel(text: priceSourceLabel(meals: summary.dinners))
@@ -211,6 +221,7 @@ struct WeekPlanView: View {
             .padding(.horizontal, Space.xl)
             .padding(.top, Space.sm)
             .padding(.bottom, Space.xxl)
+        }
         }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
@@ -253,58 +264,6 @@ struct WeekPlanView: View {
             .accessibilityLabel("Cook \(meal.name)")
         }
         .frame(width: 148, alignment: .leading)
-    }
-
-    private func totals(_ summary: WeekSummary, split: SplitList) -> some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            AdaptiveRow {
-                Text("Week total")
-                    .mimiText(.body)
-                    .foregroundStyle(Color.mimiInkMuted)
-            } trailing: {
-                Text(Format.money(summary.list.totalCents))
-                    .mimiText(.data)
-                    .foregroundStyle(Color.mimiInk)
-                    .contentTransition(.numericText(value: Double(summary.list.totalCents)))
-                    .animation(.snappy, value: summary.list.totalCents)
-            }
-            if summary.savedCents > 0 {
-                Divider().overlay(Color.mimiLine)
-                AdaptiveRow {
-                    Text("The original cravings")
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(Color.mimiInkMuted)
-                } trailing: {
-                    Text(Format.money(summary.originalTotalCents))
-                        .mimiText(.label)
-                        .strikethrough()
-                        .foregroundStyle(Color.mimiInkMuted)
-                }
-                Text("You’re saving \(Format.money(summary.savedCents)) this week")
-                    .mimiText(.label)
-                    .foregroundStyle(Color.mimiSavings)
-            }
-            if !split.atHome.isEmpty {
-                Divider().overlay(Color.mimiLine)
-                AdaptiveRow {
-                    Text("To buy this week")
-                        .mimiText(.label)
-                        .foregroundStyle(Color.mimiInk)
-                } trailing: {
-                    Text(Format.money(split.toBuyCents))
-                        .mimiText(.data)
-                        .foregroundStyle(Color.mimiAction)
-                }
-                Text("\(Format.money(split.atHomeCents)) of it is already at home")
-                    .mimiText(.bodySmall)
-                    .foregroundStyle(Color.mimiInkMuted)
-            }
-            RegisterEstimate(rows: split.toBuy)
-        }
-        .padding(Space.lg)
-        .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
-        .accessibilityElement(children: .combine)
     }
 
     private func aisleSection(_ group: AisleGroup) -> some View {

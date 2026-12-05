@@ -5,7 +5,6 @@ import MimiCore
 struct LeftoverSection: View {
     @Environment(AppState.self) private var appState
     let dinners: [LeftoverDinner]
-    let leftoverCents: Int
     /// Adds the dinner to this week (and, on today's list, today's dinner with it).
     let onAdd: (Meal) -> Void
     /// Shown once something's added from today's list, to jump to the combined week list.
@@ -19,7 +18,7 @@ struct LeftoverSection: View {
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, Space.md)
-                Text("Whole packs leave about \(Format.approxMoney(leftoverCents)) over. \(dinners.count == 1 ? "This dinner uses" : "These dinners use") some of it up.")
+                Text("\(dinners.count == 1 ? "A dinner that uses" : "Dinners that use") up what the packs leave over.")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInkMuted)
                     .fixedSize(horizontal: false, vertical: true)
