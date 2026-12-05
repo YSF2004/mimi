@@ -170,6 +170,7 @@ struct GroceryListView: View {
                             .mimiText(.bodySmall)
                             .foregroundStyle(Color.mimiInkMuted)
                     }
+                    RegisterEstimate(rows: split.toBuy)
                 }
                 .padding(Space.lg)
                 .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))

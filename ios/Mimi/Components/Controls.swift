@@ -271,6 +271,11 @@ struct GroceryRowView: View {
                             .lineLimit(1)
                             .fixedSize()
                     }
+                    if let plan = packPlan(for: row) {
+                        Text("Buy \(plan.text(needed: row.quantity))")
+                            .mimiText(.bodySmall)
+                            .foregroundStyle(isChecked ? Color.mimiInkMuted : Color.mimiInk)
+                    }
                     if row.priceSource == .yours {
                         Text("Your price")
                             .mimiText(.bodySmall)

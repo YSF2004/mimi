@@ -61,7 +61,7 @@ public enum Fixtures {
                 usAvg("rice-2", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
                 ing("carrot-1", "Shredded carrot", 50, "g", 20),
                 ing("edamame-1", "Edamame", 60, "g", 70),
-                ing("sesame-sauce", "Sesame sauce", 1, "tbsp", 50),
+                ing("sesame-sauce", "Sesame sauce", 1, "tbsp", 22),
             ],
             note: "Crisped tofu and edamame do the work salmon did.", craving: .japaneseBowl
         ),
@@ -90,7 +90,7 @@ public enum Fixtures {
                 usAvg("black-beans-1", "Black beans", 150, "g", US.beansDried, cookedYield: 2.4),
                 usAvg("cheese-1", "Shredded cheese", 40, "g", US.cheddar),
                 ing("salsa-2", "Salsa", 2, "tbsp", 40),
-                ing("sour-cream-1", "Sour cream", 1, "tbsp", 20),
+                ing("sour-cream-1", "Sour cream", 1, "tbsp", 8),
                 ing("bell-pepper-2", "Bell pepper", 40, "g", 25),
             ],
             note: "Black beans and cheese in a flour tortilla, with peppers and salsa.", craving: .texMex
@@ -136,7 +136,7 @@ public enum Fixtures {
                 usAvg("tomato-1", "Tomato", 60, "g", US.tomatoes),
                 ing("feta-1", "Feta", 30, "g", 80),
                 ing("olives-1", "Olives", 20, "g", 35),
-                ing("lemon-dressing-1", "Lemon dressing", 1, "tbsp", 30),
+                ing("lemon-dressing-1", "Lemon dressing", 1, "tbsp", 13),
                 ing("pita-1", "Pita", 1, "", 30),
             ],
             note: "Chicken breast with feta, olives and a lemon dressing, plus pita.", craving: .greekSalad
@@ -152,7 +152,7 @@ public enum Fixtures {
                 usAvg("tomato-2", "Tomato", 60, "g", US.tomatoes),
                 ing("feta-2", "Feta", 35, "g", 95),
                 ing("olives-2", "Olives", 20, "g", 35),
-                ing("lemon-dressing-2", "Lemon dressing", 1, "tbsp", 30),
+                ing("lemon-dressing-2", "Lemon dressing", 1, "tbsp", 13),
             ],
             note: "No stove needed. Ready in ten minutes.", craving: .greekSalad
         ),
@@ -182,7 +182,7 @@ public enum Fixtures {
                 ing("broccoli-2", "Broccoli", 80, "g", 25),
                 ing("bell-pepper-3", "Bell pepper", 60, "g", 35),
                 ing("rice-noodles-1", "Rice noodles", 100, "g", 40),
-                ing("ginger-soy-1", "Ginger-soy sauce", 1, "tbsp", 25),
+                ing("ginger-soy-1", "Ginger-soy sauce", 1, "tbsp", 20),
                 ing("garlic-1", "Garlic", 2, "cloves", 15),
             ],
             note: "Shrimp and broccoli with rice noodles in ginger-soy sauce.", craving: .wok
@@ -212,7 +212,7 @@ public enum Fixtures {
                 ing("quinoa-1", "Quinoa", 120, "g", 45),
                 ing("chickpeas-1", "Chickpeas", 100, "g", 35),
                 ing("roasted-veg-1", "Roasted vegetable mix", 120, "g", 55),
-                ing("tahini-1", "Tahini dressing", 1, "tbsp", 45),
+                ing("tahini-1", "Tahini dressing", 1, "tbsp", 25),
                 ing("pumpkin-seeds-1", "Pumpkin seeds", 15, "g", 30),
             ],
             note: "Quinoa, chickpeas and roasted vegetables, with pumpkin seeds.", craving: .grainBowl
@@ -228,7 +228,7 @@ public enum Fixtures {
                 ing("cucumber-3", "Cucumber", 60, "g", 25),
                 ing("scallion-2", "Scallion", 1, "", 10),
                 ing("teriyaki-1", "Teriyaki sauce", 2, "tbsp", 60),
-                ing("sesame-seeds-1", "Sesame seeds", 1, "tsp", 30),
+                ing("sesame-seeds-1", "Sesame seeds", 1, "tsp", 18),
             ],
             note: "Chicken thigh instead of salmon, with the same rice and cucumber.", craving: .japaneseBowl
         ),
@@ -276,7 +276,7 @@ public enum Fixtures {
                 usAvg("tomato-3", "Tomato", 60, "g", US.tomatoes),
                 ing("feta-3", "Feta", 30, "g", 80),
                 ing("olives-3", "Olives", 20, "g", 35),
-                ing("lemon-dressing-3", "Lemon dressing", 1, "tbsp", 30),
+                ing("lemon-dressing-3", "Lemon dressing", 1, "tbsp", 13),
                 ing("pita-2", "Pita", 1, "", 30),
             ],
             note: "Chickpeas and eggs replace the chicken.", craving: .greekSalad
@@ -290,7 +290,7 @@ public enum Fixtures {
                 usAvg("chicken-breast-3", "Chicken breast", 150, "g", US.chickenBreast),
                 ing("broccoli-3", "Broccoli", 120, "g", 35),
                 ing("rice-noodles-2", "Rice noodles", 100, "g", 40),
-                ing("ginger-soy-2", "Ginger-soy sauce", 1, "tbsp", 25),
+                ing("ginger-soy-2", "Ginger-soy sauce", 1, "tbsp", 20),
                 ing("garlic-2", "Garlic", 2, "cloves", 15),
                 ing("scallion-3", "Scallion", 1, "", 10),
                 ing("sesame-oil-2", "Sesame oil", 1, "tsp", 15),
@@ -325,7 +325,7 @@ public enum Fixtures {
                 ing("avocado-ahi-poke-bowl", "Avocado", 0.5, "", 55),
                 ing("edamame-ahi-poke-bowl", "Edamame", 50, "g", 36),
                 ing("soy-sauce-ahi-poke-bowl", "Soy sauce", 1, "tbsp", 15),
-                ing("sesame-seeds-ahi-poke-bowl", "Sesame seeds", 1, "tsp", 30),
+                ing("sesame-seeds-ahi-poke-bowl", "Sesame seeds", 1, "tsp", 18),
             ],
             note: "Raw ahi tuna over rice. Buy sushi-grade fish.", craving: .japaneseBowl
         ),
@@ -400,7 +400,7 @@ public enum Fixtures {
                 ing("onion-beef-bean-chili", "Onion", 40, "g", 13),
                 ing("chili-spice-blend-beef-bean-chili", "Chili spice blend", 1, "tsp", 10),
                 usAvg("cheddar-beef-bean-chili", "Cheddar", 20, "g", US.cheddar),
-                ing("sour-cream-beef-bean-chili", "Sour cream", 1, "tbsp", 20),
+                ing("sour-cream-beef-bean-chili", "Sour cream", 1, "tbsp", 8),
             ],
             note: "Ground beef and kidney beans, topped with cheddar and sour cream.", craving: .chiliStew
         ),
@@ -416,7 +416,7 @@ public enum Fixtures {
                 usAvg("tomato-salmon-greek-salad", "Tomato", 60, "g", US.tomatoes),
                 ing("feta-salmon-greek-salad", "Feta", 30, "g", 80),
                 ing("olives-salmon-greek-salad", "Olives", 20, "g", 35),
-                ing("lemon-dressing-salmon-greek-salad", "Lemon dressing", 1, "tbsp", 30),
+                ing("lemon-dressing-salmon-greek-salad", "Lemon dressing", 1, "tbsp", 13),
             ],
             note: "Salmon on romaine with feta and olives.", craving: .greekSalad
         ),
@@ -432,7 +432,7 @@ public enum Fixtures {
                 usAvg("tomato-tuna-white-bean-salad", "Tomato", 60, "g", US.tomatoes),
                 ing("feta-tuna-white-bean-salad", "Feta", 30, "g", 80),
                 ing("olives-tuna-white-bean-salad", "Olives", 20, "g", 35),
-                ing("lemon-dressing-tuna-white-bean-salad", "Lemon dressing", 1, "tbsp", 30),
+                ing("lemon-dressing-tuna-white-bean-salad", "Lemon dressing", 1, "tbsp", 13),
             ],
             note: "Canned tuna and white beans. No cooking.", craving: .greekSalad
         ),
@@ -445,7 +445,7 @@ public enum Fixtures {
                 usAvg("sirloin-steak-beef-and-broccoli", "Sirloin steak", 150, "g", US.sirloinSteak),
                 ing("broccoli-beef-and-broccoli", "Broccoli", 120, "g", 37),
                 usAvg("cooked-rice-beef-and-broccoli", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
-                ing("ginger-soy-sauce-beef-and-broccoli", "Ginger-soy sauce", 1, "tbsp", 25),
+                ing("ginger-soy-sauce-beef-and-broccoli", "Ginger-soy sauce", 1, "tbsp", 20),
                 ing("garlic-beef-and-broccoli", "Garlic", 2, "cloves", 15),
             ],
             note: "Sirloin and broccoli in ginger-soy sauce over rice.", craving: .wok
@@ -460,7 +460,7 @@ public enum Fixtures {
                 ing("bell-pepper-tofu-vegetable-stir-fry", "Bell pepper", 60, "g", 34),
                 ing("broccoli-tofu-vegetable-stir-fry", "Broccoli", 80, "g", 25),
                 usAvg("cooked-rice-tofu-vegetable-stir-fry", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
-                ing("ginger-soy-sauce-tofu-vegetable-stir-fry", "Ginger-soy sauce", 1, "tbsp", 25),
+                ing("ginger-soy-sauce-tofu-vegetable-stir-fry", "Ginger-soy sauce", 1, "tbsp", 20),
                 ing("sesame-oil-tofu-vegetable-stir-fry", "Sesame oil", 1, "tsp", 15),
             ],
             note: "Firm tofu, crisped, with peppers and broccoli.", craving: .wok
@@ -813,7 +813,7 @@ public enum Fixtures {
                 ing("vegetable-broth-black-bean-soup", "Vegetable broth", 300, "ml", 78),
                 ing("onion-black-bean-soup", "Onion", 40, "g", 13),
                 ing("diced-tomato-black-bean-soup", "Diced tomato", 100, "g", 30),
-                ing("sour-cream-black-bean-soup", "Sour cream", 1, "tbsp", 20),
+                ing("sour-cream-black-bean-soup", "Sour cream", 1, "tbsp", 8),
                 usAvg("cheddar-black-bean-soup", "Cheddar", 20, "g", US.cheddar),
             ],
             note: "Black beans blended with broth, topped with cheddar.", craving: .soup
@@ -827,7 +827,7 @@ public enum Fixtures {
                 usAvg("chicken-breast-chicken-quinoa-bowl", "Chicken breast", 150, "g", US.chickenBreast),
                 ing("quinoa-chicken-quinoa-bowl", "Quinoa", 150, "g", 56),
                 ing("roasted-vegetable-mix-chicken-quinoa-bowl", "Roasted vegetable mix", 120, "g", 55),
-                ing("tahini-dressing-chicken-quinoa-bowl", "Tahini dressing", 1, "tbsp", 45),
+                ing("tahini-dressing-chicken-quinoa-bowl", "Tahini dressing", 1, "tbsp", 25),
                 ing("avocado-chicken-quinoa-bowl", "Avocado", 0.5, "", 55),
             ],
             note: "Chicken breast and quinoa with roasted vegetables. Holds well in the fridge.", craving: .grainBowl
@@ -842,7 +842,7 @@ public enum Fixtures {
                 ing("quinoa-salmon-grain-bowl", "Quinoa", 150, "g", 56),
                 ing("cucumber-salmon-grain-bowl", "Cucumber", 60, "g", 25),
                 ing("edamame-salmon-grain-bowl", "Edamame", 50, "g", 36),
-                ing("tahini-dressing-salmon-grain-bowl", "Tahini dressing", 1, "tbsp", 45),
+                ing("tahini-dressing-salmon-grain-bowl", "Tahini dressing", 1, "tbsp", 25),
             ],
             note: "Salmon over quinoa with cucumber and edamame.", craving: .grainBowl
         ),
@@ -856,7 +856,7 @@ public enum Fixtures {
                 ing("quinoa-lentil-egg-grain-bowl", "Quinoa", 100, "g", 37),
                 usAvg("eggs-lentil-egg-grain-bowl", "Eggs", 2, "", US.eggs),
                 ing("roasted-vegetable-mix-lentil-egg-grain-bowl", "Roasted vegetable mix", 120, "g", 55),
-                ing("tahini-dressing-lentil-egg-grain-bowl", "Tahini dressing", 1, "tbsp", 45),
+                ing("tahini-dressing-lentil-egg-grain-bowl", "Tahini dressing", 1, "tbsp", 25),
             ],
             note: "Lentils and eggs replace the meat.", craving: .grainBowl
         ),
@@ -887,7 +887,7 @@ public enum Fixtures {
                 usAvg("cooked-rice-egg-edamame-rice-bowl", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
                 ing("scallion-egg-edamame-rice-bowl", "Scallion", 1, "", 10),
                 ing("soy-sauce-egg-edamame-rice-bowl", "Soy sauce", 1, "tbsp", 15),
-                ing("sesame-seeds-egg-edamame-rice-bowl", "Sesame seeds", 1, "tsp", 30),
+                ing("sesame-seeds-egg-edamame-rice-bowl", "Sesame seeds", 1, "tsp", 18),
             ],
             note: "A soft egg and edamame over rice. Done in 15 minutes.", craving: .japaneseBowl
         ),
@@ -932,7 +932,7 @@ public enum Fixtures {
                 ing("chicken-broth-white-chicken-chili", "Chicken broth", 200, "ml", 52),
                 ing("chili-spice-blend-white-chicken-chili", "Chili spice blend", 1, "tsp", 10),
                 usAvg("cheddar-white-chicken-chili", "Cheddar", 20, "g", US.cheddar),
-                ing("sour-cream-white-chicken-chili", "Sour cream", 1, "tbsp", 20),
+                ing("sour-cream-white-chicken-chili", "Sour cream", 1, "tbsp", 8),
             ],
             note: "Chicken thigh and white beans in broth, no tomato.", craving: .chiliStew
         ),
@@ -962,7 +962,7 @@ public enum Fixtures {
                 usAvg("tomato-shrimp-greek-salad", "Tomato", 60, "g", US.tomatoes),
                 ing("feta-shrimp-greek-salad", "Feta", 30, "g", 80),
                 ing("olives-shrimp-greek-salad", "Olives", 20, "g", 35),
-                ing("lemon-dressing-shrimp-greek-salad", "Lemon dressing", 1, "tbsp", 30),
+                ing("lemon-dressing-shrimp-greek-salad", "Lemon dressing", 1, "tbsp", 13),
             ],
             note: "Shrimp instead of chicken, with the same salad.", craving: .greekSalad
         ),
@@ -977,7 +977,7 @@ public enum Fixtures {
                 usAvg("tomato-lentil-greek-salad", "Tomato", 60, "g", US.tomatoes),
                 ing("feta-lentil-greek-salad", "Feta", 30, "g", 80),
                 ing("olives-lentil-greek-salad", "Olives", 20, "g", 35),
-                ing("lemon-dressing-lentil-greek-salad", "Lemon dressing", 1, "tbsp", 30),
+                ing("lemon-dressing-lentil-greek-salad", "Lemon dressing", 1, "tbsp", 13),
             ],
             note: "Lentils instead of meat. Keeps a day or two in the fridge.", craving: .greekSalad
         ),
@@ -991,7 +991,7 @@ public enum Fixtures {
                 ing("peanuts-kung-pao-chicken", "Peanuts", 20, "g", 20),
                 ing("bell-pepper-kung-pao-chicken", "Bell pepper", 60, "g", 34),
                 usAvg("cooked-rice-kung-pao-chicken", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
-                ing("ginger-soy-sauce-kung-pao-chicken", "Ginger-soy sauce", 1, "tbsp", 25),
+                ing("ginger-soy-sauce-kung-pao-chicken", "Ginger-soy sauce", 1, "tbsp", 20),
                 ing("garlic-kung-pao-chicken", "Garlic", 2, "cloves", 15),
             ],
             note: "Chicken thigh with peanuts and peppers.", craving: .wok
@@ -1007,7 +1007,7 @@ public enum Fixtures {
                 ing("bell-pepper-vegetable-lo-mein", "Bell pepper", 60, "g", 34),
                 ing("carrot-vegetable-lo-mein", "Carrot", 50, "g", 15),
                 usAvg("eggs-vegetable-lo-mein", "Eggs", 1, "", US.eggs),
-                ing("ginger-soy-sauce-vegetable-lo-mein", "Ginger-soy sauce", 1, "tbsp", 25),
+                ing("ginger-soy-sauce-vegetable-lo-mein", "Ginger-soy sauce", 1, "tbsp", 20),
             ],
             note: "Noodles with mushrooms, peppers, carrot and egg.", craving: .wok
         ),
@@ -1214,7 +1214,7 @@ public enum Fixtures {
                 ing("quinoa-falafel-grain-bowl", "Quinoa", 120, "g", 44),
                 ing("cucumber-falafel-grain-bowl", "Cucumber", 60, "g", 25),
                 usAvg("tomato-falafel-grain-bowl", "Tomato", 60, "g", US.tomatoes),
-                ing("tahini-dressing-falafel-grain-bowl", "Tahini dressing", 1, "tbsp", 45),
+                ing("tahini-dressing-falafel-grain-bowl", "Tahini dressing", 1, "tbsp", 25),
                 ing("warm-spice-blend-falafel-grain-bowl", "Warm spice blend", 1, "tsp", 10),
             ],
             note: "Spiced chickpeas, baked instead of fried.", craving: .grainBowl
