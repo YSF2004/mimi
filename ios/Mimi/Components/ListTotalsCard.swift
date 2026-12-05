@@ -78,7 +78,7 @@ struct ListTotalsCard: View {
         if let leftoverDinnerCents, let onLeftovers {
             Button(action: onLeftovers) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
-                    (Text(left + " ") + Text("A second dinner uses \(Format.money(leftoverDinnerCents)) of it.").foregroundStyle(Color.mimiInk))
+                    (Text(left + " ") + Text("Another dinner uses \(Format.money(leftoverDinnerCents)) of it.").foregroundStyle(Color.mimiInk))
                         .mimiText(.bodySmall)
                         .foregroundStyle(Color.mimiInkMuted)
                         .frame(maxWidth: .infinity, alignment: .leading)
