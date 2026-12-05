@@ -149,12 +149,9 @@ struct WeekPlanView: View {
 
                 ListTotalsCard(
                     toBuy: rows,
-                    usesCents: summary.list.totalCents,
-                    usesLabel: summary.dinners.count == 1 ? "This dinner uses" : "These dinners use",
-                    atHomeCents: split.atHomeCents,
                     savedCents: summary.savedCents,
                     savedAgainst: "the original cravings",
-                    leftoverDinnerCents: weekLeftovers.first?.usedCents,
+                    hasLeftoverDinner: !weekLeftovers.isEmpty,
                     onLeftovers: { withAnimation(.snappy) { proxy.scrollTo("leftovers", anchor: .top) } }
                 )
 
@@ -203,10 +200,7 @@ struct WeekPlanView: View {
                 )
                 .id("leftovers")
 
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    SourceLabel(text: priceSourceLabel(meals: summary.dinners))
-                    AllergenNote()
-                }
+                AllergenNote()
 
                 Button("Clear this week", role: .destructive) {
                     withAnimation(.snappy) {
@@ -295,6 +289,14 @@ struct WeekPlanView: View {
                     )
                 }
             }
+            // Where every price in this aisle comes from, and when.
+            Text(rowsSourceLabel(group.rows))
+                .mimiText(.bodySmall)
+                .foregroundStyle(Color.mimiInkMuted)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.sm)
         }
         .padding(.horizontal, Space.lg)
         .padding(.bottom, Space.xs)

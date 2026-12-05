@@ -13,17 +13,12 @@ struct LeftoverSection: View {
     var body: some View {
         if !dinners.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                Text("USE WHAT’S LEFT")
-                    .mimiText(.eyebrow)
+                Text("Use what’s left")
+                    .mimiText(.heading)
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, Space.md)
-                Text("\(dinners.count == 1 ? "A dinner that uses" : "Dinners that use") up what the packs leave over.")
-                    .mimiText(.bodySmall)
-                    .foregroundStyle(Color.mimiInkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 2)
-                    .padding(.bottom, Space.sm)
+                    .padding(.top, Space.lg)
+                    .padding(.bottom, Space.xs)
 
                 ForEach(Array(dinners.enumerated()), id: \.element.id) { index, dinner in
                     if index > 0 { Divider().overlay(Color.mimiLine) }
@@ -31,15 +26,15 @@ struct LeftoverSection: View {
                 }
 
                 if let onSeeWeek, dinners.contains(where: { appState.weekPlan.contains($0.meal.id) }) {
-                    Divider().overlay(Color.mimiLine)
                     Button(action: onSeeWeek) {
-                        Label { Text("See this week’s list") } icon: { MiIcon(.weekAdded, size: 16, relativeTo: .subheadline) }
+                        Text("See this week’s list")
                             .mimiText(.label)
-                            .foregroundStyle(Color.mimiAction)
-                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                            .contentShape(Rectangle())
+                            .foregroundStyle(Color.mimiOnDark)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                            .background(Color.mimiSurfaceInverse, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(MimiPressStyle())
+                    .padding(.vertical, Space.md)
                     .transition(.opacity)
                 }
             }
@@ -57,9 +52,9 @@ struct LeftoverSection: View {
         return HStack(spacing: Space.md) {
             NavigationLink(value: MealRoute(mealId: dinner.meal.id)) {
                 HStack(spacing: Space.md) {
-                    MealPhotoView(meal: dinner.meal, monogramSize: 18)
-                        .frame(width: 56, height: 56)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    MealPhotoView(meal: dinner.meal, monogramSize: 20)
+                        .frame(width: 64, height: 64)
+                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                         // The name is read from the text beside it.
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
@@ -67,13 +62,10 @@ struct LeftoverSection: View {
                             .mimiText(.body)
                             .foregroundStyle(Color.mimiInk)
                             .lineLimit(2)
-                        Text("Uses your \(usesText(dinner.uses))")
+                        (Text("Uses your \(usesText(dinner.uses)) · ") + Text(Format.money(dinner.usedCents)).foregroundStyle(Color.mimiSavings))
                             .mimiText(.bodySmall)
                             .foregroundStyle(Color.mimiInkMuted)
                             .lineLimit(2)
-                        Text("\(Format.money(dinner.usedCents)) of what’s left")
-                            .mimiText(.label)
-                            .foregroundStyle(Color.mimiSavings)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -86,17 +78,21 @@ struct LeftoverSection: View {
             Button {
                 withAnimation(.snappy) { onAdd(dinner.meal) }
             } label: {
-                MiIcon(added ? .weekAdded : .weekAdd, size: 22, relativeTo: .title3)
-                    .foregroundStyle(added ? Color.mimiAccent : (full ? Color.mimiInkMuted : Color.mimiAction))
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+                Text(added ? "Added" : "Add")
+                    .mimiText(.label)
+                    .foregroundStyle(added ? Color.mimiAccent : Color.mimiOnDark)
+                    .padding(.horizontal, Space.lg)
+                    .frame(minWidth: 72, minHeight: 44)
+                    .background(added ? Color.clear : Color.mimiActionFill, in: Capsule())
+                    .overlay(Capsule().strokeBorder(added ? Color.mimiAccent : Color.clear, lineWidth: 1.5))
             }
             .buttonStyle(MimiPressStyle())
             .disabled(added || full)
+            .opacity(full ? 0.4 : 1)
             .sensoryFeedback(.success, trigger: added)
             .accessibilityLabel(added ? "\(dinner.meal.name) is in this week" : full ? "This week is full" : "Add \(dinner.meal.name) to this week")
         }
-        .padding(.vertical, Space.sm)
+        .padding(.vertical, Space.md)
     }
 
     /// "chicken breast, onion and rice"; past three, "chicken breast, onion and 2 more".

@@ -148,8 +148,10 @@ extension PriceSource {
 }
 
 /// "US", "South" or "South + US": where the prices of one kind among these ingredients are for.
-func scope(_ items: [Ingredient]) -> String {
-    let names = Set(items.map(\.priceSource.scopeName))
+func scope(_ items: [Ingredient]) -> String { scope(sources: items.map(\.priceSource)) }
+
+func scope(sources: [PriceSource]) -> String {
+    let names = Set(sources.map(\.scopeName))
     if names.count <= 1 { return names.first ?? "US" }
     return names.filter { $0 != "US" }.sorted().joined(separator: " + ") + " + US"
 }

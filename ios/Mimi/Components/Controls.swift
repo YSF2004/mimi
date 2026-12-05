@@ -264,62 +264,43 @@ struct GroceryRowView: View {
     private var buyText: some View {
         Text(plan?.text(needed: row.quantity) ?? Format.quantity(row.quantity, unit: row.unit))
             .mimiText(.bodySmall)
-            .foregroundStyle(isChecked ? Color.mimiInkMuted : Color.mimiInk)
-    }
-
-    /// "Uses 400g · Store price · median of 3"; "Your price" stays green.
-    private func sourceLine(withUses: Bool) -> Text {
-        let uses = plan == nil || !withUses ? Text("") : Text("Uses \(Format.quantity(row.quantity, unit: row.unit)) · ")
-        if row.priceSource == .yours {
-            return uses + Text("Your price").foregroundStyle(Color.mimiAccent)
-        }
-        let source: String
-        if row.priceSource.isUSAverage {
-            source = "\(row.priceSource.scopeName) avg · \(USAveragePrices.periodLabel)"
-        } else if row.priceSource.isStore {
-            source = "\(row.priceSource.region.map { "\($0.name) store" } ?? "Store") price · median of \(row.priceSource.storePrice?.priceCount ?? 0)"
-        } else {
-            source = "Sample price · \(samplePriceMonth)"
-        }
-        return uses + Text(source)
+            .foregroundStyle(Color.mimiInkMuted)
     }
 
     var body: some View {
         Button(action: onToggle) {
             HStack(spacing: Space.md) {
                 Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 22))
+                    .font(.system(size: 28))
                     .foregroundStyle(isChecked ? Color.mimiAccent : Color.mimiInkMuted)
-                VStack(alignment: .leading, spacing: 1) {
-                    // What to pick up sits beside the name; it drops under it only when it won't fit.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            nameText.lineLimit(1)
-                            buyText.lineLimit(1).fixedSize()
-                        }
-                        VStack(alignment: .leading, spacing: 1) {
-                            nameText.lineLimit(2)
-                            buyText
-                        }
+                // What to pick up sits beside the name; it drops under it only when it won't fit.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
+                        nameText.lineLimit(1)
+                        buyText.lineLimit(1).fixedSize()
                     }
-                    // How much the recipe uses, then where the price comes from. The source always
-                    // shows; the amount drops when both won't fit on one line.
-                    ViewThatFits(in: .horizontal) {
-                        sourceLine(withUses: true).lineLimit(1)
-                        sourceLine(withUses: false).lineLimit(2)
+                    VStack(alignment: .leading, spacing: 2) {
+                        nameText.lineLimit(2)
+                        buyText
                     }
-                    .mimiText(.bodySmall)
-                    .foregroundStyle(Color.mimiInkMuted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Text(Format.money(row.priceCents))
-                    .mimiText(.label)
-                    .monospacedDigit()
-                    .foregroundStyle(Color.mimiInk)
-                    .frame(width: 60, alignment: .trailing)
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(Format.money(row.priceCents))
+                        .mimiText(.label)
+                        .monospacedDigit()
+                        .foregroundStyle(isChecked ? Color.mimiInkMuted : Color.mimiInk)
+                    // A price you entered says so; the aisle's source line covers the rest.
+                    if row.priceSource == .yours {
+                        Text("Yours")
+                            .mimiText(.bodySmall)
+                            .foregroundStyle(Color.mimiAccent)
+                    }
+                }
+                .fixedSize()
             }
-            .padding(.vertical, 11)
-            .frame(minHeight: 44)
+            .padding(.vertical, Space.md)
+            .frame(minHeight: 60)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

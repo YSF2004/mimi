@@ -129,12 +129,9 @@ struct GroceryListView: View {
 
                 ListTotalsCard(
                     toBuy: split.toBuy,
-                    usesCents: list.totalCents,
-                    usesLabel: "This dinner uses",
-                    atHomeCents: split.atHomeCents,
                     savedCents: savings,
                     savedAgainst: original.map { "the \($0.name.lowercased())" } ?? "",
-                    leftoverDinnerCents: leftoverDinners.first?.usedCents,
+                    hasLeftoverDinner: !leftoverDinners.isEmpty,
                     onLeftovers: { withAnimation(.snappy) { proxy.scrollTo("leftovers", anchor: .top) } }
                 )
 
@@ -216,7 +213,6 @@ struct GroceryListView: View {
                 .id("leftovers")
 
                 VStack(alignment: .leading, spacing: Space.xs) {
-                    SourceLabel(text: chosen.priceSource)
                     AllergenNote()
                     Button {
                         showPrices = true
@@ -298,6 +294,14 @@ struct GroceryListView: View {
                     }
                 }
             }
+            // Where every price in this aisle comes from, and when.
+            Text(rowsSourceLabel(group.rows))
+                .mimiText(.bodySmall)
+                .foregroundStyle(Color.mimiInkMuted)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, Space.xs)
+                .padding(.bottom, Space.sm)
         }
         .padding(.horizontal, Space.lg)
         .padding(.bottom, Space.xs)

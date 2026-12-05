@@ -203,3 +203,21 @@ private func monthSpan(_ labels: [String]) -> String {
     let a = formatter.string(from: first), b = formatter.string(from: last)
     return a == b ? a : "\(a)–\(b)"
 }
+
+
+/// One short line under a group of list rows, naming every source and date behind their prices:
+/// "Prices: US avg Oct 2026 · store Dec 2025–Dec 2026 · sample Nov 2026".
+public func rowsSourceLabel(_ rows: [GroceryRow]) -> String {
+    let sources = rows.map(\.priceSource)
+    var parts: [String] = []
+    if sources.contains(.yours) { parts.append("yours") }
+    let bls = sources.filter(\.isUSAverage)
+    if !bls.isEmpty { parts.append("\(scope(sources: bls)) avg \(USAveragePrices.periodLabel)") }
+    let store = sources.filter(\.isStore)
+    if !store.isEmpty {
+        let where_ = scope(sources: store)
+        parts.append("\(where_ == "US" ? "" : where_ + " ")store \(StorePrices.periodLabel)")
+    }
+    if sources.contains(.sample) { parts.append("sample \(samplePriceMonth)") }
+    return "Prices: " + parts.joined(separator: " · ")
+}
