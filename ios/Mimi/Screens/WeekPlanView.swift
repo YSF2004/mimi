@@ -250,6 +250,7 @@ struct WeekPlanView: View {
                     .frame(minHeight: 32)
             }
             .buttonStyle(MimiPressStyle())
+            .accessibilityLabel("Cook \(meal.name)")
         }
         .frame(width: 148, alignment: .leading)
     }

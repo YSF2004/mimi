@@ -61,6 +61,8 @@ struct LeftoverSection: View {
                     MealPhotoView(meal: dinner.meal, monogramSize: 18)
                         .frame(width: 56, height: 56)
                         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        // The name is read from the text beside it.
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(dinner.meal.name)
                             .mimiText(.body)

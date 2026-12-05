@@ -312,6 +312,7 @@ struct TonightView: View {
                 .foregroundStyle(Color.mimiOnDark)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
+                .accessibilityLabel("More options")
         }
         .accessibilityLabel("More options")
     }
@@ -824,6 +825,8 @@ private struct HeartBurst: View {
     var body: some View {
         MiIcon(.heartFill, size: 110)
             .foregroundStyle(Color.mimiAction)
+            // Decoration only: the save button already says "saved".
+            .accessibilityHidden(true)
             .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
             .keyframeAnimator(initialValue: BurstState(), trigger: trigger) { view, state in
                 view.scaleEffect(state.scale).opacity(state.opacity).offset(y: state.lift)
