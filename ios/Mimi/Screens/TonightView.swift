@@ -312,9 +312,9 @@ struct TonightView: View {
                 .foregroundStyle(Color.mimiOnDark)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
+                // On the icon, not the Menu: a label on the Menu wraps it in a second, unnamed button.
                 .accessibilityLabel("More options")
         }
-        .accessibilityLabel("More options")
     }
 
     // MARK: A page
