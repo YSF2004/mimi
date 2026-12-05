@@ -27,7 +27,7 @@ final class FlowTests: XCTestCase {
 
         XCTAssertTrue(app.buttons["Remove \(name) from this week"].waitForExistence(timeout: 3), "\(name) isn't on the week list")
         XCTAssertTrue(app.buttons["Cook \(name)"].exists, "The week list didn't open")
-        let register = app.staticTexts["At the register, about"].exists
+        let register = app.staticTexts["Estimated at the register"].exists
         print("FLOW week opened with \(name); register line shown: \(register)")
     }
 
