@@ -60,7 +60,7 @@ struct TodayDoneView<MoreMenu: View>: View {
             Button { openMeal = MealRoute(mealId: dinner.id) } label: {
                 MealPhotoView(meal: dinner, monogramSize: 64)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 220)
+                    .frame(height: 180)
                     .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                     .overlay(alignment: .topTrailing) {
                         if cooked {
