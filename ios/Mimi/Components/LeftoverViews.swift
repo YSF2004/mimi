@@ -26,22 +26,13 @@ struct LeftoverSection: View {
                 }
 
                 if let onSeeWeek, dinners.contains(where: { appState.weekPlan.contains($0.meal.id) }) {
-                    Button(action: onSeeWeek) {
-                        Text("See this week’s list")
-                            .mimiText(.label)
-                            .foregroundStyle(Color.mimiOnDark)
-                            .frame(maxWidth: .infinity, minHeight: 52)
-                            .background(Color.mimiSurfaceInverse, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-                    .buttonStyle(MimiPressStyle())
+                    Button("See this week’s list", action: onSeeWeek)
+                        .buttonStyle(SecondaryButtonStyle(fullWidth: true))
                     .padding(.vertical, Space.md)
                     .transition(.opacity)
                 }
             }
-            .padding(.horizontal, Space.lg)
-            .padding(.bottom, Space.xs)
-            .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
+
         }
     }
 
@@ -75,20 +66,19 @@ struct LeftoverSection: View {
             .accessibilityElement(children: .combine)
             .accessibilityHint("Opens the recipe")
 
-            Button {
-                withAnimation(.snappy) { onAdd(dinner.meal) }
-            } label: {
-                Text(added ? "Added" : "Add")
-                    .mimiText(.label)
-                    .foregroundStyle(added ? Color.mimiAccent : Color.mimiOnDark)
-                    .padding(.horizontal, Space.lg)
-                    .frame(minWidth: 72, minHeight: 44)
-                    .background(added ? Color.clear : Color.mimiActionFill, in: Capsule())
-                    .overlay(Capsule().strokeBorder(added ? Color.mimiAccent : Color.clear, lineWidth: 1.5))
+            Group {
+                if added {
+                    Label("Added", systemImage: "checkmark")
+                        .mimiText(.label)
+                        .foregroundStyle(Color.mimiAccent)
+                        .frame(minHeight: 48)
+                } else {
+                    Button("Add") { withAnimation(.snappy) { onAdd(dinner.meal) } }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .disabled(full)
+                        .opacity(full ? 0.4 : 1)
+                }
             }
-            .buttonStyle(MimiPressStyle())
-            .disabled(added || full)
-            .opacity(full ? 0.4 : 1)
             .sensoryFeedback(.success, trigger: added)
             .accessibilityLabel(added ? "\(dinner.meal.name) is in this week" : full ? "This week is full" : "Add \(dinner.meal.name) to this week")
         }

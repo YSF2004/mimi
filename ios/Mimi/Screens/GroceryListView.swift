@@ -154,13 +154,8 @@ struct GroceryListView: View {
                         subject: Text("Mimi list: \(chosen.name)")
                     ) {
                         Label("Share list", systemImage: "square.and.arrow.up")
-                            .mimiText(.label)
-                            .foregroundStyle(Color.mimiInk)
-                            .padding(.horizontal, Space.lg)
-                            .frame(minHeight: 44)
-                            .background(Color.mimiSurface, in: Capsule())
-                            .overlay(Capsule().strokeBorder(Color.mimiLine))
                     }
+                    .buttonStyle(SecondaryButtonStyle())
                 }
 
                 if itemsLeft == 0 && !split.toBuy.isEmpty {
@@ -258,7 +253,7 @@ struct GroceryListView: View {
         return VStack(spacing: 0) {
             AdaptiveRow {
                 Text(group.aisle.rawValue)
-                    .mimiText(.eyebrow)
+                    .mimiText(.heading)
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
             } trailing: {
@@ -303,9 +298,6 @@ struct GroceryListView: View {
                 .padding(.top, Space.xs)
                 .padding(.bottom, Space.sm)
         }
-        .padding(.horizontal, Space.lg)
-        .padding(.bottom, Space.xs)
-        .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
+
     }
 }

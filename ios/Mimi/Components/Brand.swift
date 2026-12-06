@@ -75,7 +75,7 @@ struct MealPhotoView: View {
                 .padding(8)
             VStack(alignment: .leading, spacing: 4) {
                 Text(meal.craving.label.uppercased())
-                    .font(.custom("IBMPlexMono-SemiBold", size: max(9, min(width * 0.045, 13))))
+                    .font(.custom("BricolageGrotesque-SemiBold", size: max(10, min(width * 0.045, 13))))
                     .tracking(1)
                     .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                     .lineLimit(1)

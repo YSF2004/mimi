@@ -20,7 +20,7 @@ final class FlowTests: XCTestCase {
         print("FLOW adding \(name)")
         add.tap()
 
-        XCTAssertTrue(app.buttons["\(name) is in this week"].waitForExistence(timeout: 3), "The add button didn't turn into 'in this week'")
+        XCTAssertTrue(app.descendants(matching: .any)["\(name) is in this week"].waitForExistence(timeout: 3), "The add button didn't turn into 'in this week'")
         let see = app.buttons["See this week’s list"]
         XCTAssertTrue(see.waitForExistence(timeout: 3), "No way to the week list")
         see.tap()

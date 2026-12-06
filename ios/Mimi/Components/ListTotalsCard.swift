@@ -47,23 +47,13 @@ struct ListTotalsCard: View {
                         .foregroundStyle(Color.mimiInk)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if hasLeftoverDinner, let onLeftovers {
-                        Button(action: onLeftovers) {
-                            Text("Use it")
-                                .mimiText(.label)
-                                .foregroundStyle(Color.mimiOnDark)
-                                .padding(.horizontal, Space.lg)
-                                .frame(minHeight: 44)
-                                .background(Color.mimiSurfaceInverse, in: Capsule())
-                        }
-                        .buttonStyle(MimiPressStyle())
-                        .accessibilityHint("Shows a dinner that uses it")
+                        Button("Use it", action: onLeftovers)
+                            .buttonStyle(SecondaryButtonStyle())
+                            .accessibilityHint("Shows a dinner that uses it")
                     }
                 }
             }
         }
-        .padding(Space.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
     }
 }

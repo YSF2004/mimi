@@ -92,8 +92,8 @@ enum MimiTextStyle {
         case .display: return (MimiFont.chunky, 34, 38, -0.5, .largeTitle)
         case .title: return (MimiFont.chunky, 26, 30, -0.3, .title)
         case .heading: return ("Fraunces-SemiBold", 20, 26, 0, .title3)
-        // Numbers read like a receipt: monospaced everywhere.
-        case .data: return ("IBMPlexMono-SemiBold", 26, 32, -0.5, .title2)
+        // Numbers in the text face with even-width digits; the typewriter face is for receipts only.
+        case .data: return ("BricolageGrotesque-SemiBold", 26, 32, -0.3, .title2)
         case .body: return ("BricolageGrotesque-Regular", 17, 24, 0, .body)
         case .bodySmall: return ("BricolageGrotesque-Regular", 15, 20, 0, .subheadline)
         case .label: return ("BricolageGrotesque-SemiBold", 16, 21, 0, .callout)
@@ -113,6 +113,7 @@ enum MimiTextStyle {
 extension View {
     func mimiText(_ style: MimiTextStyle) -> some View {
         font(style.font)
+            .monospacedDigit()
             .tracking(style.tracking)
             .lineSpacing(style.lineSpacing)
             .textCase(style.isUppercase ? .uppercase : nil)
@@ -319,6 +320,23 @@ extension View {
 struct MimiPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.pressable(configuration.isPressed)
+    }
+}
+
+/// The one secondary button: an ink pill, 48pt tall. With the ticket (primary) and red text links,
+/// it's one of the app's three button styles.
+struct SecondaryButtonStyle: ButtonStyle {
+    var fullWidth = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .mimiText(.label)
+            .foregroundStyle(Color.mimiBg)
+            .padding(.horizontal, Space.lg)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 48)
+            .background(Color.mimiInk, in: Capsule())
+            .contentShape(Capsule())
+            .pressable(configuration.isPressed)
     }
 }
 

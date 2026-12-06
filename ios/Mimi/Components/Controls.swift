@@ -28,7 +28,7 @@ struct MealCardContent: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
                         Text(Format.money(meal.priceCentsPerServing))
-                            .font(.custom("IBMPlexMono-SemiBold", size: 13, relativeTo: .footnote))
+                            .font(.custom("BricolageGrotesque-SemiBold", size: 13, relativeTo: .footnote))
                             .monospacedDigit()
                             .foregroundStyle(Color.mimiSurfaceInverse)
                             .padding(.horizontal, 7)
@@ -62,7 +62,7 @@ struct MealCardContent: View {
             .overlay(alignment: .topLeading) {
                 if let badge {
                     Text(badge)
-                        .font(.custom("IBMPlexMono-SemiBold", size: 11, relativeTo: .caption2))
+                        .font(.custom("BricolageGrotesque-SemiBold", size: 11, relativeTo: .caption2))
                         .tracking(0.6)
                         .foregroundStyle(Color.mimiSurfaceInverse)
                         .padding(.horizontal, 7)
@@ -527,8 +527,9 @@ extension View {
 struct MimiSegmented<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [(value: Value, title: String)]
-    /// The selected pill. Espresso on the List tab's colored headers, where tomato would vanish.
+    /// The selected pill and its text.
     var pillColor: Color = .mimiActionFill
+    var selectedInk: Color = .mimiOnDark
     @Namespace private var pill
 
     var body: some View {
@@ -541,7 +542,7 @@ struct MimiSegmented<Value: Hashable>: View {
                 } label: {
                     Text(option.title)
                         .mimiText(.label)
-                        .foregroundStyle(selected ? Color.mimiOnDark : Color.mimiInk)
+                        .foregroundStyle(selected ? selectedInk : Color.mimiInk)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity, minHeight: 36)
                         .padding(.horizontal, Space.sm)

@@ -14,8 +14,8 @@ struct AtHomeSection: View {
         if !rows.isEmpty {
             VStack(spacing: 0) {
                 HStack {
-                    Label { Text("ALREADY AT HOME") } icon: { MiIcon(.pantryFill, size: 14, relativeTo: .caption) }
-                        .mimiText(.eyebrow)
+                    Text("Already at home")
+                        .mimiText(.heading)
                         .foregroundStyle(Color.mimiInkMuted)
                         .accessibilityAddTraits(.isHeader)
                     Spacer()
@@ -67,13 +67,7 @@ struct AtHomeSection: View {
                     }
                 }
             }
-            .padding(.horizontal, Space.lg)
-            .padding(.bottom, Space.xs)
-            .background(Color.mimiSurface.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-                    .strokeBorder(Color.mimiLine, style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
-            )
+
         }
     }
 }

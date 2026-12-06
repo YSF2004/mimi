@@ -26,7 +26,7 @@ struct ListBar: View {
                         .overlay(Circle().strokeBorder(Color.mimiOnDark.opacity(0.5), lineWidth: 1.5))
                     VStack(alignment: .leading, spacing: 1) {
                         Text(left == 0 ? "YOUR LIST · ALL SET" : "YOUR LIST · \(left) LEFT")
-                            .mimiText(.receiptCaps)
+                            .mimiText(.eyebrow)
                             .foregroundStyle(Color.mimiOnDark)
                         Text(chosen.name)
                             .mimiText(.label)
@@ -36,11 +36,11 @@ struct ListBar: View {
                     Spacer(minLength: Space.sm)
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(Format.money(list.totalCents))
-                            .font(.custom("IBMPlexMono-SemiBold", size: 17, relativeTo: .headline))
+                            .font(.custom("BricolageGrotesque-SemiBold", size: 17, relativeTo: .headline))
                             .foregroundStyle(Color.mimiOnDark)
                         if let originalTotal, originalTotal > list.totalCents {
                             Text(Format.money(originalTotal))
-                                .font(.custom("IBMPlexMono-Medium", size: 12, relativeTo: .caption))
+                                .font(.custom("BricolageGrotesque-Medium", size: 12, relativeTo: .caption))
                                 .strikethrough()
                                 // Full strength: at 90% it drops below 4.5:1 on the tomato bar.
                                 .foregroundStyle(Color.mimiOnDark)

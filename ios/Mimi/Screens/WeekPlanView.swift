@@ -10,8 +10,7 @@ struct ListTabView: View {
         let planned = appState.weekPlan.picks.count
 
         VStack(spacing: 0) {
-            // Each list owns one bold color, edge to edge: tomato for tonight, yolk for the week,
-            // basil for the pantry. You know where you are before you read a word.
+            // Plain cream, like every other screen: the title and the switch say where you are.
             VStack(alignment: .leading, spacing: Space.md) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(bandTitle)
@@ -19,7 +18,7 @@ struct ListTabView: View {
                         .accessibilityAddTraits(.isHeader)
                     Text(bandLine(planned: planned))
                         .mimiText(.body)
-                        .opacity(0.85)
+                        .foregroundStyle(Color.mimiInkMuted)
                         .lineLimit(2)
                 }
                 .foregroundStyle(bandInk)
@@ -28,10 +27,7 @@ struct ListTabView: View {
                     (ListMode.tonight, "Today"),
                     (ListMode.week, planned == 0 ? "This week" : "This week · \(planned)"),
                     (ListMode.pantry, "Pantry"),
-                ], pillColor: .mimiSurfaceInverse)
-                // The bands are fixed tomato, yolk and basil in both modes, so the switch on them
-                // stays cream with an espresso pill; in dark mode the pill would vanish into the track.
-                .environment(\.colorScheme, .light)
+                ], pillColor: .mimiInk, selectedInk: .mimiBg)
                 // Three words that must stay on one line each; past xxxLarge they break mid-word.
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .accessibilityElement(children: .contain)
@@ -41,7 +37,7 @@ struct ListTabView: View {
             .padding(.top, Space.md)
             .padding(.bottom, Space.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(bandColor.ignoresSafeArea(edges: .top))
+            .background(Color.mimiBg.ignoresSafeArea(edges: .top))
             .animation(.easeOut(duration: 0.25), value: appState.listMode)
 
             switch appState.listMode {
@@ -58,15 +54,7 @@ struct ListTabView: View {
         .toast($appState.weekToast) { appState.undoWeekRemoval() }
     }
 
-    private var bandColor: Color {
-        switch appState.listMode {
-        case .tonight: .mimiActionFill
-        case .week: .mimiHighlight
-        case .pantry: .mimiAccentFill
-        }
-    }
-
-    private var bandInk: Color { appState.listMode == .week ? .mimiSurfaceInverse : .mimiOnDark }
+    private var bandInk: Color { .mimiInk }
 
     private var bandTitle: String {
         switch appState.listMode {
@@ -164,13 +152,8 @@ struct WeekPlanView: View {
                 } trailing: {
                     ShareLink(item: weekShareText(summary, rows: rows, servings: servings), subject: Text("Mimi · this week")) {
                         Label("Share list", systemImage: "square.and.arrow.up")
-                            .mimiText(.label)
-                            .foregroundStyle(Color.mimiInk)
-                            .padding(.horizontal, Space.lg)
-                            .frame(minHeight: 44)
-                            .background(Color.mimiSurface, in: Capsule())
-                            .overlay(Capsule().strokeBorder(Color.mimiLine))
                     }
+                    .buttonStyle(SecondaryButtonStyle())
                 }
 
                 ProgressView(value: Double(rows.count - left), total: Double(max(rows.count, 1)))
@@ -267,7 +250,7 @@ struct WeekPlanView: View {
         return VStack(spacing: 0) {
             AdaptiveRow {
                 Text(group.aisle.rawValue)
-                    .mimiText(.eyebrow)
+                    .mimiText(.heading)
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
             } trailing: {
@@ -298,10 +281,7 @@ struct WeekPlanView: View {
                 .padding(.top, Space.xs)
                 .padding(.bottom, Space.sm)
         }
-        .padding(.horizontal, Space.lg)
-        .padding(.bottom, Space.xs)
-        .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
+
     }
 
     private func toggle(_ rowId: String) {

@@ -130,7 +130,7 @@ struct CookModeView: View {
                         .font(.custom(MimiFont.chunky, size: 84, relativeTo: .largeTitle))
                         .foregroundStyle(Color.mimiActionFill)
                     Text("OF \(steps.count)")
-                        .mimiText(.receiptCaps)
+                        .mimiText(.eyebrow)
                         .foregroundStyle(Color.mimiOnDark.opacity(0.6))
                 }
                 .accessibilityHidden(true)
@@ -151,7 +151,7 @@ struct CookModeView: View {
                 if !needs.isEmpty {
                     VStack(alignment: .leading, spacing: Space.sm) {
                         Text("FOR THIS STEP")
-                            .mimiText(.receiptCaps)
+                            .mimiText(.eyebrow)
                             .foregroundStyle(Color.mimiOnDark.opacity(0.85))
                         ForEach(needs) { item in
                             HStack {
@@ -159,7 +159,7 @@ struct CookModeView: View {
                                     .mimiText(.body)
                                 Spacer()
                                 Text(Format.quantity(item.quantity, unit: item.ingredient.unit))
-                                    .font(.custom("IBMPlexMono-Medium", size: 14, relativeTo: .subheadline))
+                                    .font(.custom("BricolageGrotesque-Medium", size: 14, relativeTo: .subheadline))
                                     .foregroundStyle(Color.mimiHighlight)
                             }
                             .foregroundStyle(Color.mimiOnDark)
@@ -207,7 +207,7 @@ struct CookModeView: View {
             .disabled(running)
         } else {
             Label { Text(cue.text) } icon: { MiIcon(.flame, size: 16, relativeTo: .subheadline) }
-                .font(.custom("IBMPlexMono-SemiBold", size: 15, relativeTo: .subheadline))
+                .font(.custom("BricolageGrotesque-SemiBold", size: 15, relativeTo: .subheadline))
                 .foregroundStyle(Color.mimiOnDark)
                 .padding(.horizontal, Space.lg)
                 .frame(minHeight: 44)
@@ -350,10 +350,10 @@ private struct TimerPill: View {
             .frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 0) {
                 Text("STEP \(timer.step + 1)")
-                    .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
+                    .font(.custom("BricolageGrotesque-Medium", size: 11, relativeTo: .caption2))
                     .opacity(0.7)
                 Text(done ? "Ready" : String(format: "%d:%02d", left / 60, left % 60))
-                    .font(.custom("IBMPlexMono-SemiBold", size: 16, relativeTo: .headline))
+                    .font(.custom("BricolageGrotesque-SemiBold", size: 16, relativeTo: .headline))
                     .monospacedDigit()
             }
             Button(action: onClose) {

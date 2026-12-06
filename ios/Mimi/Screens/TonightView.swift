@@ -681,7 +681,7 @@ private struct FeedProgress: View {
         let segment = max(height / CGFloat(max(total, 1)), 10)
         HStack(spacing: 8) {
         Text("\(min(index + 1, total)) of \(total)")
-            .font(.custom("IBMPlexMono-Medium", size: 11, relativeTo: .caption2))
+            .font(.custom("BricolageGrotesque-Medium", size: 12, relativeTo: .caption2))
             .foregroundStyle(Color.mimiOnDark)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)

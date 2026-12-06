@@ -24,7 +24,7 @@ struct AboutView: View {
                         .mimiText(.body)
                         .foregroundStyle(Color.mimiInkMuted)
                     Text(version)
-                        .mimiText(.receipt)
+                        .mimiText(.bodySmall)
                         .foregroundStyle(Color.mimiInkMuted)
                 }
                 .padding(.vertical, Space.sm)
@@ -127,7 +127,7 @@ private struct LicenseView: View {
     var body: some View {
         ScrollView {
             Text(licenseText)
-                .font(.custom("IBMPlexMono-Medium", size: 12, relativeTo: .footnote))
+                .font(.custom("BricolageGrotesque-Medium", size: 12, relativeTo: .footnote))
                 .foregroundStyle(Color.mimiInk)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(Space.xl)
