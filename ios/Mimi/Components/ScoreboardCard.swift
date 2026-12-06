@@ -111,7 +111,7 @@ struct ScoreboardCard: View {
                     .overlay(alignment: .bottomTrailing) {
                         if isSelected {
                             Image(systemName: "checkmark")
-                                .font(.system(size: 10, weight: .bold))
+                                .symbolSize(10, weight: .bold)
                                 .foregroundStyle(Color.mimiOnDark)
                                 .frame(width: 20, height: 20)
                                 .background(Color.mimiAccentFill, in: Circle())

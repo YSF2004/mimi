@@ -86,7 +86,7 @@ struct RegionPrompt: View {
                     .foregroundStyle(Color.mimiInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .symbolSize(12, weight: .semibold)
                     .foregroundStyle(Color.mimiInkMuted)
             }
             .frame(minHeight: 44)
@@ -112,7 +112,7 @@ struct PantryPrompt: View {
                     .foregroundStyle(Color.mimiInk)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
+                    .symbolSize(12, weight: .semibold)
                     .foregroundStyle(Color.mimiInkMuted)
             }
             .frame(minHeight: 44)

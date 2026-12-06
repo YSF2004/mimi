@@ -24,16 +24,11 @@ Use light mode unless the step says otherwise.
 2. Choice:
    - Today's pick, then swipe through all three picks to the end card.
    - The source and date label on prices.
-3. Choice's "…" menu: open each item.
-   - Goal and foods to skip
-   - Always at home
-   - Where you shop
-   - About
-   - Sounds toggle
-   - Share
+3. Choice's "…" menu: the dish's actions (keep the original, full comparison, share) and Settings.
+   Settings: open each row (goal and foods to skip, always at home, where you shop, your prices, about) and flip Sounds.
 4. Choose tonight's swap and open Compare. Tap Choose, then check that the savings were recorded.
 5. Open the List tab.
-   - Check one item and swipe another to "At home". Check the pantry prompt and the at-home section.
+   - Tap one item, swipe another right ("Got it") and a third left ("At home"). Scroll and check the large title tucks into the bar. Check the pantry prompt and the at-home section.
 6. Back on Choice: today's dinner, the week dots, the dinner meter and tomorrow's pick. Tap Cook it, step through to Done, then check the close-out names tomorrow and Choice says "Done for today".
 7. Open Browse.
    - The craving shortcuts.

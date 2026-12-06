@@ -15,9 +15,7 @@ struct TonightView: View {
     @State private var shareImages: [String: Image] = [:]
     @State private var compare: CompareRoute?
     @State private var openMeal: MealRoute?
-    @State private var showAbout = false
-    @State private var showPantry = false
-    @State private var showRegion = false
+    @State private var showSettings = false
     /// "Pick a different dinner" after today's swap: back to the three picks.
     @State private var repicking = false
     @State private var showHint = false
@@ -60,11 +58,9 @@ struct TonightView: View {
                     position = nil
                     repicking = true
                 }
-            }, menu: moreMenu(nil))
+            }, menu: settingsButton)
             .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showAbout) { NavigationStack { AboutView() } }
-            .sheet(isPresented: $showRegion) { NavigationStack { RegionView() } }
-            .sheet(isPresented: $showPantry) { NavigationStack { PantryView() } }
+            .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() } }
         } else {
             feedScreen
         }
@@ -143,14 +139,12 @@ struct TonightView: View {
         .toolbar(.hidden, for: .navigationBar)
         #if DEBUG
         // Screenshot hooks (debug builds only): -mimiStamp <cents> shows the after-Swap-it stamp and
-        // stays on it; -mimiSheet about|region|pantry opens that sheet.
+        // stays on it; -mimiSheet settings opens Settings.
         .onAppear {
             let cents = UserDefaults.standard.integer(forKey: "mimiStamp")
             if cents > 0, stamp == nil { stamp = SavedStamp(cents: cents) }
             switch UserDefaults.standard.string(forKey: "mimiSheet") {
-            case "about": showAbout = true
-            case "region": showRegion = true
-            case "pantry": showPantry = true
+            case "settings": showSettings = true
             default: break
             }
         }
@@ -159,9 +153,7 @@ struct TonightView: View {
         // replaces MimiAppearance: the tab labels lose the brand's colors and fonts.)
         .navigationDestination(item: $compare) { CompareView(originalId: $0.originalId) }
         .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId) }
-        .sheet(isPresented: $showAbout) { NavigationStack { AboutView() } }
-        .sheet(isPresented: $showRegion) { NavigationStack { RegionView() } }
-        .sheet(isPresented: $showPantry) { NavigationStack { PantryView() } }
+        .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() } }
         .onChange(of: position) { old, new in
             if new != nil { dismissHint() }
             learnFromDwell(leaving: old, pairs: pairs)
@@ -212,7 +204,7 @@ struct TonightView: View {
                     .minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.sm)
-                moreMenu(pair)
+                if let pair { moreMenu(pair) } else { settingsButton }
             }
         }
         .padding(.horizontal, Space.xl)
@@ -226,59 +218,52 @@ struct TonightView: View {
         }
     }
 
-    /// The one "…" menu on Choice: this swap first, then settings.
-    private func moreMenu(_ pair: SwapPair?) -> some View {
+    /// The "…" menu on a pick: what you can do with this dish, then the way to Settings.
+    private func moreMenu(_ pair: SwapPair) -> some View {
         Menu {
-            if let pair {
-                Section(pair.swap.name) {
-                    Button("Keep \(pair.original.name) instead", systemImage: "arrow.uturn.backward") {
-                        appState.noteTaste(.keptOriginal, mealId: pair.swap.id)
-                        appState.choose(pair.original.id, comparedTo: pair.original.id)
+            Section(pair.swap.name) {
+                Button("Keep \(pair.original.name) instead", systemImage: "arrow.uturn.backward") {
+                    appState.noteTaste(.keptOriginal, mealId: pair.swap.id)
+                    appState.choose(pair.original.id, comparedTo: pair.original.id)
+                }
+                Button("See the full comparison", systemImage: "list.bullet.rectangle") {
+                    compare = CompareRoute(originalId: pair.original.id)
+                }
+                let text = buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel).shareText
+                if let image = shareImages[pageId(pair)] {
+                    ShareLink(item: image, subject: Text("Today’s swap"), message: Text(text),
+                              preview: SharePreview("Today’s swap", image: image)) {
+                        Label("Share this swap", systemImage: "square.and.arrow.up")
                     }
-                    Button("See the full comparison", systemImage: "list.bullet.rectangle") {
-                        compare = CompareRoute(originalId: pair.original.id)
-                    }
-                    let text = buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel).shareText
-                    if let image = shareImages[pageId(pair)] {
-                        ShareLink(item: image, subject: Text("Today’s swap"), message: Text(text),
-                                  preview: SharePreview("Today’s swap", image: image)) {
-                            Label("Share this swap", systemImage: "square.and.arrow.up")
-                        }
-                    } else {
-                        ShareLink(item: text, subject: Text("Today’s swap")) {
-                            Label("Share this swap", systemImage: "square.and.arrow.up")
-                        }
+                } else {
+                    ShareLink(item: text, subject: Text("Today’s swap")) {
+                        Label("Share this swap", systemImage: "square.and.arrow.up")
                     }
                 }
             }
-            Button { appState.showPreferences = true } label: { Label("Goal and foods to skip", systemImage: "slider.horizontal.3") }
-            Button { showPantry = true } label: { Label("Always at home", image: MimiIcon.pantry.rawValue) }
-            Button { showRegion = true } label: { Label("Where you shop", image: MimiIcon.tag.rawValue) }
-            if !appState.taste.isEmpty {
-                Section("Picks learn from what you swap and skip, on this phone only") {
-                    Button("Reset picks", systemImage: "arrow.counterclockwise") {
-                        appState.taste = TasteProfile()
-                        withAnimation(.snappy) {
-                            frozen = feed()
-                            position = nil
-                            toast = Toast(message: "Picks are back to the daily order")
-                        }
-                    }
-                }
-            }
-            Button("About mimi", systemImage: "info.circle") { showAbout = true }
-            Toggle(isOn: Binding(get: { appState.soundsOn }, set: { appState.soundsOn = $0 })) {
-                Label("Sounds", systemImage: "speaker.wave.2")
-            }
+            Button("Settings", systemImage: "gearshape") { showSettings = true }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 17, weight: .semibold))
+                .symbolSize(17, weight: .semibold)
                 .foregroundStyle(Color.mimiOnDark)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
                 // On the icon, not the Menu: a label on the Menu wraps it in a second, unnamed button.
                 .accessibilityLabel("More options")
         }
+    }
+
+    /// Settings, on its own, where there's no dish to act on.
+    private var settingsButton: some View {
+        Button { showSettings = true } label: {
+            Image(systemName: "gearshape")
+                .symbolSize(18, weight: .semibold)
+                .foregroundStyle(Color.mimiOnDark)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(MimiPressStyle())
+        .accessibilityLabel("Settings")
     }
 
     // MARK: A page
@@ -336,7 +321,7 @@ struct TonightView: View {
     private var hintPill: some View {
         HStack(spacing: Space.sm) {
             Image(systemName: "hand.point.up.left")
-                .font(.system(size: 15, weight: .semibold))
+                .symbolSize(15, weight: .semibold)
                 .accessibilityHidden(true)
             Text("Swipe up for another pick. Three a day.")
                 .mimiText(.label)

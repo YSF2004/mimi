@@ -22,7 +22,7 @@ final class FlowTests: XCTestCase {
         print("FLOW swapped; list open")
 
         // Close the list sheet; the one-time reminder offer may follow.
-        app.swipeDown(velocity: .fast)
+        app.navigationBars.buttons["Done"].tap()
         let notNow = app.alerts.buttons["Not now"]
         if notNow.waitForExistence(timeout: 2) { notNow.tap() }
 

@@ -179,7 +179,7 @@ struct ServingsStepper: View {
     private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 15, weight: .semibold))
+                .symbolSize(15, weight: .semibold)
                 .foregroundStyle(Color.mimiAccent)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -231,7 +231,7 @@ struct InsightCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if showsChevron {
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 15, weight: .semibold))
+                    .symbolSize(15, weight: .semibold)
                     .foregroundStyle(tone == .dark ? Color.mimiOnDark.opacity(0.7) : Color.mimiInkMuted)
             }
         }
@@ -271,7 +271,7 @@ struct GroceryRowView: View {
         Button(action: onToggle) {
             HStack(spacing: Space.md) {
                 Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 28))
+                    .symbolSize(28)
                     .foregroundStyle(isChecked ? Color.mimiAccent : Color.mimiInkMuted)
                 // What to pick up sits beside the name; it drops under it only when it won't fit.
                 ViewThatFits(in: .horizontal) {
@@ -308,79 +308,6 @@ struct GroceryRowView: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isChecked ? .isSelected : [])
         .accessibilityHint(isChecked ? "Marks as not bought" : "Marks as bought")
-    }
-}
-
-/// Swipe a grocery row right to check it off (or back on), or left to mark it "already at home".
-/// Tapping still checks; the swipes are faster one-thumb gestures in the store and the kitchen.
-struct SwipeToCheck<Content: View>: View {
-    let isChecked: Bool
-    let onToggle: () -> Void
-    /// Left swipe: "I already have this". Nil turns the left swipe off.
-    var onHome: (() -> Void)? = nil
-    @ViewBuilder let content: Content
-
-    @State private var offset: CGFloat = 0
-    private let threshold: CGFloat = 72
-
-    var body: some View {
-        // Page colour, so a row reads as a line in the list, not a box; it still hides the swipe colours.
-        content
-            .background(Color.mimiBg)
-            .offset(x: offset)
-            .background(alignment: .leading) {
-                HStack(spacing: 6) {
-                    Image(systemName: isChecked ? "arrow.uturn.backward" : "checkmark")
-                        .font(.system(size: 15, weight: .bold))
-                        .scaleEffect(offset > threshold ? 1.2 : 1)
-                    Text(isChecked ? "Undo" : "Got it")
-                        .mimiText(.label)
-                }
-                .foregroundStyle(Color.mimiOnDark)
-                .padding(.leading, Space.lg)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                .background(isChecked ? Color.mimiInkMuted : Color.mimiAccentFill)
-                .opacity(offset > 4 ? 1 : 0)
-                .animation(.snappy, value: offset > threshold)
-                .accessibilityHidden(true)
-            }
-            .background(alignment: .trailing) {
-                HStack(spacing: 6) {
-                    Text("At home")
-                        .mimiText(.label)
-                    MiIcon(.pantryFill, size: 17)
-                        .scaleEffect(offset < -threshold ? 1.2 : 1)
-                }
-                .foregroundStyle(Color.mimiOnDark)
-                .padding(.trailing, Space.lg)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
-                .background(Color.mimiSurfaceInverse)
-                .opacity(offset < -4 ? 1 : 0)
-                .animation(.snappy, value: offset < -threshold)
-                .accessibilityHidden(true)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: Radius.sm, style: .continuous))
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 14)
-                    .onChanged { value in
-                        let dx = value.translation.width
-                        guard dx > 0 || (dx < 0 && onHome != nil), abs(dx) > abs(value.translation.height) else { return }
-                        // Follows the finger, then resists past the threshold.
-                        let distance = abs(dx)
-                        let banded = distance < threshold ? distance : threshold + (distance - threshold) * 0.35
-                        offset = dx > 0 ? banded : -banded
-                    }
-                    .onEnded { _ in
-                        let check = offset > threshold
-                        let home = offset < -threshold
-                        withAnimation(.snappy) { offset = 0 }
-                        if check { onToggle() }
-                        if home { onHome?() }
-                    }
-            )
-            // A light tick when the swipe is far enough to count.
-            .sensoryFeedback(.impact(weight: .light), trigger: abs(offset) > threshold) { _, armed in armed }
-            .accessibilityAction(named: Text("Already at home")) { onHome?() }
     }
 }
 
@@ -523,49 +450,6 @@ extension View {
     }
 }
 
-/// Mimi's segmented switch: tomato pill on cream, in Mimi's type, so it grows with the
-/// person's text size (UIKit's segmented control doesn't) and each option reads as a button.
-struct MimiSegmented<Value: Hashable>: View {
-    @Binding var selection: Value
-    let options: [(value: Value, title: String)]
-    /// The selected pill and its text.
-    var pillColor: Color = .mimiActionFill
-    var selectedInk: Color = .mimiOnDark
-    @Namespace private var pill
-
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(options.indices, id: \.self) { index in
-                let option = options[index]
-                let selected = option.value == selection
-                Button {
-                    withAnimation(.snappy) { selection = option.value }
-                } label: {
-                    Text(option.title)
-                        .mimiText(.label)
-                        .foregroundStyle(selected ? selectedInk : Color.mimiInk)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity, minHeight: 36)
-                        .padding(.horizontal, Space.sm)
-                        .background {
-                            if selected {
-                                Capsule()
-                                    .fill(pillColor)
-                                    .matchedGeometryEffect(id: "pill", in: pill)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
-            }
-        }
-        .padding(4)
-        .background(Color.mimiSurface, in: Capsule())
-        .overlay(Capsule().strokeBorder(Color.mimiLine))
-    }
-}
-
 /// Mimi's own icons, drawn for the app (see Assets.xcassets/mi-*). Apple's symbols stay for
 /// universal controls: back, close, share, search, checkmarks.
 enum MimiIcon: String {
@@ -606,5 +490,32 @@ extension View {
             SpringKeyframe(1.18, duration: 0.12, spring: .snappy)
             SpringKeyframe(1.0, duration: 0.24, spring: .smooth)
         }
+    }
+}
+
+/// An SF Symbol at a design size that still grows with the person's text size, capped so a
+/// glyph inside a fixed badge doesn't outgrow it.
+private struct SymbolSize: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    private let base: CGFloat
+    private let weight: Font.Weight
+    private let maxScale: CGFloat
+
+    init(size: CGFloat, weight: Font.Weight, relativeTo style: Font.TextStyle, maxScale: CGFloat) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+        base = size
+        self.weight = weight
+        self.maxScale = maxScale
+    }
+
+    func body(content: Content) -> some View {
+        content.font(.system(size: min(size, base * maxScale), weight: weight))
+    }
+}
+
+extension View {
+    /// Use instead of `.font(.system(size:))` for symbols, so they follow Dynamic Type.
+    func symbolSize(_ size: CGFloat, weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body, maxScale: CGFloat = 1.6) -> some View {
+        modifier(SymbolSize(size: size, weight: weight, relativeTo: style, maxScale: maxScale))
     }
 }

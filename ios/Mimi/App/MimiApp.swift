@@ -61,7 +61,7 @@ struct RootView: View {
             .tag(AppTab.browse)
 
             NavigationStack {
-                ListTabView()
+                GroceryListView(showsHeader: false)
                     .withMealDetailDestination()
             }
             .tabItem { tabLabel("List", icon: "tab-list", tab: .list) }
@@ -82,7 +82,7 @@ struct RootView: View {
         // -mimiStamp <cents> (Tonight's after-Swap-it stamp, see TonightView),
         // -mimiSwap tab|sheet|today|clear (today's swap made: list on the List tab, in its sheet, or Choice's today view; clear undoes it),
         // -mimiCheck <n> (first n rows checked, see GroceryListView), -mimiCook <meal id> (cook mode),
-        // -mimiOnboarding YES (first-run setup), -mimiSheet about|region|pantry (see TonightView),
+        // -mimiOnboarding YES (first-run setup), -mimiSheet settings (see TonightView),
         // -mimiPrices YES (Your prices, from the list), -mimiWidgets YES (every widget size, see WidgetGallery),
         // -mimiRegion northeast|midwest|south|west|us (where prices are for), -mimiServings <1–8>,
         // -mimiFresh YES (no swap or cooking today: the loop starts over), -mimiCooked YES (today's dinner cooked)

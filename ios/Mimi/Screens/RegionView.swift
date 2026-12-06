@@ -6,6 +6,8 @@ import MimiCore
 struct RegionView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
+    /// Off when pushed from Settings, where Back is the way out.
+    var showsDone = true
     @State private var locating = false
     @State private var problem: String?
 
@@ -64,8 +66,10 @@ struct RegionView: View {
         .navigationTitle("Where you shop")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+            if showsDone {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
             }
         }
         .sensoryFeedback(.selection, trigger: appState.priceRegion)

@@ -11,7 +11,7 @@
 #   -mimiStamp <cents>   (the after-Swap-it stamp with this week's dots and the dinner meter)
 #   -mimiSwap tab|sheet|today|clear   (today's swap made; its list on the List tab, in the sheet, or Choice's today view; clear undoes it)
 #   -mimiFresh YES   (no swap or cooking today)   -mimiCooked YES   (today's dinner cooked)
-#   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet about|region|pantry   -mimiPrices YES   -mimiServings <1–8>
+#   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet settings   -mimiPrices YES   -mimiServings <1–8>
 #   -mimiWidgets YES   (every widget size)   -mimiRegion northeast|midwest|south|west|us
 #   ios/verify/shoot.sh uitest <Class[/test]>    one UI test, e.g. FlowTests (prints FLOW and VO lines)
 #   ios/verify/shoot.sh audit                    Apple's accessibility audit on the main screens (UI tests)

@@ -322,7 +322,7 @@ private struct HeroCircleIcon: View {
             if let icon {
                 MiIcon(icon, size: 19)
             } else if let systemImage {
-                Image(systemName: systemImage).font(.system(size: 15, weight: .bold))
+                Image(systemName: systemImage).symbolSize(15, weight: .bold)
             }
         }
             .foregroundStyle(tint)

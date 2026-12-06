@@ -47,7 +47,7 @@ struct ListBar: View {
                         }
                     }
                     Image(systemName: "chevron.up")
-                        .font(.system(size: 13, weight: .bold))
+                        .symbolSize(13, weight: .bold)
                         .foregroundStyle(Color.mimiOnDark)
                         .frame(width: 28, height: 28)
                         .background(Color.mimiOnDark.opacity(0.15), in: Circle())

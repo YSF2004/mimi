@@ -5,7 +5,7 @@ import MimiCore
 struct PantryView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
-    /// True on the List tab, where it's a section of its own rather than a sheet.
+    /// True when pushed from Settings, where Back is the way out rather than Done.
     var embedded = false
 
     private var others: [String] {
@@ -106,7 +106,7 @@ struct PantryView: View {
             .overlay(alignment: .topTrailing) {
                 if have {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 10, weight: .heavy))
+                        .symbolSize(10, weight: .heavy)
                         .foregroundStyle(Color.mimiOnDark)
                         .frame(width: 20, height: 20)
                         .background(Color.mimiAccentFill, in: Circle())

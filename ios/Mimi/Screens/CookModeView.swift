@@ -69,7 +69,7 @@ struct CookModeView: View {
         HStack(spacing: Space.md) {
             Button { dismiss() } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .bold))
+                    .symbolSize(16, weight: .bold)
                     .frame(width: 40, height: 40)
                     .background(Color.mimiOnDark.opacity(0.12), in: Circle())
                     .frame(width: 44, height: 44)
@@ -89,7 +89,7 @@ struct CookModeView: View {
             Button { showIngredients = true } label: {
                 Label("Ingredients", systemImage: "list.bullet")
                     .labelStyle(.iconOnly)
-                    .font(.system(size: 16, weight: .bold))
+                    .symbolSize(16, weight: .bold)
                     .frame(width: 40, height: 40)
                     .background(Color.mimiOnDark.opacity(0.12), in: Circle())
                     .frame(width: 44, height: 44)
@@ -367,7 +367,7 @@ private struct TimerPill: View {
             }
             Button(action: onClose) {
                 Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .bold))
+                    .symbolSize(11, weight: .bold)
                     .frame(width: 32, height: 32)
                     .contentShape(Rectangle())
             }

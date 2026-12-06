@@ -15,7 +15,8 @@ struct GroceryListView: View {
     @State private var showRegion = false
 
     private var priceable: [PriceableIngredient] { priceableIngredients(applyingRegion(Fixtures.meals, appState.priceRegion)) }
-    /// Off on the List tab, whose colored header already names the dinner.
+    /// The dinner's photo and name at the top, for the sheet. Off on the List tab, whose title and
+    /// first line already say what the list is for.
     var showsHeader = true
 
     /// Tonight's list is only ever for a meal the person picked, never one they just browsed.
@@ -44,7 +45,17 @@ struct GroceryListView: View {
             }
         }
         .mimiScreen()
-        .toolbar(.hidden, for: .navigationBar)
+        // On the List tab: a large title that tucks into the bar as you scroll. In the sheet that
+        // opens after a swap: an inline title and Done.
+        .navigationTitle(showsHeader ? "Grocery list" : "Today’s list")
+        .navigationBarTitleDisplayMode(showsHeader ? .inline : .large)
+        .toolbar {
+            if showsHeader {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { appState.showList = false }
+                }
+            }
+        }
         // In the store, the list shouldn't lock the phone.
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
@@ -99,57 +110,68 @@ struct GroceryListView: View {
         let originalTotal = original.map { buildList([$0], servings: servings).totalCents }
         let savings = originalTotal.map { $0 - list.totalCents }
         let itemsLeft = split.toBuy.filter { !appState.checkedRowIds.contains($0.id) }.count
-        return ScrollView {
-            VStack(alignment: .leading, spacing: Space.xl) {
-                // The dinner this list is for, so it never feels like a generic checklist.
-                if showsHeader {
+        // A system list, so the swipes, separators and VoiceOver actions are the ones iPhone
+        // users already know from Mail and Reminders.
+        return List {
+            // The dinner this list is for, so it never feels like a generic checklist.
+            if showsHeader {
                 HStack(spacing: Space.md) {
                     MealPhotoView(meal: chosen, monogramSize: 24)
                         .frame(width: 64, height: 64)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Grocery list")
-                            .mimiText(.title)
+                        Text(chosen.name)
+                            .mimiText(.heading)
                             .foregroundStyle(Color.mimiInk)
-                            .accessibilityAddTraits(.isHeader)
-                        Text("For \(chosen.name.lowercased()) · \(servings) serving\(servings == 1 ? "" : "s")")
+                            .lineLimit(2)
+                        Text("\(servings) serving\(servings == 1 ? "" : "s")")
                             .mimiText(.bodySmall)
                             .foregroundStyle(Color.mimiInkMuted)
-                            .lineLimit(2)
                     }
                 }
+                .accessibilityElement(children: .combine)
+                .plainRow()
+            } else {
+                Text("For \(chosen.name.lowercased()) · \(servings) serving\(servings == 1 ? "" : "s")")
+                    .mimiText(.body)
+                    .foregroundStyle(Color.mimiInkMuted)
+                    .plainRow(top: 0)
+            }
+
+            ListTotalsCard(
+                toBuy: split.toBuy,
+                savedCents: savings,
+                savedAgainst: original.map { "the \($0.name.lowercased())" } ?? ""
+            )
+            .plainRow()
+
+            // One status: the count, with its bar right under it.
+            AdaptiveRow {
+                VStack(alignment: .leading, spacing: Space.sm) {
+                    Text(itemsLeft == 0 ? "All bought. Enjoy dinner." : "\(itemsLeft) of \(split.toBuy.count) items left")
+                        .mimiText(.label)
+                        .foregroundStyle(itemsLeft == 0 ? Color.mimiAccent : Color.mimiInk)
+                        .contentTransition(.numericText())
+                        .animation(.snappy, value: itemsLeft)
+                    ProgressView(value: Double(split.toBuy.count - itemsLeft), total: Double(max(split.toBuy.count, 1)))
+                        .tint(Color.mimiAccent)
+                        .animation(.snappy, value: itemsLeft)
+                        .accessibilityHidden(true)
                 }
-
-                ListTotalsCard(
-                    toBuy: split.toBuy,
-                    savedCents: savings,
-                    savedAgainst: original.map { "the \($0.name.lowercased())" } ?? ""
-                )
-
-                // One status: the count, with its bar right under it.
-                AdaptiveRow {
-                    VStack(alignment: .leading, spacing: Space.sm) {
-                        Text(itemsLeft == 0 ? "All bought. Enjoy dinner." : "\(itemsLeft) of \(split.toBuy.count) items left")
-                            .mimiText(.label)
-                            .foregroundStyle(itemsLeft == 0 ? Color.mimiAccent : Color.mimiInk)
-                            .contentTransition(.numericText())
-                            .animation(.snappy, value: itemsLeft)
-                        ProgressView(value: Double(split.toBuy.count - itemsLeft), total: Double(max(split.toBuy.count, 1)))
-                            .tint(Color.mimiAccent)
-                            .animation(.snappy, value: itemsLeft)
-                            .accessibilityHidden(true)
-                    }
-                } trailing: {
-                    ShareLink(
-                        item: listShareText(meal: chosen, servings: servings, list: GroceryList(rows: split.toBuy, totalCents: split.toBuyCents)),
-                        subject: Text("Mimi list: \(chosen.name)")
-                    ) {
-                        Label("Share list", systemImage: "square.and.arrow.up")
-                    }
-                    .buttonStyle(SecondaryButtonStyle())
+            } trailing: {
+                ShareLink(
+                    item: listShareText(meal: chosen, servings: servings, list: GroceryList(rows: split.toBuy, totalCents: split.toBuyCents)),
+                    subject: Text("Mimi list: \(chosen.name)")
+                ) {
+                    Label("Share list", systemImage: "square.and.arrow.up")
                 }
+                .buttonStyle(SecondaryButtonStyle())
+            }
+            .plainRow()
 
-                if itemsLeft == 0 && !split.toBuy.isEmpty {
+            if itemsLeft == 0 && !split.toBuy.isEmpty {
+                VStack(spacing: Space.lg) {
                     DoneStamp(savedCents: savings)
                         .transition(
                             reduceMotion
@@ -163,49 +185,52 @@ struct GroceryListView: View {
                         Text("Start cooking")
                     }
                     .buttonStyle(PrimaryButtonStyle(icon: .asset(MimiIcon.cookFill.rawValue)))
-                    .transition(.opacity)
                 }
+                .plainRow()
+                .transition(.opacity)
+            }
 
-                // One setup nudge at a time: where you shop first (it changes every price), then the pantry.
-                if appState.priceRegion == nil {
-                    RegionPrompt { showRegion = true }
-                } else if appState.pantry.isEmpty {
-                    PantryPrompt { showPantry = true }
-                }
+            // One setup nudge at a time: where you shop first (it changes every price), then the pantry.
+            if appState.priceRegion == nil {
+                RegionPrompt { showRegion = true }.plainRow()
+            } else if appState.pantry.isEmpty {
+                PantryPrompt { showPantry = true }.plainRow()
+            }
 
-                ForEach(groupByAisle(split.toBuy)) { group in
-                    aisleSection(group)
-                }
+            ForEach(groupByAisle(split.toBuy)) { group in
+                aisleSection(group)
+            }
 
-                AtHomeSection(rows: split.atHome, marked: appState.haveRowIds) { row in
-                    withAnimation(.snappy) {
-                        if appState.haveRowIds.contains(row.id) {
-                            appState.toggleHave(row.id)
-                        } else {
-                            appState.pantry.set(row.name, false)
-                        }
+            AtHomeSection(rows: split.atHome, marked: appState.haveRowIds) { row in
+                withAnimation(.snappy) {
+                    if appState.haveRowIds.contains(row.id) {
+                        appState.toggleHave(row.id)
+                    } else {
+                        appState.pantry.set(row.name, false)
                     }
-                }
-
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    AllergenNote()
-                    Button {
-                        showPrices = true
-                    } label: {
-                        Label { Text("Prices off? Enter what you pay") } icon: { MiIcon(.tag, size: 16, relativeTo: .subheadline) }
-                            .mimiText(.label)
-                            .foregroundStyle(Color.mimiAction)
-                            .frame(minHeight: 44)
-                    }
-                    .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, Space.xl)
-            .padding(.top, Space.sm)
-            .padding(.bottom, Space.xxl)
-            // The stamp lands with a little bounce when the last item is checked.
-            .animation(reduceMotion ? .easeOut(duration: 0.2) : .snappy, value: itemsLeft == 0)
+            .plainRow()
+
+            VStack(alignment: .leading, spacing: Space.xs) {
+                AllergenNote()
+                Button {
+                    showPrices = true
+                } label: {
+                    Label { Text("Prices off? Enter what you pay") } icon: { MiIcon(.tag, size: 16, relativeTo: .subheadline) }
+                        .mimiText(.label)
+                        .foregroundStyle(Color.mimiAction)
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            }
+            .plainRow(bottom: Space.xxl)
         }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .environment(\.defaultMinListRowHeight, 0)
+        // The stamp lands with a little bounce when the last item is checked.
+        .animation(reduceMotion ? .easeOut(duration: 0.2) : .snappy, value: itemsLeft == 0)
         .sensoryFeedback(.success, trigger: itemsLeft) { old, new in old > 0 && new == 0 }
         .onChange(of: itemsLeft) { old, new in
             if old > 0 && new == 0 { SoundEffects.shared.play(.stamp) }
@@ -217,10 +242,13 @@ struct GroceryListView: View {
         withAnimation(.snappy) { appState.toggleChecked(rowId) }
     }
 
+    @ViewBuilder
     private func aisleSection(_ group: AisleGroup) -> some View {
         let left = group.rows.filter { !appState.checkedRowIds.contains($0.id) }.count
+        let ordered = group.rows.filter { !appState.checkedRowIds.contains($0.id) }
+            + group.rows.filter { appState.checkedRowIds.contains($0.id) }
 
-        return VStack(spacing: 0) {
+        Section {
             AdaptiveRow {
                 Text(group.aisle.rawValue)
                     .mimiText(.heading)
@@ -235,39 +263,59 @@ struct GroceryListView: View {
                         .transition(.scale.combined(with: .opacity))
                 }
             }
-            .padding(.top, Space.md)
-            .padding(.bottom, Space.xs)
+            .plainRow(top: Space.lg, bottom: Space.xs)
 
-            let ordered = group.rows.filter { !appState.checkedRowIds.contains($0.id) }
-                + group.rows.filter { appState.checkedRowIds.contains($0.id) }
             ForEach(Array(ordered.enumerated()), id: \.element.id) { index, row in
-                if index > 0 { Divider().overlay(Color.mimiLine) }
-                SwipeToCheck(
-                    isChecked: appState.checkedRowIds.contains(row.id),
-                    onToggle: { toggle(row.id) },
-                    onHome: { withAnimation(.snappy) { appState.toggleHave(row.id) } }
-                ) {
-                    GroceryRowView(
-                        row: row,
-                        isChecked: appState.checkedRowIds.contains(row.id),
-                        onToggle: { toggle(row.id) }
-                    )
-                }
-                .contextMenu {
-                    if let item = priceable.first(where: { $0.id == UserPrices.key(row.name) }) {
-                        Button { editing = item } label: { Label("Edit price", image: MimiIcon.tag.rawValue) }
+                let checked = appState.checkedRowIds.contains(row.id)
+                GroceryRowView(row: row, isChecked: checked, onToggle: { toggle(row.id) })
+                    // Swipe right: got it. Swipe left: already at home.
+                    .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                        Button { toggle(row.id) } label: {
+                            Label(checked ? "Undo" : "Got it", systemImage: checked ? "arrow.uturn.backward" : "checkmark")
+                        }
+                        .tint(checked ? Color.mimiInkMuted : Color.mimiAccentFill)
                     }
-                }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button { withAnimation(.snappy) { appState.toggleHave(row.id) } } label: {
+                            Label("At home", image: MimiIcon.pantryFill.rawValue)
+                        }
+                        .tint(Color.mimiSurfaceInverse)
+                    }
+                    .contextMenu {
+                        if let item = priceable.first(where: { $0.id == UserPrices.key(row.name) }) {
+                            Button { editing = item } label: { Label("Edit price", image: MimiIcon.tag.rawValue) }
+                        }
+                    }
+                    .listRowInsets(EdgeInsets(top: 0, leading: Space.xl, bottom: 0, trailing: Space.xl))
+                    .listRowBackground(Color.mimiBg)
+                    .listRowSeparatorTint(Color.mimiLine)
+                    // Lines between items only: none above the first or below the last.
+                    .listRowSeparator(.hidden, edges: hiddenEdges(index, of: ordered.count))
             }
+
             // Where every price in this aisle comes from, and when.
             Text(rowsSourceLabel(group.rows))
                 .mimiText(.bodySmall)
                 .foregroundStyle(Color.mimiInkMuted)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, Space.xs)
-                .padding(.bottom, Space.sm)
+                .plainRow(top: Space.xs, bottom: Space.sm)
         }
+    }
+}
 
+private func hiddenEdges(_ index: Int, of count: Int) -> VerticalEdge.Set {
+    var edges: VerticalEdge.Set = []
+    if index == 0 { edges.insert(.top) }
+    if index == count - 1 { edges.insert(.bottom) }
+    return edges
+}
+
+private extension View {
+    /// A list row that isn't a list item: page background, no separators, the page's margins.
+    func plainRow(top: CGFloat = Space.sm, bottom: CGFloat = Space.sm) -> some View {
+        frame(maxWidth: .infinity, alignment: .leading)
+            .listRowInsets(EdgeInsets(top: top, leading: Space.xl, bottom: bottom, trailing: Space.xl))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
     }
 }

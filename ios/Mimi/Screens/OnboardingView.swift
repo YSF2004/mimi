@@ -177,7 +177,7 @@ struct OnboardingView: View {
         } label: {
             HStack(alignment: .top, spacing: Space.md) {
                 Image(systemName: option.symbol)
-                    .font(.system(size: 17, weight: .semibold))
+                    .symbolSize(17, weight: .semibold)
                     .foregroundStyle(isSelected ? Color.mimiSurfaceInverse : Color.mimiOnDark)
                     .frame(width: 40, height: 40)
                     .background(isSelected ? Color.mimiHighlight : Color.mimiOnDark.opacity(0.1), in: Circle())
@@ -192,7 +192,7 @@ struct OnboardingView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 22))
+                    .symbolSize(22)
                     .foregroundStyle(isSelected ? Color.mimiHighlight : Color.mimiOnDark.opacity(0.4))
             }
             .padding(Space.lg)
@@ -248,7 +248,7 @@ struct OnboardingView: View {
         } label: {
             VStack(alignment: .leading, spacing: Space.sm) {
                 Text(group.emoji)
-                    .font(.system(size: 32))
+                    .symbolSize(32)
                     .frame(width: 56, height: 56)
                     .background(Color.mimiOnDark.opacity(skipped ? 0.05 : 0.12), in: Circle())
                     .grayscale(skipped ? 1 : 0)

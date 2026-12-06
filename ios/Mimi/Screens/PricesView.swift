@@ -5,6 +5,8 @@ import MimiCore
 struct YourPricesView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
+    /// Off when pushed from Settings, where Back is the way out.
+    var showsDone = true
     @State private var query = ""
 
     /// Mimi's own prices, for the person's region, as the reference for each ingredient.
@@ -63,8 +65,10 @@ struct YourPricesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: PriceableIngredient.self) { PriceEditorView(item: $0) }
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+            if showsDone {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
             }
         }
     }

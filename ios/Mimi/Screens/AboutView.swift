@@ -1,9 +1,11 @@
 import SwiftUI
 import MimiCore
 
-/// Where Mimi's numbers come from, what it doesn't claim, and credits. Opened from Tonight's menu.
+/// Where Mimi's numbers come from, what it doesn't claim, and credits. Opened from Settings.
 struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
+    /// Off when pushed from Settings, where Back is the way out.
+    var showsDone = true
 
     private var version: String {
         let info = Bundle.main.infoDictionary
@@ -92,8 +94,10 @@ struct AboutView: View {
         .navigationTitle("About")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+            if showsDone {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
             }
         }
     }

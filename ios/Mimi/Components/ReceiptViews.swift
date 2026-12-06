@@ -196,7 +196,7 @@ struct SwapPhotos: View {
                 .saturation(0.6)
                 .opacity(0.6)
             Image(systemName: "arrow.right")
-                .font(.system(size: 15, weight: .bold))
+                .symbolSize(15, weight: .bold)
                 .foregroundStyle(Color.mimiHighlight)
             MealPhotoView(meal: swap, monogramSize: 36)
                 .frame(width: 96, height: 96)
