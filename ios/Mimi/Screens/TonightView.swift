@@ -51,19 +51,30 @@ struct TonightView: View {
     }
 
     var body: some View {
-        // While the stamp plays, the feed stays put; then today's dinner takes its place.
-        if let entry = appState.todaysSwap, !repicking, stamp == nil {
-            TodayDoneView(entry: entry, onRepick: {
-                withAnimation(.snappy) {
-                    position = nil
-                    repicking = true
-                }
-            }, menu: settingsButton)
-            .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() } }
-        } else {
-            feedScreen
+        Group {
+            // While the stamp plays, the feed stays put; then today's dinner takes its place.
+            if let entry = appState.todaysSwap, !repicking, stamp == nil {
+                TodayDoneView(entry: entry, onRepick: {
+                    withAnimation(.snappy) {
+                        position = nil
+                        repicking = true
+                    }
+                }, menu: settingsButton)
+                .toolbar(.hidden, for: .navigationBar)
+            } else {
+                feedScreen
+            }
         }
+        .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() } }
+        #if DEBUG
+        // Screenshot hooks (debug builds only): -mimiStamp <cents> shows the after-Swap-it stamp and
+        // stays on it; -mimiSheet settings opens Settings.
+        .onAppear {
+            let cents = UserDefaults.standard.integer(forKey: "mimiStamp")
+            if cents > 0, stamp == nil { stamp = SavedStamp(cents: cents) }
+            if UserDefaults.standard.string(forKey: "mimiSheet") == "settings" { showSettings = true }
+        }
+        #endif
     }
 
     private var feedScreen: some View {
@@ -137,23 +148,10 @@ struct TonightView: View {
         }
         .background(Color.mimiSurfaceInverse.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        #if DEBUG
-        // Screenshot hooks (debug builds only): -mimiStamp <cents> shows the after-Swap-it stamp and
-        // stays on it; -mimiSheet settings opens Settings.
-        .onAppear {
-            let cents = UserDefaults.standard.integer(forKey: "mimiStamp")
-            if cents > 0, stamp == nil { stamp = SavedStamp(cents: cents) }
-            switch UserDefaults.standard.string(forKey: "mimiSheet") {
-            case "settings": showSettings = true
-            default: break
-            }
-        }
-        #endif
         // The tab bar stays the same on every tab. (A toolbarBackground or toolbarColorScheme here
         // replaces MimiAppearance: the tab labels lose the brand's colors and fonts.)
         .navigationDestination(item: $compare) { CompareView(originalId: $0.originalId) }
         .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId) }
-        .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() } }
         .onChange(of: position) { old, new in
             if new != nil { dismissHint() }
             learnFromDwell(leaving: old, pairs: pairs)
