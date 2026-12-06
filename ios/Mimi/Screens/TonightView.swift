@@ -75,7 +75,7 @@ struct TonightView: View {
         let atEnd = position == Self.endId
         let current = atEnd ? max(pairs.count - 1, 0) : (pairs.firstIndex { pageId($0) == position } ?? 0)
 
-        ZStack(alignment: .top) {
+        return ZStack(alignment: .top) {
             if pairs.isEmpty {
                 EmptyStateView(
                     title: "Nothing to swap today",

@@ -170,6 +170,7 @@ struct TodayDoneView<MoreMenu: View>: View {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
         let scheduled = pending.contains { $0.identifier.hasPrefix(TonightReminder.prefix) }
-        remindersOn = scheduled && (await center.notificationSettings().authorizationStatus == .authorized)
+        let authorized = await center.notificationSettings().authorizationStatus == .authorized
+        remindersOn = scheduled && authorized
     }
 }
