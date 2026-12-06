@@ -10,42 +10,27 @@ final class FlowTests: XCTestCase {
         return app
     }
 
-    /// The daily loop: swap today's pick, get the list, come back to today's dinner and tomorrow's
-    /// pick, cook it, and Choice says today is done.
-    func testTheDailyLoop() {
+    /// As a person uses it: open on a dish, swap it, get the list, close it, and the dish says it's on
+    /// the list, one tap from opening it again.
+    func testSwapToList() {
         let app = launch(["-mimiFresh", "YES"])
 
         let swap = app.buttons["Swap it and make my list"].firstMatch
-        XCTAssertTrue(swap.waitForExistence(timeout: 10), "No swap on Choice")
+        XCTAssertTrue(swap.waitForExistence(timeout: 10), "Choice didn't open on a dish")
         swap.tap()
         XCTAssertTrue(app.staticTexts["Estimated at the register"].waitForExistence(timeout: 6), "The list didn't open")
         print("FLOW swapped; list open")
 
-        // Close the list sheet; the one-time reminder offer may follow.
+        // Close the list; the one-time reminder offer may follow.
         app.navigationBars.buttons["Done"].tap()
         let notNow = app.alerts.buttons["Not now"]
         if notNow.waitForExistence(timeout: 2) { notNow.tap() }
 
-        XCTAssertTrue(app.staticTexts["Tomorrow"].waitForExistence(timeout: 5), "Choice didn't turn into today's dinner")
-        let cook = app.buttons["Cook it"]
-        XCTAssertTrue(cook.exists, "No way to cook today's dinner")
-        print("FLOW today view shows tomorrow's pick")
-        cook.tap()
-
-        for _ in 0..<20 {
-            if app.buttons["Done"].exists { break }
-            let next = app.buttons["Next step"].exists ? app.buttons["Next step"] : app.buttons["Finish"]
-            guard next.waitForExistence(timeout: 3) else { break }
-            next.tap()
-        }
-        let done = app.buttons["Done"]
-        XCTAssertTrue(done.waitForExistence(timeout: 3), "Cook mode never finished")
-        let closeOutNamesTomorrow = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Tomorrow: '")).firstMatch.exists
-        print("FLOW close-out names tomorrow: \(closeOutNamesTomorrow)")
-        done.tap()
-
-        XCTAssertTrue(app.staticTexts["Done for today. See you tomorrow."].waitForExistence(timeout: 4), "Choice didn't close the day")
-        print("FLOW day closed")
+        let open = app.buttons["On your list · Open it"].firstMatch
+        XCTAssertTrue(open.waitForExistence(timeout: 5), "The swapped dish doesn't say it's on the list")
+        open.tap()
+        XCTAssertTrue(app.staticTexts["Estimated at the register"].waitForExistence(timeout: 5), "The list didn't reopen")
+        print("FLOW back on the dish; list reopened")
     }
 
     /// The list's native swipes: right checks an item off, left moves one to "At home".

@@ -80,12 +80,12 @@ struct RootView: View {
         // -mimiSkipOnboarding YES, -mimiTab browse|list, -mimiMeal <meal id>,
         // -mimiCompare <meal id> (that meal against its best swap), -mimiMute YES (no sound effects),
         // -mimiStamp <cents> (Tonight's after-Swap-it stamp, see TonightView),
-        // -mimiSwap tab|sheet|today|clear (today's swap made: list on the List tab, in its sheet, or Choice's today view; clear undoes it),
+        // -mimiSwap tab|sheet|today|clear (today's swap made: list on the List tab, in its sheet, or closed on Choice; clear undoes it),
         // -mimiCheck <n> (first n rows checked, see GroceryListView), -mimiCook <meal id> (cook mode),
         // -mimiOnboarding YES (first-run setup), -mimiSheet settings (see TonightView),
         // -mimiPrices YES (Your prices, from the list), -mimiWidgets YES (every widget size, see WidgetGallery),
         // -mimiRegion northeast|midwest|south|west|us (where prices are for), -mimiServings <1–8>,
-        // -mimiFresh YES (no swap or cooking today: the loop starts over), -mimiCooked YES (today's dinner cooked)
+        // -mimiFresh YES (no swap today, no list)
         .onAppear {
             let defaults = UserDefaults.standard
             if defaults.bool(forKey: "mimiMute") { SoundEffects.shared.isEnabled = false }
@@ -101,7 +101,6 @@ struct RootView: View {
                 for entry in appState.ledger.entries where Calendar.current.isDateInToday(entry.date) {
                     appState.ledger.remove(originalId: entry.originalId, swapId: entry.swapId, on: entry.date)
                 }
-                appState.cookedOn = nil
                 appState.chosenMealId = nil
                 appState.currentMealId = nil
             }
@@ -132,7 +131,6 @@ struct RootView: View {
                 }
             case nil: break
             }
-            if defaults.bool(forKey: "mimiCooked"), appState.todaysSwap != nil { appState.cookedOn = .now }
             if let id = defaults.string(forKey: "mimiCook") {
                 debugCook = appState.meals.first { $0.id == id }
             }

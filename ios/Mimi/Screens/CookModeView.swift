@@ -282,15 +282,6 @@ struct CookModeView: View {
                     .background(Color.mimiHighlight, in: Capsule())
                     .padding(.top, Space.sm)
             }
-            WeekDots(days: appState.swapWeek)
-                .padding(.top, Space.lg)
-            // The loop's next turn: tomorrow's pick, named now.
-            if let next = appState.tomorrowsPick {
-                Text("Tomorrow: \(next.swap.name.lowercased())")
-                    .mimiText(.label)
-                    .foregroundStyle(Color.mimiOnDark)
-                    .padding(.top, Space.sm)
-            }
             Spacer()
         }
         .frame(maxWidth: .infinity)

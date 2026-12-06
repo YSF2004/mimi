@@ -22,14 +22,14 @@ Use light mode unless the step says otherwise.
 
 1. Onboarding: every step, including the preferences screen.
 2. Choice:
-   - Today's pick, then swipe through all three picks to the end card.
+   - Today's pick, then swipe through the swaps to the end card.
    - The source and date label on prices.
 3. Choice's "…" menu: the dish's actions (keep the original, full comparison, share) and Settings.
    Settings: open each row (goal and foods to skip, always at home, where you shop, your prices, about) and flip Sounds.
 4. Choose tonight's swap and open Compare. Tap Choose, then check that the savings were recorded.
 5. Open the List tab.
    - Tap one item, swipe another right ("Got it") and a third left ("At home"). Scroll and check the large title tucks into the bar. Check the pantry prompt and the at-home section.
-6. Back on Choice: today's dinner, the week dots, the dinner meter and tomorrow's pick. Tap Cook it, step through to Done, then check the close-out names tomorrow and Choice says "Done for today".
+6. Close the list: Choice still shows dishes, and the one you swapped says "On your list · Open it". Open cook mode from the list or the recipe and step through to Done.
 7. Open Browse.
    - The craving shortcuts.
    - The smart-pick badges.

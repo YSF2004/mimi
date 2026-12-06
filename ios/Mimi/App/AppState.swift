@@ -63,8 +63,6 @@ final class AppState {
     var pantry: Pantry { didSet { save(); syncWidget() } }
     /// Rows marked "already at home" for today's list.
     var haveRowIds: Set<String> { didSet { save() } }
-    /// When the person last finished cooking a Mimi dinner: today's loop is closed once it's today.
-    var cookedOn: Date? { didSet { save() } }
     /// What the person seems to like, for "For you". Learned on this device only.
     var taste: TasteProfile { didSet { save() } }
     /// The day Mimi was first opened: the daily pick starts its rotation here, so everyone's
@@ -104,7 +102,6 @@ final class AppState {
         var userPrices: UserPrices?
         var pantry: Pantry?
         var haveRowIds: [String]?
-        var cookedOn: Date?
         /// Stored under a new name so every install starts muted; the old `soundsOn` key is ignored.
         var soundsEnabled: Bool?
         var swipeHintSeen: Bool?
@@ -131,7 +128,6 @@ final class AppState {
         swipeHintSeen = snapshot?.swipeHintSeen ?? false
         pantry = snapshot?.pantry ?? Pantry()
         haveRowIds = Set(snapshot?.haveRowIds ?? [])
-        cookedOn = snapshot?.cookedOn
         taste = snapshot?.taste ?? TasteProfile()
         firstDay = snapshot?.firstDay ?? .now
         SoundEffects.shared.isEnabled = soundsOn
@@ -192,7 +188,6 @@ final class AppState {
     func finishDinner(_ mealId: String) {
         guard mealId == chosenMealId else { return }
         noteTaste(.cooked, mealId: mealId)
-        cookedOn = .now
         chosenMealId = nil
         currentMealId = nil
         checkedRowIds = []
@@ -237,29 +232,6 @@ final class AppState {
         tonightsPair(dailyPairs, on: date, from: firstDay)
     }
 
-    // MARK: Today's loop: pick, shop, cook, then tomorrow
-
-    /// Today's swap, once the person has made one.
-    var todaysSwap: LedgerEntry? {
-        ledger.entries.last { Calendar.current.isDateInToday($0.date) }
-    }
-
-    /// Whether today's dinner is cooked: the loop is closed until tomorrow.
-    var cookedToday: Bool {
-        cookedOn.map { Calendar.current.isDateInToday($0) } ?? false
-    }
-
-    /// Tomorrow's pick, named ahead so there's something to come back for.
-    var tomorrowsPick: SwapPair? {
-        Calendar.current.date(byAdding: .day, value: 1, to: .now).flatMap { pick(on: $0) }
-    }
-
-    /// This week's swaps, one flag a day, and the savings counted in dinners.
-    var swapWeek: [Bool] { swapDays(ledger, weekOf: .now) }
-    var dinners: DinnerProgress {
-        dinnerProgress(savedCents: ledger.summary(today: .now).totalSavedCents, dinnerCents: typicalDinnerCents(meals))
-    }
-
     /// The month's savings receipt, from the person's own swaps.
     func monthReceiptNow() -> MonthReceipt {
         monthReceipt(ledger: ledger, meals: meals, month: .now)
@@ -293,7 +265,6 @@ final class AppState {
             userPrices: userPrices,
             pantry: pantry,
             haveRowIds: Array(haveRowIds),
-            cookedOn: cookedOn,
             soundsEnabled: soundsOn,
             swipeHintSeen: swipeHintSeen,
             taste: taste,

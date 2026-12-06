@@ -9,8 +9,8 @@
 # Launch args (debug builds only, see RootView in MimiApp.swift):
 #   -mimiTab browse|list   -mimiMeal <meal id>   -mimiCompare <meal id>
 #   -mimiStamp <cents>   (the after-Swap-it stamp with this week's dots and the dinner meter)
-#   -mimiSwap tab|sheet|today|clear   (today's swap made; its list on the List tab, in the sheet, or Choice's today view; clear undoes it)
-#   -mimiFresh YES   (no swap or cooking today)   -mimiCooked YES   (today's dinner cooked)
+#   -mimiSwap tab|sheet|today|clear   (today's swap made; its list on the List tab, in the sheet, or closed on Choice; clear undoes it)
+#   -mimiFresh YES   (no swap today, no list)
 #   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet settings   -mimiPrices YES   -mimiServings <1–8>
 #   -mimiWidgets YES   (every widget size)   -mimiRegion northeast|midwest|south|west|us
 #   ios/verify/shoot.sh uitest <Class[/test]>    one UI test, e.g. FlowTests (prints FLOW and VO lines)
@@ -51,7 +51,7 @@ if [[ "$1" == "build" ]]; then
   exit 0
 fi
 if [[ "$1" == "uitest" ]]; then
-  # One UI test class or method, e.g. FlowTests or FlowTests/testTheDailyLoop.
+  # One UI test class or method, e.g. FlowTests or FlowTests/testSwapToList.
   taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
     -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd test -only-testing:MimiUITests/$2 2>&1 \
     | grep -E "^(FLOW|VO) |error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)" || true

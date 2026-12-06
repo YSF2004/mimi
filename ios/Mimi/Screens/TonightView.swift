@@ -1,14 +1,11 @@
 import SwiftUI
 import MimiCore
 
-/// Choice: today's dinner. Three picks a day, one per page, starting on the one the widget and the
-/// 5pm reminder name. Once today's swap is made, the screen becomes today's dinner and tomorrow's pick.
+/// Choice: a full-screen feed of cheaper dinners, one dish per page, starting on today's pick (the
+/// one the widget and the 5pm reminder name). Swipe up for another, tap the dish for its recipe.
 struct TonightView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    /// Picks a day: enough to have a choice, few enough to decide.
-    static let picksPerDay = 3
 
     @State private var position: String?
     @State private var toast: Toast?
@@ -16,8 +13,6 @@ struct TonightView: View {
     @State private var compare: CompareRoute?
     @State private var openMeal: MealRoute?
     @State private var showSettings = false
-    /// "Pick a different dinner" after today's swap: back to the three picks.
-    @State private var repicking = false
     @State private var showHint = false
     /// The "+$1.84 saved" stamp between tapping Swap it and the list opening.
     @State private var stamp: SavedStamp?
@@ -35,7 +30,7 @@ struct TonightView: View {
         Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day(.twoDigits)).uppercased()
     }
 
-    /// Today's pick first, then the two that suit this person best.
+    /// Today's pick first, then the rest in the order that suits this person best.
     private func feed() -> [SwapPair] {
         let pairs = swapPairs(appState.meals, preferences: appState.effectivePreferences, pantry: appState.pantry)
         let rotation = appState.dailyPairs
@@ -47,34 +42,21 @@ struct TonightView: View {
         let ordered = uniqueSwaps(Array(rotation[start...] + rotation[..<start]) + pairs.filter { !inRotation.contains($0) })
         guard let first = ordered.first else { return [] }
         let rest = personalized(Array(ordered.dropFirst()), by: appState.taste)
-        return [first] + rest.prefix(Self.picksPerDay - 1)
+        return [first] + rest
     }
 
     var body: some View {
-        Group {
-            // While the stamp plays, the feed stays put; then today's dinner takes its place.
-            if let entry = appState.todaysSwap, !repicking, stamp == nil {
-                TodayDoneView(entry: entry, onRepick: {
-                    withAnimation(.snappy) {
-                        position = nil
-                        repicking = true
-                    }
-                }, menu: settingsButton)
-                .toolbar(.hidden, for: .navigationBar)
-            } else {
-                feedScreen
+        feedScreen
+            .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() } }
+            #if DEBUG
+            // Screenshot hooks (debug builds only): -mimiStamp <cents> shows the after-Swap-it stamp and
+            // stays on it; -mimiSheet settings opens Settings.
+            .onAppear {
+                let cents = UserDefaults.standard.integer(forKey: "mimiStamp")
+                if cents > 0, stamp == nil { stamp = SavedStamp(cents: cents) }
+                if UserDefaults.standard.string(forKey: "mimiSheet") == "settings" { showSettings = true }
             }
-        }
-        .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() } }
-        #if DEBUG
-        // Screenshot hooks (debug builds only): -mimiStamp <cents> shows the after-Swap-it stamp and
-        // stays on it; -mimiSheet settings opens Settings.
-        .onAppear {
-            let cents = UserDefaults.standard.integer(forKey: "mimiStamp")
-            if cents > 0, stamp == nil { stamp = SavedStamp(cents: cents) }
-            if UserDefaults.standard.string(forKey: "mimiSheet") == "settings" { showSettings = true }
-        }
-        #endif
+            #endif
     }
 
     private var feedScreen: some View {
@@ -270,6 +252,7 @@ struct TonightView: View {
         FeedPage(
             pair: pair,
             isActive: position == pageId(pair) || (position == nil && number == 1),
+            isOnList: appState.chosenMealId == pair.swap.id,
             servings: appState.servings,
             shareImage: shareImages[pageId(pair)],
             shareText: buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel).shareText,
@@ -278,7 +261,8 @@ struct TonightView: View {
                 appState.noteTaste(.opened, mealId: pair.swap.id)
                 openMeal = MealRoute(mealId: pair.swap.id)
             },
-            onSwap: { commit(pair) }
+            onSwap: { commit(pair) },
+            onOpenList: { appState.showList = true }
         )
         .accessibilityAction(named: "Next swap") { step(by: 1, total: total, from: number - 1) }
         .accessibilityAction(named: "Previous swap") { step(by: -1, total: total, from: number - 1) }
@@ -301,14 +285,13 @@ struct TonightView: View {
         withAnimation(.snappy) { stamp = SavedStamp(cents: saved) }
         appState.recordSwap(original: pair.original, swap: pair.swap)
         Task { @MainActor in
-            // Long enough to watch today's dot fill and the dinner bar move.
-            try? await Task.sleep(for: .milliseconds(reduceMotion ? 1200 : 1800))
+            // Long enough to read the saving.
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 1000 : 1200))
             // The stamp drops down toward where the list slides up from.
             withAnimation(.easeIn(duration: 0.3)) { stampLeaving = true }
             try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 260))
             SoundEffects.shared.play(.print)
             appState.choose(pair.swap.id, comparedTo: pair.original.id)
-            repicking = false
             stamp = nil
             stampLeaving = false
         }
@@ -321,7 +304,7 @@ struct TonightView: View {
             Image(systemName: "hand.point.up.left")
                 .symbolSize(15, weight: .semibold)
                 .accessibilityHidden(true)
-            Text("Swipe up for another pick. Three a day.")
+            Text("Swipe up for another dinner.")
                 .mimiText(.label)
         }
         .foregroundStyle(Color.mimiOnDark)
@@ -363,12 +346,15 @@ private struct FeedPage: View {
     let pair: SwapPair
     /// True while this page is the one on screen: its words rise in and its saving rolls up.
     let isActive: Bool
+    /// Already swapped and on the list: the button opens the list instead of swapping again.
+    let isOnList: Bool
     let servings: Int
     let shareImage: Image?
     let shareText: String
     let onCompare: () -> Void
     let onOpen: () -> Void
     let onSwap: () -> Void
+    let onOpenList: () -> Void
 
     /// A slow push-in on the photo while you look at it, so the feed feels alive.
     @State private var drift = false
@@ -417,8 +403,8 @@ private struct FeedPage: View {
                     // Over a full-screen photo there is a fixed height to fill; beyond AX2 the text
                     // climbs into the filters at the top.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                Button(action: onSwap) {
-                    Text("Swap it and make my list")
+                Button(action: isOnList ? onOpenList : onSwap) {
+                    Text(isOnList ? "On your list · Open it" : "Swap it and make my list")
                 }
                 .buttonStyle(TonightButtonStyle(kind: .primary, icon: .asset("tab-list-fill")))
                 .padding(.top, Space.lg)
@@ -587,7 +573,7 @@ private struct FeedProgress: View {
     }
 }
 
-/// The last page of the feed: three picks a day, and a way to see everything else.
+/// The last page of the feed: back to the top, or on to Browse.
 private struct FeedEndCard: View {
     let onBrowse: () -> Void
     let onRestart: () -> Void
@@ -596,12 +582,12 @@ private struct FeedEndCard: View {
         VStack(spacing: Space.lg) {
             Spacer()
             TomatoMark(size: 88)
-            Text("That’s today’s three")
+            Text("That’s every swap")
                 .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
                 .foregroundStyle(Color.mimiOnDark)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            Text("New picks tomorrow.")
+            Text("Browse has every dinner, cheaper or not.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                 .multilineTextAlignment(.center)
@@ -628,12 +614,11 @@ private struct SavedStampView: View {
     let stamp: SavedStamp
     var leaving = false
     @State private var landed = false
-    @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
-            // Dark enough that the bright receipt underneath doesn't show through the week dots.
+            // Dark enough that the bright photo underneath doesn't fight the stamp.
             Color.mimiSurfaceInverse.opacity(leaving ? 0 : 0.94).ignoresSafeArea()
             VStack(spacing: Space.sm) {
                 // The same figure as the receipt just above it, so the two never disagree.
@@ -661,17 +646,6 @@ private struct SavedStampView: View {
             .scaleEffect(leaving ? 0.22 : (landed || reduceMotion ? 1 : 1.7))
             .offset(y: leaving && !reduceMotion ? 420 : 0)
             .opacity(leaving ? 0 : (landed || reduceMotion ? 1 : 0))
-
-            // Under the stamp: this week fills in, and the savings add up to dinners.
-            VStack(spacing: Space.lg) {
-                WeekDots(days: appState.swapWeek)
-                DinnerMeter(progress: appState.dinners)
-                    .frame(maxWidth: 280)
-            }
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .padding(.bottom, 140)
-            .opacity(leaving ? 0 : (landed || reduceMotion ? 1 : 0))
-            .animation(.easeOut(duration: 0.3).delay(landed ? 0.25 : 0), value: landed)
         }
         .onAppear {
             withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) { landed = true }
