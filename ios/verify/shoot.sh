@@ -7,10 +7,11 @@
 #                                                the Mac's speakers open, which can crackle)
 #   ios/verify/shoot.sh <name> [launch args…]    launch with args, screenshot to ios/verify/shots/<name>.png
 # Launch args (debug builds only, see RootView in MimiApp.swift):
-#   -mimiTab browse|list   -mimiListMode week|pantry   -mimiMeal <meal id>   -mimiCompare <meal id>
+#   -mimiTab browse|list   -mimiMeal <meal id>   -mimiCompare <meal id>
 #   -mimiStamp <cents>   (the after-Swap-it stamp with this week's dots and the dinner meter)
-#   -mimiSwap tab|sheet|clear   (today's swap made; its list on the List tab or in the sheet; clear undoes it)
-#   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet about|month|takeout|region   -mimiPrices YES   -mimiScroll leftovers   -mimiServings <1–8>   -mimiWeek clear
+#   -mimiSwap tab|sheet|today|clear   (today's swap made; its list on the List tab, in the sheet, or Choice's today view; clear undoes it)
+#   -mimiFresh YES   (no swap or cooking today)   -mimiCooked YES   (today's dinner cooked)
+#   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet about|region|pantry   -mimiPrices YES   -mimiServings <1–8>
 #   -mimiWidgets YES   (every widget size)   -mimiRegion northeast|midwest|south|west|us
 #   ios/verify/shoot.sh uitest <Class[/test]>    one UI test, e.g. FlowTests (prints FLOW and VO lines)
 #   ios/verify/shoot.sh audit                    Apple's accessibility audit on the main screens (UI tests)
@@ -50,7 +51,7 @@ if [[ "$1" == "build" ]]; then
   exit 0
 fi
 if [[ "$1" == "uitest" ]]; then
-  # One UI test class or method, e.g. FlowTests or FlowTests/testLeftoverDinnerJoinsTheWeek.
+  # One UI test class or method, e.g. FlowTests or FlowTests/testTheDailyLoop.
   taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
     -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd test -only-testing:MimiUITests/$2 2>&1 \
     | grep -E "^(FLOW|VO) |error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)" || true

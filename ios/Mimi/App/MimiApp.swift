@@ -77,15 +77,15 @@ struct RootView: View {
         .sensoryFeedback(.selection, trigger: appState.selectedTab)
         #if DEBUG
         // Screenshot hooks for design reviews (debug builds only), used by ios/verify/shoot.sh:
-        // -mimiSkipOnboarding YES, -mimiTab browse|list, -mimiListMode week|pantry, -mimiMeal <meal id>,
+        // -mimiSkipOnboarding YES, -mimiTab browse|list, -mimiMeal <meal id>,
         // -mimiCompare <meal id> (that meal against its best swap), -mimiMute YES (no sound effects),
         // -mimiStamp <cents> (Tonight's after-Swap-it stamp, see TonightView),
-        // -mimiSwap tab|sheet|clear (today's swap made, list on the List tab or in its sheet; clear undoes it),
+        // -mimiSwap tab|sheet|today|clear (today's swap made: list on the List tab, in its sheet, or Choice's today view; clear undoes it),
         // -mimiCheck <n> (first n rows checked, see GroceryListView), -mimiCook <meal id> (cook mode),
-        // -mimiOnboarding YES (first-run setup), -mimiSheet about|month|takeout|region (see TonightView),
+        // -mimiOnboarding YES (first-run setup), -mimiSheet about|region|pantry (see TonightView),
         // -mimiPrices YES (Your prices, from the list), -mimiWidgets YES (every widget size, see WidgetGallery),
         // -mimiRegion northeast|midwest|south|west|us (where prices are for), -mimiServings <1–8>,
-        // -mimiWeek clear (an empty week plan)
+        // -mimiFresh YES (no swap or cooking today: the loop starts over), -mimiCooked YES (today's dinner cooked)
         .onAppear {
             let defaults = UserDefaults.standard
             if defaults.bool(forKey: "mimiMute") { SoundEffects.shared.isEnabled = false }
@@ -97,10 +97,13 @@ struct RootView: View {
             case "list": appState.selectedTab = .list
             default: break
             }
-            switch defaults.string(forKey: "mimiListMode") {
-            case "week": appState.listMode = .week
-            case "pantry": appState.listMode = .pantry
-            default: break
+            if defaults.bool(forKey: "mimiFresh") {
+                for entry in appState.ledger.entries where Calendar.current.isDateInToday(entry.date) {
+                    appState.ledger.remove(originalId: entry.originalId, swapId: entry.swapId, on: entry.date)
+                }
+                appState.cookedOn = nil
+                appState.chosenMealId = nil
+                appState.currentMealId = nil
             }
             if let meal = defaults.string(forKey: "mimiMeal") {
                 appState.selectedTab = .browse
@@ -110,7 +113,6 @@ struct RootView: View {
                 appState.selectedTab = .browse
                 browsePath.append(CompareRoute(originalId: original))
             }
-            if defaults.string(forKey: "mimiWeek") == "clear" { appState.weekPlan.clear() }
             let servings = defaults.integer(forKey: "mimiServings")
             if (1...8).contains(servings) { appState.servings = servings }
             switch defaults.string(forKey: "mimiSwap") {
@@ -125,11 +127,12 @@ struct RootView: View {
                     if mode != "sheet" {
                         appState.showList = false
                         appState.swapToast = nil
-                        appState.selectedTab = .list
+                        if mode == "tab" { appState.selectedTab = .list }
                     }
                 }
             case nil: break
             }
+            if defaults.bool(forKey: "mimiCooked"), appState.todaysSwap != nil { appState.cookedOn = .now }
             if let id = defaults.string(forKey: "mimiCook") {
                 debugCook = appState.meals.first { $0.id == id }
             }
@@ -142,16 +145,8 @@ struct RootView: View {
         .fullScreenCover(item: $debugCook) { CookModeView(meal: $0, servings: appState.servings).environment(appState) }
         .fullScreenCover(isPresented: $debugWidgets) { WidgetGallery().environment(appState) }
         #endif
-        // Widget taps and links: mimi://tonight, mimi://week
-        .onOpenURL { url in
-            switch url.host {
-            case "week":
-                appState.listMode = .week
-                appState.selectedTab = .list
-            default:
-                appState.selectedTab = .tonight
-            }
-        }
+        // Widget taps and links: mimi://tonight
+        .onOpenURL { _ in appState.selectedTab = .tonight }
         .sheet(isPresented: $appState.showList, onDismiss: {
             if appState.pendingReminderOffer {
                 appState.pendingReminderOffer = false

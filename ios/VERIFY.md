@@ -21,24 +21,20 @@ For each step, take a screenshot and save it as `ios/verify/screens/NN-name.png`
 Use light mode unless the step says otherwise.
 
 1. Onboarding: every step, including the preferences screen.
-2. Tonight:
-   - The swap card.
-   - Swipe the card both ways.
-   - The takeout strip.
+2. Choice:
+   - Today's pick, then swipe through all three picks to the end card.
    - The source and date label on prices.
-3. Tonight's "…" menu: open each item.
-   - This week
-   - Month receipt
-   - Pantry
-   - Takeout
+3. Choice's "…" menu: open each item.
+   - Goal and foods to skip
+   - Always at home
+   - Where you shop
    - About
    - Sounds toggle
    - Share
 4. Choose tonight's swap and open Compare. Tap Choose, then check that the savings were recorded.
 5. Open the List tab.
-   - Tonight list: check one item and swipe another to "At home". Check the pantry prompt and the at-home section.
-   - This week: the empty state, then the plan after adding two meals from meal pages.
-6. Open cook mode from a meal. Step through to Done, then check the after-dinner close-out and the reminder offer.
+   - Check one item and swipe another to "At home". Check the pantry prompt and the at-home section.
+6. Back on Choice: today's dinner, the week dots, the dinner meter and tomorrow's pick. Tap Cook it, step through to Done, then check the close-out names tomorrow and Choice says "Done for today".
 7. Open Browse.
    - The craving shortcuts.
    - The smart-pick badges.
@@ -46,10 +42,10 @@ Use light mode unless the step says otherwise.
    - The floating list bar.
    - Open one of the new meals, for example Shrimp tacos or Kung pao chicken, and confirm its photo loads.
 8. Open the Pantry screen: toggle staples on and off.
-9. Open the Month receipt after one or two swaps, and the share sheet image.
+9. Share a swap from the "…" menu and check the share sheet image.
 10. Dark mode: repeat Tonight, Browse, List and Meal detail.
 11. Largest Dynamic Type (accessibility XXL): repeat Tonight and List.
-12. Widget: add it to the home screen in small and medium sizes. Then open `mimi://tonight` and `mimi://week` with `xcrun simctl openurl`.
+12. Widget: add it to the home screen in small and medium sizes. Then open `mimi://tonight` with `xcrun simctl openurl`.
 
 ## 3. Report
 

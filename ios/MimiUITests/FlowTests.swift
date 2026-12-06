@@ -10,25 +10,42 @@ final class FlowTests: XCTestCase {
         return app
     }
 
-    /// Adding a leftover dinner from today's list puts it on this week's list with today's dinner.
-    func testLeftoverDinnerJoinsTheWeek() {
-        let app = launch(["-mimiTab", "list", "-mimiSwap", "tab", "-mimiServings", "2", "-mimiWeek", "clear", "-mimiScroll", "leftovers"])
+    /// The daily loop: swap today's pick, get the list, come back to today's dinner and tomorrow's
+    /// pick, cook it, and Choice says today is done.
+    func testTheDailyLoop() {
+        let app = launch(["-mimiFresh", "YES"])
 
-        let add = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add ' AND label ENDSWITH ' to this week'")).firstMatch
-        XCTAssertTrue(add.waitForExistence(timeout: 10), "No leftover dinner to add")
-        let name = add.label.replacingOccurrences(of: "Add ", with: "").replacingOccurrences(of: " to this week", with: "")
-        print("FLOW adding \(name)")
-        add.tap()
+        let swap = app.buttons["Swap it and make my list"].firstMatch
+        XCTAssertTrue(swap.waitForExistence(timeout: 10), "No swap on Choice")
+        swap.tap()
+        XCTAssertTrue(app.staticTexts["Estimated at the register"].waitForExistence(timeout: 6), "The list didn't open")
+        print("FLOW swapped; list open")
 
-        XCTAssertTrue(app.descendants(matching: .any)["\(name) is in this week"].waitForExistence(timeout: 3), "The add button didn't turn into 'in this week'")
-        let see = app.buttons["See this week’s list"]
-        XCTAssertTrue(see.waitForExistence(timeout: 3), "No way to the week list")
-        see.tap()
+        // Close the list sheet; the one-time reminder offer may follow.
+        app.swipeDown(velocity: .fast)
+        let notNow = app.alerts.buttons["Not now"]
+        if notNow.waitForExistence(timeout: 2) { notNow.tap() }
 
-        XCTAssertTrue(app.buttons["Remove \(name) from this week"].waitForExistence(timeout: 3), "\(name) isn't on the week list")
-        XCTAssertTrue(app.buttons["Cook \(name)"].exists, "The week list didn't open")
-        let register = app.staticTexts["Estimated at the register"].exists
-        print("FLOW week opened with \(name); register line shown: \(register)")
+        XCTAssertTrue(app.staticTexts["Tomorrow"].waitForExistence(timeout: 5), "Choice didn't turn into today's dinner")
+        let cook = app.buttons["Cook it"]
+        XCTAssertTrue(cook.exists, "No way to cook today's dinner")
+        print("FLOW today view shows tomorrow's pick")
+        cook.tap()
+
+        for _ in 0..<20 {
+            if app.buttons["Done"].exists { break }
+            let next = app.buttons["Next step"].exists ? app.buttons["Next step"] : app.buttons["Finish"]
+            guard next.waitForExistence(timeout: 3) else { break }
+            next.tap()
+        }
+        let done = app.buttons["Done"]
+        XCTAssertTrue(done.waitForExistence(timeout: 3), "Cook mode never finished")
+        let closeOutNamesTomorrow = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Tomorrow: '")).firstMatch.exists
+        print("FLOW close-out names tomorrow: \(closeOutNamesTomorrow)")
+        done.tap()
+
+        XCTAssertTrue(app.staticTexts["Done for today. See you tomorrow."].waitForExistence(timeout: 4), "Choice didn't close the day")
+        print("FLOW day closed")
     }
 
     /// Prints each screen's elements in the order the accessibility tree has them, close to what
@@ -39,7 +56,7 @@ final class FlowTests: XCTestCase {
             ("list", ["-mimiTab", "list", "-mimiSwap", "tab", "-mimiServings", "2"]),
             ("compare", ["-mimiCompare", "miso-salmon-bowl"]),
             ("recipe", ["-mimiMeal", "black-bean-burrito-bowl"]),
-            ("week", ["-mimiTab", "list", "-mimiListMode", "week"]),
+            ("today", ["-mimiFresh", "YES", "-mimiSwap", "today"]),
         ]
         for (screen, args) in screens {
             let app = launch(args)

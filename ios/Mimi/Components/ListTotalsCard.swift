@@ -1,17 +1,13 @@
 import SwiftUI
 import MimiCore
 
-/// The top of a grocery list: one number, what you'll pay at the register. Under it, the saving,
-/// and what's left over with a button to the dinner that uses it.
+/// The top of a grocery list: one number, what you'll pay at the register, and under it the saving.
 struct ListTotalsCard: View {
     /// Rows still to buy (not at home).
     let toBuy: [GroceryRow]
     /// Saved against the original, and what it's saved against ("the salmon grain bowl").
     let savedCents: Int?
     let savedAgainst: String
-    /// Whether there's a "Use what's left" dinner to point at.
-    let hasLeftoverDinner: Bool
-    var onLeftovers: (() -> Void)?
 
     var body: some View {
         let total = checkout(toBuy)
@@ -37,21 +33,6 @@ struct ListTotalsCard: View {
                     .mimiText(.label)
                     .foregroundStyle(Color.mimiSavings)
                     .fixedSize(horizontal: false, vertical: true)
-            }
-
-            if total.leftoverCents > 0 {
-                Divider().overlay(Color.mimiLine)
-                HStack(spacing: Space.md) {
-                    Text("About \(Format.approxMoney(total.leftoverCents)) left over")
-                        .mimiText(.body)
-                        .foregroundStyle(Color.mimiInk)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if hasLeftoverDinner, let onLeftovers {
-                        Button("Use it", action: onLeftovers)
-                            .buttonStyle(SecondaryButtonStyle())
-                            .accessibilityHint("Shows a dinner that uses it")
-                    }
-                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

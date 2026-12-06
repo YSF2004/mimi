@@ -1,32 +1,30 @@
 import SwiftUI
 import MimiCore
 
-/// Tonight: a full-screen feed of swaps, one dish per page. Swipe up for another, double-tap to
-/// save, tap the dish for its meal page. It starts on today's pick, the one the widget shows.
+/// Choice: today's dinner. Three picks a day, one per page, starting on the one the widget and the
+/// 5pm reminder name. Once today's swap is made, the screen becomes today's dinner and tomorrow's pick.
 struct TonightView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    enum Filter: String, CaseIterable, Identifiable {
-        case forYou = "For you", quick = "Quick", protein = "High protein"
-        var id: String { rawValue }
-    }
+    /// Picks a day: enough to have a choice, few enough to decide.
+    static let picksPerDay = 3
 
-    @State private var filter: Filter = .forYou
     @State private var position: String?
     @State private var toast: Toast?
     @State private var shareImages: [String: Image] = [:]
     @State private var compare: CompareRoute?
     @State private var openMeal: MealRoute?
     @State private var showAbout = false
-    @State private var showMonth = false
-    @State private var showTakeout = false
+    @State private var showPantry = false
     @State private var showRegion = false
+    /// "Pick a different dinner" after today's swap: back to the three picks.
+    @State private var repicking = false
     @State private var showHint = false
     /// The "+$1.84 saved" stamp between tapping Swap it and the list opening.
     @State private var stamp: SavedStamp?
     @State private var stampLeaving = false
-    /// The feed's order for this visit. Re-sorted when the filter, preferences or day change,
+    /// The feed's order for this visit. Re-sorted when preferences or the day change,
     /// never mid-scroll, so a page doesn't jump while you're looking at it.
     @State private var frozen: [SwapPair]?
     /// When the current page came on screen: a quick swipe past is a "not tonight".
@@ -39,7 +37,7 @@ struct TonightView: View {
         Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day(.twoDigits)).uppercased()
     }
 
-    /// All swaps, starting from today's pick, narrowed by the filter.
+    /// Today's pick first, then the two that suit this person best.
     private func feed() -> [SwapPair] {
         let pairs = swapPairs(appState.meals, preferences: appState.effectivePreferences, pantry: appState.pantry)
         let rotation = appState.dailyPairs
@@ -49,14 +47,30 @@ struct TonightView: View {
         // savings. Each dish once, under the craving where it saves the most.
         let inRotation = Set(rotation)
         let ordered = uniqueSwaps(Array(rotation[start...] + rotation[..<start]) + pairs.filter { !inRotation.contains($0) })
-        switch filter {
-        case .forYou: return personalized(ordered, by: appState.taste)
-        case .quick: return ordered.filter { $0.swap.tags.contains(.quick) || $0.swap.timeMinutes <= 20 }
-        case .protein: return ordered.filter { $0.swap.tags.contains(.highProtein) }
-        }
+        guard let first = ordered.first else { return [] }
+        let rest = personalized(Array(ordered.dropFirst()), by: appState.taste)
+        return [first] + rest.prefix(Self.picksPerDay - 1)
     }
 
     var body: some View {
+        // While the stamp plays, the feed stays put; then today's dinner takes its place.
+        if let entry = appState.todaysSwap, !repicking, stamp == nil {
+            TodayDoneView(entry: entry, onRepick: {
+                withAnimation(.snappy) {
+                    position = nil
+                    repicking = true
+                }
+            }, menu: moreMenu(nil))
+            .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $showAbout) { NavigationStack { AboutView() } }
+            .sheet(isPresented: $showRegion) { NavigationStack { RegionView() } }
+            .sheet(isPresented: $showPantry) { NavigationStack { PantryView() } }
+        } else {
+            feedScreen
+        }
+    }
+
+    private var feedScreen: some View {
         let pairs = frozen ?? feed()
         let atEnd = position == Self.endId
         let current = atEnd ? max(pairs.count - 1, 0) : (pairs.firstIndex { pageId($0) == position } ?? 0)
@@ -64,12 +78,10 @@ struct TonightView: View {
         ZStack(alignment: .top) {
             if pairs.isEmpty {
                 EmptyStateView(
-                    title: filter == .forYou ? "Nothing to swap today" : "Nothing \(filter.rawValue.lowercased()) today",
-                    message: filter == .forYou
-                        ? "Your skip list rules out every cheaper swap that keeps the protein. Skip fewer foods to open more."
-                        : "None of today’s swaps fit this one. Try For you.",
-                    actionTitle: filter == .forYou ? "Edit foods to skip" : "Show all swaps",
-                    action: { if filter == .forYou { appState.showPreferences = true } else { filter = .forYou } },
+                    title: "Nothing to swap today",
+                    message: "Your skip list rules out every cheaper swap that keeps the protein. Skip fewer foods to open more.",
+                    actionTitle: "Edit foods to skip",
+                    action: { appState.showPreferences = true },
                     art: "empty-plate"
                 )
                 .padding(.top, 120)
@@ -84,7 +96,6 @@ struct TonightView: View {
                                 .id(pageId(pair))
                         }
                         FeedEndCard(
-                            summary: appState.ledger.summary(today: .now),
                             onBrowse: { appState.selectedTab = .browse },
                             onRestart: { withAnimation(.snappy) { position = pairs.first.map(pageId) } }
                         )
@@ -132,15 +143,14 @@ struct TonightView: View {
         .toolbar(.hidden, for: .navigationBar)
         #if DEBUG
         // Screenshot hooks (debug builds only): -mimiStamp <cents> shows the after-Swap-it stamp and
-        // stays on it; -mimiSheet about|month|takeout opens that sheet.
+        // stays on it; -mimiSheet about|region|pantry opens that sheet.
         .onAppear {
             let cents = UserDefaults.standard.integer(forKey: "mimiStamp")
             if cents > 0, stamp == nil { stamp = SavedStamp(cents: cents) }
             switch UserDefaults.standard.string(forKey: "mimiSheet") {
             case "about": showAbout = true
-            case "month": showMonth = true
-            case "takeout": showTakeout = true
             case "region": showRegion = true
+            case "pantry": showPantry = true
             default: break
             }
         }
@@ -150,13 +160,8 @@ struct TonightView: View {
         .navigationDestination(item: $compare) { CompareView(originalId: $0.originalId) }
         .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId) }
         .sheet(isPresented: $showAbout) { NavigationStack { AboutView() } }
-        .sheet(isPresented: $showMonth) { NavigationStack { MonthReceiptView() } }
         .sheet(isPresented: $showRegion) { NavigationStack { RegionView() } }
-        .sheet(isPresented: $showTakeout) {
-            NavigationStack { TakeoutView() }
-                .presentationDetents([.medium])
-        }
-        .onChange(of: filter) { position = nil }
+        .sheet(isPresented: $showPantry) { NavigationStack { PantryView() } }
         .onChange(of: position) { old, new in
             if new != nil { dismissHint() }
             learnFromDwell(leaving: old, pairs: pairs)
@@ -177,7 +182,7 @@ struct TonightView: View {
     /// What should re-sort the feed. Taste isn't in it: that waits for the next visit.
     private var feedKey: String {
         let day = Calendar.current.startOfDay(for: .now).timeIntervalSince1970
-        return "\(filter.rawValue)-\(appState.effectivePreferences.hashValue)-\(appState.pantry.hashValue)-\(appState.pricesVersion)-\(day)"
+        return "\(appState.effectivePreferences.hashValue)-\(appState.pantry.hashValue)-\(appState.pricesVersion)-\(day)"
     }
 
     /// Under a second and a half on a page is a skip; lingering over six seconds is interest.
@@ -209,38 +214,11 @@ struct TonightView: View {
                 Spacer(minLength: Space.sm)
                 moreMenu(pair)
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Space.lg) {
-                ForEach(Filter.allCases) { option in
-                    Button {
-                        withAnimation(.snappy) { filter = option }
-                    } label: {
-                        Text(option.rawValue)
-                            .font(.custom(filter == option ? "BricolageGrotesque-SemiBold" : "BricolageGrotesque-Medium", size: 15, relativeTo: .subheadline))
-                            .foregroundStyle(Color.mimiOnDark.opacity(filter == option ? 1 : 0.85))
-                            .padding(.bottom, 4)
-                            .overlay(alignment: .bottom) {
-                                if filter == option {
-                                    Capsule().fill(Color.mimiOnDark).frame(height: 2.5)
-                                }
-                            }
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(filter == option ? [.isButton, .isSelected] : .isButton)
-                }
-            }
-            }
-            .scrollClipDisabled()
-            // The filters sit over the photo with the dish's text below; past xxxLarge they run
-            // into it.
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .padding(.horizontal, Space.xl)
         .padding(.top, Space.xs)
         .background(alignment: .top) {
-            // Keeps the clock and filters legible over bright photos.
+            // Keeps the clock and the title legible over bright photos.
             LinearGradient(colors: [Color.mimiSurfaceInverse.opacity(0.7), .clear], startPoint: .top, endPoint: .bottom)
                 .frame(height: 190)
                 .ignoresSafeArea(edges: .top)
@@ -248,7 +226,7 @@ struct TonightView: View {
         }
     }
 
-    /// The one "…" menu on Tonight: this swap first, then settings and the rest.
+    /// The one "…" menu on Choice: this swap first, then settings.
     private func moreMenu(_ pair: SwapPair?) -> some View {
         Menu {
             if let pair {
@@ -260,12 +238,6 @@ struct TonightView: View {
                     Button("See the full comparison", systemImage: "list.bullet.rectangle") {
                         compare = CompareRoute(originalId: pair.original.id)
                     }
-                    let planned = appState.weekPlan.contains(pair.swap.id)
-                    Button { addToWeek(pair) } label: {
-                        Label(planned ? "In this week’s plan" : "Add to this week",
-                              image: planned ? MimiIcon.weekAdded.rawValue : MimiIcon.weekAdd.rawValue)
-                    }
-                    .disabled(planned)
                     let text = buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel).shareText
                     if let image = shareImages[pageId(pair)] {
                         ShareLink(item: image, subject: Text("Today’s swap"), message: Text(text),
@@ -279,25 +251,17 @@ struct TonightView: View {
                     }
                 }
             }
-            Button("How the feed works", systemImage: "hand.point.up.left") {
-                withAnimation(.snappy) { showHint = true }
-                Task { @MainActor in
-                    try? await Task.sleep(for: .seconds(5))
-                    withAnimation(.snappy) { showHint = false }
-                }
-            }
             Button { appState.showPreferences = true } label: { Label("Goal and foods to skip", systemImage: "slider.horizontal.3") }
+            Button { showPantry = true } label: { Label("Always at home", image: MimiIcon.pantry.rawValue) }
             Button { showRegion = true } label: { Label("Where you shop", image: MimiIcon.tag.rawValue) }
-            Button { showTakeout = true } label: { Label("Compare with takeout", image: MimiIcon.takeout.rawValue) }
-            Button { showMonth = true } label: { Label("My month’s receipt", image: "tab-list") }
             if !appState.taste.isEmpty {
-                Section("For you learns from what you save, swap and skip, on this phone only") {
-                    Button("Reset For you", systemImage: "arrow.counterclockwise") {
+                Section("Picks learn from what you swap and skip, on this phone only") {
+                    Button("Reset picks", systemImage: "arrow.counterclockwise") {
                         appState.taste = TasteProfile()
                         withAnimation(.snappy) {
                             frozen = feed()
                             position = nil
-                            toast = Toast(message: "For you is back to the daily order")
+                            toast = Toast(message: "Picks are back to the daily order")
                         }
                     }
                 }
@@ -323,15 +287,9 @@ struct TonightView: View {
         FeedPage(
             pair: pair,
             isActive: position == pageId(pair) || (position == nil && number == 1),
-            isSaved: appState.isSaved(pair.swap.id),
-            isPlanned: appState.weekPlan.contains(pair.swap.id),
-            takeoutCents: appState.takeoutCents,
             servings: appState.servings,
             shareImage: shareImages[pageId(pair)],
             shareText: buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel).shareText,
-            onSave: { save(pair) },
-            onDoubleTapSave: { if !appState.isSaved(pair.swap.id) { save(pair) } },
-            onWeek: { addToWeek(pair) },
             onCompare: { compare = CompareRoute(originalId: pair.original.id) },
             onOpen: {
                 appState.noteTaste(.opened, mealId: pair.swap.id)
@@ -351,26 +309,6 @@ struct TonightView: View {
 
     // MARK: Actions
 
-    private func save(_ pair: SwapPair) {
-        if !appState.isSaved(pair.swap.id) { SoundEffects.shared.play(.pop) }
-        appState.toggleSaved(pair.swap.id)
-    }
-
-    private func addToWeek(_ pair: SwapPair) {
-        guard !appState.weekPlan.contains(pair.swap.id) else {
-            withAnimation(.snappy) { toast = Toast(message: "Already in this week’s plan") }
-            return
-        }
-        guard !appState.weekPlan.isFull else {
-            withAnimation(.snappy) { toast = Toast(message: "This week is full · 7 of 7") }
-            return
-        }
-        if appState.addToWeek(pair.swap.id, replacing: pair.original.id) {
-            SoundEffects.shared.play(.pop)
-            withAnimation(.snappy) { toast = Toast(message: "Added to this week · \(appState.weekPlan.picks.count) of 7") }
-        }
-    }
-
     /// Swap it: stamp the saving on screen for a beat, then open the list.
     private func commit(_ pair: SwapPair) {
         guard stamp == nil else { return }
@@ -387,6 +325,7 @@ struct TonightView: View {
             try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 260))
             SoundEffects.shared.play(.print)
             appState.choose(pair.swap.id, comparedTo: pair.original.id)
+            repicking = false
             stamp = nil
             stampLeaving = false
         }
@@ -399,7 +338,7 @@ struct TonightView: View {
             Image(systemName: "hand.point.up.left")
                 .font(.system(size: 15, weight: .semibold))
                 .accessibilityHidden(true)
-            Text("Swipe up for the next swap. Double-tap to save, hold for more.")
+            Text("Swipe up for another pick. Three a day.")
                 .mimiText(.label)
         }
         .foregroundStyle(Color.mimiOnDark)
@@ -441,20 +380,13 @@ private struct FeedPage: View {
     let pair: SwapPair
     /// True while this page is the one on screen: its words rise in and its saving rolls up.
     let isActive: Bool
-    let isSaved: Bool
-    let isPlanned: Bool
-    let takeoutCents: Int?
     let servings: Int
     let shareImage: Image?
     let shareText: String
-    let onSave: () -> Void
-    let onDoubleTapSave: () -> Void
-    let onWeek: () -> Void
     let onCompare: () -> Void
     let onOpen: () -> Void
     let onSwap: () -> Void
 
-    @State private var burst = 0
     /// A slow push-in on the photo while you look at it, so the feed feels alive.
     @State private var drift = false
     /// The saving as shown: rolls up from zero each time the page arrives.
@@ -493,15 +425,9 @@ private struct FeedPage: View {
                     )
                 }
                 .contentShape(Rectangle())
-                .onTapGesture(count: 2) {
-                    onDoubleTapSave()
-                    burst += 1
-                }
                 .onTapGesture { onOpen() }
                 .contextMenu { menu }
                 .accessibilityHidden(true)
-
-            HeartBurst(trigger: burst)
 
             VStack(alignment: .leading, spacing: 0) {
                 info(c)
@@ -586,37 +512,12 @@ private struct FeedPage: View {
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityHint("Opens the recipe")
-                Spacer(minLength: 0)
-                // Add to week and Save sit in plain sight; the long-press menu keeps the rest.
-                Button(action: onWeek) {
-                    MiIcon(isPlanned ? .weekAdded : .weekAdd, size: 26)
-                        .foregroundStyle(isPlanned ? Color.mimiHighlight : Color.mimiOnDark)
-                        .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
-                        .pop(trigger: isPlanned)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(MimiPressStyle())
-                .disabled(isPlanned)
-                .sensoryFeedback(.selection, trigger: isPlanned)
-                .accessibilityLabel(isPlanned ? "\(pair.swap.name) is in this week’s plan" : "Add \(pair.swap.name) to this week")
-                Button(action: onSave) {
-                    MiIcon(isSaved ? .heartFill : .heart, size: 26)
-                        .foregroundStyle(isSaved ? Color.mimiAction : Color.mimiOnDark)
-                        .shadow(color: .black.opacity(0.35), radius: 6, y: 2)
-                        .pop(trigger: isSaved)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(MimiPressStyle())
-                .sensoryFeedback(.selection, trigger: isSaved)
-                .accessibilityLabel(isSaved ? "Remove \(pair.swap.name) from saved" : "Save \(pair.swap.name)")
             }
             .rise(isActive, order: 1)
 
             // The math, printed on till paper. Tap it for the side-by-side comparison.
             Button(action: onCompare) {
-                ReceiptStrip(pair: pair, takeoutCents: takeoutCents, isActive: isActive, servings: servings)
+                ReceiptStrip(pair: pair, isActive: isActive, servings: servings)
             }
             .buttonStyle(MimiPressStyle())
             .accessibilityHint("Opens the full comparison")
@@ -629,14 +530,6 @@ private struct FeedPage: View {
 
     /// Long-press the dish: everything the old button rail did.
     @ViewBuilder private var menu: some View {
-        Button(action: onSave) {
-            Label(isSaved ? "Remove from saved" : "Save", image: isSaved ? MimiIcon.heartFill.rawValue : MimiIcon.heart.rawValue)
-        }
-        Button(action: onWeek) {
-            Label(isPlanned ? "In this week’s plan" : "Add to this week",
-                  image: isPlanned ? MimiIcon.weekAdded.rawValue : MimiIcon.weekAdd.rawValue)
-        }
-        .disabled(isPlanned)
         Button(action: onCompare) { Label("Compare with the original", systemImage: "list.bullet.rectangle") }
         if let shareImage {
             ShareLink(item: shareImage, subject: Text("Today’s swap"), message: Text(shareText),
@@ -711,10 +604,8 @@ private struct FeedProgress: View {
     }
 }
 
-/// The last page of the feed: a calm ending instead of a dead stop.
+/// The last page of the feed: three picks a day, and a way to see everything else.
 private struct FeedEndCard: View {
-    let summary: LedgerSummary
-    @Environment(AppState.self) private var appState
     let onBrowse: () -> Void
     let onRestart: () -> Void
 
@@ -722,27 +613,19 @@ private struct FeedEndCard: View {
         VStack(spacing: Space.lg) {
             Spacer()
             TomatoMark(size: 88)
-            Text("That’s today’s menu")
+            Text("That’s today’s three")
                 .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
                 .foregroundStyle(Color.mimiOnDark)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            if summary.swapCount > 0 {
-                WeekDots(days: appState.swapWeek)
-                    .padding(.top, Space.sm)
-                DinnerMeter(progress: appState.dinners)
-                    .frame(maxWidth: 300)
-                    .padding(.top, Space.sm)
-            } else {
-                Text("Fresh picks tomorrow. Everything else is in Browse.")
-                    .mimiText(.body)
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.75))
-                    .multilineTextAlignment(.center)
-            }
+            Text("New picks tomorrow.")
+                .mimiText(.body)
+                .foregroundStyle(Color.mimiOnDark.opacity(0.75))
+                .multilineTextAlignment(.center)
             Spacer()
-            Button("Browse every dinner", action: onBrowse)
+            Button("Back to today’s pick", action: onRestart)
                 .buttonStyle(TonightButtonStyle(kind: .primary))
-            Button("Back to today’s first pick", action: onRestart)
+            Button("Browse every dinner", action: onBrowse)
                 .buttonStyle(TonightButtonStyle(kind: .outline))
         }
         .padding(.horizontal, Space.xl)
@@ -814,47 +697,6 @@ private struct SavedStampView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Saved an estimated \(Format.money(stamp.cents)) today. Writing your list.")
         .accessibilityAddTraits(.updatesFrequently)
-    }
-}
-
-/// The big heart that blooms where you double-tap to save, then floats away.
-private struct HeartBurst: View {
-    let trigger: Int
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        MiIcon(.heartFill, size: 110)
-            .foregroundStyle(Color.mimiAction)
-            // Decoration only: the save button already says "saved".
-            .accessibilityHidden(true)
-            .shadow(color: .black.opacity(0.25), radius: 12, y: 6)
-            .keyframeAnimator(initialValue: BurstState(), trigger: trigger) { view, state in
-                view.scaleEffect(state.scale).opacity(state.opacity).offset(y: state.lift)
-            } keyframes: { _ in
-                KeyframeTrack(\.scale) {
-                    SpringKeyframe(1.15, duration: 0.18, spring: .snappy)
-                    SpringKeyframe(1.0, duration: 0.2)
-                    LinearKeyframe(1.0, duration: 0.35)
-                }
-                KeyframeTrack(\.opacity) {
-                    LinearKeyframe(1, duration: 0.05)
-                    LinearKeyframe(1, duration: 0.5)
-                    LinearKeyframe(0, duration: 0.25)
-                }
-                KeyframeTrack(\.lift) {
-                    LinearKeyframe(0, duration: 0.5)
-                    LinearKeyframe(reduceMotion ? 0 : -60, duration: 0.3)
-                }
-            }
-            .frame(maxHeight: .infinity)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
-
-    struct BurstState {
-        var scale: CGFloat = 0.2
-        var opacity: Double = 0
-        var lift: CGFloat = 0
     }
 }
 

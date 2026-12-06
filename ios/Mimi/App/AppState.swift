@@ -3,10 +3,6 @@ import Observation
 import MimiCore
 import WidgetKit
 
-enum ListMode: Hashable {
-    case tonight, week, pantry
-}
-
 enum AppTab: Hashable {
     case tonight, browse, list
 }
@@ -63,24 +59,17 @@ final class AppState {
     var userPrices: UserPrices { didSet { save(); syncWidget() } }
     /// The Census region the person shops in, so prices come from the closest data (nil: U.S. averages).
     var priceRegion: PriceRegion? { didSet { save(); syncWidget() } }
-    /// Dinners planned for the week, shopped for on one combined list.
-    var weekPlan: WeekPlan { didSet { save() } }
-    var weekCheckedRowIds: Set<String> { didSet { save() } }
     /// What the person always keeps at home; left off every list. Meal prices don't change.
     var pantry: Pantry { didSet { save(); syncWidget() } }
-    /// Rows marked "already at home" for tonight's list and for this week's list.
+    /// Rows marked "already at home" for today's list.
     var haveRowIds: Set<String> { didSet { save() } }
-    var weekHaveRowIds: Set<String> { didSet { save() } }
-    /// What a takeout dinner for one usually costs this person, in cents. Their own estimate;
-    /// nil until they set it. Only used for the "vs takeout" comparison.
-    var takeoutCents: Int? { didSet { save() } }
+    /// When the person last finished cooking a Mimi dinner: today's loop is closed once it's today.
+    var cookedOn: Date? { didSet { save() } }
     /// What the person seems to like, for "For you". Learned on this device only.
     var taste: TasteProfile { didSet { save() } }
     /// The day Mimi was first opened: the daily pick starts its rotation here, so everyone's
     /// first evening opens on the strongest swap rather than wherever the calendar happens to be.
     let firstDay: Date
-    /// Which list the List tab shows; not persisted.
-    var listMode: ListMode = .tonight
 
     var effectivePreferences: Preferences { preferences ?? .standard }
 
@@ -113,12 +102,9 @@ final class AppState {
         var reminderOffered: Bool?
         var preferences: Preferences?
         var userPrices: UserPrices?
-        var weekPlan: WeekPlan?
-        var weekCheckedRowIds: [String]?
         var pantry: Pantry?
         var haveRowIds: [String]?
-        var weekHaveRowIds: [String]?
-        var takeoutCents: Int?
+        var cookedOn: Date?
         /// Stored under a new name so every install starts muted; the old `soundsOn` key is ignored.
         var soundsEnabled: Bool?
         var swipeHintSeen: Bool?
@@ -143,12 +129,9 @@ final class AppState {
         priceRegion = snapshot?.priceRegion
         soundsOn = snapshot?.soundsEnabled ?? false
         swipeHintSeen = snapshot?.swipeHintSeen ?? false
-        weekPlan = snapshot?.weekPlan ?? WeekPlan()
-        weekCheckedRowIds = Set(snapshot?.weekCheckedRowIds ?? [])
         pantry = snapshot?.pantry ?? Pantry()
         haveRowIds = Set(snapshot?.haveRowIds ?? [])
-        weekHaveRowIds = Set(snapshot?.weekHaveRowIds ?? [])
-        takeoutCents = snapshot?.takeoutCents
+        cookedOn = snapshot?.cookedOn
         taste = snapshot?.taste ?? TasteProfile()
         firstDay = snapshot?.firstDay ?? .now
         SoundEffects.shared.isEnabled = soundsOn
@@ -209,6 +192,7 @@ final class AppState {
     func finishDinner(_ mealId: String) {
         guard mealId == chosenMealId else { return }
         noteTaste(.cooked, mealId: mealId)
+        cookedOn = .now
         chosenMealId = nil
         currentMealId = nil
         checkedRowIds = []
@@ -237,45 +221,9 @@ final class AppState {
         }
     }
 
-    /// "Removed … · Undo" after taking a dinner off this week, and the plan to restore.
-    var weekToast: Toast?
-    private var weekBeforeRemoval: WeekPlan?
-
-    func removeFromWeek(_ meal: Meal) {
-        weekBeforeRemoval = weekPlan
-        withAnimation(.snappy) {
-            weekPlan.remove(meal.id)
-            weekToast = Toast(message: "Removed \(meal.name)", actionTitle: "Undo")
-        }
-    }
-
-    func undoWeekRemoval() {
-        guard let plan = weekBeforeRemoval else { return }
-        withAnimation(.snappy) { weekPlan = plan }
-        weekBeforeRemoval = nil
-    }
-
-    /// Adds a dinner to this week's plan. False if it's already there or the week is full.
-    @discardableResult
-    func addToWeek(_ mealId: String, replacing originalId: String) -> Bool {
-        weekPlan.add(mealId, replacing: originalId)
-    }
-
-    func toggleWeekChecked(_ rowId: String) {
-        if weekCheckedRowIds.contains(rowId) {
-            weekCheckedRowIds.remove(rowId)
-        } else {
-            weekCheckedRowIds.insert(rowId)
-        }
-    }
-
-    /// Marks a row "already at home" for tonight's list (or puts it back on the list).
+    /// Marks a row "already at home" for today's list (or puts it back on the list).
     func toggleHave(_ rowId: String) {
         if haveRowIds.contains(rowId) { haveRowIds.remove(rowId) } else { haveRowIds.insert(rowId) }
-    }
-
-    func toggleWeekHave(_ rowId: String) {
-        if weekHaveRowIds.contains(rowId) { weekHaveRowIds.remove(rowId) } else { weekHaveRowIds.insert(rowId) }
     }
 
     /// The swaps the daily pick walks through: those allowed by the person's goal, foods to skip and
@@ -287,6 +235,23 @@ final class AppState {
 
     func pick(on date: Date) -> SwapPair? {
         tonightsPair(dailyPairs, on: date, from: firstDay)
+    }
+
+    // MARK: Today's loop: pick, shop, cook, then tomorrow
+
+    /// Today's swap, once the person has made one.
+    var todaysSwap: LedgerEntry? {
+        ledger.entries.last { Calendar.current.isDateInToday($0.date) }
+    }
+
+    /// Whether today's dinner is cooked: the loop is closed until tomorrow.
+    var cookedToday: Bool {
+        cookedOn.map { Calendar.current.isDateInToday($0) } ?? false
+    }
+
+    /// Tomorrow's pick, named ahead so there's something to come back for.
+    var tomorrowsPick: SwapPair? {
+        Calendar.current.date(byAdding: .day, value: 1, to: .now).flatMap { pick(on: $0) }
     }
 
     /// This week's swaps, one flag a day, and the savings counted in dinners.
@@ -326,12 +291,9 @@ final class AppState {
             reminderOffered: reminderOffered,
             preferences: preferences,
             userPrices: userPrices,
-            weekPlan: weekPlan,
-            weekCheckedRowIds: Array(weekCheckedRowIds),
             pantry: pantry,
             haveRowIds: Array(haveRowIds),
-            weekHaveRowIds: Array(weekHaveRowIds),
-            takeoutCents: takeoutCents,
+            cookedOn: cookedOn,
             soundsEnabled: soundsOn,
             swipeHintSeen: swipeHintSeen,
             taste: taste,

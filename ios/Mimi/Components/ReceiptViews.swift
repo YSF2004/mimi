@@ -325,7 +325,6 @@ struct ThermalGrain: View {
 /// craving costs, what the swap costs, what you keep. It prints in when its page arrives.
 struct ReceiptStrip: View {
     let pair: SwapPair
-    var takeoutCents: Int?
     var isActive = true
     /// Servings the person cooks for. Above one, the saving is also shown for the whole pot.
     var servings = 1
@@ -337,10 +336,7 @@ struct ReceiptStrip: View {
         let c = compareMeals(pair.original, pair.swap)
         let gain = proteinGainG(pair.original, pair.swap)
         let protein = gain > 0 ? "+\(Format.number(gain)) g protein" : "\(c.proteinRetainedPct)% protein kept"
-        var footer = "\(protein) · \(pair.swap.timeMinutes) min · per serving"
-        if let takeoutCents, takeoutCents > pair.swap.priceCentsPerServing {
-            footer += " · \(Format.money(takeoutCents - pair.swap.priceCentsPerServing)) under your takeout"
-        }
+        let footer = "\(protein) · \(pair.swap.timeMinutes) min · per serving"
 
         return VStack(alignment: .leading, spacing: 4) {
             row(pair.original.name, Format.money(pair.original.priceCentsPerServing), muted: true)

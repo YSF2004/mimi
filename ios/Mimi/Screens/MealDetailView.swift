@@ -271,25 +271,6 @@ struct MealDetailView: View {
                         StepRow(number: index + 1, text: step, isLast: index == meal.steps.count - 1, keywords: keywords)
                     }
                 }
-
-                let planned = appState.weekPlan.contains(meal.id)
-                Button {
-                    if appState.addToWeek(meal.id, replacing: meal.id) {
-                        SoundEffects.shared.play(.pop)
-                    }
-                } label: {
-                    Label {
-                        Text(planned ? "In this week’s plan" : "Add to this week")
-                    } icon: {
-                        MiIcon(planned ? .weekAdded : .weekAdd, size: 18, relativeTo: .subheadline)
-                    }
-                    .mimiText(.label)
-                    .foregroundStyle(planned ? Color.mimiAccent : Color.mimiAction)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(MimiPressStyle())
-                .disabled(planned || appState.weekPlan.isFull)
-                .sensoryFeedback(.success, trigger: planned) { _, now in now }
             }
         }
     }

@@ -99,14 +99,7 @@ struct GroceryListView: View {
         let originalTotal = original.map { buildList([$0], servings: servings).totalCents }
         let savings = originalTotal.map { $0 - list.totalCents }
         let itemsLeft = split.toBuy.filter { !appState.checkedRowIds.contains($0.id) }.count
-        let leftoverDinners = dinnersForLeftovers(
-            split.toBuy, among: appState.meals, servings: servings,
-            excluding: Set([chosen.id, original?.id].compactMap { $0 }),
-            avoiding: [chosen.craving, .breakfast]
-        )
-
-        return ScrollViewReader { proxy in
-        ScrollView {
+        return ScrollView {
             VStack(alignment: .leading, spacing: Space.xl) {
                 // The dinner this list is for, so it never feels like a generic checklist.
                 if showsHeader {
@@ -130,9 +123,7 @@ struct GroceryListView: View {
                 ListTotalsCard(
                     toBuy: split.toBuy,
                     savedCents: savings,
-                    savedAgainst: original.map { "the \($0.name.lowercased())" } ?? "",
-                    hasLeftoverDinner: !leftoverDinners.isEmpty,
-                    onLeftovers: { withAnimation(.snappy) { proxy.scrollTo("leftovers", anchor: .top) } }
+                    savedAgainst: original.map { "the \($0.name.lowercased())" } ?? ""
                 )
 
                 // One status: the count, with its bar right under it.
@@ -196,17 +187,6 @@ struct GroceryListView: View {
                     }
                 }
 
-                LeftoverSection(
-                    dinners: leftoverDinners,
-                    onAdd: { meal in
-                        // Both dinners go on one week list, so the packs are shared and the register total drops.
-                        appState.addToWeek(chosen.id, replacing: original?.id ?? chosen.id)
-                        appState.addToWeek(meal.id, replacing: meal.id)
-                    },
-                    onSeeWeek: { withAnimation(.snappy) { appState.listMode = .week } }
-                )
-                .id("leftovers")
-
                 VStack(alignment: .leading, spacing: Space.xs) {
                     AllergenNote()
                     Button {
@@ -225,16 +205,6 @@ struct GroceryListView: View {
             .padding(.bottom, Space.xxl)
             // The stamp lands with a little bounce when the last item is checked.
             .animation(reduceMotion ? .easeOut(duration: 0.2) : .snappy, value: itemsLeft == 0)
-        }
-        #if DEBUG
-        // Screenshot hook (debug builds only): -mimiScroll leftovers.
-        .task {
-            if UserDefaults.standard.string(forKey: "mimiScroll") == "leftovers" {
-                try? await Task.sleep(for: .milliseconds(600))
-                proxy.scrollTo("leftovers", anchor: .center)
-            }
-        }
-        #endif
         }
         .sensoryFeedback(.success, trigger: itemsLeft) { old, new in old > 0 && new == 0 }
         .onChange(of: itemsLeft) { old, new in
