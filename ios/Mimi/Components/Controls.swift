@@ -324,8 +324,9 @@ struct SwipeToCheck<Content: View>: View {
     private let threshold: CGFloat = 72
 
     var body: some View {
+        // Page colour, so a row reads as a line in the list, not a box; it still hides the swipe colours.
         content
-            .background(Color.mimiSurface)
+            .background(Color.mimiBg)
             .offset(x: offset)
             .background(alignment: .leading) {
                 HStack(spacing: 6) {
