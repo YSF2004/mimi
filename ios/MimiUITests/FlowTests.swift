@@ -56,7 +56,11 @@ final class FlowTests: XCTestCase {
         let before = status.label
         let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS '$'"))
 
+        // A short swipe shows the action; tap it.
         rows.element(boundBy: 0).swipeRight()
+        let gotIt = app.buttons["Got it"]
+        XCTAssertTrue(gotIt.waitForExistence(timeout: 3), "Swipe right showed no Got it")
+        gotIt.tap()
         let checked = NSPredicate(format: "label != %@", before)
         expectation(for: checked, evaluatedWith: status)
         waitForExpectations(timeout: 3)
@@ -65,6 +69,9 @@ final class FlowTests: XCTestCase {
         // Items to buy carry a price; at-home items don't, so the count drops by one.
         let toBuy = rows.count
         rows.element(boundBy: 1).swipeLeft()
+        let atHome = app.buttons["At home"]
+        XCTAssertTrue(atHome.waitForExistence(timeout: 3), "Swipe left showed no At home")
+        atHome.tap()
         expectation(for: NSPredicate(format: "count == %d", toBuy - 1), evaluatedWith: rows)
         waitForExpectations(timeout: 3)
         print("FLOW swipe left: \(toBuy) -> \(rows.count) items to buy")
