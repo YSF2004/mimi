@@ -48,6 +48,25 @@ final class FlowTests: XCTestCase {
         print("FLOW day closed")
     }
 
+    /// The list's native swipes: right checks an item off, left moves one to "At home".
+    func testListSwipes() {
+        let app = launch(["-mimiFresh", "YES", "-mimiSwap", "tab"])
+        let status = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'items left'")).firstMatch
+        XCTAssertTrue(status.waitForExistence(timeout: 8), "No list")
+        let before = status.label
+        let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS '$'"))
+
+        rows.element(boundBy: 0).swipeRight()
+        let checked = NSPredicate(format: "label != %@", before)
+        expectation(for: checked, evaluatedWith: status)
+        waitForExpectations(timeout: 3)
+        print("FLOW swipe right: \(before) -> \(status.label)")
+
+        rows.element(boundBy: 1).swipeLeft()
+        XCTAssertTrue(app.staticTexts["Already at home"].waitForExistence(timeout: 3), "Swipe left didn't move the item home")
+        print("FLOW swipe left: moved to Already at home")
+    }
+
     /// Prints each screen's elements in the order the accessibility tree has them, close to what
     /// VoiceOver reads when swiping right, and fails on any button without a spoken name.
     func testVoiceOverReading() {
