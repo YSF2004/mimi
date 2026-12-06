@@ -62,9 +62,12 @@ final class FlowTests: XCTestCase {
         waitForExpectations(timeout: 3)
         print("FLOW swipe right: \(before) -> \(status.label)")
 
+        // Items to buy carry a price; at-home items don't, so the count drops by one.
+        let toBuy = rows.count
         rows.element(boundBy: 1).swipeLeft()
-        XCTAssertTrue(app.staticTexts["Already at home"].waitForExistence(timeout: 3), "Swipe left didn't move the item home")
-        print("FLOW swipe left: moved to Already at home")
+        expectation(for: NSPredicate(format: "count == %d", toBuy - 1), evaluatedWith: rows)
+        waitForExpectations(timeout: 3)
+        print("FLOW swipe left: \(toBuy) -> \(rows.count) items to buy")
     }
 
     /// Prints each screen's elements in the order the accessibility tree has them, close to what
