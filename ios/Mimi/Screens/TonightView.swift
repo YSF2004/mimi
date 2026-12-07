@@ -253,7 +253,6 @@ struct TonightView: View {
             pair: pair,
             isActive: position == pageId(pair) || (position == nil && number == 1),
             isOnList: appState.chosenMealId == pair.swap.id,
-            servings: appState.servings,
             shareImage: shareImages[pageId(pair)],
             shareText: buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel).shareText,
             onCompare: { compare = CompareRoute(originalId: pair.original.id) },
@@ -348,7 +347,6 @@ private struct FeedPage: View {
     let isActive: Bool
     /// Already swapped and on the list: the button opens the list instead of swapping again.
     let isOnList: Bool
-    let servings: Int
     let shareImage: Image?
     let shareText: String
     let onCompare: () -> Void
@@ -358,12 +356,9 @@ private struct FeedPage: View {
 
     /// A slow push-in on the photo while you look at it, so the feed feels alive.
     @State private var drift = false
-    /// The saving as shown: rolls up from zero each time the page arrives.
-    @State private var shownPct = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let c = compareMeals(pair.original, pair.swap)
         let still = reduceMotion
 
         ZStack(alignment: .bottom) {
@@ -399,7 +394,7 @@ private struct FeedPage: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 0) {
-                info(c)
+                info
                     // Over a full-screen photo there is a fixed height to fill; beyond AX2 the text
                     // climbs into the filters at the top.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -428,73 +423,62 @@ private struct FeedPage: View {
                 .accessibilityHidden(true)
             }
         }
-        .onChange(of: isActive, initial: true) { _, active in
-            guard active else { return }
-            let target = max(c.priceSavingsPct, 0)
-            if still {
-                shownPct = target
-            } else {
-                shownPct = 0
-                withAnimation(.snappy(duration: 0.9).delay(0.15)) { shownPct = target }
-            }
-        }
         .accessibilityElement(children: .contain)
     }
 
-    private func info(_ c: MealComparison) -> some View {
+    private var info: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            // The one number that matters, big. A percentage holds up when a store's prices run
-            // higher or lower than the estimate; the rounded dollars follow in the line below.
-            if c.priceSavingsCents > 0 {
+            // One number on the page: what the dish costs a serving. The side-by-side is a tap away.
+            Button(action: onCompare) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(shownPct)%")
+                    Text(Format.money(pair.swap.priceCentsPerServing))
                         .font(.custom(MimiFont.chunky, size: 54, relativeTo: .largeTitle))
-                        // Already poster-sized; growing it further pushed the page up under the
-                        // filters at the largest text sizes. The words beside it still scale.
+                        // Already poster-sized; growing it further pushes the page up under the
+                        // title at the largest text sizes. The words beside it still scale.
                         .dynamicTypeSize(...DynamicTypeSize.xLarge)
                         .foregroundStyle(Color.mimiHighlight)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                        .contentTransition(.numericText(value: Double(shownPct)))
                         .shadow(color: .black.opacity(0.45), radius: 12, y: 2)
-                    Text("less today")
+                    Text("a serving")
                         .font(.custom("BricolageGrotesque-Medium", size: 17, relativeTo: .headline))
                         .foregroundStyle(Color.mimiOnDark.opacity(0.8))
-                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(c.priceSavingsPct)% less today, about \(Format.approxMoney(c.priceSavingsCents)) a serving")
-                .rise(isActive, order: 0)
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(Format.money(pair.swap.priceCentsPerServing)) a serving")
+            .accessibilityHint("Compares it with \(pair.original.name)")
+            .rise(isActive, order: 0)
 
-            HStack(alignment: .firstTextBaseline, spacing: Space.md) {
-                Button(action: onOpen) {
-                    Text(pair.swap.name)
-                        .font(.custom(MimiFont.chunky, size: 32, relativeTo: .title))
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                        .foregroundStyle(Color.mimiOnDark)
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.75)
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityHint("Opens the recipe")
+            Button(action: onOpen) {
+                Text(pair.swap.name)
+                    .font(.custom(MimiFont.chunky, size: 32, relativeTo: .title))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .foregroundStyle(Color.mimiOnDark)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
             }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityHint("Opens the recipe")
             .rise(isActive, order: 1)
 
-            // The math, printed on till paper. Tap it for the side-by-side comparison.
-            Button(action: onCompare) {
-                ReceiptStrip(pair: pair, isActive: isActive, servings: servings)
-            }
-            .buttonStyle(MimiPressStyle())
-            .accessibilityHint("Opens the full comparison")
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .padding(.top, Space.xs)
-            .rise(isActive, order: 2)
+            // What it stands in for, and where the price comes from, in one quiet line.
+            Text("Instead of \(pair.original.name.lowercased()) · \(sourceLine)")
+                .font(.custom("BricolageGrotesque-Medium", size: 15, relativeTo: .subheadline))
+                .foregroundStyle(Color.mimiOnDark.opacity(0.72))
+                .fixedSize(horizontal: false, vertical: true)
+                .rise(isActive, order: 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// "Est. prices, Nov 2026": the source and date every price on screen carries.
+    private var sourceLine: String {
+        let label = shortPriceSourceLabel([pair.swap])
+        return label.prefix(1).uppercased() + label.dropFirst()
     }
 
     /// Long-press the dish: everything the old button rail did.

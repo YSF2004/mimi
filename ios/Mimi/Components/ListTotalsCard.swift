@@ -1,13 +1,10 @@
 import SwiftUI
 import MimiCore
 
-/// The top of a grocery list: one number, what you'll pay at the register, and under it the saving.
+/// The top of a grocery list: one number, what you'll pay at the register.
 struct ListTotalsCard: View {
     /// Rows still to buy (not at home).
     let toBuy: [GroceryRow]
-    /// Saved against the original, and what it's saved against ("the salmon grain bowl").
-    let savedCents: Int?
-    let savedAgainst: String
 
     var body: some View {
         let total = checkout(toBuy)
@@ -27,13 +24,6 @@ struct ListTotalsCard: View {
                 }
             }
             .accessibilityElement(children: .combine)
-
-            if let savedCents, savedCents > 0 {
-                Text("\(Format.money(savedCents)) less than \(savedAgainst)")
-                    .mimiText(.label)
-                    .foregroundStyle(Color.mimiSavings)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

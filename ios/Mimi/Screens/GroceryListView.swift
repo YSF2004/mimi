@@ -106,9 +106,6 @@ struct GroceryListView: View {
         let list = buildList([chosen], servings: servings)
         // What's already at home (marked for tonight, or always in the pantry) comes off the list.
         let split = splitList(list, haveRowIds: appState.haveRowIds, pantry: appState.pantry)
-        // Compare totals built the same way, so both are sums of real rows.
-        let originalTotal = original.map { buildList([$0], servings: servings).totalCents }
-        let savings = originalTotal.map { $0 - list.totalCents }
         let itemsLeft = split.toBuy.filter { !appState.checkedRowIds.contains($0.id) }.count
         // A system list, so the swipes, separators and VoiceOver actions are the ones iPhone
         // users already know from Mail and Reminders.
@@ -139,11 +136,8 @@ struct GroceryListView: View {
                     .plainRow(top: 0)
             }
 
-            ListTotalsCard(
-                toBuy: split.toBuy,
-                savedCents: savings,
-                savedAgainst: original.map { "the \($0.name.lowercased())" } ?? ""
-            )
+            // One number: what you'll pay at the register. The saving lives on the comparison.
+            ListTotalsCard(toBuy: split.toBuy)
             .plainRow()
 
             // One status: the count, with its bar right under it.
@@ -172,7 +166,7 @@ struct GroceryListView: View {
 
             if itemsLeft == 0 && !split.toBuy.isEmpty {
                 VStack(spacing: Space.lg) {
-                    DoneStamp(savedCents: savings)
+                    DoneStamp(savedCents: nil)
                         .transition(
                             reduceMotion
                                 ? .opacity
