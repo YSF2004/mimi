@@ -7,8 +7,6 @@ struct MealCardContent: View {
     let meal: Meal
     /// A small yolk badge on the photo, e.g. "SMART PICK".
     var badge: String?
-    /// How much of the meal is already at home, e.g. "4/6".
-    var atHome: String?
 
     var body: some View {
         MealPhotoView(meal: meal)
@@ -26,24 +24,13 @@ struct MealCardContent: View {
             }
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 6) {
-                        Text(Format.money(meal.priceCentsPerServing))
-                            .font(.custom("BricolageGrotesque-SemiBold", size: 13, relativeTo: .footnote))
-                            .monospacedDigit()
-                            .foregroundStyle(Color.mimiSurfaceInverse)
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 2)
-                            .background(Color.mimiPaper, in: Capsule())
-                        if let atHome {
-                            Label { Text(atHome) } icon: { MiIcon(.pantryFill, size: 12, relativeTo: .caption2) }
-                                .font(.custom("BricolageGrotesque-SemiBold", size: 11, relativeTo: .caption2))
-                                .foregroundStyle(Color.mimiOnDark)
-                                .padding(.horizontal, 7)
-                                .padding(.vertical, 3)
-                                .background(Color.mimiAccentFill, in: Capsule())
-                                .accessibilityLabel("\(atHome) ingredients already at home")
-                        }
-                    }
+                    Text(Format.money(meal.priceCentsPerServing))
+                        .font(.custom("BricolageGrotesque-SemiBold", size: 13, relativeTo: .footnote))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.mimiSurfaceInverse)
+                        .padding(.horizontal, 7)
+                        .padding(.vertical, 2)
+                        .background(Color.mimiPaper, in: Capsule())
                     Text(meal.name)
                         .font(.custom(MimiFont.chunky, size: 19, relativeTo: .headline))
                         .foregroundStyle(Color.mimiOnDark)
@@ -75,33 +62,6 @@ struct MealCardContent: View {
             .modifier(MealZoomSource(mealId: meal.id))
             .contentShape(Rectangle())
             .accessibilityElement(children: .combine)
-    }
-}
-
-/// Save heart laid over a meal photo: a 32pt circle inside a 44pt tap area.
-struct SaveHeartButton: View {
-    let mealName: String
-    let isSaved: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: {
-            if !isSaved { SoundEffects.shared.play(.pop) }
-            action()
-        }) {
-            MiIcon(isSaved ? .heartFill : .heart, size: 17)
-                .foregroundStyle(isSaved ? Color.mimiAction : Color.mimiInk)
-                .pop(trigger: isSaved)
-                .frame(width: 32, height: 32)
-                .background(Color.mimiSurface.opacity(0.95), in: Circle())
-                .cardShadow()
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(MimiPressStyle())
-        .sensoryFeedback(.selection, trigger: isSaved)
-        .accessibilityLabel(isSaved ? "Remove \(mealName) from saved" : "Save \(mealName)")
-        .accessibilityAddTraits(isSaved ? .isSelected : [])
     }
 }
 
@@ -286,7 +246,8 @@ struct GroceryRowView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .trailing, spacing: 0) {
-                    Text(Format.money(row.priceCents))
+                    // What the packs cost at the register, so the rows add up to the total above.
+                    Text(Format.money(plan?.cents ?? row.priceCents))
                         .mimiText(.label)
                         .monospacedDigit()
                         .foregroundStyle(isChecked ? Color.mimiInkMuted : Color.mimiInk)

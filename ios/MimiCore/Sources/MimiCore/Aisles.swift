@@ -66,16 +66,14 @@ public func listShareText(meal: Meal, servings: Int, list: GroceryList) -> Strin
     for group in groupByAisle(list.rows) {
         lines.append(group.aisle.rawValue)
         for row in group.rows {
-            let buy = packPlan(for: row).map { " · buy \($0.text(needed: row.quantity))" } ?? ""
-            lines.append("☐ \(row.name), \(Format.quantity(row.quantity, unit: row.unit)) · \(Format.money(row.priceCents))\(buy)")
+            // The same price the list shows: what the packs cost at the register.
+            let plan = packPlan(for: row)
+            let buy = plan?.text(needed: row.quantity) ?? Format.quantity(row.quantity, unit: row.unit)
+            lines.append("☐ \(row.name), \(buy) · \(Format.money(plan?.cents ?? row.priceCents))")
         }
         lines.append("")
     }
-    lines.append("Estimated total: \(Format.money(list.totalCents))")
-    let total = checkout(list.rows)
-    if total.leftoverCents > 0 {
-        lines.append("At the register, about \(Format.approxMoney(total.registerCents)) in whole packs.")
-    }
+    lines.append("Estimated at the register: \(Format.approxMoney(checkout(list.rows).registerCents))")
     lines.append("\(meal.priceSource). Check labels for allergens.")
     return lines.joined(separator: "\n")
 }

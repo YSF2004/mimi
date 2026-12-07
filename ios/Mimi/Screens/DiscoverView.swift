@@ -82,8 +82,8 @@ struct DiscoverView: View {
                         cravingRow(section, smartPicks: smartPicks)
                             .id(section.craving)
                     }
-                    // Where every price on this page comes from, said once at the foot (each row
-                    // carries it short), so nothing sits between the cravings and the food.
+                    // Where every price on this page comes from, said once at the foot, so nothing
+                    // sits between the cravings and the food.
                     Text("Prices are estimates: \(compactPriceSourceLabel(filtered)).")
                         .mimiText(.bodySmall)
                         .foregroundStyle(Color.mimiInkMuted)
@@ -162,8 +162,8 @@ struct DiscoverView: View {
                         .foregroundStyle(Color.mimiInk)
                         .accessibilityAddTraits(.isHeader)
                 }
-                // The price range in plain words, with where the prices come from and when.
-                Text("\(low) to \(high) a serving · \(shortPriceSourceLabel(section.meals))")
+                // The price range in plain words; where the prices come from is said once, at the foot.
+                Text("\(low) to \(high) a serving")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInkMuted)
             }
@@ -213,24 +213,11 @@ struct DiscoverView: View {
         }
     }
 
-    /// "4/6" when the person has a pantry and some of the meal is already at home.
-    private func atHomeBadge(_ meal: Meal) -> String? {
-        guard !appState.pantry.isEmpty else { return nil }
-        let coverage = pantryCoverage(meal, appState.pantry)
-        return coverage.have > 0 ? "\(coverage.have)/\(coverage.total)" : nil
-    }
-
     private func mealCard(_ meal: Meal, smartPick: Bool = false) -> some View {
         NavigationLink(value: MealRoute(mealId: meal.id)) {
-            MealCardContent(meal: meal, badge: smartPick ? "SMART PICK" : nil, atHome: atHomeBadge(meal))
+            MealCardContent(meal: meal, badge: smartPick ? "SMART PICK" : nil)
         }
         .buttonStyle(.plain)
-        .overlay(alignment: .topTrailing) {
-            SaveHeartButton(mealName: meal.name, isSaved: appState.isSaved(meal.id)) {
-                appState.toggleSaved(meal.id)
-            }
-            .padding(2)
-        }
     }
 
     private var searchField: some View {
@@ -315,7 +302,7 @@ struct DiscoverView: View {
     private var noMatches: some View {
         VStack(spacing: Space.md) {
             Text(showSaved && appState.savedMealIds.isEmpty
-                 ? "No saved dinners yet. Tap the heart on one you’d make again."
+                 ? "No saved dinners yet. Tap the heart on a recipe you’d make again."
                  : "Nothing by that name yet. Try a dish, an ingredient, or fewer filters.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiInkMuted)

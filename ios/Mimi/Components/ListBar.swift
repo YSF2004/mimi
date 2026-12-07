@@ -1,8 +1,8 @@
 import SwiftUI
 import MimiCore
 
-/// The always-there shortcut to tonight's list, like a delivery app's "View cart" bar: the meal,
-/// how many items are left, and the price with the original struck through. Tap to open the list.
+/// The always-there shortcut to today's list, like a delivery app's "View cart" bar: the meal,
+/// how many items are left, and the same register total the list shows. Tap to open the list.
 struct ListBar: View {
     @Environment(AppState.self) private var appState
 
@@ -13,8 +13,7 @@ struct ListBar: View {
             // Count what's still to buy, the same way the list does: things already at home don't count.
             let toBuy = splitList(list, haveRowIds: appState.haveRowIds, pantry: appState.pantry).toBuy
             let left = toBuy.filter { !appState.checkedRowIds.contains($0.id) }.count
-            let original = appState.meals.first { $0.id == appState.currentMealId && $0.id != chosen.id }
-            let originalTotal = original.map { buildList([$0], servings: servings).totalCents }
+            let total = Format.approxMoney(checkout(toBuy).registerCents)
 
             Button {
                 appState.showList = true
@@ -34,18 +33,10 @@ struct ListBar: View {
                             .lineLimit(1)
                     }
                     Spacer(minLength: Space.sm)
-                    VStack(alignment: .trailing, spacing: 1) {
-                        Text(Format.money(list.totalCents))
-                            .font(.custom("BricolageGrotesque-SemiBold", size: 17, relativeTo: .headline))
-                            .foregroundStyle(Color.mimiOnDark)
-                        if let originalTotal, originalTotal > list.totalCents {
-                            Text(Format.money(originalTotal))
-                                .font(.custom("BricolageGrotesque-Medium", size: 12, relativeTo: .caption))
-                                .strikethrough()
-                                // Full strength: at 90% it drops below 4.5:1 on the tomato bar.
-                                .foregroundStyle(Color.mimiOnDark)
-                        }
-                    }
+                    Text(total)
+                        .font(.custom("BricolageGrotesque-SemiBold", size: 17, relativeTo: .headline))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.mimiOnDark)
                     Image(systemName: "chevron.up")
                         .symbolSize(13, weight: .bold)
                         .foregroundStyle(Color.mimiOnDark)
@@ -64,10 +55,7 @@ struct ListBar: View {
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .padding(.horizontal, Space.lg)
             .padding(.bottom, Space.sm)
-            .accessibilityLabel(
-                "Your list for \(chosen.name), \(left) items left, \(Format.money(list.totalCents))"
-                    + (originalTotal.map { $0 > list.totalCents ? ", instead of \(Format.money($0))" : "" } ?? "")
-            )
+            .accessibilityLabel("Your list for \(chosen.name), \(left) items left, about \(total) at the register")
             .accessibilityHint("Opens the grocery list")
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
