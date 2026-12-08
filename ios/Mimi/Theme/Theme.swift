@@ -383,19 +383,7 @@ enum MimiAppearance {
         UINavigationBar.appearance().compactAppearance = scrolled
         UINavigationBar.appearance().scrollEdgeAppearance = atTop
 
-        let item = UITabBarItemAppearance()
-        item.normal.iconColor = muted
-        item.normal.titleTextAttributes = [.font: font("BricolageGrotesque-Medium", 11, .caption2), .foregroundColor: muted]
-        item.selected.iconColor = tomato
-        item.selected.titleTextAttributes = [.font: font("BricolageGrotesque-SemiBold", 11, .caption2), .foregroundColor: tomato]
-
-        let tabs = UITabBarAppearance()
-        tabs.configureWithOpaqueBackground()
-        tabs.backgroundColor = surface
-        tabs.shadowColor = line
-        tabs.stackedLayoutAppearance = item
-        tabs.inlineLayoutAppearance = item
-        tabs.compactInlineLayoutAppearance = item
+        let tabs = tabBar(background: surface, line: line, muted: muted, selected: tomato)
         UITabBar.appearance().standardAppearance = tabs
         UITabBar.appearance().scrollEdgeAppearance = tabs
 
@@ -404,5 +392,46 @@ enum MimiAppearance {
         segments.backgroundColor = surface
         segments.setTitleTextAttributes([.font: font("BricolageGrotesque-SemiBold", 13, .footnote), .foregroundColor: UIColor(hex: 0xFFF4E6)], for: .selected)
         segments.setTitleTextAttributes([.font: font("BricolageGrotesque-Medium", 13, .footnote), .foregroundColor: ink], for: .normal)
+    }
+
+    private static func tabBar(background: UIColor, line: UIColor, muted: UIColor, selected: UIColor) -> UITabBarAppearance {
+        let item = UITabBarItemAppearance()
+        item.normal.iconColor = muted
+        item.normal.titleTextAttributes = [.font: font("BricolageGrotesque-Medium", 11, .caption2), .foregroundColor: muted]
+        item.selected.iconColor = selected
+        item.selected.titleTextAttributes = [.font: font("BricolageGrotesque-SemiBold", 11, .caption2), .foregroundColor: selected]
+
+        let tabs = UITabBarAppearance()
+        tabs.configureWithOpaqueBackground()
+        tabs.backgroundColor = background
+        tabs.shadowColor = line
+        tabs.stackedLayoutAppearance = item
+        tabs.inlineLayoutAppearance = item
+        tabs.compactInlineLayoutAppearance = item
+        return tabs
+    }
+
+    /// The tab bar in the page's colors: espresso under Choice's dark, full-screen food, so the page
+    /// runs to the bottom edge; the usual cream everywhere else. Same fonts and tomato selection.
+    @MainActor
+    static func setTabBar(dark: Bool) {
+        let tabs = dark
+            ? tabBar(background: UIColor(hex: 0x1F1511), line: UIColor(hex: 0x382A23),
+                     muted: UIColor(hex: 0xC2AC9E), selected: UIColor(hex: 0xFF7A5C))
+            : tabBar(background: dynamic(0xFFFDF8, 0x201713), line: dynamic(0xEFDFCC, 0x382A23),
+                     muted: dynamic(0x7B655A, 0xC2AC9E), selected: dynamic(0xC8381F, 0xFF7A5C))
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            for window in scene.windows {
+                for bar in tabBars(in: window) {
+                    bar.standardAppearance = tabs
+                    bar.scrollEdgeAppearance = tabs
+                }
+            }
+        }
+    }
+
+    private static func tabBars(in view: UIView) -> [UITabBar] {
+        if let bar = view as? UITabBar { return [bar] }
+        return view.subviews.flatMap(tabBars(in:))
     }
 }

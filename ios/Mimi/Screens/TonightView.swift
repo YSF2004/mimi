@@ -111,8 +111,11 @@ struct TonightView: View {
         }
         .background(Color.mimiSurfaceInverse.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        // The tab bar stays the same on every tab. (A toolbarBackground or toolbarColorScheme here
-        // replaces MimiAppearance: the tab labels lose the brand's colors and fonts.)
+        // The tab bar turns espresso while this dark page is on screen, so the food runs to the
+        // bottom edge. (Set through MimiAppearance: a toolbarBackground here would drop the brand's
+        // tab fonts and colors.)
+        .onAppear { DispatchQueue.main.async { MimiAppearance.setTabBar(dark: true) } }
+        .onDisappear { MimiAppearance.setTabBar(dark: false) }
         .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId) }
         .onChange(of: position) { old, new in
             if new != nil { dismissHint() }
