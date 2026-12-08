@@ -37,11 +37,7 @@ final class AccessibilityAuditTests: XCTestCase {
     func testTonight() throws { try audit("tonight", []) }
     func testBrowse() throws { try audit("browse", ["-mimiTab", "browse"]) }
     func testRecipe() throws { try audit("recipe", ["-mimiMeal", "black-bean-burrito-bowl"]) }
-    func testCompare() throws { try audit("compare", ["-mimiCompare", "miso-salmon-bowl"]) }
     func testList() throws { try audit("list", ["-mimiSwap", "tab", "-mimiCheck", "2"]) }
-    func testWeek() throws { try audit("week", ["-mimiTab", "list", "-mimiListMode", "week"]) }
-    func testPantry() throws { try audit("pantry", ["-mimiTab", "list", "-mimiListMode", "pantry"]) }
     func testCook() throws { try audit("cook", ["-mimiCook", "miso-salmon-bowl"]) }
-    func testMonth() throws { try audit("month", ["-mimiSheet", "month"]) }
     func testOnboarding() throws { try audit("onboarding", ["-mimiOnboarding", "YES"]) }
 }

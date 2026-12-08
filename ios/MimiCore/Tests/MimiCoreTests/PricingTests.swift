@@ -67,26 +67,19 @@ final class StorePriceTests: XCTestCase {
     }
 }
 
-final class CompactSourceLabelTests: XCTestCase {
-    func testNamesEverySourceWithOneDateRange() {
+final class PriceSourceLineTests: XCTestCase {
+    func testOnePlainLineWithTheNewestMonth() {
         let meal = Fixtures.meals.first { m in
             m.ingredients.contains { $0.priceSource.isStore } && m.ingredients.contains { $0.priceSource.isUSAverage }
                 && m.ingredients.contains { $0.priceSource == .sample }
         }!
-        let label = compactPriceSourceLabel([meal])
-        XCTAssertTrue(label.hasPrefix("US avg, store and sample prices, "), label)
-        XCTAssertTrue(label.contains("–"), label)
-        XCTAssertTrue(label.hasSuffix(samplePriceMonth) || label.contains("2026"), label)
-
-        // The short form keeps the most recent month only.
-        let short = shortPriceSourceLabel([meal])
-        XCTAssertTrue(short.hasPrefix("est. prices, "), short)
-        XCTAssertFalse(short.contains("–"), short)
-        XCTAssertTrue(label.hasSuffix(String(short.dropFirst("est. prices, ".count))), short)
+        let line = priceSourceLine(meals: [meal])
+        XCTAssertTrue(line.hasPrefix("Estimated from store prices, US averages and samples, "), line)
+        XCTAssertFalse(line.contains("–"), line)
     }
 
     func testSampleOnly() {
         let meal = Fixtures.meals.first { $0.ingredients.allSatisfy { $0.priceSource == .sample } }
-        if let meal { XCTAssertEqual(compactPriceSourceLabel([meal]), "Sample prices, \(samplePriceMonth)") }
+        if let meal { XCTAssertEqual(priceSourceLine(meals: [meal]), "Estimated from samples, \(samplePriceMonth)") }
     }
 }

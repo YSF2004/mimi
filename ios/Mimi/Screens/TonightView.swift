@@ -1,22 +1,17 @@
 import SwiftUI
 import MimiCore
 
-/// Choice: a full-screen feed of cheaper dinners, one dish per page, starting on today's pick (the
-/// one the widget and the 5pm reminder name). Swipe up for another, tap the dish for its recipe.
+/// Choice: a full-screen feed of dinners, one dish per page with what it costs a serving, starting on
+/// today's pick (the one the widget and the 5pm reminder name). Swipe up for another, tap for the dish.
 struct TonightView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var position: String?
     @State private var toast: Toast?
-    @State private var shareImages: [String: Image] = [:]
-    @State private var compare: CompareRoute?
     @State private var openMeal: MealRoute?
     @State private var showSettings = false
     @State private var showHint = false
-    /// The "+$1.84 saved" stamp between tapping Swap it and the list opening.
-    @State private var stamp: SavedStamp?
-    @State private var stampLeaving = false
     /// The feed's order for this visit. Re-sorted when preferences or the day change,
     /// never mid-scroll, so a page doesn't jump while you're looking at it.
     @State private var frozen: [SwapPair]?
@@ -26,18 +21,14 @@ struct TonightView: View {
     /// are lifted by this much to sit above the tab bar.
     @State private var bottomInset: CGFloat = 0
 
-    private var dateLabel: String {
-        Date.now.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day(.twoDigits)).uppercased()
-    }
-
     /// Today's pick first, then the rest in the order that suits this person best.
     private func feed() -> [SwapPair] {
         let pairs = swapPairs(appState.meals, preferences: appState.effectivePreferences, pantry: appState.pantry)
         let rotation = appState.dailyPairs
         guard !pairs.isEmpty, !rotation.isEmpty else { return [] }
         let start = tonightsIndex(count: rotation.count, on: .now, from: appState.firstDay)
-        // Today's pick first, then the rest of the strong swaps in rotation order, then the smaller
-        // savings. Each dish once, under the craving where it saves the most.
+        // Today's pick first, then the rest of the rotation, then every other dish Mimi picks. Each
+        // dish once.
         let inRotation = Set(rotation)
         let ordered = uniqueSwaps(Array(rotation[start...] + rotation[..<start]) + pairs.filter { !inRotation.contains($0) })
         guard let first = ordered.first else { return [] }
@@ -49,11 +40,8 @@ struct TonightView: View {
         feedScreen
             .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() } }
             #if DEBUG
-            // Screenshot hooks (debug builds only): -mimiStamp <cents> shows the after-Swap-it stamp and
-            // stays on it; -mimiSheet settings opens Settings.
+            // Screenshot hook (debug builds only): -mimiSheet settings opens Settings.
             .onAppear {
-                let cents = UserDefaults.standard.integer(forKey: "mimiStamp")
-                if cents > 0, stamp == nil { stamp = SavedStamp(cents: cents) }
                 if UserDefaults.standard.string(forKey: "mimiSheet") == "settings" { showSettings = true }
             }
             #endif
@@ -67,8 +55,8 @@ struct TonightView: View {
         return ZStack(alignment: .top) {
             if pairs.isEmpty {
                 EmptyStateView(
-                    title: "Nothing to swap today",
-                    message: "Your skip list rules out every cheaper swap that keeps the protein. Skip fewer foods to open more.",
+                    title: "Nothing to pick today",
+                    message: "Your skip list rules out every dinner Mimi picks. Skip fewer foods to open more.",
                     actionTitle: "Edit foods to skip",
                     action: { appState.showPreferences = true },
                     art: "empty-plate"
@@ -77,8 +65,7 @@ struct TonightView: View {
             } else {
                 ScrollView(.vertical) {
                     LazyVStack(spacing: 0) {
-                        // Keyed by the original: two cravings can share the same swap dish.
-                        ForEach(Array(pairs.enumerated()), id: \.element.original.id) { offset, pair in
+                        ForEach(Array(pairs.enumerated()), id: \.element.swap.id) { offset, pair in
                             page(pair, total: pairs.count, number: offset + 1)
                                 .padding(.bottom, bottomInset)
                                 .containerRelativeFrame([.horizontal, .vertical])
@@ -107,19 +94,13 @@ struct TonightView: View {
                 }
             }
 
-            topBar(number: current + 1, total: pairs.count, pair: atEnd ? nil : pairs[safe: current])
+            topBar
 
             if !pairs.isEmpty {
                 FeedProgress(index: atEnd ? pairs.count - 1 : current, total: pairs.count)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
                     .padding(.trailing, 6)
                     .allowsHitTesting(false)
-            }
-
-            if let stamp {
-                SavedStampView(stamp: stamp, leaving: stampLeaving)
-                    .transition(.opacity)
-                    .zIndex(2)
             }
 
             if showHint {
@@ -132,7 +113,6 @@ struct TonightView: View {
         .toolbar(.hidden, for: .navigationBar)
         // The tab bar stays the same on every tab. (A toolbarBackground or toolbarColorScheme here
         // replaces MimiAppearance: the tab labels lose the brand's colors and fonts.)
-        .navigationDestination(item: $compare) { CompareView(originalId: $0.originalId) }
         .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId) }
         .onChange(of: position) { old, new in
             if new != nil { dismissHint() }
@@ -141,11 +121,8 @@ struct TonightView: View {
         .task(id: feedKey) { frozen = feed() }
         // Re-runs when setup finishes, so the hint isn't shown behind the setup screen.
         .task(id: appState.preferences != nil) { await runHint() }
-        .task(id: "\(position ?? "")-\(appState.pricesVersion)") {
-            if let pair = pairs[safe: current] { renderShareImage(pair) }
-        }
         .sensoryFeedback(.selection, trigger: position)
-        .sensoryFeedback(.success, trigger: appState.ledger.entries.count)
+        .sensoryFeedback(.success, trigger: appState.chosenMealId) { _, new in new != nil }
         .toast($toast)
     }
 
@@ -169,11 +146,11 @@ struct TonightView: View {
         }
     }
 
-    private func pageId(_ pair: SwapPair) -> String { "\(pair.original.id)>\(pair.swap.id)" }
+    private func pageId(_ pair: SwapPair) -> String { pair.swap.id }
 
     // MARK: Top bar
 
-    private func topBar(number: Int, total: Int, pair: SwapPair?) -> some View {
+    private var topBar: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             HStack(spacing: Space.md) {
                 // Anchored to the day, like a menu: "Thursday dinner".
@@ -184,7 +161,7 @@ struct TonightView: View {
                     .minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: Space.sm)
-                if let pair { moreMenu(pair) } else { settingsButton }
+                settingsButton
             }
         }
         .padding(.horizontal, Space.xl)
@@ -198,42 +175,7 @@ struct TonightView: View {
         }
     }
 
-    /// The "…" menu on a pick: what you can do with this dish, then the way to Settings.
-    private func moreMenu(_ pair: SwapPair) -> some View {
-        Menu {
-            Section(pair.swap.name) {
-                Button("Keep \(pair.original.name) instead", systemImage: "arrow.uturn.backward") {
-                    appState.noteTaste(.keptOriginal, mealId: pair.swap.id)
-                    appState.choose(pair.original.id, comparedTo: pair.original.id)
-                }
-                Button("See the full comparison", systemImage: "list.bullet.rectangle") {
-                    compare = CompareRoute(originalId: pair.original.id)
-                }
-                let text = buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel).shareText
-                if let image = shareImages[pageId(pair)] {
-                    ShareLink(item: image, subject: Text("Today’s swap"), message: Text(text),
-                              preview: SharePreview("Today’s swap", image: image)) {
-                        Label("Share this swap", systemImage: "square.and.arrow.up")
-                    }
-                } else {
-                    ShareLink(item: text, subject: Text("Today’s swap")) {
-                        Label("Share this swap", systemImage: "square.and.arrow.up")
-                    }
-                }
-            }
-            Button("Settings", systemImage: "gearshape") { showSettings = true }
-        } label: {
-            Image(systemName: "ellipsis")
-                .symbolSize(17, weight: .semibold)
-                .foregroundStyle(Color.mimiOnDark)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-                // On the icon, not the Menu: a label on the Menu wraps it in a second, unnamed button.
-                .accessibilityLabel("More options")
-        }
-    }
-
-    /// Settings, on its own, where there's no dish to act on.
+    /// Settings: everything set once and left alone.
     private var settingsButton: some View {
         Button { showSettings = true } label: {
             Image(systemName: "gearshape")
@@ -253,18 +195,15 @@ struct TonightView: View {
             pair: pair,
             isActive: position == pageId(pair) || (position == nil && number == 1),
             isOnList: appState.chosenMealId == pair.swap.id,
-            shareImage: shareImages[pageId(pair)],
-            shareText: buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel).shareText,
-            onCompare: { compare = CompareRoute(originalId: pair.original.id) },
             onOpen: {
                 appState.noteTaste(.opened, mealId: pair.swap.id)
                 openMeal = MealRoute(mealId: pair.swap.id)
             },
-            onSwap: { commit(pair) },
+            onChoose: { commit(pair) },
             onOpenList: { appState.showList = true }
         )
-        .accessibilityAction(named: "Next swap") { step(by: 1, total: total, from: number - 1) }
-        .accessibilityAction(named: "Previous swap") { step(by: -1, total: total, from: number - 1) }
+        .accessibilityAction(named: "Next dinner") { step(by: 1, total: total, from: number - 1) }
+        .accessibilityAction(named: "Previous dinner") { step(by: -1, total: total, from: number - 1) }
     }
 
     private func step(by delta: Int, total: Int, from index: Int) {
@@ -275,25 +214,11 @@ struct TonightView: View {
 
     // MARK: Actions
 
-    /// Swap it: stamp the saving on screen for a beat, then open the list.
+    /// Make my list: the list slides up over the feed, so you never lose your place.
     private func commit(_ pair: SwapPair) {
-        guard stamp == nil else { return }
         dismissHint()
-        let saved = compareMeals(pair.original, pair.swap).priceSavingsCents
-        SoundEffects.shared.play(.stamp)
-        withAnimation(.snappy) { stamp = SavedStamp(cents: saved) }
-        appState.recordSwap(original: pair.original, swap: pair.swap)
-        Task { @MainActor in
-            // Long enough to read the saving.
-            try? await Task.sleep(for: .milliseconds(reduceMotion ? 1000 : 1200))
-            // The stamp drops down toward where the list slides up from.
-            withAnimation(.easeIn(duration: 0.3)) { stampLeaving = true }
-            try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 260))
-            SoundEffects.shared.play(.print)
-            appState.choose(pair.swap.id, comparedTo: pair.original.id)
-            stamp = nil
-            stampLeaving = false
-        }
+        SoundEffects.shared.play(.print)
+        appState.choose(pair.swap.id)
     }
 
     // MARK: First-run hint
@@ -328,30 +253,17 @@ struct TonightView: View {
         withAnimation(.snappy) { showHint = false }
         appState.swipeHintSeen = true
     }
-
-    @MainActor
-    private func renderShareImage(_ pair: SwapPair) {
-        let id = pageId(pair)
-        guard shareImages[id] == nil else { return }
-        let receipt = buildReceipt(original: pair.original, swap: pair.swap, dateLabel: dateLabel)
-        let renderer = ImageRenderer(content: ReceiptPoster(pair: pair, receipt: receipt))
-        renderer.scale = ReceiptPoster.renderScale
-        if let image = renderer.uiImage { shareImages[id] = Image(uiImage: image) }
-    }
 }
 
-/// One swap, full screen: the dish, the numbers that matter, and what you can do with it.
+/// One dinner, full screen: the dish, what it costs a serving, and the one thing to do with it.
 private struct FeedPage: View {
     let pair: SwapPair
-    /// True while this page is the one on screen: its words rise in and its saving rolls up.
+    /// True while this page is the one on screen: its words rise in.
     let isActive: Bool
-    /// Already swapped and on the list: the button opens the list instead of swapping again.
+    /// Already on the list: the button opens the list instead of making it again.
     let isOnList: Bool
-    let shareImage: Image?
-    let shareText: String
-    let onCompare: () -> Void
     let onOpen: () -> Void
-    let onSwap: () -> Void
+    let onChoose: () -> Void
     let onOpenList: () -> Void
 
     /// A slow push-in on the photo while you look at it, so the feed feels alive.
@@ -390,7 +302,6 @@ private struct FeedPage: View {
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { onOpen() }
-                .contextMenu { menu }
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 0) {
@@ -398,8 +309,8 @@ private struct FeedPage: View {
                     // Over a full-screen photo there is a fixed height to fill; beyond AX2 the text
                     // climbs into the filters at the top.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                Button(action: isOnList ? onOpenList : onSwap) {
-                    Text(isOnList ? "On your list · Open it" : "Swap it and make my list")
+                Button(action: isOnList ? onOpenList : onChoose) {
+                    Text(isOnList ? "On your list · Open it" : "Make my list")
                 }
                 .buttonStyle(TonightButtonStyle(kind: .primary, icon: .asset("tab-list-fill")))
                 .padding(.top, Space.lg)
@@ -428,8 +339,8 @@ private struct FeedPage: View {
 
     private var info: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
-            // One number on the page: what the dish costs a serving. The side-by-side is a tap away.
-            Button(action: onCompare) {
+            // One number on the page: what the dish costs a serving.
+            Button(action: onOpen) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(Format.money(pair.swap.priceCentsPerServing))
                         .font(.custom(MimiFont.chunky, size: 54, relativeTo: .largeTitle))
@@ -448,7 +359,7 @@ private struct FeedPage: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(Format.money(pair.swap.priceCentsPerServing)) a serving")
-            .accessibilityHint("Compares it with \(pair.original.name)")
+            .accessibilityHint("Opens the dish")
             .rise(isActive, order: 0)
 
             Button(action: onOpen) {
@@ -462,37 +373,24 @@ private struct FeedPage: View {
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(.isHeader)
-            .accessibilityHint("Opens the recipe")
+            .accessibilityHint("Opens the dish")
             .rise(isActive, order: 1)
 
-            // What it stands in for, and where the price comes from, in one quiet line.
-            Text("Instead of \(pair.original.name.lowercased()) · \(sourceLine)")
-                .font(.custom("BricolageGrotesque-Medium", size: 15, relativeTo: .subheadline))
-                .foregroundStyle(Color.mimiOnDark.opacity(0.72))
-                .fixedSize(horizontal: false, vertical: true)
-                .rise(isActive, order: 2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(Format.number(pair.swap.proteinG))g protein · \(pair.swap.timeMinutes) min")
+                    .font(.custom("BricolageGrotesque-Medium", size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.85))
+                // Where the price comes from, worded the same on every screen.
+                Text(priceSourceLine(meals: [pair.swap]))
+                    .font(.custom("BricolageGrotesque-Medium", size: 13, relativeTo: .footnote))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.65))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .rise(isActive, order: 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// "Est. prices, Nov 2026": the source and date every price on screen carries.
-    private var sourceLine: String {
-        let label = shortPriceSourceLabel([pair.swap])
-        return label.prefix(1).uppercased() + label.dropFirst()
-    }
-
-    /// Long-press the dish: everything the old button rail did.
-    @ViewBuilder private var menu: some View {
-        Button(action: onCompare) { Label("Compare with the original", systemImage: "list.bullet.rectangle") }
-        if let shareImage {
-            ShareLink(item: shareImage, subject: Text("Today’s swap"), message: Text(shareText),
-                      preview: SharePreview("Today’s swap", image: shareImage)) {
-                Label("Share", systemImage: "square.and.arrow.up")
-            }
-        } else {
-            ShareLink(item: shareText, subject: Text("Today’s swap")) { Label("Share", systemImage: "square.and.arrow.up") }
-        }
-    }
 }
 
 private extension View {
@@ -548,7 +446,7 @@ private struct FeedProgress: View {
         }
         // One element for the count and the track, so VoiceOver's frame isn't a 3pt sliver.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Swap \(min(index + 1, total)) of \(total)")
+        .accessibilityLabel("Dinner \(min(index + 1, total)) of \(total)")
         .task(id: index) {
             withAnimation(.snappy) { showCount = true }
             try? await Task.sleep(for: .seconds(1.4))
@@ -566,12 +464,12 @@ private struct FeedEndCard: View {
         VStack(spacing: Space.lg) {
             Spacer()
             TomatoMark(size: 88)
-            Text("That’s every swap")
+            Text("That’s every pick")
                 .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
                 .foregroundStyle(Color.mimiOnDark)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            Text("Browse has every dinner, cheaper or not.")
+            Text("Browse has every dinner Mimi knows.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                 .multilineTextAlignment(.center)
@@ -585,59 +483,6 @@ private struct FeedEndCard: View {
         .padding(.bottom, Space.lg)
         .padding(.top, 120)
         .background(Color.mimiSurfaceInverse)
-    }
-}
-
-struct SavedStamp: Equatable {
-    let cents: Int
-    let id = UUID()
-}
-
-/// The payoff after Swap it: the saving lands like a rubber stamp, then the list opens.
-private struct SavedStampView: View {
-    let stamp: SavedStamp
-    var leaving = false
-    @State private var landed = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        ZStack {
-            // Dark enough that the bright photo underneath doesn't fight the stamp.
-            Color.mimiSurfaceInverse.opacity(leaving ? 0 : 0.94).ignoresSafeArea()
-            VStack(spacing: Space.sm) {
-                // The same figure as the receipt just above it, so the two never disagree.
-                Text("+\(Format.money(stamp.cents))")
-                    .font(.custom(MimiFont.chunky, size: 72, relativeTo: .largeTitle))
-                    .foregroundStyle(Color.mimiHighlight)
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(1)
-                Text("SAVED TODAY")
-                    .font(.custom("IBMPlexMono-SemiBold", size: 16, relativeTo: .headline))
-                    .tracking(3)
-                    .foregroundStyle(Color.mimiOnDark)
-                Text("Estimated. Opening your list…")
-                    .font(.custom("IBMPlexMono-Medium", size: 12, relativeTo: .caption))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.72))
-                    .padding(.top, Space.xs)
-            }
-            .padding(.horizontal, Space.xxl)
-            .padding(.vertical, Space.xl)
-            .overlay(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(Color.mimiHighlight, style: StrokeStyle(lineWidth: 4, dash: [14, 5]))
-            )
-            .rotationEffect(.degrees(reduceMotion ? 0 : -6))
-            .scaleEffect(leaving ? 0.22 : (landed || reduceMotion ? 1 : 1.7))
-            .offset(y: leaving && !reduceMotion ? 420 : 0)
-            .opacity(leaving ? 0 : (landed || reduceMotion ? 1 : 0))
-        }
-        .onAppear {
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.86)) { landed = true }
-        }
-        .sensoryFeedback(.impact(weight: .heavy), trigger: landed) { _, now in now }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Saved an estimated \(Format.money(stamp.cents)) today. Writing your list.")
-        .accessibilityAddTraits(.updatesFrequently)
     }
 }
 

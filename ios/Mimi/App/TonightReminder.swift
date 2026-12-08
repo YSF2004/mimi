@@ -2,7 +2,7 @@ import Foundation
 import UserNotifications
 import MimiCore
 
-/// The one daily nudge, at 5pm. Each day's reminder names that day's actual swap ("Thursday dinner:
+/// The one daily nudge, at 5pm. Each day's reminder names that day's actual pick ("Thursday dinner:
 /// black bean tacos"), so it reads like a menu, not an app asking for attention. A week is
 /// scheduled ahead and refreshed whenever the app opens, so the names stay right as goals,
 /// foods to skip and prices change. Still one a day, never more.

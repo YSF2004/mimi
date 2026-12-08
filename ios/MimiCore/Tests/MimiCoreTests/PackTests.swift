@@ -100,10 +100,10 @@ final class PackTests: XCTestCase {
             GroceryRow(id: "b", name: "Feta", unit: "g", quantity: 40, priceCents: 80, aisle: .dairyEggs, priceSource: .store(name: "Feta", region: .west)),
             GroceryRow(id: "c", name: "Tzatziki", unit: "tbsp", quantity: 2, priceCents: 40, aisle: .dairyEggs, priceSource: .sample),
         ]
-        let label = listSourceLabel(rows)
+        let label = priceSourceLine(rows: rows)
         XCTAssertTrue(label.hasPrefix("Estimated from store prices, US averages and samples, "), label)
         XCTAssertFalse(label.contains("–"), label)
-        XCTAssertEqual(listSourceLabel([rows[2]]), "Estimated from samples, \(samplePriceMonth)")
+        XCTAssertEqual(priceSourceLine(rows: [rows[2]]), "Estimated from samples, \(samplePriceMonth)")
     }
 
     func testShopperWeights() {

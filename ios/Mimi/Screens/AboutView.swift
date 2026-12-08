@@ -22,7 +22,7 @@ struct AboutView: View {
                         TomatoMark(size: 56)
                         Logo(size: 40)
                     }
-                    Text("Cheaper versions of the dinners you crave.")
+                    Text("A good dinner, and what it costs.")
                         .mimiText(.body)
                         .foregroundStyle(Color.mimiInkMuted)
                     Text(version)
@@ -66,7 +66,7 @@ struct AboutView: View {
                 MimiSectionHeader("Feedback")
             }
             section("Privacy", [
-                "No account, no ads, no tracking. Your swaps, saved dinners, list, prices and region are stored only on this iPhone. Finding your region with your location asks Apple’s location service for your state once.",
+                "No account, no ads, no tracking. Your picks, saved dinners, list, prices and region are stored only on this iPhone. Finding your region with your location asks Apple’s location service for your state once.",
             ])
 
             Section {

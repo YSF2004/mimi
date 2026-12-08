@@ -22,22 +22,20 @@ Use light mode unless the step says otherwise.
 
 1. Onboarding: every step, including the preferences screen.
 2. Choice:
-   - Today's pick, then swipe through the swaps to the end card.
-   - The source and date label on prices.
-3. Choice's "…" menu: the dish's actions (keep the original, full comparison, share) and Settings.
-   Settings: open each row (goal and foods to skip, always at home, where you shop, your prices, about) and flip Sounds.
-4. Choose tonight's swap and open Compare. Tap Choose, then check that the savings were recorded.
+   - Today's pick, then swipe through the dinners to the end card.
+   - The price a serving, with its source and date line.
+3. Choice's gear: Settings. Open each row (goal and foods to skip, always at home, where you shop, your prices, about) and flip Sounds.
+4. Tap the dish to open its page: price a serving, ingredients with servings, steps, "Cook it step by step". Tap Make my list.
 5. Open the List tab.
    - Tap one item, swipe another right ("Got it") and a third left ("At home"). Scroll and check the large title tucks into the bar. Check the pantry prompt and the at-home section.
-6. Close the list: Choice still shows dishes, and the one you swapped says "On your list · Open it". Open cook mode from the list or the recipe and step through to Done.
+6. Close the list: Choice still shows dishes, and the one you picked says "On your list · Open it". Open cook mode from the list or the dish page and step through to Done.
 7. Open Browse.
    - The craving shortcuts.
-   - The smart-pick badges.
    - The "From my kitchen" chip, after marking a few pantry staples.
    - The floating list bar.
    - Open one of the new meals, for example Shrimp tacos or Kung pao chicken, and confirm its photo loads.
 8. Open the Pantry screen: toggle staples on and off.
-9. Share a swap from the "…" menu and check the share sheet image.
+9. Share the list from the list and check the text: pack prices, the register total, the source line.
 10. Dark mode: repeat Tonight, Browse, List and Meal detail.
 11. Largest Dynamic Type (accessibility XXL): repeat Tonight and List.
 12. Widget: add it to the home screen in small and medium sizes. Then open `mimi://tonight` with `xcrun simctl openurl`.

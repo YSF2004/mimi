@@ -60,12 +60,10 @@ public struct DinnerReminder: Hashable, Sendable {
 public func dinnerReminder(on date: Date, pair: SwapPair?, calendar: Calendar = .current) -> DinnerReminder {
     let weekday = calendar.weekdaySymbols[calendar.component(.weekday, from: date) - 1]
     guard let pair else {
-        return DinnerReminder(title: "\(weekday) dinner", body: "Today’s swap is ready. See what it is and what it saves.")
+        return DinnerReminder(title: "\(weekday) dinner", body: "Today’s dinner is ready to see.")
     }
-    let c = compareMeals(pair.original, pair.swap)
-    let saving = c.priceSavingsPct > 0 ? "About \(c.priceSavingsPct)% less than \(pair.original.name.lowercased())" : "Instead of \(pair.original.name.lowercased())"
     return DinnerReminder(
         title: "\(weekday) dinner: \(pair.swap.name.lowercased())",
-        body: "\(saving), ready in \(pair.swap.timeMinutes) min. Estimated prices."
+        body: "About \(Format.money(pair.swap.priceCentsPerServing)) a serving, ready in \(pair.swap.timeMinutes) min. Estimated prices."
     )
 }

@@ -250,11 +250,7 @@ struct CookModeView: View {
     // MARK: Done
 
     private var donePage: some View {
-        let todaysSaving = appState.ledger.entries.last {
-            $0.swapId == meal.id && Calendar.current.isDateInToday($0.date)
-        }?.savedCents
-
-        return VStack(spacing: Space.md) {
+        VStack(spacing: Space.md) {
             Spacer()
             ZStack {
                 if step == steps.count && !reduceMotion { Confetti() }
@@ -273,15 +269,6 @@ struct CookModeView: View {
             Text("You made \(meal.name.lowercased()).")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.75))
-            if let todaysSaving, todaysSaving > 0 {
-                Text("About \(Format.approxMoney(todaysSaving)) saved by cooking this")
-                    .font(.custom("BricolageGrotesque-SemiBold", size: 14, relativeTo: .subheadline))
-                    .foregroundStyle(Color.mimiSurfaceInverse)
-                    .padding(.horizontal, Space.md)
-                    .padding(.vertical, 6)
-                    .background(Color.mimiHighlight, in: Capsule())
-                    .padding(.top, Space.sm)
-            }
             Spacer()
         }
         .frame(maxWidth: .infinity)

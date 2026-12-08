@@ -7,10 +7,9 @@
 #                                                the Mac's speakers open, which can crackle)
 #   ios/verify/shoot.sh <name> [launch args…]    launch with args, screenshot to ios/verify/shots/<name>.png
 # Launch args (debug builds only, see RootView in MimiApp.swift):
-#   -mimiTab browse|list   -mimiMeal <meal id>   -mimiCompare <meal id>
-#   -mimiStamp <cents>   (the after-Swap-it stamp with this week's dots and the dinner meter)
-#   -mimiSwap tab|sheet|today|clear   (today's swap made; its list on the List tab, in the sheet, or closed on Choice; clear undoes it)
-#   -mimiFresh YES   (no swap today, no list)
+#   -mimiTab browse|list   -mimiMeal <meal id>   (the dish page)
+#   -mimiSwap tab|sheet|today|clear   (today's pick on the list: on the List tab, in the sheet, or closed on Choice; clear undoes it)
+#   -mimiFresh YES   (no dinner picked, no list)
 #   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet settings   -mimiPrices YES   -mimiServings <1–8>
 #   -mimiWidgets YES   (every widget size)   -mimiRegion northeast|midwest|south|west|us
 #   ios/verify/shoot.sh uitest <Class[/test]>    one UI test, e.g. FlowTests (prints FLOW and VO lines)

@@ -45,10 +45,6 @@ struct DiscoverView: View {
         let filtered = filter(meals)
         let visible = showAll ? filtered : Array(filtered.prefix(initialVisible))
         let isFiltering = showSaved || (fromKitchen && !appState.pantry.isEmpty) || !activeTags.isEmpty || !query.trimmingCharacters(in: .whitespaces).isEmpty
-        let prefs = appState.effectivePreferences
-        let allowed = prefs.filter(meals)
-        // Meals that are some other meal's cheaper swap get a "Smart pick" badge.
-        let smartPicks = Set(allowed.compactMap { rankSwaps(for: $0, among: allowed, goal: prefs.goal, pantry: appState.pantry)?.id })
         let sections = cravingSections(filtered)
 
         return ScrollViewReader { proxy in
@@ -76,15 +72,15 @@ struct DiscoverView: View {
                 }
 
                 if isFiltering {
-                    results(filtered: filtered, visible: visible, smartPicks: smartPicks)
+                    results(filtered: filtered, visible: visible)
                 } else {
                     ForEach(sections) { section in
-                        cravingRow(section, smartPicks: smartPicks)
+                        cravingRow(section)
                             .id(section.craving)
                     }
                     // Where every price on this page comes from, said once at the foot, so nothing
                     // sits between the cravings and the food.
-                    Text("Prices are estimates: \(compactPriceSourceLabel(filtered)).")
+                    Text(priceSourceLine(meals: filtered) + ".")
                         .mimiText(.bodySmall)
                         .foregroundStyle(Color.mimiInkMuted)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -149,7 +145,7 @@ struct DiscoverView: View {
         }
     }
 
-    private func cravingRow(_ section: CravingSection, smartPicks: Set<String>) -> some View {
+    private func cravingRow(_ section: CravingSection) -> some View {
         let high = Format.money(section.meals.first?.priceCentsPerServing ?? 0)
         let low = Format.money(section.meals.last?.priceCentsPerServing ?? 0)
 
@@ -170,7 +166,7 @@ struct DiscoverView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 14) {
                     ForEach(section.meals) { meal in
-                        mealCard(meal, smartPick: smartPicks.contains(meal.id))
+                        mealCard(meal)
                             .frame(width: 168)
                     }
                 }
@@ -185,7 +181,7 @@ struct DiscoverView: View {
     // MARK: Search, filter and saved results
 
     @ViewBuilder
-    private func results(filtered: [Meal], visible: [Meal], smartPicks: Set<String>) -> some View {
+    private func results(filtered: [Meal], visible: [Meal]) -> some View {
         HStack {
             Text(showSaved ? "Saved" : "\(filtered.count) dinner\(filtered.count == 1 ? "" : "s")")
                 .mimiText(.heading)
@@ -208,14 +204,14 @@ struct DiscoverView: View {
                 alignment: .leading,
                 spacing: Space.xl
             ) {
-                ForEach(visible) { mealCard($0, smartPick: smartPicks.contains($0.id)) }
+                ForEach(visible) { mealCard($0) }
             }
         }
     }
 
-    private func mealCard(_ meal: Meal, smartPick: Bool = false) -> some View {
+    private func mealCard(_ meal: Meal) -> some View {
         NavigationLink(value: MealRoute(mealId: meal.id)) {
-            MealCardContent(meal: meal, badge: smartPick ? "SMART PICK" : nil)
+            MealCardContent(meal: meal)
         }
         .buttonStyle(.plain)
     }

@@ -78,14 +78,13 @@ struct RootView: View {
         #if DEBUG
         // Screenshot hooks for design reviews (debug builds only), used by ios/verify/shoot.sh:
         // -mimiSkipOnboarding YES, -mimiTab browse|list, -mimiMeal <meal id>,
-        // -mimiCompare <meal id> (that meal against its best swap), -mimiMute YES (no sound effects),
-        // -mimiStamp <cents> (Tonight's after-Swap-it stamp, see TonightView),
-        // -mimiSwap tab|sheet|today|clear (today's swap made: list on the List tab, in its sheet, or closed on Choice; clear undoes it),
+        // -mimiMute YES (no sound effects),
+        // -mimiSwap tab|sheet|today|clear (today's pick on the list: on the List tab, in its sheet, or closed on Choice; clear undoes it),
         // -mimiCheck <n> (first n rows checked, see GroceryListView), -mimiCook <meal id> (cook mode),
         // -mimiOnboarding YES (first-run setup), -mimiSheet settings (see TonightView),
         // -mimiPrices YES (Your prices, from the list), -mimiWidgets YES (every widget size, see WidgetGallery),
         // -mimiRegion northeast|midwest|south|west|us (where prices are for), -mimiServings <1–8>,
-        // -mimiFresh YES (no swap today, no list)
+        // -mimiFresh YES (no dinner picked, no list)
         .onAppear {
             let defaults = UserDefaults.standard
             if defaults.bool(forKey: "mimiMute") { SoundEffects.shared.isEnabled = false }
@@ -97,35 +96,22 @@ struct RootView: View {
             case "list": appState.selectedTab = .list
             default: break
             }
-            if defaults.bool(forKey: "mimiFresh") {
-                for entry in appState.ledger.entries where Calendar.current.isDateInToday(entry.date) {
-                    appState.ledger.remove(originalId: entry.originalId, swapId: entry.swapId, on: entry.date)
-                }
-                appState.chosenMealId = nil
-                appState.currentMealId = nil
-            }
+            if defaults.bool(forKey: "mimiFresh") { appState.chosenMealId = nil }
             if let meal = defaults.string(forKey: "mimiMeal") {
                 appState.selectedTab = .browse
                 browsePath.append(MealRoute(mealId: meal))
-            }
-            if let original = defaults.string(forKey: "mimiCompare") {
-                appState.selectedTab = .browse
-                browsePath.append(CompareRoute(originalId: original))
             }
             let servings = defaults.integer(forKey: "mimiServings")
             if (1...8).contains(servings) { appState.servings = servings }
             switch defaults.string(forKey: "mimiSwap") {
             case "clear":
                 appState.chosenMealId = nil
-                appState.currentMealId = nil
             case let mode?:
                 if let pair = appState.pick(on: .now) {
-                    appState.recordSwap(original: pair.original, swap: pair.swap)
-                    appState.choose(pair.swap.id, comparedTo: pair.original.id)
+                    appState.choose(pair.swap.id)
                     appState.pendingReminderOffer = false
                     if mode != "sheet" {
                         appState.showList = false
-                        appState.swapToast = nil
                         if mode == "tab" { appState.selectedTab = .list }
                     }
                 }
@@ -155,7 +141,6 @@ struct RootView: View {
                 GroceryListView()
                     .withMealDetailDestination()
             }
-            .toast($appState.swapToast) { appState.undoLastSwap() }
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(28)
@@ -179,12 +164,9 @@ struct RootView: View {
 }
 
 extension View {
-    /// Meal pages and the full comparison can be pushed from any tab.
+    /// The dish page can be pushed from any tab.
     func withMealDetailDestination() -> some View {
-        navigationDestination(for: CompareRoute.self) { route in
-            CompareView(originalId: route.originalId)
-        }
-        .navigationDestination(for: MealRoute.self) { route in
+        navigationDestination(for: MealRoute.self) { route in
             MealDetailView(mealId: route.mealId)
                 .modifier(MealZoomDestination(mealId: route.mealId))
         }

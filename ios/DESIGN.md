@@ -1,5 +1,12 @@
 # Mimi design direction
 
+> **Current model (Dec 2026), which overrides anything below that disagrees:** Mimi no longer
+> compares against an "original" dish or shows a saving. Every dish shows one price, **what it
+> costs a serving**, with one plain source line (`priceSourceLine`). The list shows one number,
+> **the estimated register total** in whole packs, and its rows add up to it. There is one dish page
+> (`MealDetailView`), reached from Choice and Browse alike, with one button: **Make my list**.
+> The Compare screen, the savings ledger, the saved stamp and the share receipt are gone.
+
 Mimi is not a recipe app. It makes one decision every evening: *"you're craving X; here's the smarter version."*
 Every screen should feel like that decision is one gesture away. Generic recipe apps (HelloFresh, Yazio,
 Pinterest) are grids of cards, rows of buttons and four or five tabs. Mimi should not look or move like them.

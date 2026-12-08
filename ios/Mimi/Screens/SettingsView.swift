@@ -32,7 +32,7 @@ struct SettingsView: View {
                 Section {
                     Button("Reset picks", role: .destructive) { appState.taste = TasteProfile() }
                 } footer: {
-                    Text("Picks learn from what you swap and skip, on this phone only.")
+                    Text("Picks learn from what you choose and skip, on this phone only.")
                 }
             }
 

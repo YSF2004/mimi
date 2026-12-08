@@ -90,17 +90,6 @@ struct MealPhotoView: View {
     }
 }
 
-/// The required price-source disclosure, e.g. "US avg (BLS, Oct 2026) + sample prices". Never shown as live.
-struct SourceLabel: View {
-    var text: String = samplePriceSource
-
-    var body: some View {
-        Text(text)
-            .mimiText(.bodySmall)
-            .foregroundStyle(Color.mimiInkMuted)
-    }
-}
-
 /// Mimi never claims anything about allergens, diets or health outcomes.
 struct AllergenNote: View {
     var body: some View {

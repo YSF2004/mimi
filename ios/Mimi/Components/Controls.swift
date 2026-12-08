@@ -5,8 +5,6 @@ import MimiCore
 /// time set on the photo itself. Callers wrap it in a NavigationLink.
 struct MealCardContent: View {
     let meal: Meal
-    /// A small yolk badge on the photo, e.g. "SMART PICK".
-    var badge: String?
 
     var body: some View {
         MealPhotoView(meal: meal)
@@ -46,18 +44,6 @@ struct MealCardContent: View {
                 // page and VoiceOver carry the full details at any size.
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
-            .overlay(alignment: .topLeading) {
-                if let badge {
-                    Text(badge)
-                        .font(.custom("BricolageGrotesque-SemiBold", size: 11, relativeTo: .caption2))
-                        .tracking(0.6)
-                        .foregroundStyle(Color.mimiSurfaceInverse)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 3)
-                        .background(Color.mimiHighlight, in: Capsule())
-                        .padding(10)
-                }
-            }
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .modifier(MealZoomSource(mealId: meal.id))
             .contentShape(Rectangle())
@@ -83,26 +69,6 @@ struct ChipButton: View {
         }
         .buttonStyle(MimiPressStyle())
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-struct StatView: View {
-    let value: String
-    let label: String
-
-    var body: some View {
-        VStack(spacing: 2) {
-            Text(value)
-                .mimiText(.data)
-                .foregroundStyle(Color.mimiInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(label)
-                .mimiText(.bodySmall)
-                .foregroundStyle(Color.mimiInkMuted)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -147,61 +113,6 @@ struct ServingsStepper: View {
         .buttonStyle(MimiPressStyle())
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.3)
-    }
-}
-
-/// Card/Insight: the "Mimi pick" callout, dark or mint.
-struct InsightCard: View {
-    enum Tone { case dark, mint }
-
-    var tone: Tone = .dark
-    var eyebrow: String? = nil
-    let title: String
-    var subtitle: String?
-    var action: (() -> Void)?
-    /// Show the chevron without an action, e.g. when a NavigationLink wraps the card.
-    var showsChevron = false
-
-    var body: some View {
-        if let action {
-            Button(action: action) { content(showsChevron: true) }
-                .buttonStyle(MimiPressStyle())
-        } else {
-            content(showsChevron: showsChevron)
-        }
-    }
-
-    private func content(showsChevron: Bool) -> some View {
-        HStack(spacing: Space.md) {
-            VStack(alignment: .leading, spacing: 2) {
-                if let eyebrow {
-                    Text(eyebrow)
-                        .mimiText(.eyebrow)
-                        .foregroundStyle(tone == .dark ? Color.mimiHighlight : Color.mimiAccent)
-                }
-                Text(title)
-                    .mimiText(.label)
-                    .foregroundStyle(tone == .dark ? Color.mimiOnDark : Color.mimiInk)
-                if let subtitle {
-                    Text(subtitle)
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(tone == .dark ? Color.mimiOnDark.opacity(0.75) : Color.mimiInkMuted)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if showsChevron {
-                Image(systemName: "chevron.right")
-                    .symbolSize(15, weight: .semibold)
-                    .foregroundStyle(tone == .dark ? Color.mimiOnDark.opacity(0.7) : Color.mimiInkMuted)
-            }
-        }
-        .padding(.horizontal, Space.lg)
-        .padding(.vertical, 14)
-        .frame(minHeight: 44)
-        .background(tone == .dark ? Color.mimiSurfaceInverse : Color.mimiSurfaceAccent,
-                    in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -274,18 +185,10 @@ struct GroceryRowView: View {
 
 /// The receipt-style stamp shown when every item on the list is checked.
 struct DoneStamp: View {
-    let savedCents: Int?
-
     var body: some View {
-        VStack(spacing: 2) {
-            Text("LIST DONE")
-                .font(.custom("IBMPlexMono-SemiBold", size: 22, relativeTo: .title3))
-                .tracking(3)
-            if let savedCents, savedCents > 0 {
-                Text("Saved \(Format.money(savedCents)) today")
-                    .font(.custom("IBMPlexMono-Medium", size: 13, relativeTo: .footnote))
-            }
-        }
+        Text("LIST DONE")
+            .font(.custom("IBMPlexMono-SemiBold", size: 22, relativeTo: .title3))
+            .tracking(3)
         .foregroundStyle(Color.mimiAccent)
         .padding(.horizontal, Space.xl)
         .padding(.vertical, Space.md)
@@ -299,9 +202,7 @@ struct DoneStamp: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, Space.md)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(
-            savedCents.map { $0 > 0 ? "List done. Saved \(Format.money($0)) today." : "List done." } ?? "List done."
-        )
+        .accessibilityLabel("List done.")
     }
 }
 

@@ -1,15 +1,16 @@
 import SwiftUI
 import MimiCore
 
+/// The dish: one page whether you came from Choice or Browse. What it costs a serving (the same
+/// terms as the pick), what's in it, how to make it, and one button: Make my list.
 struct MealDetailView: View {
     let mealId: String
 
     @Environment(\.mealRepository) private var repository
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
 
-    @State private var phase: LoadPhase<(meal: Meal, swap: Meal?)?> = .loading
+    @State private var phase: LoadPhase<Meal?> = .loading
     @State private var attempt = 0
     @State private var cookingMeal: Meal?
 
@@ -27,8 +28,8 @@ struct MealDetailView: View {
                 ErrorStateView { attempt += 1 }
             case .loaded(nil):
                 EmptyStateView(title: "Not on the menu", message: "That dinner isn’t in Mimi’s kitchen anymore.", art: "empty-plate")
-            case .loaded(let loaded?):
-                content(meal: loaded.meal, swap: loaded.swap)
+            case .loaded(let meal?):
+                content(meal)
             }
         }
         .mimiScreen()
@@ -69,22 +70,16 @@ struct MealDetailView: View {
                 .accessibilityLabel(appState.isSaved(mealId) ? "Remove from saved" : "Save this dinner")
             }
         }
-        .task(id: "\(mealId)-\(attempt)-\(appState.effectivePreferences.hashValue)-\(appState.pricesVersion)-\(appState.pantry.hashValue)") {
+        .task(id: "\(mealId)-\(attempt)-\(appState.pricesVersion)") {
             do {
-                guard let meal = try await repository.meal(id: mealId) else {
-                    phase = .loaded(nil)
-                    return
-                }
-                let swap = try await repository.bestSwap(for: meal, preferences: appState.effectivePreferences, pantry: appState.pantry)
-                phase = .loaded((meal: meal, swap: swap))
+                phase = .loaded(try await repository.meal(id: mealId))
             } catch {
                 phase = .failed
             }
         }
     }
 
-    private func content(meal: Meal, swap: Meal?) -> some View {
-        @Bindable var appState = appState
+    private func content(_ meal: Meal) -> some View {
         let scaled = scaleMeal(meal, servings: appState.servings)
 
         return ScrollView {
@@ -125,70 +120,37 @@ struct MealDetailView: View {
                     }
 
             VStack(alignment: .leading, spacing: Space.xl) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(meal.description)
-                        .mimiText(.body)
-                        .foregroundStyle(Color.mimiInkMuted)
-                }
-
-                VStack(spacing: 0) {
-                    // Price leads: it's why you're here. Its source and date sit right under it.
-                    HStack {
-                        StatView(
-                            value: Format.money(scaled.priceCents),
-                            label: scaled.servings > 1 ? "\(scaled.servings) servings" : "a serving"
-                        )
-                        StatView(value: "\(Format.number(scaled.proteinG))g", label: "protein")
-                        StatView(value: "\(scaled.kcal)", label: "kcal")
+                // The same terms as the pick: one price, a serving, and where it comes from.
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(Format.money(meal.priceCentsPerServing))
+                            .font(.custom(MimiFont.chunky, size: 44, relativeTo: .largeTitle))
+                            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                            .monospacedDigit()
+                            .foregroundStyle(Color.mimiInk)
+                        Text("a serving")
+                            .mimiText(.body)
+                            .foregroundStyle(Color.mimiInkMuted)
                     }
-                    .padding(.top, Space.lg)
-
-                    Text(compactPriceSourceLabel([meal]))
+                    .accessibilityElement(children: .combine)
+                    Text("\(Format.number(meal.proteinG))g protein · \(meal.kcal) kcal · \(meal.timeMinutes) min a serving")
+                        .mimiText(.body)
+                        .foregroundStyle(Color.mimiInk)
+                    Text(priceSourceLine(meals: [meal]))
                         .mimiText(.bodySmall)
                         .foregroundStyle(Color.mimiInkMuted)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, Space.sm)
-                        .padding(.bottom, Space.lg)
-
-                    Divider().overlay(Color.mimiLine)
-
-                    HStack {
-                        Text("Servings")
-                            .mimiText(.label)
-                            .foregroundStyle(Color.mimiInk)
-                        Spacer()
-                        ServingsStepper(value: $appState.servings)
-                    }
-                    .padding(.vertical, Space.sm)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, Space.lg)
-                .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
 
-                if let swap {
-                    let comparison = compareMeals(meal, swap)
-                    NavigationLink(value: CompareRoute(originalId: meal.id)) {
-                        InsightCard(
-                            tone: .dark,
-                            title: "\(swap.name) costs \(comparison.priceSavingsPct)% less",
-                            subtitle: (proteinGainG(meal, swap) > 0
-                                ? "\(proteinDelta(meal, swap)) more protein"
-                                : "Keep \(comparison.proteinRetainedPct)% of the protein") + " · \(swap.timeMinutes) min",
-                            showsChevron: true
-                        )
-                    }
-                    .buttonStyle(.plain)
-                }
+                Text(meal.description)
+                    .mimiText(.body)
+                    .foregroundStyle(Color.mimiInkMuted)
 
                 ingredientsSection(scaled)
 
                 stepsSection(meal)
 
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    SourceLabel(text: meal.priceSource)
-                    AllergenNote()
-                }
+                AllergenNote()
             }
             .padding(.horizontal, Space.xl)
             .padding(.top, Space.xxl)
@@ -201,33 +163,24 @@ struct MealDetailView: View {
             }
         }
         .ignoresSafeArea(edges: .top)
-        // The two things you do with a dish, always in reach: shop for it, then cook it.
+        // The one thing to do with a dish, always in reach. Cooking sits under the steps.
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(meal) }
         .fullScreenCover(item: $cookingMeal) { CookModeView(meal: $0, servings: appState.servings) }
     }
 
     private func actionBar(_ meal: Meal) -> some View {
-        // Side by side normally; stacked at accessibility sizes so neither label breaks mid-word.
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: Space.sm))
-            : AnyLayout(HStackLayout(spacing: Space.sm))
-        return layout {
-            Button {
+        let isOnList = appState.chosenMealId == meal.id
+        return Button {
+            if isOnList {
+                appState.showList = true
+            } else {
                 SoundEffects.shared.play(.pop)
-                appState.choose(meal.id, comparedTo: meal.id)
-            } label: {
-                Text("Make my list")
+                appState.choose(meal.id)
             }
-            .buttonStyle(PrimaryButtonStyle(icon: .asset("tab-list-fill")))
-
-            Button {
-                cookingMeal = meal
-            } label: {
-                Text("Cook")
-            }
-            .buttonStyle(PrimaryButtonStyle(tone: .ink, icon: .asset(MimiIcon.cookFill.rawValue)))
-            .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 136)
+        } label: {
+            Text(isOnList ? "On your list · Open it" : "Make my list")
         }
+        .buttonStyle(PrimaryButtonStyle(icon: .asset("tab-list-fill")))
         .padding(.horizontal, Space.xl)
         .padding(.top, Space.sm)
         .padding(.bottom, Space.sm)
@@ -271,21 +224,29 @@ struct MealDetailView: View {
                         StepRow(number: index + 1, text: step, isLast: index == meal.steps.count - 1, keywords: keywords)
                     }
                 }
+
+                // Read the steps, then cook them one at a time, big and hands-free.
+                Button { cookingMeal = meal } label: { Text("Cook it step by step") }
+                    .buttonStyle(PrimaryButtonStyle(tone: .ink, icon: .asset(MimiIcon.cookFill.rawValue)))
             }
         }
     }
 
     private func ingredientsSection(_ scaled: ScaledMeal) -> some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
+        @Bindable var appState = appState
+        return VStack(alignment: .leading, spacing: Space.sm) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Ingredients")
                     .mimiText(.heading)
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text("For \(scaled.servings) serving\(scaled.servings == 1 ? "" : "s")")
+                // Servings change the amounts here and on the list; the price stays a serving.
+                Text("Servings")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInkMuted)
+                    .accessibilityHidden(true)
+                ServingsStepper(value: $appState.servings)
             }
             VStack(spacing: 0) {
                 ForEach(Array(scaled.ingredients.enumerated()), id: \.element.id) { index, item in

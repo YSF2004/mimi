@@ -51,7 +51,6 @@ final class RegionTests: XCTestCase {
         let meals = applyingRegion(Fixtures.meals, .west)
         let steakMeal = meals.first { $0.ingredients.contains { $0.name == "Sirloin steak" } }!
         XCTAssertTrue(priceSourceLabel(steakMeal.ingredients).contains("West"), priceSourceLabel(steakMeal.ingredients))
-        XCTAssertTrue(compactPriceSourceLabel([steakMeal]).contains("West"), compactPriceSourceLabel([steakMeal]))
         XCTAssertFalse(priceSourceLabel(Fixtures.meals.flatMap(\.ingredients)).contains("West"))
     }
 

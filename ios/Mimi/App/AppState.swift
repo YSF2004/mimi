@@ -12,33 +12,23 @@ struct MealRoute: Hashable {
     let mealId: String
 }
 
-/// Opens the full comparison of a meal against its best swap.
-struct CompareRoute: Hashable {
-    let originalId: String
-}
-
 /// Shared app state. Everything except the selected tab persists across launches.
 @Observable
 final class AppState {
     var selectedTab: AppTab = .tonight
 
     var servings: Int { didSet { save() } }
-    /// The original tonight's pick was compared against ("without the swap"). Only `choose`
-    /// sets it, so browsing other meals never changes tonight's savings.
-    var currentMealId: String? { didSet { save() } }
-    /// The meal picked on Compare; the grocery list is built from it.
+    /// Today's dinner: the grocery list is built from it.
     var chosenMealId: String? { didSet { save() } }
     var checkedRowIds: Set<String> { didSet { save() } }
     var savedMealIds: [String] { didSet { save() } }
-    /// Every swap the person chose, for the "saved so far" total and the streak.
-    var ledger: SwapLedger { didSet { save(); syncWidget() } }
-    /// Whether we've already offered the daily reminder (offered once, after the first swap).
+    /// Whether we've already offered the daily reminder (offered once, after the first list).
     var reminderOffered: Bool { didSet { save() } }
     /// Whether the person has seen (or used) the swipe hint on Tonight.
     var swipeHintSeen: Bool { didSet { save() } }
     /// Shows the one-time reminder offer; not persisted.
     var showReminderOffer = false
-    /// Set by the first swap; shown when the list sheet closes. Not persisted.
+    /// Set by the first list; shown when the list sheet closes. Not persisted.
     var pendingReminderOffer = false
     /// Goal and foods to skip, set in onboarding. Nil until the person finishes it.
     var preferences: Preferences? { didSet { save(); syncWidget() } }
@@ -91,12 +81,10 @@ final class AppState {
 
     private struct Snapshot: Codable {
         var servings: Int
-        var currentMealId: String?
         var chosenMealId: String?
         var checkedRowIds: [String]
         var savedMealIds: [String]
         // Optional so snapshots saved by earlier versions still decode.
-        var ledger: SwapLedger?
         var reminderOffered: Bool?
         var preferences: Preferences?
         var userPrices: UserPrices?
@@ -115,11 +103,9 @@ final class AppState {
         let snapshot = defaults.data(forKey: "mimi.app-state.v1")
             .flatMap { try? JSONDecoder().decode(Snapshot.self, from: $0) }
         servings = snapshot?.servings ?? 1
-        currentMealId = snapshot?.currentMealId
         chosenMealId = snapshot?.chosenMealId
         checkedRowIds = Set(snapshot?.checkedRowIds ?? [])
         savedMealIds = snapshot?.savedMealIds ?? []
-        ledger = snapshot?.ledger ?? SwapLedger()
         reminderOffered = snapshot?.reminderOffered ?? false
         preferences = snapshot?.preferences
         userPrices = snapshot?.userPrices ?? UserPrices()
@@ -135,52 +121,27 @@ final class AppState {
         syncWidget()
     }
 
-    /// Records a chosen swap; after the first one, offers the daily reminder once.
-    /// "Swapped · Undo" on the list that opens after Swap it, and the swap it would take back.
-    var swapToast: Toast?
-    private var lastSwap: (originalId: String, swapId: String)?
-
-    /// Takes back the last Swap it: removes the saving and closes the list.
-    func undoLastSwap() {
-        guard let swap = lastSwap else { return }
-        ledger.remove(originalId: swap.originalId, swapId: swap.swapId, on: .now)
-        if chosenMealId == swap.swapId {
-            chosenMealId = nil
-            currentMealId = nil
-        }
-        lastSwap = nil
-        showList = false
-    }
-
     /// Teaches "For you" something about a dish.
     func noteTaste(_ signal: TasteSignal, mealId: String) {
         guard let meal = meals.first(where: { $0.id == mealId }) else { return }
         taste.record(signal, for: meal)
     }
 
-    func recordSwap(original: Meal, swap: Meal) {
-        guard ledger.record(original: original, swap: swap, on: .now) else { return }
-        taste.record(.swapped, for: swap)
-        lastSwap = (original.id, swap.id)
-        swapToast = Toast(message: "Swapped to \(swap.name.lowercased())", actionTitle: "Undo")
-        if !reminderOffered {
-            reminderOffered = true
-            // The list sheet opens at the same moment; ask once it's closed so the alert isn't lost.
-            pendingReminderOffer = true
-        }
-    }
-
-    /// Picks the meal to shop for, keeping the original it was compared against, and slides the
-    /// list up over the current screen, so the person never loses their place.
-    func choose(_ mealId: String, comparedTo originalId: String) {
+    /// Picks today's dinner and slides its list up over the current screen, so the person never
+    /// loses their place. The first time, the daily reminder is offered once the list closes.
+    func choose(_ mealId: String) {
         // A different dinner starts with a clean list: rows are keyed by ingredient, so
         // yesterday's checked rice must not show up as already bought today.
         if mealId != chosenMealId {
             checkedRowIds = []
             haveRowIds = []
+            noteTaste(.swapped, mealId: mealId)
         }
-        currentMealId = originalId
         chosenMealId = mealId
+        if !reminderOffered {
+            reminderOffered = true
+            pendingReminderOffer = true
+        }
         showList = true
     }
 
@@ -189,7 +150,6 @@ final class AppState {
         guard mealId == chosenMealId else { return }
         noteTaste(.cooked, mealId: mealId)
         chosenMealId = nil
-        currentMealId = nil
         checkedRowIds = []
         haveRowIds = []
     }
@@ -232,19 +192,11 @@ final class AppState {
         tonightsPair(dailyPairs, on: date, from: firstDay)
     }
 
-    /// The month's savings receipt, from the person's own swaps.
-    func monthReceiptNow() -> MonthReceipt {
-        monthReceipt(ledger: ledger, meals: meals, month: .now)
-    }
-
-    /// Hands the widget what it needs (goal, skips, prices, this month's savings) and refreshes it.
+    /// Hands the widget what it needs (goal, skips, prices) and refreshes it.
     private func syncWidget() {
-        let month = monthReceiptNow()
         SharedStore.write(WidgetSnapshot(
             preferences: effectivePreferences,
             userPrices: userPrices,
-            savedThisMonthCents: month.totalSavedCents,
-            swapsThisMonth: month.swapCount,
             pantry: pantry,
             firstDay: firstDay,
             priceRegion: priceRegion
@@ -255,11 +207,9 @@ final class AppState {
     private func save() {
         let snapshot = Snapshot(
             servings: servings,
-            currentMealId: currentMealId,
             chosenMealId: chosenMealId,
             checkedRowIds: Array(checkedRowIds),
             savedMealIds: savedMealIds,
-            ledger: ledger,
             reminderOffered: reminderOffered,
             preferences: preferences,
             userPrices: userPrices,

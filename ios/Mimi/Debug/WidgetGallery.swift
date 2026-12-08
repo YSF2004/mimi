@@ -10,17 +10,7 @@ struct WidgetGallery: View {
     @Environment(AppState.self) private var appState
 
     private var entry: TonightEntry {
-        let pair = appState.pick(on: .now)
-        let comparison = pair.map { compareMeals($0.original, $0.swap) }
-        return TonightEntry(
-            date: .now,
-            original: pair?.original,
-            swap: pair?.swap,
-            savedCents: comparison?.priceSavingsCents ?? 0,
-            savedPct: comparison?.priceSavingsPct ?? 0,
-            proteinKeptPct: comparison?.proteinRetainedPct ?? 0,
-            savedThisMonthCents: appState.monthReceiptNow().totalSavedCents
-        )
+        TonightEntry(date: .now, meal: appState.pick(on: .now)?.swap)
     }
 
     var body: some View {

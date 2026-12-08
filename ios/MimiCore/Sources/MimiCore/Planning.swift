@@ -164,30 +164,26 @@ public func monthReceipt(
 public struct WidgetSnapshot: Codable, Hashable, Sendable {
     public var preferences: Preferences
     public var userPrices: UserPrices
-    public var savedThisMonthCents: Int
-    public var swapsThisMonth: Int
     /// So the widget breaks close calls the same way the app does. Optional: older snapshots lack it.
     public var pantry: Pantry?
     /// The person's first day, where the daily rotation starts. Optional: older snapshots lack it.
     public var firstDay: Date?
-    /// The region prices are for, so the widget's saving matches the app's. Optional: older snapshots lack it.
+    /// The region prices are for, so the widget's price matches the app's. Optional: older snapshots lack it.
     public var priceRegion: PriceRegion?
 
     public init(
-        preferences: Preferences, userPrices: UserPrices, savedThisMonthCents: Int, swapsThisMonth: Int,
+        preferences: Preferences, userPrices: UserPrices,
         pantry: Pantry? = nil, firstDay: Date? = nil, priceRegion: PriceRegion? = nil
     ) {
         self.preferences = preferences
         self.userPrices = userPrices
-        self.savedThisMonthCents = savedThisMonthCents
-        self.swapsThisMonth = swapsThisMonth
         self.pantry = pantry
         self.firstDay = firstDay
         self.priceRegion = priceRegion
     }
 
     public static let empty = WidgetSnapshot(
-        preferences: .standard, userPrices: UserPrices(), savedThisMonthCents: 0, swapsThisMonth: 0
+        preferences: .standard, userPrices: UserPrices()
     )
 }
 

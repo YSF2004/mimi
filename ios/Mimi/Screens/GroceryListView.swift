@@ -6,7 +6,7 @@ struct GroceryListView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var phase: LoadPhase<(chosen: Meal, original: Meal?)?> = .loading
+    @State private var phase: LoadPhase<Meal?> = .loading
     @State private var attempt = 0
     @State private var showPrices = false
     @State private var editing: PriceableIngredient?
@@ -32,21 +32,21 @@ struct GroceryListView: View {
             case .loaded(nil):
                 EmptyStateView(
                     title: "No list yet",
-                    message: "Swap today’s dinner and its groceries land here, sorted by aisle.",
-                    actionTitle: "See today’s swap",
+                    message: "Pick today’s dinner and its groceries land here, sorted by aisle.",
+                    actionTitle: "See today’s pick",
                     action: {
                         appState.showList = false
                         appState.selectedTab = .tonight
                     },
                     art: "empty-list"
                 )
-            case .loaded(let loaded?):
-                content(chosen: loaded.chosen, original: loaded.original)
+            case .loaded(let chosen?):
+                content(chosen: chosen)
             }
         }
         .mimiScreen()
         // On the List tab: a large title that tucks into the bar as you scroll. In the sheet that
-        // opens after a swap: an inline title and Done.
+        // opens after Make my list: an inline title and Done.
         .navigationTitle(showsHeader ? "Grocery list" : "Today’s list")
         .navigationBarTitleDisplayMode(showsHeader ? .inline : .large)
         .toolbar {
@@ -70,7 +70,7 @@ struct GroceryListView: View {
         .sheet(isPresented: $showRegion) {
             NavigationStack { RegionView() }
         }
-        .task(id: "\(activeMealId ?? "none")-\(appState.currentMealId ?? "none")-\(attempt)-\(appState.pricesVersion)") {
+        .task(id: "\(activeMealId ?? "none")-\(attempt)-\(appState.pricesVersion)") {
             guard let activeMealId else {
                 phase = .loaded(nil)
                 return
@@ -80,11 +80,7 @@ struct GroceryListView: View {
                     phase = .loaded(nil)
                     return
                 }
-                var original: Meal?
-                if let currentId = appState.currentMealId, currentId != chosen.id {
-                    original = try await repository.meal(id: currentId)
-                }
-                phase = .loaded((chosen: chosen, original: original))
+                phase = .loaded(chosen)
                 #if DEBUG
                 // Screenshot hooks (debug builds only): -mimiCheck <n> checks the first n rows to buy,
                 // -mimiPrices YES opens Your prices.
@@ -101,7 +97,7 @@ struct GroceryListView: View {
         }
     }
 
-    private func content(chosen: Meal, original: Meal?) -> some View {
+    private func content(chosen: Meal) -> some View {
         let servings = appState.servings
         let list = buildList([chosen], servings: servings)
         // What's already at home (marked for tonight, or always in the pantry) comes off the list.
@@ -136,7 +132,7 @@ struct GroceryListView: View {
                     .plainRow(top: 0)
             }
 
-            // One number: what you'll pay at the register. The saving lives on the comparison.
+            // One number: what you'll pay at the register.
             ListTotalsCard(toBuy: split.toBuy)
             .plainRow()
 
@@ -166,7 +162,7 @@ struct GroceryListView: View {
 
             if itemsLeft == 0 && !split.toBuy.isEmpty {
                 VStack(spacing: Space.lg) {
-                    DoneStamp(savedCents: nil)
+                    DoneStamp()
                         .transition(
                             reduceMotion
                                 ? .opacity
@@ -208,7 +204,7 @@ struct GroceryListView: View {
 
             VStack(alignment: .leading, spacing: Space.xs) {
                 // Where every price on the list comes from, said once in plain words.
-                Text(listSourceLabel(split.toBuy + split.atHome) + ".")
+                Text(priceSourceLine(rows: split.toBuy + split.atHome) + ".")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInkMuted)
                     .fixedSize(horizontal: false, vertical: true)

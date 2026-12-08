@@ -135,51 +135,8 @@ public func priceSourceLabel(_ ingredients: [Ingredient]) -> String {
     }
 }
 
-/// Under savings totals, which mix every source: says the totals are estimates, and from when.
-public let estimatedSavingsNote =
-    "Estimated from BLS averages (\(USAveragePrices.periodLabel)), store prices (Open Prices, \(StorePrices.periodLabel)) "
-    + "and sample (\(samplePriceMonth)) prices."
-
 public func priceSourceLabel(meals: [Meal]) -> String {
     priceSourceLabel(meals.flatMap(\.ingredients))
-}
-
-/// One short line for tight spaces, e.g. "US avg, store and sample prices, Dec 2025–Nov 2026":
-/// the same sources as `priceSourceLabel`, with a single date range covering all of them.
-public func compactPriceSourceLabel(_ meals: [Meal]) -> String {
-    let ingredients = meals.flatMap(\.ingredients)
-    var sources: [String] = []
-    var months: [String] = []
-    if ingredients.contains(where: { $0.priceSource == .yours }) { sources.append("your") }
-    if ingredients.contains(where: { $0.priceSource.isUSAverage }) {
-        sources.append("\(scope(ingredients.filter(\.priceSource.isUSAverage))) avg")
-        months.append(USAveragePrices.periodLabel)
-    }
-    if ingredients.contains(where: { $0.priceSource.isStore }) {
-        let where_ = scope(ingredients.filter(\.priceSource.isStore))
-        sources.append(where_ == "US" ? "store" : "\(where_) store")
-        months.append(StorePrices.periodLabel)
-    }
-    if ingredients.contains(where: { $0.priceSource == .sample }) || ingredients.isEmpty {
-        sources.append("sample")
-        months.append(samplePriceMonth)
-    }
-    let list: String
-    switch sources.count {
-    case 1: list = sources[0]
-    case 2: list = "\(sources[0]) and \(sources[1])"
-    default: list = sources.dropLast().joined(separator: ", ") + " and " + sources.last!
-    }
-    return "\(list.prefix(1).uppercased() + list.dropFirst()) prices, \(monthSpan(months))"
-}
-
-/// The short label for places that repeat it, like each craving row in Browse: "est. prices,
-/// Nov 2026" (the most recent month), or "your + est. prices, Nov 2026". The full source sits once nearby.
-public func shortPriceSourceLabel(_ meals: [Meal]) -> String {
-    let span = compactPriceSourceLabel(meals).components(separatedBy: ", ").last ?? ""
-    let latest = span.components(separatedBy: "–").last ?? span
-    let yours = meals.flatMap(\.ingredients).contains { $0.priceSource == .yours }
-    return "\(yours ? "your + est." : "est.") prices, \(latest)"
 }
 
 /// "Oct 2026" or "Dec 2025–Nov 2026" from labels like "Oct 2026" and "Dec 2025–Nov 2026".
@@ -205,10 +162,17 @@ private func monthSpan(_ labels: [String]) -> String {
 }
 
 
-/// The one plain line at the foot of a list, in shopper's words, with the newest month behind
-/// its prices: "Estimated from store prices and samples, Dec 2026".
-public func listSourceLabel(_ rows: [GroceryRow]) -> String {
-    let sources = rows.map(\.priceSource)
+/// The one way Mimi says where a price comes from, on every screen: shopper's words and the newest
+/// month behind the prices, e.g. "Estimated from store prices and samples, Dec 2026".
+public func priceSourceLine(meals: [Meal]) -> String {
+    priceSourceLine(meals.flatMap(\.ingredients).map(\.priceSource))
+}
+
+public func priceSourceLine(rows: [GroceryRow]) -> String {
+    priceSourceLine(rows.map(\.priceSource))
+}
+
+public func priceSourceLine(_ sources: [PriceSource]) -> String {
     var names: [String] = []
     var months: [String] = []
     if sources.contains(.yours) { names.append("your prices") }

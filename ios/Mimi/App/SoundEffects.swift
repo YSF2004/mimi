@@ -3,7 +3,7 @@ import AVFoundation
 /// Four short, quiet sounds that make key moments feel physical, off unless the person turns them on. They use the "ambient" audio
 /// session: they respect the silent switch and mix with music or podcasts instead of stopping them.
 enum SoundEffect: String, CaseIterable {
-    /// The receipt prints: committing a swap.
+    /// The receipt prints: making the list.
     case print = "sfx-print"
     /// A stamp lands: list done, recipe finished.
     case stamp = "sfx-stamp"

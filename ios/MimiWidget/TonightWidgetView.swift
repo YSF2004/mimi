@@ -7,12 +7,16 @@ import MimiCore
 
 struct TonightEntry: TimelineEntry {
     let date: Date
-    let original: Meal?
-    let swap: Meal?
-    let savedCents: Int
-    let savedPct: Int
-    let proteinKeptPct: Int
-    let savedThisMonthCents: Int
+    /// Today's dinner, nil before Mimi has one to show.
+    let meal: Meal?
+
+    /// "$2.41 a serving · est. Dec 2026": the price with "est." and its month, since the widget has
+    /// no room for the full source line, and must never look like a live price.
+    var priceLine: String? {
+        guard let meal else { return nil }
+        let month = priceSourceLine(meals: [meal]).components(separatedBy: ", ").last ?? ""
+        return "\(Format.money(meal.priceCentsPerServing)) a serving · est. \(month)"
+    }
 }
 
 struct TonightWidgetView: View {
@@ -39,8 +43,8 @@ struct TonightWidgetView: View {
     /// The small widget's photo with a dark fade for the words, shared with the debug gallery.
     static func smallBackground(_ entry: TonightEntry) -> some View {
         ZStack {
-            if let swap = entry.swap {
-                MealPhotoView(meal: swap, monogramSize: 40)
+            if let meal = entry.meal {
+                MealPhotoView(meal: meal, monogramSize: 40)
             } else {
                 Color.mimiSurfaceInverse
             }
@@ -61,16 +65,17 @@ struct TonightWidgetView: View {
             Text("TODAY")
                 .mimiText(.receiptCaps)
                 .foregroundStyle(Color.mimiHighlight)
-            Text(entry.swap?.name ?? "Open mimi")
+            Text(entry.meal?.name ?? "Open mimi")
                 .font(.custom(MimiFont.chunky, size: 17, relativeTo: .headline))
                 .foregroundStyle(Color.mimiOnDark)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
-            if entry.savedCents > 0 {
-                // A percentage and "est.": the widget has no room for the source, and must never look like a live price.
-                Text("\(entry.savedPct)% less · est.")
-                    .font(.custom("IBMPlexMono-SemiBold", size: 12, relativeTo: .caption))
+            if let price = entry.priceLine {
+                Text(price)
+                    .font(.custom("IBMPlexMono-SemiBold", size: 11, relativeTo: .caption))
                     .foregroundStyle(Color.mimiOnDark)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
             }
         }
         .accessibilityElement(children: .combine)
@@ -80,8 +85,8 @@ struct TonightWidgetView: View {
 
     private var medium: some View {
         HStack(spacing: Space.md) {
-            if let swap = entry.swap {
-                MealPhotoView(meal: swap, monogramSize: 36)
+            if let meal = entry.meal {
+                MealPhotoView(meal: meal, monogramSize: 36)
                     .frame(width: 120)
                     .frame(maxHeight: .infinity)
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -89,21 +94,17 @@ struct TonightWidgetView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Logo(size: 18, tone: .dark)
                 Spacer(minLength: 0)
-                if let original = entry.original {
-                    Text("Craving \(original.craving.phrase)?")
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(Color.mimiOnDark.opacity(0.75))
-                        .lineLimit(1)
-                }
-                Text(entry.swap?.name ?? "Open Mimi for today’s swap")
+                Text("Today’s dinner")
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.75))
+                    .lineLimit(1)
+                Text(entry.meal?.name ?? "Open Mimi for today’s dinner")
                     .font(.custom(MimiFont.chunky, size: 19, relativeTo: .headline))
                     .foregroundStyle(Color.mimiOnDark)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
-                if entry.savedCents > 0 {
-                    // Percentages and "est." only, like the small widget: no dollar amount here, so
-                    // no source line to cut off.
-                    Text("Keep \(entry.proteinKeptPct)% protein · \(entry.savedPct)% less · est.")
+                if let price = entry.priceLine {
+                    Text(price)
                         .font(.custom("IBMPlexMono-SemiBold", size: 11, relativeTo: .caption))
                         .foregroundStyle(Color.mimiHighlight)
                         .lineLimit(1)
@@ -122,15 +123,11 @@ struct TonightWidgetView: View {
             Text("mimi · today")
                 .font(.headline)
                 .widgetAccentable()
-            Text(entry.swap?.name ?? "Open mimi")
+            Text(entry.meal?.name ?? "Open mimi")
                 .font(.body)
                 .lineLimit(1)
-            if entry.savedThisMonthCents > 0 {
-                Text("Saved \(Format.money(entry.savedThisMonthCents)) this month")
-                    .font(.caption)
-                    .lineLimit(1)
-            } else if entry.savedCents > 0 {
-                Text("Save about \(Format.approxMoney(entry.savedCents)) today")
+            if let price = entry.priceLine {
+                Text(price)
                     .font(.caption)
                     .lineLimit(1)
             }
@@ -139,7 +136,7 @@ struct TonightWidgetView: View {
     }
 
     private var inline: some View {
-        Text(entry.swap.map { "Today: \($0.name)" } ?? "mimi")
+        Text(entry.meal.map { "Today: \($0.name)" } ?? "mimi")
             .containerBackground(for: .widget) { Color.clear }
     }
 }

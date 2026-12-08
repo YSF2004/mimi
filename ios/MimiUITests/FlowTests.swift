@@ -10,16 +10,16 @@ final class FlowTests: XCTestCase {
         return app
     }
 
-    /// As a person uses it: open on a dish, swap it, get the list, close it, and the dish says it's on
-    /// the list, one tap from opening it again.
-    func testSwapToList() {
+    /// As a person uses it: open on a dish, make its list, close it, and the dish says it's on the
+    /// list, one tap from opening it again.
+    func testPickToList() {
         let app = launch(["-mimiFresh", "YES"])
 
-        let swap = app.buttons["Swap it and make my list"].firstMatch
-        XCTAssertTrue(swap.waitForExistence(timeout: 10), "Choice didn't open on a dish")
-        swap.tap()
+        let make = app.buttons["Make my list"].firstMatch
+        XCTAssertTrue(make.waitForExistence(timeout: 10), "Choice didn't open on a dish")
+        make.tap()
         XCTAssertTrue(app.staticTexts["Estimated at the register"].waitForExistence(timeout: 6), "The list didn't open")
-        print("FLOW swapped; list open")
+        print("FLOW list made; list open")
 
         // Close the list; the one-time reminder offer may follow.
         app.navigationBars.buttons["Done"].tap()
@@ -27,10 +27,21 @@ final class FlowTests: XCTestCase {
         if notNow.waitForExistence(timeout: 2) { notNow.tap() }
 
         let open = app.buttons["On your list · Open it"].firstMatch
-        XCTAssertTrue(open.waitForExistence(timeout: 5), "The swapped dish doesn't say it's on the list")
+        XCTAssertTrue(open.waitForExistence(timeout: 5), "The dish doesn't say it's on the list")
         open.tap()
         XCTAssertTrue(app.staticTexts["Estimated at the register"].waitForExistence(timeout: 5), "The list didn't reopen")
         print("FLOW back on the dish; list reopened")
+    }
+
+    /// From Browse: the dish page has the same one button, and it makes the same list.
+    func testDishToList() {
+        let app = launch(["-mimiFresh", "YES", "-mimiMeal", "red-lentil-dal"])
+        let make = app.buttons["Make my list"].firstMatch
+        XCTAssertTrue(make.waitForExistence(timeout: 10), "The dish page has no Make my list")
+        XCTAssertTrue(app.staticTexts["a serving"].exists, "The dish page doesn't show its price a serving")
+        make.tap()
+        XCTAssertTrue(app.staticTexts["Estimated at the register"].waitForExistence(timeout: 6), "The list didn't open")
+        print("FLOW dish page made the list")
     }
 
     /// The list's native swipes: right checks an item off, left moves one to "At home".
@@ -68,7 +79,6 @@ final class FlowTests: XCTestCase {
         let screens: [(String, [String])] = [
             ("choice", []),
             ("list", ["-mimiTab", "list", "-mimiSwap", "tab", "-mimiServings", "2"]),
-            ("compare", ["-mimiCompare", "miso-salmon-bowl"]),
             ("recipe", ["-mimiMeal", "black-bean-burrito-bowl"]),
             ("today", ["-mimiFresh", "YES", "-mimiSwap", "today"]),
         ]

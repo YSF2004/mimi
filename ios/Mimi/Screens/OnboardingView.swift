@@ -91,7 +91,7 @@ struct OnboardingView: View {
         .frame(minHeight: 44)
     }
 
-    /// Tonight's real swap: the same dish the feed will open on.
+    /// Today's real pick: the same dish the feed will open on.
     private var showcase: SwapPair? {
         appState.pick(on: .now)
     }
@@ -126,32 +126,28 @@ struct OnboardingView: View {
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: Space.lg) {
-            if mode == .firstRun, let pair = showcase {
+            if mode == .firstRun, showcase != nil {
                 // Room for the dish to show above the words.
                 Spacer(minLength: 0).frame(height: 170)
-                // The photo's dish, said once as a sentence: no label above it, no row of badges.
-                let c = compareMeals(pair.original, pair.swap)
-                let saving = c.priceSavingsCents > 0
-                    ? Text(" for \(c.priceSavingsPct)% less").foregroundStyle(Color.mimiHighlight)
-                    : Text("")
-                (Text("Craving \(pair.original.name.lowercased())? Try \(pair.swap.name.lowercased())")
-                    + saving
-                    + Text(", ready in \(pair.swap.timeMinutes) min."))
-                    .font(.custom(MimiFont.serif, size: 17, relativeTo: .headline))
-                    .foregroundStyle(Color.mimiOnDark)
-                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 TomatoMark(size: 104)
                     .padding(.leading, -Space.md)
             }
             Logo(size: 32, tone: .dark)
-            Text("Cheaper versions of\nthe dinners you crave.")
+            Text("A good dinner,\nand what it costs.")
                 .mimiText(.display)
                 .foregroundStyle(Color.mimiOnDark)
                 .accessibilityAddTraits(.isHeader)
-            Text("Tell Mimi what you’re craving. It finds a cheaper dinner just like it that keeps most of the protein, then writes your grocery list.")
+            Text("Mimi picks a dinner you’ll want, shows what it costs a serving, and writes your grocery list.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.8))
+            if mode == .firstRun, let pair = showcase {
+                // The photo's dish, in the same terms as every pick: what it costs a serving.
+                Text("Like \(pair.swap.name.lowercased()): about \(Format.money(pair.swap.priceCentsPerServing)) a serving, ready in \(pair.swap.timeMinutes) min. Estimated prices.")
+                    .font(.custom("BricolageGrotesque-SemiBold", size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(Color.mimiHighlight)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -161,7 +157,7 @@ struct OnboardingView: View {
                 .mimiText(.title)
                 .foregroundStyle(Color.mimiOnDark)
                 .accessibilityAddTraits(.isHeader)
-            Text("Every swap keeps at least 70% of the protein and costs less. This decides which one wins.")
+            Text("This decides which dinners Mimi picks first.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.85))
             ForEach(Goal.allCases, id: \.self) { option in
@@ -286,7 +282,7 @@ struct OnboardingView: View {
         switch step {
         case 0: return "Get started"
         case 1: return "Continue"
-        default: return mode == .firstRun ? "Show me today’s swap" : "Save"
+        default: return mode == .firstRun ? "Show me today’s dinner" : "Save"
         }
     }
 

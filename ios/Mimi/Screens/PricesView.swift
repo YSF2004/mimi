@@ -25,7 +25,7 @@ struct YourPricesView: View {
             Section {
                 HStack(alignment: .top, spacing: Space.md) {
                     TomatoMark(size: 40)
-                    Text("Enter what you pay at your store. Mimi uses it in every dinner, swap and list, on this iPhone only.")
+                    Text("Enter what you pay at your store. Mimi uses it in every dinner and list, on this iPhone only.")
                         .mimiText(.bodySmall)
                         .foregroundStyle(Color.mimiInkMuted)
                 }

@@ -102,7 +102,7 @@ final class PlanningTests: XCTestCase {
         XCTAssertEqual(SharedStore.read(defaults), .empty)
         let snapshot = WidgetSnapshot(
             preferences: Preferences(goal: .protein, skips: [.fishSeafood]),
-            userPrices: UserPrices(), savedThisMonthCents: 1234, swapsThisMonth: 5
+            userPrices: UserPrices(), firstDay: Date(timeIntervalSince1970: 1_796_000_000)
         )
         SharedStore.write(snapshot, to: defaults)
         XCTAssertEqual(SharedStore.read(defaults), snapshot)
