@@ -207,6 +207,11 @@ struct GroceryListView: View {
             .plainRow()
 
             VStack(alignment: .leading, spacing: Space.xs) {
+                // Where every price on the list comes from, said once in plain words.
+                Text(listSourceLabel(split.toBuy + split.atHome) + ".")
+                    .mimiText(.bodySmall)
+                    .foregroundStyle(Color.mimiInkMuted)
+                    .fixedSize(horizontal: false, vertical: true)
                 AllergenNote()
                 Button {
                     showPrices = true
@@ -286,13 +291,6 @@ struct GroceryListView: View {
                     // Lines between items only: none above the first or below the last.
                     .listRowSeparator(.hidden, edges: hiddenEdges(index, of: ordered.count))
             }
-
-            // Where every price in this aisle comes from, and when.
-            Text(rowsSourceLabel(group.rows))
-                .mimiText(.bodySmall)
-                .foregroundStyle(Color.mimiInkMuted)
-                .fixedSize(horizontal: false, vertical: true)
-                .plainRow(top: Space.xs, bottom: Space.sm)
         }
     }
 }

@@ -94,16 +94,16 @@ final class PackTests: XCTestCase {
         }
     }
 
-    func testRowsSourceLabelNamesEverySourceWithItsDate() {
+    func testListSourceLabelNamesEverySourceInPlainWords() {
         let rows = [
             GroceryRow(id: "a", name: "Eggs", unit: "", quantity: 2, priceCents: 60, aisle: .dairyEggs, priceSource: .usAverage(seriesId: "APU0000708111")),
             GroceryRow(id: "b", name: "Feta", unit: "g", quantity: 40, priceCents: 80, aisle: .dairyEggs, priceSource: .store(name: "Feta", region: .west)),
             GroceryRow(id: "c", name: "Tzatziki", unit: "tbsp", quantity: 2, priceCents: 40, aisle: .dairyEggs, priceSource: .sample),
         ]
-        XCTAssertEqual(
-            rowsSourceLabel(rows),
-            "Prices: US avg \(USAveragePrices.periodLabel) · West store \(StorePrices.periodLabel) · sample \(samplePriceMonth)"
-        )
+        let label = listSourceLabel(rows)
+        XCTAssertTrue(label.hasPrefix("Estimated from store prices, US averages and samples, "), label)
+        XCTAssertFalse(label.contains("–"), label)
+        XCTAssertEqual(listSourceLabel([rows[2]]), "Estimated from samples, \(samplePriceMonth)")
     }
 
     func testShopperWeights() {

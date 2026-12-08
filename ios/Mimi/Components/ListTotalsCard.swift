@@ -21,6 +21,13 @@ struct ListTotalsCard: View {
                         .foregroundStyle(Color.mimiInk)
                         .contentTransition(.numericText(value: Double(total.registerCents)))
                         .animation(.snappy, value: total.registerCents)
+                    // Why it's more than the price a serving: you buy whole cans and bags.
+                    if total.leftoverCents > 0 {
+                        Text("Whole packs, so some is left for next time.")
+                            .mimiText(.bodySmall)
+                            .foregroundStyle(Color.mimiInkMuted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             .accessibilityElement(children: .combine)
