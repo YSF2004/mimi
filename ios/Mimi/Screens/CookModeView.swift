@@ -263,7 +263,7 @@ struct CookModeView: View {
                     }
             }
             .frame(height: 200)
-            Text("Dinner’s ready")
+            Text("Ready to eat")
                 .font(.custom(MimiFont.chunky, size: 40, relativeTo: .largeTitle))
                 .foregroundStyle(Color.mimiOnDark)
             Text("You made \(meal.name.lowercased()).")

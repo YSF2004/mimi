@@ -162,8 +162,9 @@ private func monthSpan(_ labels: [String]) -> String {
 }
 
 
-/// The one way Mimi says where a price comes from, on every screen: shopper's words and the newest
-/// month behind the prices, e.g. "Estimated from store prices and samples, Dec 2026".
+/// The one way Mimi says where a price comes from, on every screen: short enough for one line,
+/// with the newest month behind the prices: "Est. prices, Dec 2026", "Your + est. prices, Dec 2026"
+/// or "Your prices". Which sources those are (BLS, Open Prices, samples) is said once, in About.
 public func priceSourceLine(meals: [Meal]) -> String {
     priceSourceLine(meals.flatMap(\.ingredients).map(\.priceSource))
 }
@@ -173,19 +174,12 @@ public func priceSourceLine(rows: [GroceryRow]) -> String {
 }
 
 public func priceSourceLine(_ sources: [PriceSource]) -> String {
-    var names: [String] = []
     var months: [String] = []
-    if sources.contains(.yours) { names.append("your prices") }
-    if sources.contains(where: \.isStore) { names.append("store prices"); months.append(StorePrices.periodLabel) }
-    if sources.contains(where: \.isUSAverage) { names.append("US averages"); months.append(USAveragePrices.periodLabel) }
-    if sources.contains(.sample) || names.isEmpty { names.append("samples"); months.append(samplePriceMonth) }
-    let list: String
-    switch names.count {
-    case 1: list = names[0]
-    case 2: list = "\(names[0]) and \(names[1])"
-    default: list = names.dropLast().joined(separator: ", ") + " and " + names.last!
-    }
-    if names == ["your prices"] { return "Your prices" }
+    if sources.contains(where: \.isStore) { months.append(StorePrices.periodLabel) }
+    if sources.contains(where: \.isUSAverage) { months.append(USAveragePrices.periodLabel) }
+    if sources.contains(.sample) || sources.isEmpty { months.append(samplePriceMonth) }
+    let yours = sources.contains(.yours)
+    guard !months.isEmpty else { return "Your prices" }
     let latest = monthSpan(months).components(separatedBy: "–").last ?? ""
-    return "Estimated from \(list), \(latest)"
+    return "\(yours ? "Your + est." : "Est.") prices, \(latest)"
 }

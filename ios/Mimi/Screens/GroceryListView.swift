@@ -32,7 +32,7 @@ struct GroceryListView: View {
             case .loaded(nil):
                 EmptyStateView(
                     title: "No list yet",
-                    message: "Pick today’s dinner and its groceries land here, sorted by aisle.",
+                    message: "Pick today’s meal and its groceries land here, sorted by aisle.",
                     actionTitle: "See today’s pick",
                     action: {
                         appState.showList = false
@@ -139,7 +139,7 @@ struct GroceryListView: View {
             // One status: the count, with its bar right under it.
             AdaptiveRow {
                 VStack(alignment: .leading, spacing: Space.sm) {
-                    Text(itemsLeft == 0 ? "All bought. Enjoy dinner." : "\(itemsLeft) of \(split.toBuy.count) items left")
+                    Text(itemsLeft == 0 ? "All bought. Enjoy your meal." : "\(itemsLeft) of \(split.toBuy.count) items left")
                         .mimiText(.label)
                         .foregroundStyle(itemsLeft == 0 ? Color.mimiAccent : Color.mimiInk)
                         .contentTransition(.numericText())

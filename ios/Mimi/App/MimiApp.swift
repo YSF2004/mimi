@@ -154,7 +154,7 @@ struct RootView: View {
             OnboardingView(mode: .edit, initial: appState.effectivePreferences)
                 .environment(appState)
         }
-        .alert("Want today’s dinner at 5pm?", isPresented: $appState.showReminderOffer) {
+        .alert("Want today’s pick at 5pm?", isPresented: $appState.showReminderOffer) {
             Button("Remind me") { Task { await TonightReminder.enable(pairs: appState.dailyPairs, firstDay: appState.firstDay) } }
             Button("Not now", role: .cancel) {}
         } message: {

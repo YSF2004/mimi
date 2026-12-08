@@ -27,7 +27,7 @@ struct MealDetailView: View {
             case .failed:
                 ErrorStateView { attempt += 1 }
             case .loaded(nil):
-                EmptyStateView(title: "Not on the menu", message: "That dinner isn’t in Mimi’s kitchen anymore.", art: "empty-plate")
+                EmptyStateView(title: "Not on the menu", message: "That meal isn’t in Mimi’s kitchen anymore.", art: "empty-plate")
             case .loaded(let meal?):
                 content(meal)
             }
@@ -67,7 +67,7 @@ struct MealDetailView: View {
                 }
                 .buttonStyle(MimiPressStyle())
                 .sensoryFeedback(.selection, trigger: appState.isSaved(mealId))
-                .accessibilityLabel(appState.isSaved(mealId) ? "Remove from saved" : "Save this dinner")
+                .accessibilityLabel(appState.isSaved(mealId) ? "Remove from saved" : "Save this meal")
             }
         }
         .task(id: "\(mealId)-\(attempt)-\(appState.pricesVersion)") {
@@ -133,7 +133,7 @@ struct MealDetailView: View {
                             .foregroundStyle(Color.mimiInkMuted)
                     }
                     .accessibilityElement(children: .combine)
-                    Text("\(Format.number(meal.proteinG))g protein · \(meal.kcal) kcal · \(meal.timeMinutes) min a serving")
+                    Text("\(Format.number(meal.proteinG))g protein · \(meal.kcal) kcal · \(meal.timeMinutes) min")
                         .mimiText(.body)
                         .foregroundStyle(Color.mimiInk)
                     Text(priceSourceLine(meals: [meal]))

@@ -101,9 +101,9 @@ final class PackTests: XCTestCase {
             GroceryRow(id: "c", name: "Tzatziki", unit: "tbsp", quantity: 2, priceCents: 40, aisle: .dairyEggs, priceSource: .sample),
         ]
         let label = priceSourceLine(rows: rows)
-        XCTAssertTrue(label.hasPrefix("Estimated from store prices, US averages and samples, "), label)
+        XCTAssertTrue(label.hasPrefix("Est. prices, "), label)
         XCTAssertFalse(label.contains("–"), label)
-        XCTAssertEqual(priceSourceLine(rows: [rows[2]]), "Estimated from samples, \(samplePriceMonth)")
+        XCTAssertEqual(priceSourceLine(rows: [rows[2]]), "Est. prices, \(samplePriceMonth)")
     }
 
     func testShopperWeights() {

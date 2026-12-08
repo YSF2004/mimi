@@ -12,7 +12,7 @@ struct SettingsView: View {
         @Bindable var appState = appState
 
         Form {
-            Section("Your dinners") {
+            Section("Your meals") {
                 Button("Goal and foods to skip") { editingGoal = true }
                     .foregroundStyle(Color.mimiInk)
             }

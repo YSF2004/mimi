@@ -134,11 +134,11 @@ struct OnboardingView: View {
                     .padding(.leading, -Space.md)
             }
             Logo(size: 32, tone: .dark)
-            Text("A good dinner,\nand what it costs.")
+            Text("Good meals for\nunder $5 a serving.")
                 .mimiText(.display)
                 .foregroundStyle(Color.mimiOnDark)
                 .accessibilityAddTraits(.isHeader)
-            Text("Mimi picks a dinner you’ll want, shows what it costs a serving, and writes your grocery list.")
+            Text("Mimi picks a meal you’ll want, with at least 20g of protein, and writes your grocery list.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.8))
             if mode == .firstRun, let pair = showcase {
@@ -157,7 +157,7 @@ struct OnboardingView: View {
                 .mimiText(.title)
                 .foregroundStyle(Color.mimiOnDark)
                 .accessibilityAddTraits(.isHeader)
-            Text("This decides which dinners Mimi picks first.")
+            Text("This decides which meals Mimi picks first.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.85))
             ForEach(Goal.allCases, id: \.self) { option in
@@ -209,12 +209,12 @@ struct OnboardingView: View {
                 .mimiText(.title)
                 .foregroundStyle(Color.mimiOnDark)
                 .accessibilityAddTraits(.isHeader)
-            Text("Mimi won’t suggest dinners with these. Eat everything? Skip ahead.")
+            Text("Mimi won’t suggest meals with these. Eat everything? Skip ahead.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.85))
 
             Label {
-                Text("This hides dinners by ingredient. It isn’t an allergy filter, so always check labels.")
+                Text("This hides meals by ingredient. It isn’t an allergy filter, so always check labels.")
             } icon: {
                 Image(systemName: "exclamationmark.triangle")
             }
@@ -282,7 +282,7 @@ struct OnboardingView: View {
         switch step {
         case 0: return "Get started"
         case 1: return "Continue"
-        default: return mode == .firstRun ? "Show me today’s dinner" : "Save"
+        default: return mode == .firstRun ? "Show me today’s pick" : "Save"
         }
     }
 

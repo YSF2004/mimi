@@ -5,8 +5,21 @@ public struct SwapPair: Hashable, Sendable {
     public let swap: Meal
 }
 
+/// What every meal Mimi picks keeps, so its price means something on its own. Enforced in
+/// `swapPairs`, so it stays true with the person's own prices and region.
+public enum PickPromise {
+    public static let maxCentsPerServing = 500
+    public static let minProteinG: Double = 20
+    public static let sentence = "Every pick is under $5 a serving at estimated prices, with at least 20g of protein."
+
+    public static func holds(for meal: Meal) -> Bool {
+        meal.priceCentsPerServing < maxCentsPerServing && meal.proteinG >= minProteinG
+    }
+}
+
 /// Every allowed meal that has a qualifying swap, paired with it; the featured meal first.
-/// Skipped food groups are removed from both sides, so a skipped food is never suggested.
+/// Skipped food groups are removed from both sides, so a skipped food is never suggested, and
+/// every pick keeps the PickPromise.
 public func swapPairs(
     _ meals: [Meal],
     featuredId: String? = Fixtures.featuredMealId,
@@ -16,7 +29,7 @@ public func swapPairs(
     let allowed = preferences.filter(meals)
     let pairs = allowed.compactMap { original in
         rankSwaps(for: original, among: allowed, goal: preferences.goal, pantry: pantry).map { SwapPair(original: original, swap: $0) }
-    }
+    }.filter { PickPromise.holds(for: $0.swap) }
     let featured = pairs.filter { $0.original.id == featuredId }
     return featured + pairs.filter { $0.original.id != featuredId }
 }

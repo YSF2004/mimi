@@ -131,7 +131,7 @@ struct DiscoverView: View {
 
     private struct CravingSection: Identifiable {
         let craving: Craving
-        /// Priciest first, so the row reads as a ladder down to the smartest version.
+        /// Cheapest first: the meals that cost least lead each row.
         let meals: [Meal]
         var id: Craving { craving }
     }
@@ -140,14 +140,14 @@ struct DiscoverView: View {
         Craving.allCases.compactMap { craving in
             let family = meals
                 .filter { $0.craving == craving }
-                .sorted { $0.priceCentsPerServing > $1.priceCentsPerServing }
+                .sorted { $0.priceCentsPerServing < $1.priceCentsPerServing }
             return family.isEmpty ? nil : CravingSection(craving: craving, meals: family)
         }
     }
 
     private func cravingRow(_ section: CravingSection) -> some View {
-        let high = Format.money(section.meals.first?.priceCentsPerServing ?? 0)
-        let low = Format.money(section.meals.last?.priceCentsPerServing ?? 0)
+        let low = Format.money(section.meals.first?.priceCentsPerServing ?? 0)
+        let high = Format.money(section.meals.last?.priceCentsPerServing ?? 0)
 
         return VStack(alignment: .leading, spacing: Space.sm) {
             VStack(alignment: .leading, spacing: 2) {
@@ -183,7 +183,7 @@ struct DiscoverView: View {
     @ViewBuilder
     private func results(filtered: [Meal], visible: [Meal]) -> some View {
         HStack {
-            Text(showSaved ? "Saved" : "\(filtered.count) dinner\(filtered.count == 1 ? "" : "s")")
+            Text(showSaved ? "Saved" : "\(filtered.count) meal\(filtered.count == 1 ? "" : "s")")
                 .mimiText(.heading)
                 .foregroundStyle(Color.mimiInk)
                 .accessibilityAddTraits(.isHeader)
@@ -223,7 +223,7 @@ struct DiscoverView: View {
                 .accessibilityHidden(true)
             // The question is the search: one field instead of a title, a button and a field.
             TextField("What are you craving?", text: $query)
-                .accessibilityLabel("Search dinners")
+                .accessibilityLabel("Search meals")
                 .accessibilityHint("Try a dish, an ingredient, Quick or High protein")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiInk)
@@ -271,7 +271,7 @@ struct DiscoverView: View {
         }
         .buttonStyle(MimiPressStyle())
         .sensoryFeedback(.selection, trigger: showSaved)
-        .accessibilityLabel(showSaved ? "Back to all dinners" : "Saved dinners, \(appState.savedMealIds.count)")
+        .accessibilityLabel(showSaved ? "Back to all meals" : "Saved meals, \(appState.savedMealIds.count)")
     }
 
     private var filterChips: some View {
@@ -298,7 +298,7 @@ struct DiscoverView: View {
     private var noMatches: some View {
         VStack(spacing: Space.md) {
             Text(showSaved && appState.savedMealIds.isEmpty
-                 ? "No saved dinners yet. Tap the heart on a recipe you’d make again."
+                 ? "No saved meals yet. Tap the heart on a recipe you’d make again."
                  : "Nothing by that name yet. Try a dish, an ingredient, or fewer filters.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiInkMuted)

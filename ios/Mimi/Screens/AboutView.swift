@@ -22,7 +22,7 @@ struct AboutView: View {
                         TomatoMark(size: 56)
                         Logo(size: 40)
                     }
-                    Text("A good dinner, and what it costs.")
+                    Text(PickPromise.sentence)
                         .mimiText(.body)
                         .foregroundStyle(Color.mimiInkMuted)
                     Text(version)
@@ -42,7 +42,7 @@ struct AboutView: View {
                 "Prices you enter stay on this iPhone.",
             ])
             section("Photos", [
-                "The food photos are illustrations made with AI to show each dish. Your dinner may look a little different.",
+                "The food photos are illustrations made with AI to show each dish. Your meal may look a little different.",
             ])
             section("Nutrition and allergens", [
                 "Protein and calories are estimates from standard ingredient values. Mimi doesn’t give medical or dietary advice.",
@@ -66,7 +66,7 @@ struct AboutView: View {
                 MimiSectionHeader("Feedback")
             }
             section("Privacy", [
-                "No account, no ads, no tracking. Your picks, saved dinners, list, prices and region are stored only on this iPhone. Finding your region with your location asks Apple’s location service for your state once.",
+                "No account, no ads, no tracking. Your picks, saved meals, list, prices and region are stored only on this iPhone. Finding your region with your location asks Apple’s location service for your state once.",
             ])
 
             Section {

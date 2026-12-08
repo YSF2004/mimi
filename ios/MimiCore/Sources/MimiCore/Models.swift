@@ -54,9 +54,9 @@ public enum Craving: String, CaseIterable, Sendable {
         case .pasta: return "Pasta night"
         case .curry: return "Curry"
         case .burger: return "Burgers"
-        case .breakfast: return "Breakfast for dinner"
+        case .breakfast: return "Breakfast"
         case .soup: return "Soup"
-        case .other: return "More dinners"
+        case .other: return "More meals"
         }
     }
 
@@ -73,7 +73,7 @@ public enum Craving: String, CaseIterable, Sendable {
         case .pasta: return "pasta night"
         case .curry: return "a curry"
         case .burger: return "a burger"
-        case .breakfast: return "breakfast for dinner"
+        case .breakfast: return "breakfast"
         case .soup: return "a bowl of soup"
         case .other: return "something good"
         }

@@ -50,8 +50,8 @@ final class HabitTests: XCTestCase {
         let pair = SwapPair(original: meal("Chicken burrito bowl", proteinG: 30, timeMinutes: 20, priceCents: 400),
                             swap: meal("Black bean tacos", proteinG: 24, timeMinutes: 15, priceCents: 280))
         let r = dinnerReminder(on: day(3), pair: pair, calendar: calendar)
-        XCTAssertEqual(r.title, "Thursday dinner: black bean tacos")
+        XCTAssertEqual(r.title, "Thursday’s pick: black bean tacos")
         XCTAssertEqual(r.body, "About $2.80 a serving, ready in 15 min. Estimated prices.")
-        XCTAssertEqual(dinnerReminder(on: day(3), pair: nil, calendar: calendar).title, "Thursday dinner")
+        XCTAssertEqual(dinnerReminder(on: day(3), pair: nil, calendar: calendar).title, "Thursday’s pick")
     }
 }

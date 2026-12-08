@@ -14,8 +14,17 @@ struct TonightEntry: TimelineEntry {
     /// no room for the full source line, and must never look like a live price.
     var priceLine: String? {
         guard let meal else { return nil }
-        let month = priceSourceLine(meals: [meal]).components(separatedBy: ", ").last ?? ""
         return "\(Format.money(meal.priceCentsPerServing)) a serving · est. \(month)"
+    }
+
+    /// The lock screen's one short line: "$2.41 · est. Dec 2026".
+    var shortPriceLine: String? {
+        guard let meal else { return nil }
+        return "\(Format.money(meal.priceCentsPerServing)) · est. \(month)"
+    }
+
+    private var month: String {
+        meal.map { priceSourceLine(meals: [$0]).components(separatedBy: ", ").last ?? "" } ?? ""
     }
 }
 
@@ -94,11 +103,11 @@ struct TonightWidgetView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Logo(size: 18, tone: .dark)
                 Spacer(minLength: 0)
-                Text("Today’s dinner")
+                Text("Today’s pick")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                     .lineLimit(1)
-                Text(entry.meal?.name ?? "Open Mimi for today’s dinner")
+                Text(entry.meal?.name ?? "Open Mimi for today’s pick")
                     .font(.custom(MimiFont.chunky, size: 19, relativeTo: .headline))
                     .foregroundStyle(Color.mimiOnDark)
                     .lineLimit(2)
@@ -126,7 +135,7 @@ struct TonightWidgetView: View {
             Text(entry.meal?.name ?? "Open mimi")
                 .font(.body)
                 .lineLimit(1)
-            if let price = entry.priceLine {
+            if let price = entry.shortPriceLine {
                 Text(price)
                     .font(.caption)
                     .lineLimit(1)

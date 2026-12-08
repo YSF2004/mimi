@@ -56,7 +56,7 @@ struct TonightView: View {
             if pairs.isEmpty {
                 EmptyStateView(
                     title: "Nothing to pick today",
-                    message: "Your skip list rules out every dinner Mimi picks. Skip fewer foods to open more.",
+                    message: "Your skip list rules out every meal Mimi picks. Skip fewer foods to open more.",
                     actionTitle: "Edit foods to skip",
                     action: { appState.showPreferences = true },
                     art: "empty-plate"
@@ -154,7 +154,7 @@ struct TonightView: View {
         VStack(alignment: .leading, spacing: Space.sm) {
             HStack(spacing: Space.md) {
                 // Anchored to the day, like a menu: "Thursday dinner".
-                Text("\(Date.now.formatted(.dateTime.weekday(.wide))) dinner")
+                Text("\(Date.now.formatted(.dateTime.weekday(.wide)))’s pick")
                     .font(.custom(MimiFont.chunky, size: 24, relativeTo: .title2))
                     .foregroundStyle(Color.mimiOnDark)
                     .lineLimit(1)
@@ -202,8 +202,8 @@ struct TonightView: View {
             onChoose: { commit(pair) },
             onOpenList: { appState.showList = true }
         )
-        .accessibilityAction(named: "Next dinner") { step(by: 1, total: total, from: number - 1) }
-        .accessibilityAction(named: "Previous dinner") { step(by: -1, total: total, from: number - 1) }
+        .accessibilityAction(named: "Next meal") { step(by: 1, total: total, from: number - 1) }
+        .accessibilityAction(named: "Previous meal") { step(by: -1, total: total, from: number - 1) }
     }
 
     private func step(by delta: Int, total: Int, from index: Int) {
@@ -228,7 +228,7 @@ struct TonightView: View {
             Image(systemName: "hand.point.up.left")
                 .symbolSize(15, weight: .semibold)
                 .accessibilityHidden(true)
-            Text("Swipe up for another dinner.")
+            Text("Swipe up for another meal.")
                 .mimiText(.label)
         }
         .foregroundStyle(Color.mimiOnDark)
@@ -446,7 +446,7 @@ private struct FeedProgress: View {
         }
         // One element for the count and the track, so VoiceOver's frame isn't a 3pt sliver.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Dinner \(min(index + 1, total)) of \(total)")
+        .accessibilityLabel("Meal \(min(index + 1, total)) of \(total)")
         .task(id: index) {
             withAnimation(.snappy) { showCount = true }
             try? await Task.sleep(for: .seconds(1.4))
@@ -469,14 +469,14 @@ private struct FeedEndCard: View {
                 .foregroundStyle(Color.mimiOnDark)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            Text("Browse has every dinner Mimi knows.")
+            Text(PickPromise.sentence + " Browse has every meal Mimi knows.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                 .multilineTextAlignment(.center)
             Spacer()
             Button("Back to today’s pick", action: onRestart)
                 .buttonStyle(TonightButtonStyle(kind: .primary))
-            Button("Browse every dinner", action: onBrowse)
+            Button("Browse every meal", action: onBrowse)
                 .buttonStyle(TonightButtonStyle(kind: .outline))
         }
         .padding(.horizontal, Space.xl)

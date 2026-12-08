@@ -74,12 +74,22 @@ final class PriceSourceLineTests: XCTestCase {
                 && m.ingredients.contains { $0.priceSource == .sample }
         }!
         let line = priceSourceLine(meals: [meal])
-        XCTAssertTrue(line.hasPrefix("Estimated from store prices, US averages and samples, "), line)
+        XCTAssertTrue(line.hasPrefix("Est. prices, "), line)
         XCTAssertFalse(line.contains("–"), line)
     }
 
     func testSampleOnly() {
         let meal = Fixtures.meals.first { $0.ingredients.allSatisfy { $0.priceSource == .sample } }
-        if let meal { XCTAssertEqual(priceSourceLine(meals: [meal]), "Estimated from samples, \(samplePriceMonth)") }
+        if let meal { XCTAssertEqual(priceSourceLine(meals: [meal]), "Est. prices, \(samplePriceMonth)") }
+    }
+}
+
+final class PickPromiseTests: XCTestCase {
+    func testEveryPickKeepsThePromiseInEveryRegion() {
+        for region in [nil] + PriceRegion.allCases.map(Optional.some) {
+            let pairs = swapPairs(applyingRegion(Fixtures.meals, region))
+            XCTAssertGreaterThanOrEqual(Set(pairs.map(\.swap.id)).count, 15, "\(String(describing: region))")
+            XCTAssertTrue(pairs.allSatisfy { PickPromise.holds(for: $0.swap) })
+        }
     }
 }
