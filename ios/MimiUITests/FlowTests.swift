@@ -43,6 +43,32 @@ final class FlowTests: XCTestCase {
         try? app.screenshot().pngRepresentation.write(to: shots.appendingPathComponent("\(name).png"))
     }
 
+    /// Browse's two empty states each show their drawing: nothing saved yet, and a search that
+    /// finds nothing. Screenshots of both go to ios/verify/shots for review.
+    func testBrowseEmptyStates() {
+        let app = launch(["-mimiTab", "browse"])
+        let saved = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Saved meals'")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 10), "Browse has no Saved button")
+        guard saved.label == "Saved meals, 0" else {
+            print("FLOW skipped the saved empty state: something is already saved (\(saved.label))")
+            return
+        }
+        saved.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'No saved meals yet'")).firstMatch.waitForExistence(timeout: 5),
+                      "No empty saved state")
+        saveShot(app, "browse-saved-empty")
+        app.buttons["Back to all meals"].tap()
+
+        let search = app.textFields["Search meals"]
+        XCTAssertTrue(search.waitForExistence(timeout: 5), "No search field")
+        search.tap()
+        search.typeText("zzqx")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Nothing by that name'")).firstMatch.waitForExistence(timeout: 5),
+                      "No empty search state")
+        saveShot(app, "browse-search-empty")
+        print("FLOW Browse empty states shown")
+    }
+
     /// The price note on the pick (store total and source line) opens where the prices come from.
     func testPriceSources() {
         let app = launch([])
