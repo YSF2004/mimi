@@ -9,29 +9,26 @@ struct ListTotalsCard: View {
     var body: some View {
         let total = checkout(toBuy)
 
-        VStack(alignment: .leading, spacing: Space.md) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(toBuy.isEmpty ? "Nothing to buy" : "Estimated at the register")
-                    .mimiText(.label)
+        VStack(alignment: .leading, spacing: 2) {
+            if toBuy.isEmpty {
+                Text("Nothing to buy")
+                    .mimiText(.heading)
+                    .foregroundStyle(Color.mimiInk)
+            } else {
+                Text(Format.approxMoney(total.registerCents))
+                    .mimiText(.display)
+                    .monospacedDigit()
+                    .foregroundStyle(Color.mimiInk)
+                    .contentTransition(.numericText(value: Double(total.registerCents)))
+                    .animation(.snappy, value: total.registerCents)
+                // Why it's more than the price a serving: you buy whole cans and bags.
+                Text(total.leftoverCents > 0 ? "Estimated at the register, in whole packs" : "Estimated at the register")
+                    .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInkMuted)
-                if !toBuy.isEmpty {
-                    Text(Format.approxMoney(total.registerCents))
-                        .mimiText(.display)
-                        .monospacedDigit()
-                        .foregroundStyle(Color.mimiInk)
-                        .contentTransition(.numericText(value: Double(total.registerCents)))
-                        .animation(.snappy, value: total.registerCents)
-                    // Why it's more than the price a serving: you buy whole cans and bags.
-                    if total.leftoverCents > 0 {
-                        Text("Whole packs, so some is left for next time.")
-                            .mimiText(.bodySmall)
-                            .foregroundStyle(Color.mimiInkMuted)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .accessibilityElement(children: .combine)
         }
+        .accessibilityElement(children: .combine)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

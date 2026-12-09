@@ -18,19 +18,17 @@ extension Color {
         })
     }
 
-    // Palette: a warm kitchen. Warm reds, yolk yellows and butter creams raise appetite; cool
-    // blues and purples suppress it. Green is kept for one meaning only: fresh / better / saved.
+    // Palette: a warm kitchen, tomato and espresso on butter cream, with yolk for prices on photos.
+    // No green: done, checked and "yours" all use tomato, so the app speaks one color.
 
     // Adaptive: pages, cards, text and lines follow the system appearance.
     static let mimiBg = Color(light: 0xFFF6EA, dark: 0x140E0B)            // butter cream / dark roast
     static let mimiSurface = Color(light: 0xFFFDF8, dark: 0x201713)
-    static let mimiSurfaceAccent = Color(light: 0xE6F2E4, dark: 0x1E2E21) // basil tint, behind "better"
+    static let mimiSurfaceAccent = Color(light: 0xFBE6DF, dark: 0x3A1E17) // tomato tint, behind "have it"
     static let mimiInk = Color(light: 0x2B1B14, dark: 0xF8EBDD)           // espresso ink
     static let mimiInkMuted = Color(light: 0x7B655A, dark: 0xC2AC9E)
-    /// Basil green for text and icons that mean "better": protein kept, Mimi's pick.
-    static let mimiAccent = Color(light: 0x2B7340, dark: 0x6CC489)
-    /// Money saved reads as a gain, so it shares the "better" green.
-    static let mimiSavings = Color(light: 0x2B7340, dark: 0x6CC489)
+    /// Tomato for states: checked, done, yours. The same tomato as actions.
+    static let mimiAccent = Color(light: 0xC8381F, dark: 0xFF7A5C)
     static let mimiLine = Color(light: 0xEFDFCC, dark: 0x382A23)
     /// Tomato for actions: links and tappable text.
     static let mimiAction = Color(light: 0xC8381F, dark: 0xFF7A5C)
@@ -38,8 +36,8 @@ extension Color {
     // Fixed: the same in both modes.
     /// Tomato behind cream text: primary buttons, selected chips, the logo.
     static let mimiActionFill = Color(hex: 0xC8381F)
-    /// Basil behind cream text: "better" badges.
-    static let mimiAccentFill = Color(hex: 0x2B7340)
+    /// Tomato behind cream text, for states (swipe "Got it", pantry staples).
+    static let mimiAccentFill = Color(hex: 0xC8381F)
     /// Tonight, onboarding, cook mode and the share image: warm espresso, so food photos glow.
     static let mimiSurfaceInverse = Color(hex: 0x1F1511)
     static let mimiOnDark = Color(hex: 0xFFF4E6)
@@ -152,114 +150,53 @@ struct TicketShape: InsettableShape {
     }
 }
 
-/// The perforation between a ticket and its stub: a short dashed tear line between the two notches.
-private struct Perforation: Shape {
-    var stub: CGFloat
-    var inset: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        let x = rect.maxX - stub
-        p.move(to: CGPoint(x: x, y: rect.minY + inset))
-        p.addLine(to: CGPoint(x: x, y: rect.maxY - inset))
-        return p
-    }
-}
-
-/// What a ticket's stub shows.
-enum TicketIcon {
-    case arrow
-    /// An image asset by name, e.g. one of Mimi's icons: `.asset(MimiIcon.cookFill.rawValue)`.
-    /// (MimiIcon itself isn't visible here: the widget shares this file but not Controls.swift.)
-    case asset(String)
-    case system(String)
-}
-
-/// A full ticket button: tactile lip, perforated stub, and an icon that slides toward the tear when
-/// pressed, as if it's about to be pulled off.
+/// Mimi's one main button: a rounded tomato key with a darker lip under it. Words only, centered.
 struct TicketButtonStyle: ButtonStyle {
     var fill: Color
     var ink: Color
-    var icon: TicketIcon? = .arrow
     var minHeight: CGFloat = 54
 
     func makeBody(configuration: Configuration) -> some View {
-        TicketBody(label: configuration.label, isPressed: configuration.isPressed,
-                   fill: fill, ink: ink, icon: icon, minHeight: minHeight)
+        MainButtonBody(label: configuration.label, isPressed: configuration.isPressed,
+                       fill: fill, ink: ink, minHeight: minHeight)
     }
 
-    private struct TicketBody<L: View>: View {
+    private struct MainButtonBody<L: View>: View {
         let label: L
         let isPressed: Bool
         let fill: Color
         let ink: Color
-        let icon: TicketIcon?
         let minHeight: CGFloat
-        @ScaledMetric(relativeTo: .headline) private var stubWidth: CGFloat = 52
-        @ScaledMetric(relativeTo: .headline) private var iconSize: CGFloat = 19
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.isEnabled) private var isEnabled
         @Environment(\.dynamicTypeSize) private var typeSize
 
         var body: some View {
-            let stub = icon == nil ? 0 : stubWidth
-            HStack(spacing: 0) {
-                label
-                    .labelStyle(.titleOnly)
-                    .font(.custom(MimiFont.chunky, size: 18, relativeTo: .headline))
-                    .tracking(-0.2)
-                    // One line beside another button; wrapping only once text is accessibility-sized.
-                    .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
-                    .minimumScaleFactor(0.8)
-                    .multilineTextAlignment(icon == nil ? .center : .leading)
-                    .frame(maxWidth: .infinity, alignment: icon == nil ? .center : .leading)
-                    .padding(.leading, icon == nil ? Space.lg : Space.xl)
-                    .padding(.trailing, icon == nil ? Space.lg : Space.md)
-                    .padding(.vertical, Space.sm)
-                if let icon {
-                    glyph(icon)
-                        .frame(width: iconSize, height: iconSize)
-                        .offset(x: isPressed && !reduceMotion ? 4 : 0)
-                        .frame(width: stub)
-                }
-            }
-            .foregroundStyle(ink)
-            .frame(maxWidth: .infinity, minHeight: minHeight)
-            .overlay {
-                if stub > 0 {
-                    Perforation(stub: stub, inset: 10)
-                        .stroke(ink.opacity(0.35), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [0.1, 5]))
-                }
-            }
-            .modifier(Tactile(shape: TicketShape(stub: stub), fill: fill, isPressed: isPressed))
-            .opacity(isEnabled ? 1 : 0.45)
-            .animation(reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.86), value: isPressed)
-        }
-
-        @ViewBuilder private func glyph(_ icon: TicketIcon) -> some View {
-            switch icon {
-            case .arrow:
-                Image(systemName: "arrow.right").font(.system(size: iconSize * 0.85, weight: .heavy))
-            case .system(let name):
-                Image(systemName: name).font(.system(size: iconSize * 0.85, weight: .bold))
-            case .asset(let name):
-                Image(name).renderingMode(.template).resizable().scaledToFit()
-            }
+            label
+                .labelStyle(.titleOnly)
+                .font(.custom(MimiFont.chunky, size: 18, relativeTo: .headline))
+                .tracking(-0.2)
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                .minimumScaleFactor(0.8)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, Space.lg)
+                .padding(.vertical, Space.sm)
+                .foregroundStyle(ink)
+                .frame(maxWidth: .infinity, minHeight: minHeight)
+                .modifier(Tactile(shape: TicketShape(), fill: fill, isPressed: isPressed))
+                .opacity(isEnabled ? 1 : 0.45)
         }
     }
 }
 
-/// Button/Primary on light pages: a tomato ticket, or an espresso one for the second action.
+/// The main button on light pages: tomato, or espresso for a second action on the same page.
 struct PrimaryButtonStyle: ButtonStyle {
     enum Tone { case accent, ink }
     var tone: Tone = .accent
-    var icon: TicketIcon? = .arrow
 
     func makeBody(configuration: Configuration) -> some View {
         TicketButtonStyle(
             fill: tone == .accent ? Color.mimiActionFill : Color.mimiInk,
-            ink: tone == .accent ? Color.mimiOnDark : Color.mimiBg,
-            icon: icon
+            ink: tone == .accent ? Color.mimiOnDark : Color.mimiBg
         ).makeBody(configuration: configuration)
     }
 }
@@ -320,23 +257,6 @@ extension View {
 struct MimiPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.pressable(configuration.isPressed)
-    }
-}
-
-/// The one secondary button: an ink pill, 48pt tall. With the ticket (primary) and red text links,
-/// it's one of the app's three button styles.
-struct SecondaryButtonStyle: ButtonStyle {
-    var fullWidth = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .mimiText(.label)
-            .foregroundStyle(Color.mimiBg)
-            .padding(.horizontal, Space.lg)
-            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 48)
-            .background(Color.mimiInk, in: Capsule())
-            .contentShape(Capsule())
-            .pressable(configuration.isPressed)
     }
 }
 

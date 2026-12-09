@@ -144,6 +144,9 @@ struct GroceryRowView: View {
                 Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
                     .symbolSize(28)
                     .foregroundStyle(isChecked ? Color.mimiAccent : Color.mimiInkMuted)
+                    // The tick draws in and the circle gives a little bounce.
+                    .contentTransition(.symbolEffect(.replace))
+                    .symbolEffect(.bounce, value: isChecked)
                 // What to pick up sits beside the name; it drops under it only when it won't fit.
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
@@ -224,30 +227,6 @@ extension View {
     func mimiRow() -> some View {
         listRowBackground(Color.mimiSurface)
             .listRowSeparatorTint(Color.mimiLine)
-    }
-}
-
-/// A label-and-value row: side by side normally, stacked once text is at an accessibility
-/// size, so neither side has to break a word in half to fit.
-struct AdaptiveRow<Leading: View, Trailing: View>: View {
-    @ViewBuilder var leading: Leading
-    @ViewBuilder var trailing: Trailing
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: Space.xs) {
-                leading
-                trailing
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        } else {
-            HStack(alignment: .firstTextBaseline) {
-                leading
-                Spacer(minLength: Space.sm)
-                trailing
-            }
-        }
     }
 }
 

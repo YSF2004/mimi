@@ -15,10 +15,10 @@ final class FlowTests: XCTestCase {
     func testPickToList() {
         let app = launch(["-mimiFresh", "YES"])
 
-        let make = app.buttons["Make my list"].firstMatch
+        let make = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Make my list'")).firstMatch
         XCTAssertTrue(make.waitForExistence(timeout: 10), "Choice didn't open on a dish")
         make.tap()
-        XCTAssertTrue(app.staticTexts["Estimated at the register"].waitForExistence(timeout: 6), "The list didn't open")
+        XCTAssertTrue(app.navigationBars["Your list"].waitForExistence(timeout: 6), "The list didn't open")
         print("FLOW list made; list open")
 
         // Close the list; the one-time reminder offer may follow.
@@ -29,27 +29,27 @@ final class FlowTests: XCTestCase {
         let open = app.buttons["On your list · Open it"].firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 5), "The dish doesn't say it's on the list")
         open.tap()
-        XCTAssertTrue(app.staticTexts["Estimated at the register"].waitForExistence(timeout: 5), "The list didn't reopen")
+        XCTAssertTrue(app.navigationBars["Your list"].waitForExistence(timeout: 5), "The list didn't reopen")
         print("FLOW back on the dish; list reopened")
     }
 
     /// From Browse: the dish page has the same one button, and it makes the same list.
     func testDishToList() {
         let app = launch(["-mimiFresh", "YES", "-mimiMeal", "red-lentil-dal"])
-        let make = app.buttons["Make my list"].firstMatch
+        let make = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Make my list'")).firstMatch
         XCTAssertTrue(make.waitForExistence(timeout: 10), "The dish page has no Make my list")
         XCTAssertTrue(app.staticTexts["a serving"].exists, "The dish page doesn't show its price a serving")
         make.tap()
-        XCTAssertTrue(app.staticTexts["Estimated at the register"].waitForExistence(timeout: 6), "The list didn't open")
+        XCTAssertTrue(app.navigationBars["Your list"].waitForExistence(timeout: 6), "The list didn't open")
         print("FLOW dish page made the list")
     }
 
     /// The list's native swipes: right checks an item off, left moves one to "At home".
     func testListSwipes() {
         let app = launch(["-mimiFresh", "YES", "-mimiSwap", "tab"])
-        let status = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH 'items left'")).firstMatch
+        let status = app.progressIndicators["Items left"]
         XCTAssertTrue(status.waitForExistence(timeout: 8), "No list")
-        let before = status.label
+        let before = status.value as? String ?? ""
         let rows = app.buttons.matching(NSPredicate(format: "label CONTAINS '$'"))
 
         // A short swipe shows the action; tap it.
@@ -57,20 +57,20 @@ final class FlowTests: XCTestCase {
         let gotIt = app.buttons["Got it"]
         XCTAssertTrue(gotIt.waitForExistence(timeout: 3), "Swipe right showed no Got it")
         gotIt.tap()
-        let checked = NSPredicate(format: "label != %@", before)
+        let checked = NSPredicate(format: "value != %@", before)
         expectation(for: checked, evaluatedWith: status)
         waitForExpectations(timeout: 3)
-        print("FLOW swipe right: \(before) -> \(status.label)")
+        print("FLOW swipe right: \(before) -> \(status.value ?? "")")
 
-        // An item at home leaves the list, so the total in "N of M items left" drops.
-        let afterCheck = status.label
+        // An item at home leaves the list, so the total in "N of M" drops.
+        let afterCheck = status.value as? String ?? ""
         rows.element(boundBy: 1).swipeLeft()
         let atHome = app.buttons["At home"]
         XCTAssertTrue(atHome.waitForExistence(timeout: 3), "Swipe left showed no At home")
         atHome.tap()
-        expectation(for: NSPredicate(format: "label != %@", afterCheck), evaluatedWith: status)
+        expectation(for: NSPredicate(format: "value != %@", afterCheck), evaluatedWith: status)
         waitForExpectations(timeout: 3)
-        print("FLOW swipe left: \(afterCheck) -> \(status.label)")
+        print("FLOW swipe left: \(afterCheck) -> \(status.value ?? "")")
     }
 
     /// Prints each screen's elements in the order the accessibility tree has them, close to what

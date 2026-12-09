@@ -92,7 +92,7 @@ struct ErrorStateView: View {
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiInkMuted)
             Button("Try again", action: retry)
-                .buttonStyle(PrimaryButtonStyle(tone: .ink, icon: .system("arrow.clockwise")))
+                .buttonStyle(PrimaryButtonStyle(tone: .ink))
                 .fixedSize()
         }
         .multilineTextAlignment(.center)

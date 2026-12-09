@@ -172,15 +172,18 @@ struct MealDetailView: View {
         let isOnList = appState.chosenMealId == meal.id
         return Button {
             if isOnList {
-                appState.showList = true
+                appState.openList(from: "list-dish-\(meal.id)")
             } else {
                 SoundEffects.shared.play(.pop)
+                appState.listSource = "list-dish-\(meal.id)"
                 appState.choose(meal.id)
             }
         } label: {
-            Text(isOnList ? "On your list · Open it" : "Make my list")
+            // What the list will come to, said before the tap.
+            Text(isOnList ? "On your list · Open it" : "Make my list · about \(Format.approxMoney(appState.registerCents(for: meal)))")
         }
-        .buttonStyle(PrimaryButtonStyle(icon: .asset("tab-list-fill")))
+        .buttonStyle(PrimaryButtonStyle())
+        .zoomSource("list-dish-\(meal.id)")
         .padding(.horizontal, Space.xl)
         .padding(.top, Space.sm)
         .padding(.bottom, Space.sm)
@@ -227,7 +230,7 @@ struct MealDetailView: View {
 
                 // Read the steps, then cook them one at a time, big and hands-free.
                 Button { cookingMeal = meal } label: { Text("Cook it step by step") }
-                    .buttonStyle(PrimaryButtonStyle(tone: .ink, icon: .asset(MimiIcon.cookFill.rawValue)))
+                    .buttonStyle(PrimaryButtonStyle(tone: .ink))
             }
         }
     }

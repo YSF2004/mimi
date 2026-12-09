@@ -141,7 +141,10 @@ struct RootView: View {
                 GroceryListView()
                     .withMealDetailDestination()
             }
-            .presentationDetents([.medium, .large])
+            // The list grows out of the button that made it.
+            .zoomDestination(appState.listSource)
+            .environment(\.mealZoomNamespace, mealZoom)
+            .presentationDetents([.large])
             .presentationDragIndicator(.visible)
             .presentationCornerRadius(28)
             .environment(appState)

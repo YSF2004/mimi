@@ -43,3 +43,10 @@ struct MealZoomDestination: ViewModifier {
         }
     }
 }
+
+extension View {
+    /// Marks this view as the place a pushed page or a sheet zooms out of (iOS 18+).
+    func zoomSource(_ id: String) -> some View { modifier(MealZoomSource(mealId: id)) }
+    /// Makes this page or sheet zoom out of the view marked with `id` (iOS 18+).
+    func zoomDestination(_ id: String) -> some View { modifier(MealZoomDestination(mealId: id)) }
+}

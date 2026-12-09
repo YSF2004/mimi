@@ -42,6 +42,8 @@ final class AppState {
     }
     /// Shows the grocery list as a sheet over whatever screen chose the meal; not persisted.
     var showList = false
+    /// The button the list sheet zooms out of (a zoomSource id), so the list grows from the tap.
+    var listSource = ""
     /// Shows the preferences sheet from Tonight; not persisted.
     var showPreferences = false
 
@@ -143,6 +145,18 @@ final class AppState {
             pendingReminderOffer = true
         }
         showList = true
+    }
+
+    /// Opens the list, zooming out of the button with zoom id `source`.
+    func openList(from source: String) {
+        listSource = source
+        showList = true
+    }
+
+    /// What the list for `meal` comes to at the register, in whole packs, before it's chosen: the
+    /// same number the list will show, so the button can say it up front.
+    func registerCents(for meal: Meal) -> Int {
+        checkout(splitList(buildList([meal], servings: servings), haveRowIds: [], pantry: pantry).toBuy).registerCents
     }
 
     /// Dinner is done: tonight's list closes, so the list bar goes away until the next pick.

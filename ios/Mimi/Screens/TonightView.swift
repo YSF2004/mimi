@@ -110,7 +110,7 @@ struct TonightView: View {
         // tab fonts and colors.)
         .onAppear { DispatchQueue.main.async { MimiAppearance.setTabBar(dark: true) } }
         .onDisappear { MimiAppearance.setTabBar(dark: false) }
-        .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId) }
+        .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId).zoomDestination("choice-\($0.mealId)") }
         .onChange(of: position) { old, new in
             if new != nil { dismissHint() }
             learnFromDwell(leaving: old, picks: picks)
@@ -197,7 +197,7 @@ struct TonightView: View {
                 openMeal = MealRoute(mealId: meal.id)
             },
             onChoose: { commit(meal) },
-            onOpenList: { appState.showList = true }
+            onOpenList: { appState.openList(from: "list-choice-\(meal.id)") }
         )
         .accessibilityAction(named: "Next meal") { step(by: 1, total: total, from: number - 1) }
         .accessibilityAction(named: "Previous meal") { step(by: -1, total: total, from: number - 1) }
@@ -215,6 +215,7 @@ struct TonightView: View {
     private func commit(_ meal: Meal) {
         dismissHint()
         SoundEffects.shared.play(.print)
+        appState.listSource = "list-choice-\(meal.id)"
         appState.choose(meal.id)
     }
 
@@ -263,8 +264,7 @@ private struct FeedPage: View {
     let onChoose: () -> Void
     let onOpenList: () -> Void
 
-    /// A slow push-in on the photo while you look at it, so the feed feels alive.
-    @State private var drift = false
+    @Environment(AppState.self) private var appState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -272,18 +272,13 @@ private struct FeedPage: View {
 
         ZStack(alignment: .bottom) {
             MealPhotoView(meal: meal, monogramSize: 96)
-                .scaleEffect(still ? 1 : (drift ? 1.2 : 1.1))
+                .scaleEffect(still ? 1 : 1.1)
                 // The photo moves a little slower than the page as you swipe: depth.
                 .scrollTransition(.interactive, axis: .vertical) { content, phase in
                     content.offset(y: still ? 0 : phase.value * 90)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .clipped()
-                .onAppear {
-                    guard !still else { return }
-                    withAnimation(.easeInOut(duration: 14).repeatForever(autoreverses: true)) { drift = true }
-                }
-                .onDisappear { drift = false }
                 .overlay {
                     // Only as much shade as the words need; the food gets the rest.
                     LinearGradient(
@@ -298,6 +293,8 @@ private struct FeedPage: View {
                     )
                 }
                 .contentShape(Rectangle())
+                // Tapping the photo zooms it into the dish page.
+                .zoomSource("choice-\(meal.id)")
                 .onTapGesture { onOpen() }
                 .accessibilityHidden(true)
 
@@ -307,9 +304,11 @@ private struct FeedPage: View {
                     // climbs into the filters at the top.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 Button(action: isOnList ? onOpenList : onChoose) {
-                    Text(isOnList ? "On your list · Open it" : "Make my list")
+                    // What the list will come to, said before the tap, so $22 at the register is no surprise.
+                    Text(isOnList ? "On your list · Open it" : "Make my list · about \(Format.approxMoney(appState.registerCents(for: meal)))")
                 }
-                .buttonStyle(TonightButtonStyle(kind: .primary, icon: .asset("tab-list-fill")))
+                .buttonStyle(TonightButtonStyle(kind: .primary))
+                .zoomSource("list-choice-\(meal.id)")
                 .padding(.top, Space.lg)
                 .rise(isActive, order: 4)
             }
@@ -487,16 +486,15 @@ extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
-/// Buttons on the dark Tonight screens: a yolk ticket for the one thing to tap, and a "clip along
-/// the dotted line" coupon outline for the way back.
+/// Buttons on the dark screens: the same tomato main button as everywhere, and a thin cream
+/// outline for the way back.
 struct TonightButtonStyle: ButtonStyle {
     enum Kind { case primary, outline, subtle }
     let kind: Kind
-    var icon: TicketIcon? = .arrow
 
     func makeBody(configuration: Configuration) -> some View {
         if kind == .primary {
-            TicketButtonStyle(fill: .mimiHighlight, ink: .mimiSurfaceInverse, icon: icon)
+            TicketButtonStyle(fill: .mimiActionFill, ink: .mimiOnDark)
                 .makeBody(configuration: configuration)
         } else {
             configuration.label
@@ -508,8 +506,7 @@ struct TonightButtonStyle: ButtonStyle {
                 .background(kind == .subtle ? Color.mimiOnDark.opacity(0.1) : .clear, in: TicketShape())
                 .overlay {
                     if kind == .outline {
-                        TicketShape()
-                            .strokeBorder(Color.mimiOnDark.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [5, 5]))
+                        TicketShape().strokeBorder(Color.mimiOnDark.opacity(0.35), lineWidth: 1.5)
                     }
                 }
                 .contentShape(TicketShape())
