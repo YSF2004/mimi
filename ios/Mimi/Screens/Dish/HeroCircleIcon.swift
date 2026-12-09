@@ -1,7 +1,8 @@
 import SwiftUI
 import MimiCore
 
-/// Back and save on the meal photo: a solid cream circle, legible over any dish.
+/// Back and save on the meal photo: a solid cream circle, legible over any dish. Always the light
+/// drawing, in dark mode too: the photo is the same either way, and a dark circle disappears on it.
 struct HeroCircleIcon: View {
     var systemImage: String?
     var icon: MimiIcon?
@@ -21,5 +22,6 @@ struct HeroCircleIcon: View {
             .cardShadow()
             .frame(width: 44, height: 44)
             .contentShape(Rectangle())
+            .environment(\.colorScheme, .light)
     }
 }

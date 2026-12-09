@@ -128,7 +128,8 @@ struct CookModeView: View {
                 HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                     Text("\(index + 1)")
                         .font(MimiFont.sans(84, .bold, relativeTo: .largeTitle))
-                        .foregroundStyle(Color.mimiActionFill)
+                        // Cream, not tomato: tomato is kept for Next step.
+                        .foregroundStyle(Color.mimiOnDark)
                     Text("OF \(steps.count)")
                         .mimiText(.eyebrow)
                         .foregroundStyle(Color.mimiOnDark.opacity(0.6))

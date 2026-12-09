@@ -10,12 +10,13 @@ struct Catalog: Equatable {
     let picks: [Meal]
     /// The order the daily pick walks through, cravings taken in turn.
     let rotation: [Meal]
-    /// What each meal's list comes to at the register, in whole packs, before it's chosen.
-    let listTotals: [String: Int]
+    /// What each meal's list comes to at the register in whole packs, and what of that is left
+    /// over, before it's chosen.
+    let listTotals: [String: Checkout]
 
     static let empty = Catalog(meals: [], picks: [], rotation: [], listTotals: [:])
 
-    init(meals: [Meal], picks: [Meal], rotation: [Meal], listTotals: [String: Int]) {
+    init(meals: [Meal], picks: [Meal], rotation: [Meal], listTotals: [String: Checkout]) {
         self.meals = meals
         self.picks = picks
         self.rotation = rotation
@@ -30,7 +31,7 @@ struct Catalog: Equatable {
             picks: picks,
             rotation: dailyRotation(picks),
             listTotals: Dictionary(uniqueKeysWithValues: meals.map { meal in
-                (meal.id, checkout(splitList(buildList([meal], servings: servings), haveRowIds: [], pantry: pantry).toBuy).registerCents)
+                (meal.id, checkout(splitList(buildList([meal], servings: servings), haveRowIds: [], pantry: pantry).toBuy))
             })
         )
     }

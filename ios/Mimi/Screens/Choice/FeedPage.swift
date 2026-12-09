@@ -100,8 +100,8 @@ struct FeedPage: View {
                 }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(Format.money(meal.priceCentsPerServing)) a serving")
-            .accessibilityHint("Opens the dish")
+            // VoiceOver hears the price with the name, as one "opens the dish" button, not two.
+            .accessibilityHidden(true)
             .rise(isActive, order: 0)
 
             Button(action: onOpen) {
@@ -114,6 +114,7 @@ struct FeedPage: View {
                     .minimumScaleFactor(0.75)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("\(meal.name), \(Format.money(meal.priceCentsPerServing)) a serving")
             .accessibilityAddTraits(.isHeader)
             .accessibilityHint("Opens the dish")
             .rise(isActive, order: 1)
@@ -134,6 +135,8 @@ struct FeedPage: View {
                     .foregroundStyle(Color.mimiOnDark.opacity(0.78))
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // One read for the facts, not three small lines.
+            .accessibilityElement(children: .combine)
             .rise(isActive, order: 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

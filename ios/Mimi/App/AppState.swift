@@ -137,10 +137,16 @@ final class AppState {
         return true
     }
 
-    /// What the list for `meal` comes to at the register, in whole packs, before it's chosen: the
-    /// same number the list will show, so the button can say it up front.
-    func registerCents(for meal: Meal) -> Int {
-        catalog.listTotals[meal.id] ?? 0
+    /// What the list for `meal` comes to at the register in whole packs, and what of that is left
+    /// over: the same numbers the list shows, so the pick and the dish can say them up front.
+    /// The meal already on the list also counts what's been marked at home there; any other meal
+    /// is worked out once in the catalog.
+    func storeCheckout(for meal: Meal) -> Checkout {
+        if meal.id == chosenMealId {
+            let list = buildList([meal], servings: servings)
+            return checkout(splitList(list, haveRowIds: haveRowIds, pantry: pantry).toBuy)
+        }
+        return catalog.listTotals[meal.id] ?? checkout([])
     }
 
     /// Dinner is done: tonight's list closes, so the list bar goes away until the next pick.

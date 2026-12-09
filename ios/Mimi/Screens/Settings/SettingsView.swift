@@ -16,17 +16,20 @@ struct SettingsView: View {
                 Button("Goal and foods to skip") { editingGoal = true }
                     .foregroundStyle(Color.mimiInk)
             }
+            .mimiRow()
 
             Section("Shopping") {
                 NavigationLink("Always at home") { PantryView(embedded: true) }
                 NavigationLink("Where you shop") { RegionView(showsDone: false) }
                 NavigationLink("Your prices") { YourPricesView(showsDone: false) }
             }
+            .mimiRow()
 
             Section {
                 Toggle("Sounds", isOn: $appState.soundsOn)
                     .tint(Color.mimiAccentFill)
             }
+            .mimiRow()
 
             if !appState.taste.isEmpty {
                 Section {
@@ -34,11 +37,13 @@ struct SettingsView: View {
                 } footer: {
                     Text("Picks learn from what you choose and skip, on this phone only.")
                 }
+                .mimiRow()
             }
 
             Section {
                 NavigationLink("About mimi") { AboutView(showsDone: false) }
             }
+            .mimiRow()
         }
         .scrollContentBackground(.hidden)
         .background(Color.mimiBg)
