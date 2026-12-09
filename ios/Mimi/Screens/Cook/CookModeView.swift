@@ -258,7 +258,7 @@ struct CookModeView: View {
                     .keyframeAnimator(initialValue: 1.0, trigger: step == steps.count) { view, scale in
                         view.scaleEffect(scale)
                     } keyframes: { _ in
-                        SpringKeyframe(1.15, duration: 0.16, spring: Motion.settle)
+                        SpringKeyframe(1.15, duration: 0.16, spring: .snappy)
                         SpringKeyframe(1.0, duration: 0.28, spring: .smooth)
                     }
             }

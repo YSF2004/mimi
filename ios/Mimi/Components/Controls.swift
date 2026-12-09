@@ -337,7 +337,7 @@ extension View {
         keyframeAnimator(initialValue: 1.0, trigger: trigger) { view, scale in
             view.scaleEffect(scale)
         } keyframes: { _ in
-            SpringKeyframe(1.18, duration: 0.12, spring: Motion.settle)
+            SpringKeyframe(1.18, duration: 0.12, spring: .snappy)
             SpringKeyframe(1.0, duration: 0.24, spring: .smooth)
         }
     }
