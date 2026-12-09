@@ -41,8 +41,9 @@ struct RootView: View {
         Label {
             Text(title)
         } icon: {
-            // Icons8 Puffy, in the colour each state ships in: muted outline, ink when filled.
-            Image(router.tab == tab ? "\(icon)-fill" : icon)
+            // Icons8 Puffy, in the colour each state ships in: muted outline, ink when filled
+            // (cream and light muted on the pick's espresso bar).
+            Image((router.tab == tab ? "\(icon)-fill" : icon) + (router.darkTabBar ? "-ondark" : ""))
                 .renderingMode(.original)
         }
     }

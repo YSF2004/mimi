@@ -15,9 +15,6 @@ extension MimiAppearance {
         for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
             for window in scene.windows {
                 for bar in tabBars(in: window) {
-                    // The tab icons are drawn per appearance (Icons8 files, not tinted), so the
-                    // espresso bar under the pick takes the dark drawings.
-                    bar.overrideUserInterfaceStyle = dark ? .dark : .unspecified
                     bar.standardAppearance = tabs
                     bar.scrollEdgeAppearance = tabs
                 }

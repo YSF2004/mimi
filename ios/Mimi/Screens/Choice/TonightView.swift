@@ -109,8 +109,14 @@ struct TonightView: View {
         // The tab bar turns espresso while this dark page is on screen, so the food runs to the
         // bottom edge. (Set through MimiAppearance: a toolbarBackground here would drop the brand's
         // tab fonts and colors.)
-        .onAppear { DispatchQueue.main.async { MimiAppearance.setTabBar(dark: true) } }
-        .onDisappear { MimiAppearance.setTabBar(dark: false) }
+        .onAppear {
+            router.darkTabBar = true
+            DispatchQueue.main.async { MimiAppearance.setTabBar(dark: true) }
+        }
+        .onDisappear {
+            router.darkTabBar = false
+            MimiAppearance.setTabBar(dark: false)
+        }
         .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId).zoomDestination("choice-\($0.mealId)") }
         .onChange(of: position) { old, new in
             if new != nil { dismissHint() }
