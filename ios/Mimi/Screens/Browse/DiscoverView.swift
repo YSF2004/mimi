@@ -251,6 +251,13 @@ struct DiscoverView: View {
 
     private var noMatches: some View {
         VStack(spacing: Space.md) {
+            // The same drawings as the other empty screens: an empty recipe box before anything is
+            // saved, a magnifier over an empty bowl when a search finds nothing.
+            Image(showSaved && appState.savedMealIds.isEmpty ? "empty-saved" : "empty-search")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 96, height: 96)
+                .accessibilityHidden(true)
             Text(showSaved && appState.savedMealIds.isEmpty
                  ? "No saved meals yet. Tap the heart on a recipe you’d make again."
                  : "Nothing by that name yet. Try a dish, an ingredient, or fewer filters.")

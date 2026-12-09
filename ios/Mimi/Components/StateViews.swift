@@ -26,7 +26,9 @@ struct EmptyStateView: View {
     var message: String?
     var actionTitle: String?
     var action: (() -> Void)?
-    /// One of Mimi's drawings for this moment (an empty grocery bag, a blank week...). Defaults to the tomato.
+    /// One of Mimi's empty-state drawings: "empty-list" (a bag with only a receipt), "empty-plate"
+    /// (a bare plate), "empty-search" (a magnifier over an empty bowl) or "empty-saved" (an empty
+    /// recipe box). Defaults to the tomato.
     var art: String?
 
     var body: some View {

@@ -34,8 +34,9 @@ struct AboutView: View {
             }
 
             section("Prices", PriceSources.lines)
-            section("Photos", [
+            section("Photos and drawings", [
                 "The food photos are illustrations made with AI to show each dish. Your meal may look a little different.",
+                "The drawings on empty screens were made with AI for Mimi.",
             ])
             section("Nutrition and allergens", [
                 "Protein and calories are estimates from standard ingredient values. Mimi doesn’t give medical or dietary advice.",

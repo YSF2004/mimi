@@ -1,16 +1,9 @@
 {
-  "images": [
-    {
-      "filename": "empty-plate.svg",
-      "idiom": "universal"
-    }
+  "images" : [
+    { "idiom" : "universal", "scale" : "1x" },
+    { "filename" : "empty-plate@2x.png", "idiom" : "universal", "scale" : "2x" },
+    { "filename" : "empty-plate@3x.png", "idiom" : "universal", "scale" : "3x" }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
-  },
-  "properties": {
-    "preserves-vector-representation": true,
-    "template-rendering-intent": "original"
-  }
+  "info" : { "author" : "xcode", "version" : 1 },
+  "properties" : { "template-rendering-intent" : "original" }
 }
