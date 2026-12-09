@@ -124,19 +124,22 @@ struct FeedPage: View {
                     .font(MimiFont.sans(15, .medium, relativeTo: .subheadline))
                     .foregroundStyle(Color.mimiOnDark.opacity(0.9))
                 // What the list comes to, in the same breath as the price a serving, so the
-                // store total is never a surprise. Then where the prices come from.
-                Text(appState.storeLine(for: meal))
-                    .font(MimiFont.sans(15, relativeTo: .subheadline))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.9))
-                    .padding(.top, Space.xs)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(priceSourceLine(meals: [meal]))
-                    .font(MimiFont.sans(13, .medium, relativeTo: .footnote))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.78))
-                    .fixedSize(horizontal: false, vertical: true)
+                // store total is never a surprise. Then where the prices come from; tapping
+                // either says how.
+                PriceSourcesButton(summary: priceSourceLabel(meal.ingredients)) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(appState.storeLine(for: meal))
+                            .font(MimiFont.sans(15, relativeTo: .subheadline))
+                            .foregroundStyle(Color.mimiOnDark.opacity(0.9))
+                            .fixedSize(horizontal: false, vertical: true)
+                        priceSourceText(priceSourceLine(meals: [meal]))
+                            .font(MimiFont.sans(13, .medium, relativeTo: .footnote))
+                            .foregroundStyle(Color.mimiOnDark.opacity(0.78))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.top, Space.xs)
             }
-            // One read for the facts, not three small lines.
-            .accessibilityElement(children: .combine)
             .rise(isActive, order: 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

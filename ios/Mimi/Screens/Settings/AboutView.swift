@@ -33,14 +33,7 @@ struct AboutView: View {
                 .listRowBackground(Color.clear)
             }
 
-            section("Prices", [
-                "Staples like chicken breast, rice, eggs, beans and ground beef use U.S. city average retail prices from the Bureau of Labor Statistics (Average Price Data), for \(USAveragePrices.periodLabel), via FRED at the Federal Reserve Bank of St. Louis.",
-                "Many other ingredients, like pasta, feta, salmon, butter and canned tomatoes, use the median of real US shelf prices that people logged at stores between \(StorePrices.periodLabel), from Open Prices by Open Food Facts (prices.openfoodfacts.org, ODbL). Each one is the median of at least 3 prices from at least 2 stores. These prices lean toward the stores and brands that contributors shop at.",
-                "Set where you shop and Mimi uses your region’s BLS averages (Northeast, Midwest, South or West) where BLS publishes them, and the median of store prices logged in your region where there are at least 5 from 3 stores. BLS averages are never replaced by logged prices.",
-                "Everything else uses sample prices, labeled as such. All prices are estimates, not live prices at your store.",
-                "Pack sizes on the list are common US shelf sizes, not a particular store’s. The register estimate prices whole packs at the same price per ounce, so what’s left over is counted too.",
-                "Prices you enter stay on this iPhone.",
-            ])
+            section("Prices", PriceSources.lines)
             section("Photos", [
                 "The food photos are illustrations made with AI to show each dish. Your meal may look a little different.",
             ])

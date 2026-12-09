@@ -73,10 +73,12 @@ struct DiscoverView: View {
                     }
                     // Where every price on this page comes from, said once at the foot, so nothing
                     // sits between the cravings and the food.
-                    Text(priceSourceLine(meals: filtered) + ".")
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(Color.mimiInkMuted)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    PriceSourcesButton(summary: priceSourceLabel(meals: filtered)) {
+                        priceSourceText(priceSourceLine(meals: filtered))
+                            .mimiText(.bodySmall)
+                            .foregroundStyle(Color.mimiInkMuted)
+                            .frame(minHeight: 44, alignment: .leading)
+                    }
                 }
             }
             .padding(.horizontal, Space.xl)

@@ -179,10 +179,13 @@ struct GroceryListView: View {
 
             VStack(alignment: .leading, spacing: Space.xs) {
                 // Where every price on the list comes from, said once in plain words.
-                Text(priceSourceLine(rows: split.toBuy + split.atHome) + ".")
-                    .mimiText(.bodySmall)
-                    .foregroundStyle(Color.mimiInkMuted)
-                    .fixedSize(horizontal: false, vertical: true)
+                PriceSourcesButton(summary: priceSourceLabel(meals: [chosen])) {
+                    priceSourceText(priceSourceLine(rows: split.toBuy + split.atHome))
+                        .mimiText(.bodySmall)
+                        .foregroundStyle(Color.mimiInkMuted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: 44, alignment: .leading)
+                }
                 AllergenNote()
                 Button {
                     showPrices = true

@@ -33,6 +33,30 @@ final class FlowTests: XCTestCase {
         print("FLOW back on the dish; list reopened")
     }
 
+    /// A screen the launch args can't reach, saved next to shoot.sh's screenshots
+    /// (ios/verify/shots/<name>.png) for design review. The simulator shares the Mac's disk.
+    private func saveShot(_ app: XCUIApplication, _ name: String) {
+        let shots = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("verify/shots")
+        guard FileManager.default.fileExists(atPath: shots.path) else { return }
+        try? app.screenshot().pngRepresentation.write(to: shots.appendingPathComponent("\(name).png"))
+    }
+
+    /// The price note on the pick (store total and source line) opens where the prices come from.
+    func testPriceSources() {
+        let app = launch([])
+        let note = app.buttons.matching(NSPredicate(format: "label CONTAINS 'at the store'")).firstMatch
+        XCTAssertTrue(note.waitForExistence(timeout: 10), "The pick has no tappable price note")
+        note.tap()
+        XCTAssertTrue(app.navigationBars["Where prices come from"].waitForExistence(timeout: 5), "The price sources sheet didn't open")
+        XCTAssertTrue(app.staticTexts["These prices"].exists || app.staticTexts["THESE PRICES"].exists, "The sheet doesn't name this dish's sources")
+        saveShot(app, "sources")
+        app.navigationBars.buttons["Done"].tap()
+        XCTAssertTrue(note.waitForExistence(timeout: 5), "Done didn't close the sheet")
+        print("FLOW price note opened the sources sheet")
+    }
+
     /// Settings opens from its launch arg, and About carries the Icons8 credit the free licence
     /// requires: a visible, tappable link.
     func testSettingsCredit() {

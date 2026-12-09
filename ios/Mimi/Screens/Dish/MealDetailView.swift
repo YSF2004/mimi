@@ -14,6 +14,10 @@ struct MealDetailView: View {
     @State private var phase: LoadPhase<Meal?> = .loading
     @State private var attempt = 0
     @State private var cookingMeal: Meal?
+    /// The height you can see above the button bar, and the height of the price facts under the
+    /// photo: the photo is sized from these so the page rests on a clean edge.
+    @State private var viewport: CGFloat = 0
+    @State private var factsHeight: CGFloat = 0
 
     /// The meal is already in memory, so the dish shows on the first frame of the zoom instead of
     /// a loading page; the repository's answer then lands in the same branch.
@@ -102,7 +106,7 @@ struct MealDetailView: View {
                         return content
                             .scaleEffect(1 + Stretch.rubberBand(pull, limit: 180) / 420, anchor: .bottom)
                     }
-                    .containerRelativeFrame(.vertical) { height, _ in max(380, height * 0.6) }
+                    .containerRelativeFrame(.vertical) { height, _ in heroHeight(height) }
                     .overlay {
                         LinearGradient(
                             stops: [
@@ -146,17 +150,24 @@ struct MealDetailView: View {
                     Text("\(Format.number(meal.proteinG))g protein · \(meal.kcal) kcal · \(meal.timeMinutes) min")
                         .mimiText(.body)
                         .foregroundStyle(Color.mimiInk)
-                    // The store total beside the price a serving, said before the tap.
-                    Text(appState.storeLine(for: meal))
-                        .mimiText(.body)
-                        .foregroundStyle(Color.mimiInk)
-                        .padding(.top, Space.xs)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(priceSourceLine(meals: [meal]))
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(Color.mimiInkMuted)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // The store total beside the price a serving, said before the tap, then where
+                    // the prices come from; tapping either says how.
+                    PriceSourcesButton(summary: priceSourceLabel(meal.ingredients)) {
+                        VStack(alignment: .leading, spacing: Space.xs) {
+                            Text(appState.storeLine(for: meal))
+                                .mimiText(.body)
+                                .foregroundStyle(Color.mimiInk)
+                                .fixedSize(horizontal: false, vertical: true)
+                            priceSourceText(priceSourceLine(meals: [meal]))
+                                .mimiText(.bodySmall)
+                                .foregroundStyle(Color.mimiInkMuted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(.top, Space.xs)
                 }
+                // Measured so the photo can leave exactly this much room above the button.
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { factsHeight = $0 }
 
                 Text(meal.description)
                     .mimiText(.body)
@@ -179,9 +190,28 @@ struct MealDetailView: View {
             }
         }
         .ignoresSafeArea(edges: .top)
+        // The scroll view's frame sits inside the safe area and already stops at the button bar;
+        // its content starts above it, at the top edge the photo runs under. So what you see is
+        // the frame plus that top area.
+        .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top } action: { viewport = $0 }
         // The one thing to do with a dish, always in reach. Cooking sits under the steps.
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(meal) }
         .fullScreenCover(item: $cookingMeal) { CookModeView(meal: $0, servings: appState.servings) }
+    }
+
+    /// The soft edge above the button bar.
+    private static let fade = Space.xl
+
+    /// The photo reaches down so the price facts end just above the button bar's soft edge and
+    /// the description starts under the bar: at rest the page ends on a clean edge, never on a
+    /// half-faded line. Kept between 45% and 72% of the screen (very large text scrolls instead);
+    /// 60% until the first measure.
+    private func heroHeight(_ container: CGFloat) -> CGFloat {
+        guard viewport > 0, factsHeight > 0 else { return max(380, container * 0.6) }
+        // The card overlaps the photo by its corner radius, then pads its top; the description
+        // follows the facts after the card's spacing, which is also the fade's height.
+        let fit = viewport - Space.xxl - factsHeight - Space.xl + Radius.card
+        return min(max(fit, container * 0.45), container * 0.72)
     }
 
     private func actionBar(_ meal: Meal) -> some View {
@@ -206,8 +236,8 @@ struct MealDetailView: View {
             Color.mimiBg
                 .overlay(alignment: .top) {
                     LinearGradient(colors: [Color.mimiBg.opacity(0), Color.mimiBg], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 36)
-                        .offset(y: -36)
+                        .frame(height: Self.fade)
+                        .offset(y: -Self.fade)
                 }
                 .ignoresSafeArea(edges: .bottom)
         }
