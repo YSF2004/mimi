@@ -15,14 +15,23 @@ struct MealDetailView: View {
     @State private var attempt = 0
     @State private var cookingMeal: Meal?
 
+    /// The meal is already in memory, so the dish shows on the first frame of the zoom instead of
+    /// a loading page; the repository's answer then lands in the same branch.
+    private var shown: LoadPhase<Meal?> {
+        if case .loading = phase, let local = appState.meals.first(where: { $0.id == mealId }) {
+            return .loaded(local)
+        }
+        return phase
+    }
+
     private var hasHero: Bool {
-        if case .loaded(.some) = phase { return true }
+        if case .loaded(.some) = shown { return true }
         return false
     }
 
     var body: some View {
         Group {
-            switch phase {
+            switch shown {
             case .loading:
                 LoadingStateView(label: "Plating up…")
             case .failed:

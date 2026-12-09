@@ -22,9 +22,20 @@ struct GroceryListView: View {
     /// Tonight's list is only ever for a meal the person picked, never one they just browsed.
     private var activeMealId: String? { appState.chosenMealId }
 
+    /// The meal is already in memory, so the list shows on the sheet's first frame instead of a
+    /// loading page; the repository's answer then lands in the same branch, so nothing re-mounts
+    /// (and the total's count-up isn't cut short).
+    private var shown: LoadPhase<Meal?> {
+        if case .loading = phase, let activeMealId,
+           let local = appState.meals.first(where: { $0.id == activeMealId }) {
+            return .loaded(local)
+        }
+        return phase
+    }
+
     var body: some View {
         Group {
-            switch phase {
+            switch shown {
             case .loading:
                 LoadingStateView(label: "Writing your list…")
             case .failed:
