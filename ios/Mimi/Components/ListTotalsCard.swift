@@ -33,8 +33,9 @@ struct ListTotalsCard: View {
                     .foregroundStyle(Color.mimiInk)
             } else {
                 // Counts to a new total (servings, pantry) instead of jumping.
+                // Money is set in the sans, like every price.
                 CountingMoney(cents: counted ?? Double(total.registerCents))
-                    .mimiText(.display)
+                    .font(MimiFont.sans(34, .bold, relativeTo: .largeTitle))
                     .monospacedDigit()
                     .foregroundStyle(Color.mimiInk)
                     .animation(Motion.settle, value: total.registerCents)
