@@ -3,21 +3,12 @@ import Observation
 import MimiCore
 import WidgetKit
 
-enum AppTab: Hashable {
-    case tonight, browse, list
-}
-
-/// Opens a meal's detail page from any tab's navigation stack.
-struct MealRoute: Hashable {
-    let mealId: String
-}
-
-/// Shared app state. Everything except the selected tab persists across launches.
+/// What the person has told Mimi and what they're doing with today's meal. All of it persists
+/// across launches; where they are in the app lives in Router.
+@MainActor
 @Observable
 final class AppState {
-    var selectedTab: AppTab = .tonight
-
-    var servings: Int { didSet { save() } }
+    var servings: Int { didSet { save(); refreshCatalog() } }
     /// Today's dinner: the grocery list is built from it.
     var chosenMealId: String? { didSet { save() } }
     var checkedRowIds: Set<String> { didSet { save() } }
@@ -26,12 +17,8 @@ final class AppState {
     var reminderOffered: Bool { didSet { save() } }
     /// Whether the person has seen (or used) the swipe hint on Tonight.
     var swipeHintSeen: Bool { didSet { save() } }
-    /// Shows the one-time reminder offer; not persisted.
-    var showReminderOffer = false
-    /// Set by the first list; shown when the list sheet closes. Not persisted.
-    var pendingReminderOffer = false
     /// Goal and foods to skip, set in onboarding. Nil until the person finishes it.
-    var preferences: Preferences? { didSet { save(); syncWidget() } }
+    var preferences: Preferences? { didSet { save(); syncWidget(); refreshCatalog() } }
     /// Interface sounds (receipt print, stamp, tick, pop). Off by default: the app is silent unless the
     /// person turns Sounds on in the ••• menu. The silent switch still wins when they are on.
     var soundsOn: Bool {
@@ -40,17 +27,12 @@ final class AppState {
             SoundEffects.shared.isEnabled = soundsOn
         }
     }
-    /// Shows the grocery list as a sheet over whatever screen chose the meal; not persisted.
-    var showList = false
-    /// Shows the preferences sheet from Tonight; not persisted.
-    var showPreferences = false
-
     /// Prices the person entered for ingredients ("$3.49 for a dozen eggs"). Stored on this device only.
-    var userPrices: UserPrices { didSet { save(); syncWidget() } }
+    var userPrices: UserPrices { didSet { save(); syncWidget(); refreshCatalog() } }
     /// The Census region the person shops in, so prices come from the closest data (nil: U.S. averages).
-    var priceRegion: PriceRegion? { didSet { save(); syncWidget() } }
+    var priceRegion: PriceRegion? { didSet { save(); syncWidget(); refreshCatalog() } }
     /// What the person always keeps at home; left off every list. Meal prices don't change.
-    var pantry: Pantry { didSet { save(); syncWidget() } }
+    var pantry: Pantry { didSet { save(); syncWidget(); refreshCatalog() } }
     /// Rows marked "already at home" for today's list.
     var haveRowIds: Set<String> { didSet { save() } }
     /// What the person seems to like, for "For you". Learned on this device only.
@@ -61,8 +43,18 @@ final class AppState {
 
     var effectivePreferences: Preferences { preferences ?? .standard }
 
+    /// Picks, the daily order and list totals, rebuilt only when an input changes.
+    private(set) var catalog = Catalog.empty
+
     /// Every meal, priced with the person's own prices where they've set one.
-    var meals: [Meal] { applyingUserPrices(applyingRegion(Fixtures.meals, priceRegion), userPrices) }
+    var meals: [Meal] { catalog.meals }
+
+    private func refreshCatalog() {
+        catalog = Catalog(
+            userPrices: userPrices, priceRegion: priceRegion,
+            preferences: effectivePreferences, pantry: pantry, servings: servings
+        )
+    }
 
     /// Changes whenever a price is edited, so screens know to reload.
     var pricesVersion: Int {
@@ -117,6 +109,7 @@ final class AppState {
         taste = snapshot?.taste ?? TasteProfile()
         firstDay = snapshot?.firstDay ?? .now
         SoundEffects.shared.isEnabled = soundsOn
+        refreshCatalog()
         if snapshot?.firstDay == nil { save() }
         syncWidget()
     }
@@ -127,9 +120,10 @@ final class AppState {
         taste.record(signal, for: meal)
     }
 
-    /// Picks today's dinner and slides its list up over the current screen, so the person never
-    /// loses their place. The first time, the daily reminder is offered once the list closes.
-    func choose(_ mealId: String) {
+    /// Makes `mealId` today's meal. Returns true the first time ever, when the daily reminder
+    /// should be offered once the list closes (Router.listMade shows the list).
+    @discardableResult
+    func choose(_ mealId: String) -> Bool {
         // A different dinner starts with a clean list: rows are keyed by ingredient, so
         // yesterday's checked rice must not show up as already bought today.
         if mealId != chosenMealId {
@@ -138,17 +132,15 @@ final class AppState {
             noteTaste(.swapped, mealId: mealId)
         }
         chosenMealId = mealId
-        if !reminderOffered {
-            reminderOffered = true
-            pendingReminderOffer = true
-        }
-        showList = true
+        guard !reminderOffered else { return false }
+        reminderOffered = true
+        return true
     }
 
     /// What the list for `meal` comes to at the register, in whole packs, before it's chosen: the
     /// same number the list will show, so the button can say it up front.
     func registerCents(for meal: Meal) -> Int {
-        checkout(splitList(buildList([meal], servings: servings), haveRowIds: [], pantry: pantry).toBuy).registerCents
+        catalog.listTotals[meal.id] ?? 0
     }
 
     /// Dinner is done: tonight's list closes, so the list bar goes away until the next pick.
@@ -189,13 +181,11 @@ final class AppState {
 
     /// Every meal Mimi may pick for this person: allowed by their foods to skip, keeping the
     /// PickPromise, best first for their goal. Choice and Browse both show exactly these.
-    var picks: [Meal] {
-        pickableMeals(meals, preferences: effectivePreferences, pantry: pantry)
-    }
+    var picks: [Meal] { catalog.picks }
 
     /// The order the daily pick walks through, cravings taken in turn. pick(on:) is that day's
     /// meal, on Choice, the widget and the reminder.
-    var dailyMeals: [Meal] { dailyRotation(picks) }
+    var dailyMeals: [Meal] { catalog.rotation }
 
     func pick(on date: Date) -> Meal? {
         todaysPick(dailyMeals, on: date, from: firstDay)

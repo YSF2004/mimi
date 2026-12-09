@@ -201,6 +201,26 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
+/// Mimi's four movements. Every animation in the app is one of these, so the whole app moves like
+/// one thing. Springs are set by feel (how long, how much bounce), not by physics constants, and
+/// all of them can be interrupted midway: a new change starts from wherever the last one is.
+/// With Reduce Motion on, each becomes a short ease with no bounce; big movements (words rising,
+/// the burst) are swapped for fades where they're drawn.
+enum Motion {
+    private static var reduced: Bool { UIAccessibility.isReduceMotionEnabled }
+    private static let calm = Animation.easeOut(duration: 0.2)
+
+    /// Letting go of a button. Touching down has no animation at all: the key goes down the
+    /// instant a finger lands (like Calculator), then settles back more slowly than it went.
+    static var release: Animation { reduced ? calm : .spring(duration: 0.38, bounce: 0.18) }
+    /// Something changes place or state: rows, totals, chips, sections.
+    static var settle: Animation { reduced ? calm : .spring(duration: 0.32, bounce: 0.08) }
+    /// Something arrives: words rising onto a page, a total counting up, a tick drawing in.
+    static var reveal: Animation { reduced ? calm : .spring(duration: 0.55, bounce: 0.12) }
+    /// A moment worth marking: the list-done stamp, the burst, a staple added to the pantry.
+    static var celebrate: Animation { reduced ? calm : .spring(duration: 0.6, bounce: 0.38) }
+}
+
 /// Mimi's main buttons have a darker lip under them, like a real key. Pressing pushes the face
 /// down onto the lip, with a soft tap you can feel; letting go springs it back.
 struct Tactile<S: Shape>: ViewModifier {
@@ -231,7 +251,8 @@ struct Tactile<S: Shape>: ViewModifier {
             }
             .padding(.bottom, depth)
             .contentShape(shape)
-            .animation(reduceMotion ? nil : .spring(response: 0.18, dampingFraction: 0.86), value: isPressed)
+            // Down instantly, back with a soft settle.
+            .animation(isPressed || reduceMotion ? nil : Motion.release, value: isPressed)
             .sensoryFeedback(.impact(weight: .light, intensity: 0.7), trigger: isPressed) { _, pressed in pressed }
     }
 }
@@ -245,7 +266,8 @@ struct Pressable: ViewModifier {
         content
             .scaleEffect(isPressed && !reduceMotion ? 0.96 : 1)
             .brightness(isPressed ? -0.04 : 0)
-            .animation(.spring(response: 0.22, dampingFraction: 0.86), value: isPressed)
+            // Down instantly, back with a soft settle.
+            .animation(isPressed ? nil : Motion.release, value: isPressed)
     }
 }
 

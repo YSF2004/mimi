@@ -4,6 +4,7 @@ import MimiCore
 @main
 struct MimiApp: App {
     @State private var appState = AppState()
+    @State private var router = Router()
 
     init() {
         MimiAppearance.apply()
@@ -13,6 +14,7 @@ struct MimiApp: App {
         WindowGroup {
             RootView()
                 .environment(appState)
+                .environment(router)
                 .environment(\.mealRepository, LocalMealRepository(meals: appState.meals, latency: .zero))
                 .tint(Color.mimiAction)
                 // Large text scales up to AX3. Past that, the receipt-style layouts stop
@@ -24,9 +26,9 @@ struct MimiApp: App {
 
 struct RootView: View {
     @Environment(AppState.self) private var appState
+    @Environment(Router.self) private var router
     @Namespace private var mealZoom
     @Environment(\.scenePhase) private var scenePhase
-    @State private var browsePath = NavigationPath()
     #if DEBUG
     @State private var debugCook: Meal?
     @State private var debugWidgets = false
@@ -37,15 +39,15 @@ struct RootView: View {
         Label {
             Text(title)
         } icon: {
-            Image(appState.selectedTab == tab ? "\(icon)-fill" : icon)
+            Image(router.tab == tab ? "\(icon)-fill" : icon)
                 .renderingMode(.template)
         }
     }
 
     var body: some View {
-        @Bindable var appState = appState
+        @Bindable var router = router
 
-        TabView(selection: $appState.selectedTab) {
+        TabView(selection: $router.tab) {
             NavigationStack {
                 TonightView()
                     .withMealDetailDestination()
@@ -53,7 +55,7 @@ struct RootView: View {
             .tabItem { tabLabel("Choice", icon: "tab-tonight", tab: .tonight) }
             .tag(AppTab.tonight)
 
-            NavigationStack(path: $browsePath) {
+            NavigationStack(path: $router.browsePath) {
                 DiscoverView()
                     .withMealDetailDestination()
             }
@@ -74,7 +76,7 @@ struct RootView: View {
             guard phase == .active else { return }
             Task { await TonightReminder.refreshIfOn(meals: appState.dailyMeals, firstDay: appState.firstDay) }
         }
-        .sensoryFeedback(.selection, trigger: appState.selectedTab)
+        .sensoryFeedback(.selection, trigger: router.tab)
         #if DEBUG
         // Screenshot hooks for design reviews (debug builds only), used by ios/verify/shoot.sh:
         // -mimiSkipOnboarding YES, -mimiTab browse|list, -mimiMeal <meal id>,
@@ -92,14 +94,14 @@ struct RootView: View {
                 appState.preferences = .standard
             }
             switch defaults.string(forKey: "mimiTab") {
-            case "browse": appState.selectedTab = .browse
-            case "list": appState.selectedTab = .list
+            case "browse": router.tab = .browse
+            case "list": router.tab = .list
             default: break
             }
             if defaults.bool(forKey: "mimiFresh") { appState.chosenMealId = nil }
             if let meal = defaults.string(forKey: "mimiMeal") {
-                appState.selectedTab = .browse
-                browsePath.append(MealRoute(mealId: meal))
+                router.tab = .browse
+                router.browsePath.append(MealRoute(mealId: meal))
             }
             let servings = defaults.integer(forKey: "mimiServings")
             if (1...8).contains(servings) { appState.servings = servings }
@@ -109,11 +111,8 @@ struct RootView: View {
             case let mode?:
                 if let meal = appState.pick(on: .now) {
                     appState.choose(meal.id)
-                    appState.pendingReminderOffer = false
-                    if mode != "sheet" {
-                        appState.showList = false
-                        if mode == "tab" { appState.selectedTab = .list }
-                    }
+                    if mode == "sheet" { router.open(.list) }
+                    if mode == "tab" { router.tab = .list }
                 }
             case nil: break
             }
@@ -126,36 +125,23 @@ struct RootView: View {
                 appState.priceRegion = PriceRegion(rawValue: region)
             }
         }
-        .fullScreenCover(item: $debugCook) { CookModeView(meal: $0, servings: appState.servings).environment(appState) }
-        .fullScreenCover(isPresented: $debugWidgets) { WidgetGallery().environment(appState) }
+        .fullScreenCover(item: $debugCook) { CookModeView(meal: $0, servings: appState.servings).environment(appState).environment(router) }
+        .fullScreenCover(isPresented: $debugWidgets) { WidgetGallery().environment(appState).environment(router) }
         #endif
         // Widget taps and links: mimi://tonight
-        .onOpenURL { _ in appState.selectedTab = .tonight }
-        .sheet(isPresented: $appState.showList, onDismiss: {
-            if appState.pendingReminderOffer {
-                appState.pendingReminderOffer = false
-                appState.showReminderOffer = true
-            }
-        }) {
-            NavigationStack {
-                GroceryListView()
-                    .withMealDetailDestination()
-            }
-            .environment(\.mealZoomNamespace, mealZoom)
-            .presentationDetents([.large])
-            .presentationDragIndicator(.visible)
-            .presentationCornerRadius(28)
-            .environment(appState)
+        .onOpenURL { _ in router.show(.tonight) }
+        .sheet(item: $router.sheet, onDismiss: router.sheetDismissed) { sheet in
+            AppSheetContent(sheet: sheet)
+                .environment(\.mealZoomNamespace, mealZoom)
+                .environment(appState)
+                .environment(router)
         }
         .fullScreenCover(isPresented: Binding(get: { appState.preferences == nil }, set: { _ in })) {
             OnboardingView(mode: .firstRun, initial: .standard)
                 .environment(appState)
+                .environment(router)
         }
-        .sheet(isPresented: $appState.showPreferences) {
-            OnboardingView(mode: .edit, initial: appState.effectivePreferences)
-                .environment(appState)
-        }
-        .alert("Want today’s pick at 5pm?", isPresented: $appState.showReminderOffer) {
+        .alert("Want today’s pick at 5pm?", isPresented: $router.showReminderOffer) {
             Button("Remind me") { Task { await TonightReminder.enable(meals: appState.dailyMeals, firstDay: appState.firstDay) } }
             Button("Not now", role: .cancel) {}
         } message: {

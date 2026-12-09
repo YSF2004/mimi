@@ -141,12 +141,7 @@ struct GroceryRowView: View {
     var body: some View {
         Button(action: onToggle) {
             HStack(spacing: Space.md) {
-                Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
-                    .symbolSize(28)
-                    .foregroundStyle(isChecked ? Color.mimiAccent : Color.mimiInkMuted)
-                    // The tick draws in and the circle gives a little bounce.
-                    .contentTransition(.symbolEffect(.replace))
-                    .symbolEffect(.bounce, value: isChecked)
+                TickBox(isChecked: isChecked)
                 // What to pick up sits beside the name; it drops under it only when it won't fit.
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
@@ -187,7 +182,11 @@ struct GroceryRowView: View {
 }
 
 /// The receipt-style stamp shown when every item on the list is checked.
+/// The border draws itself around the words, then a burst goes off behind it.
 struct DoneStamp: View {
+    @State private var drawn = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         Text("LIST DONE")
             .font(.custom("IBMPlexMono-SemiBold", size: 22, relativeTo: .title3))
@@ -195,13 +194,23 @@ struct DoneStamp: View {
         .foregroundStyle(Color.mimiAccent)
         .padding(.horizontal, Space.xl)
         .padding(.vertical, Space.md)
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.mimiAccent, lineWidth: 3))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .inset(by: 1.5)
+                .trim(from: 0, to: drawn || reduceMotion ? 1 : 0)
+                .stroke(Color.mimiAccent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+        )
         .overlay(
             RoundedRectangle(cornerRadius: 5)
                 .strokeBorder(Color.mimiAccent.opacity(0.45), lineWidth: 1)
                 .padding(5)
+                .opacity(drawn || reduceMotion ? 1 : 0)
         )
+        .background { Burst() }
         .rotationEffect(.degrees(-6))
+        .onAppear {
+            withAnimation(Motion.reveal.delay(0.1)) { drawn = true }
+        }
         .frame(maxWidth: .infinity)
         .padding(.vertical, Space.md)
         .accessibilityElement(children: .combine)
@@ -259,7 +268,7 @@ private struct ToastModifier: ViewModifier {
                         if let title = toast.actionTitle {
                             Button(title) {
                                 action()
-                                withAnimation(.snappy) { self.toast = nil }
+                                withAnimation(Motion.settle) { self.toast = nil }
                             }
                             .mimiText(.label)
                             .foregroundStyle(Color.mimiHighlight)
@@ -277,7 +286,7 @@ private struct ToastModifier: ViewModifier {
                     .task(id: toast.id) {
                         UIAccessibility.post(notification: .announcement, argument: toast.message)
                         try? await Task.sleep(for: .seconds(toast.actionTitle == nil ? 2.5 : 6))
-                        withAnimation(.snappy) { self.toast = nil }
+                        withAnimation(Motion.settle) { self.toast = nil }
                     }
                 }
             }
@@ -328,7 +337,7 @@ extension View {
         keyframeAnimator(initialValue: 1.0, trigger: trigger) { view, scale in
             view.scaleEffect(scale)
         } keyframes: { _ in
-            SpringKeyframe(1.18, duration: 0.12, spring: .snappy)
+            SpringKeyframe(1.18, duration: 0.12, spring: Motion.settle)
             SpringKeyframe(1.0, duration: 0.24, spring: .smooth)
         }
     }

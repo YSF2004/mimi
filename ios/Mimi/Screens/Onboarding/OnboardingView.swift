@@ -54,7 +54,7 @@ struct OnboardingView: View {
         .padding(.vertical, Space.lg)
         .background { backdrop }
         .sensoryFeedback(.selection, trigger: goal)
-        .animation(.easeOut(duration: 0.2), value: step)
+        .animation(Motion.settle, value: step)
     }
 
     // MARK: Steps
@@ -117,7 +117,7 @@ struct OnboardingView: View {
                             endPoint: .bottom
                         )
                     }
-                    .animation(.easeInOut(duration: 0.45), value: step)
+                    .animation(Motion.reveal, value: step)
                     .accessibilityHidden(true)
             }
         }
@@ -238,7 +238,7 @@ struct OnboardingView: View {
     private func skipTile(_ group: FoodGroup) -> some View {
         let skipped = skips.contains(group)
         return Button {
-            withAnimation(.snappy) {
+            withAnimation(Motion.settle) {
                 if skipped { skips.remove(group) } else { skips.insert(group) }
             }
         } label: {

@@ -4,6 +4,7 @@ import MimiCore
 struct GroceryListView: View {
     @Environment(\.mealRepository) private var repository
     @Environment(AppState.self) private var appState
+    @Environment(Router.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var phase: LoadPhase<Meal?> = .loading
@@ -33,10 +34,7 @@ struct GroceryListView: View {
                     title: "No list yet",
                     message: "Pick today’s meal and its groceries land here, sorted by aisle.",
                     actionTitle: "See today’s pick",
-                    action: {
-                        appState.showList = false
-                        appState.selectedTab = .tonight
-                    },
+                    action: { router.show(.tonight) },
                     art: "empty-list"
                 )
             case .loaded(let chosen?):
@@ -51,7 +49,7 @@ struct GroceryListView: View {
         .toolbar {
             if showsHeader {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { appState.showList = false }
+                    Button("Done", action: router.dismissSheet)
                 }
             }
         }
@@ -111,12 +109,17 @@ struct GroceryListView: View {
                 .foregroundStyle(Color.mimiInkMuted)
                 .plainRow(top: 0)
 
-            ListTotalsCard(toBuy: split.toBuy)
+            // Only the sheet that opens after Make my list plays the arrival, never the List tab.
+            ListTotalsCard(
+                toBuy: split.toBuy,
+                arriving: showsHeader && router.listJustMade,
+                onArrived: { router.listJustMade = false }
+            )
                 .plainRow()
 
             ProgressView(value: Double(split.toBuy.count - itemsLeft), total: Double(max(split.toBuy.count, 1)))
                 .tint(Color.mimiAccent)
-                .animation(.snappy, value: itemsLeft)
+                .animation(Motion.settle, value: itemsLeft)
                 .accessibilityLabel("Items left")
                 .accessibilityValue(itemsLeft == 0 ? "All bought" : "\(itemsLeft) of \(split.toBuy.count)")
                 .plainRow(bottom: Space.md)
@@ -153,7 +156,7 @@ struct GroceryListView: View {
             }
 
             AtHomeSection(rows: split.atHome, marked: appState.haveRowIds) { row in
-                withAnimation(.snappy) {
+                withAnimation(Motion.settle) {
                     if appState.haveRowIds.contains(row.id) {
                         appState.toggleHave(row.id)
                     } else {
@@ -197,7 +200,7 @@ struct GroceryListView: View {
         }
         .environment(\.defaultMinListRowHeight, 0)
         // The stamp lands with a little bounce when the last item is checked.
-        .animation(reduceMotion ? .easeOut(duration: 0.2) : .snappy, value: itemsLeft == 0)
+        .animation(Motion.celebrate, value: itemsLeft == 0)
         .sensoryFeedback(.success, trigger: itemsLeft) { old, new in old > 0 && new == 0 }
         .onChange(of: itemsLeft) { old, new in
             if old > 0 && new == 0 { SoundEffects.shared.play(.stamp) }
@@ -206,7 +209,7 @@ struct GroceryListView: View {
 
     private func toggle(_ rowId: String) {
         SoundEffects.shared.play(.tick)
-        withAnimation(.snappy) { appState.toggleChecked(rowId) }
+        withAnimation(Motion.settle) { appState.toggleChecked(rowId) }
     }
 
     @ViewBuilder
@@ -220,7 +223,7 @@ struct GroceryListView: View {
                 .mimiText(.heading)
                 .foregroundStyle(left == 0 ? Color.mimiInkMuted : Color.mimiInk)
                 .accessibilityAddTraits(.isHeader)
-                .animation(.snappy, value: left)
+                .animation(Motion.settle, value: left)
                 .plainRow(top: Space.lg, bottom: Space.xs)
 
             ForEach(Array(ordered.enumerated()), id: \.element.id) { index, row in
@@ -234,7 +237,7 @@ struct GroceryListView: View {
                         .tint(checked ? Color.mimiInkMuted : Color.mimiAccentFill)
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                        Button { withAnimation(.snappy) { appState.toggleHave(row.id) } } label: {
+                        Button { withAnimation(Motion.settle) { appState.toggleHave(row.id) } } label: {
                             Label("At home", image: MimiIcon.pantryFill.rawValue)
                         }
                         .tint(Color.mimiSurfaceInverse)

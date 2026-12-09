@@ -1,0 +1,137 @@
+import SwiftUI
+import MimiCore
+
+/// One dinner, full screen: the dish, what it costs a serving, and the one thing to do with it.
+struct FeedPage: View {
+    let meal: Meal
+    /// True while this page is the one on screen: its words rise in.
+    let isActive: Bool
+    /// Already on the list: the button opens the list instead of making it again.
+    let isOnList: Bool
+    let onOpen: () -> Void
+    let onChoose: () -> Void
+    let onOpenList: () -> Void
+
+    @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let still = reduceMotion
+
+        ZStack(alignment: .bottom) {
+            MealPhotoView(meal: meal, monogramSize: 96)
+                .scaleEffect(still ? 1 : 1.1)
+                // The photo moves a little slower than the page as you swipe: depth.
+                .scrollTransition(.interactive, axis: .vertical) { content, phase in
+                    content.offset(y: still ? 0 : phase.value * 90)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipped()
+                .overlay {
+                    // Only as much shade as the words need; the food gets the rest.
+                    LinearGradient(
+                        stops: [
+                            .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.38),
+                            .init(color: Color.mimiSurfaceInverse.opacity(0.7), location: 0.56),
+                            .init(color: Color.mimiSurfaceInverse.opacity(0.92), location: 0.72),
+                            .init(color: Color.mimiSurfaceInverse.opacity(0.97), location: 1),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                }
+                .contentShape(Rectangle())
+                // Tapping the photo zooms it into the dish page.
+                .zoomSource("choice-\(meal.id)")
+                .onTapGesture { onOpen() }
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 0) {
+                info
+                    // Over a full-screen photo there is a fixed height to fill; beyond AX2 the text
+                    // climbs into the filters at the top.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                Button(action: isOnList ? onOpenList : onChoose) {
+                    // What the list will come to, said before the tap, so $22 at the register is no surprise.
+                    Text(isOnList ? "On your list · Open it" : "Make my list · about \(Format.approxMoney(appState.registerCents(for: meal)))")
+                }
+                .buttonStyle(TonightButtonStyle(kind: .primary))
+                .padding(.top, Space.lg)
+                .rise(isActive, order: 4)
+            }
+            .padding(.horizontal, Space.xl)
+            .padding(.bottom, Space.lg)
+            .background(alignment: .bottom) {
+                // Shade that grows with the words, so large text never lands on bright food.
+                LinearGradient(
+                    stops: [
+                        .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0),
+                        .init(color: Color.mimiSurfaceInverse.opacity(0.75), location: 0.3),
+                        .init(color: Color.mimiSurfaceInverse.opacity(0.92), location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .padding(.top, -90)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var info: some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            // One number on the page: what the dish costs a serving.
+            Button(action: onOpen) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(Format.money(meal.priceCentsPerServing))
+                        .font(.custom(MimiFont.chunky, size: 54, relativeTo: .largeTitle))
+                        // Already poster-sized; growing it further pushes the page up under the
+                        // title at the largest text sizes. The words beside it still scale.
+                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                        .foregroundStyle(Color.mimiHighlight)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .shadow(color: .black.opacity(0.45), radius: 12, y: 2)
+                    Text("a serving")
+                        .font(.custom("BricolageGrotesque-Medium", size: 17, relativeTo: .headline))
+                        .foregroundStyle(Color.mimiOnDark.opacity(0.8))
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(Format.money(meal.priceCentsPerServing)) a serving")
+            .accessibilityHint("Opens the dish")
+            .rise(isActive, order: 0)
+
+            Button(action: onOpen) {
+                Text(meal.name)
+                    .font(.custom(MimiFont.chunky, size: 32, relativeTo: .title))
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .foregroundStyle(Color.mimiOnDark)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityHint("Opens the dish")
+            .rise(isActive, order: 1)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(Format.number(meal.proteinG))g protein · \(meal.timeMinutes) min")
+                    .font(.custom("BricolageGrotesque-Medium", size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.85))
+                // Where the price comes from, worded the same on every screen.
+                Text(priceSourceLine(meals: [meal]))
+                    .font(.custom("BricolageGrotesque-Medium", size: 13, relativeTo: .footnote))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.65))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .rise(isActive, order: 2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+}

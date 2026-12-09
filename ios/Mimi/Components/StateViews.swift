@@ -29,9 +29,6 @@ struct EmptyStateView: View {
     /// One of Mimi's drawings for this moment (an empty grocery bag, a blank week...). Defaults to the tomato.
     var art: String?
 
-    @State private var bob = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     var body: some View {
         VStack(spacing: Space.sm) {
             Group {
@@ -44,13 +41,6 @@ struct EmptyStateView: View {
                 } else {
                     TomatoMark(size: 72)
                 }
-            }
-            // A slow float, so an empty screen still feels alive.
-            .offset(y: bob ? -4 : 2)
-            .rotationEffect(.degrees(bob ? -2 : 1.5))
-            .onAppear {
-                guard !reduceMotion else { return }
-                withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) { bob = true }
             }
             .padding(.bottom, Space.sm)
             Text(title)

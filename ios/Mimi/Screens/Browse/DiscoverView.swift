@@ -31,7 +31,7 @@ struct DiscoverView: View {
         .toolbar(.hidden, for: .navigationBar)
         // Tonight's list, always one tap away (like a delivery app's cart bar).
         .safeAreaInset(edge: .bottom) { ListBar() }
-        .animation(.snappy, value: appState.chosenMealId)
+        .animation(Motion.settle, value: appState.chosenMealId)
         .task(id: "\(attempt)-\(appState.pricesVersion)") {
             do {
                 phase = .loaded(try await repository.all())
@@ -82,8 +82,8 @@ struct DiscoverView: View {
             .padding(.horizontal, Space.xl)
             .padding(.top, Space.sm)
             .padding(.bottom, Space.xxl)
-            .animation(.snappy, value: isFiltering)
-            .animation(.snappy, value: searchFocused)
+            .animation(Motion.settle, value: isFiltering)
+            .animation(Motion.settle, value: searchFocused)
         }
         .scrollDismissesKeyboard(.immediately)
     }
@@ -203,7 +203,7 @@ struct DiscoverView: View {
     /// Saved meals, one tap from the top: a heart that fills while you're looking at them.
     private var savedButton: some View {
         Button {
-            withAnimation(.snappy) { showSaved.toggle() }
+            withAnimation(Motion.settle) { showSaved.toggle() }
         } label: {
             MiIcon(showSaved ? .heartFill : .heart, size: 24)
                 .foregroundStyle(showSaved ? Color.mimiAction : Color.mimiInk)
@@ -289,25 +289,5 @@ struct DiscoverView: View {
         }
         guard fromKitchen && !appState.pantry.isEmpty else { return matches }
         return matches.sorted { pantryCoverage($0, appState.pantry).have > pantryCoverage($1, appState.pantry).have }
-    }
-}
-
-// MARK: Craving drawings
-
-/// Mimi's drawing for a craving (a taco for Tex-Mex, a pot of chili...), or nothing if there isn't one.
-struct CravingArt: View {
-    let craving: Craving
-    var size: CGFloat = 64
-
-    static func has(_ craving: Craving) -> Bool { UIImage(named: "craving-\(craving.rawValue)") != nil }
-
-    var body: some View {
-        if Self.has(craving) {
-            Image("craving-\(craving.rawValue)")
-                .resizable()
-                .scaledToFit()
-                .frame(width: size, height: size)
-                .accessibilityHidden(true)
-        }
     }
 }

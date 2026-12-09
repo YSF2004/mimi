@@ -50,7 +50,7 @@ struct AtHomeSection: View {
                         .accessibilityHint("Puts it back on the list")
 
                         Button {
-                            withAnimation(.snappy) { appState.pantry.toggle(row.name) }
+                            withAnimation(Motion.settle) { appState.pantry.toggle(row.name) }
                         } label: {
                             Text(always ? "Always" : "Always?")
                                 .font(.custom("BricolageGrotesque-SemiBold", size: 12, relativeTo: .caption))

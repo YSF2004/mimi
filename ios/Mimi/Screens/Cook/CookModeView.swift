@@ -32,7 +32,7 @@ struct CookModeView: View {
                 donePage.tag(steps.count)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
-            .animation(.snappy, value: step)
+            .animation(Motion.settle, value: step)
 
             controls
         }
@@ -54,7 +54,7 @@ struct CookModeView: View {
             guard new == steps.count else { return }
             SoundEffects.shared.play(.stamp)
             // Dinner's ready: rung timers have done their job.
-            withAnimation(.snappy) { timers.removeAll { finished.contains($0.id) } }
+            withAnimation(Motion.settle) { timers.removeAll { finished.contains($0.id) } }
         }
         .sheet(isPresented: $showIngredients) {
             CookIngredientsSheet(meal: meal, servings: servings)
@@ -109,7 +109,7 @@ struct CookModeView: View {
                     .frame(height: 5)
             }
         }
-        .animation(.snappy, value: step)
+        .animation(Motion.settle, value: step)
         .accessibilityHidden(true)
     }
 
@@ -220,12 +220,12 @@ struct CookModeView: View {
 
     private func startTimer(seconds: Int, label: String, step index: Int) {
         let timer = CookTimer(label: label, step: index, seconds: seconds)
-        withAnimation(.snappy) { timers.append(timer) }
+        withAnimation(Motion.settle) { timers.append(timer) }
         SoundEffects.shared.play(.tick)
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(seconds))
             guard timers.contains(where: { $0.id == timer.id }) else { return }
-            withAnimation(.snappy) { _ = finished.insert(timer.id) }
+            withAnimation(Motion.settle) { _ = finished.insert(timer.id) }
             SoundEffects.shared.play(.stamp)
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             UIAccessibility.post(notification: .announcement, argument: "Timer done: \(label), step \(index + 1)")
@@ -238,7 +238,7 @@ struct CookModeView: View {
                 HStack(spacing: Space.sm) {
                     ForEach(timers) { timer in
                         TimerPill(timer: timer, now: context.date) {
-                            withAnimation(.snappy) { timers.removeAll { $0.id == timer.id } }
+                            withAnimation(Motion.settle) { timers.removeAll { $0.id == timer.id } }
                         }
                     }
                 }
@@ -258,7 +258,7 @@ struct CookModeView: View {
                     .keyframeAnimator(initialValue: 1.0, trigger: step == steps.count) { view, scale in
                         view.scaleEffect(scale)
                     } keyframes: { _ in
-                        SpringKeyframe(1.15, duration: 0.16, spring: .snappy)
+                        SpringKeyframe(1.15, duration: 0.16, spring: Motion.settle)
                         SpringKeyframe(1.0, duration: 0.28, spring: .smooth)
                     }
             }
@@ -293,157 +293,6 @@ struct CookModeView: View {
                 }
             }
             .buttonStyle(TonightButtonStyle(kind: .primary))
-        }
-    }
-}
-
-/// A running kitchen timer, tied to the step that started it.
-private struct CookTimer: Identifiable, Equatable {
-    let id = UUID()
-    let label: String
-    let step: Int
-    let seconds: Int
-    let end: Date
-
-    init(label: String, step: Int, seconds: Int) {
-        self.label = label
-        self.step = step
-        self.seconds = seconds
-        self.end = .now.addingTimeInterval(TimeInterval(seconds))
-    }
-
-    func remaining(at now: Date) -> Int { max(0, Int(end.timeIntervalSince(now).rounded(.up))) }
-    func isFinished(at now: Date) -> Bool { remaining(at: now) == 0 }
-}
-
-/// "STEP 3 · 2:41" with a ring that empties; turns tomato and says Done when it's up.
-private struct TimerPill: View {
-    let timer: CookTimer
-    let now: Date
-    let onClose: () -> Void
-
-    var body: some View {
-        let left = timer.remaining(at: now)
-        let done = left == 0
-        HStack(spacing: Space.sm) {
-            ZStack {
-                Circle().stroke(Color.mimiOnDark.opacity(0.2), lineWidth: 3)
-                Circle()
-                    .trim(from: 0, to: done ? 1 : CGFloat(left) / CGFloat(max(timer.seconds, 1)))
-                    .stroke(done ? Color.mimiOnDark : Color.mimiHighlight, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .animation(.linear(duration: 1), value: left)
-            }
-            .frame(width: 22, height: 22)
-            VStack(alignment: .leading, spacing: 0) {
-                Text("STEP \(timer.step + 1)")
-                    .font(.custom("BricolageGrotesque-Medium", size: 11, relativeTo: .caption2))
-                    .opacity(0.7)
-                Text(done ? "Ready" : String(format: "%d:%02d", left / 60, left % 60))
-                    .font(.custom("BricolageGrotesque-SemiBold", size: 16, relativeTo: .headline))
-                    .monospacedDigit()
-            }
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .symbolSize(11, weight: .bold)
-                    .frame(width: 32, height: 32)
-                    .contentShape(Rectangle())
-            }
-            .accessibilityLabel(done ? "Dismiss timer" : "Cancel timer")
-        }
-        .foregroundStyle(Color.mimiOnDark)
-        .padding(.leading, Space.md)
-        .padding(.vertical, 6)
-        .background(done ? Color.mimiActionFill : Color.mimiOnDark.opacity(0.12), in: Capsule())
-        .scaleEffect(done ? 1.05 : 1)
-        .animation(.snappy, value: done)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(done ? "Step \(timer.step + 1) timer done" : "Step \(timer.step + 1) timer, \(left / 60) minutes \(left % 60) seconds left")
-    }
-}
-
-/// Little tomatoes, herbs and yolks falling once when dinner's ready.
-private struct Confetti: View {
-    @State private var fall = false
-    private let pieces: [(x: CGFloat, delay: Double, color: Color, size: CGFloat, spin: Double)] = (0..<26).map { i in
-        let colors: [Color] = [.mimiActionFill, .mimiHighlight, .mimiAccentFill, .mimiOnDark]
-        return (CGFloat((i * 37) % 100) / 100, Double(i % 7) * 0.06, colors[i % colors.count], CGFloat(6 + (i * 5) % 8), Double((i * 47) % 360))
-    }
-
-    var body: some View {
-        GeometryReader { geo in
-            ForEach(pieces.indices, id: \.self) { i in
-                let piece = pieces[i]
-                RoundedRectangle(cornerRadius: piece.size / 3)
-                    .fill(piece.color)
-                    .frame(width: piece.size, height: piece.size * 1.4)
-                    .rotationEffect(.degrees(fall ? piece.spin + 240 : piece.spin))
-                    .position(x: geo.size.width * piece.x, y: fall ? geo.size.height + 40 : -30)
-                    .opacity(fall ? 0 : 1)
-                    .animation(.easeIn(duration: 1.6).delay(piece.delay), value: fall)
-            }
-        }
-        .frame(width: 320, height: 260)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .onAppear { fall = true }
-    }
-}
-
-/// Lays chips out in a row, wrapping onto new lines as needed.
-private struct FlowRow: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width ?? .infinity
-        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0, widest: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x > 0, x + size.width > width { x = 0; y += rowHeight + spacing; rowHeight = 0 }
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-            widest = max(widest, x - spacing)
-        }
-        return CGSize(width: min(widest, width), height: y + rowHeight)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x > bounds.minX, x + size.width > bounds.maxX { x = bounds.minX; y += rowHeight + spacing; rowHeight = 0 }
-            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
-    }
-}
-
-/// The scaled ingredient list, one tap away while cooking.
-private struct CookIngredientsSheet: View {
-    let meal: Meal
-    let servings: Int
-
-    var body: some View {
-        let scaled = scaleMeal(meal, servings: servings)
-        NavigationStack {
-            List(scaled.ingredients, id: \.ingredient.id) { item in
-                HStack {
-                    Text(item.ingredient.name)
-                        .mimiText(.body)
-                        .foregroundStyle(Color.mimiInk)
-                    Spacer()
-                    Text(Format.quantity(item.quantity, unit: item.ingredient.unit))
-                        .mimiText(.bodySmall)
-                        .foregroundStyle(Color.mimiInkMuted)
-                }
-                .listRowBackground(Color.mimiSurface)
-                .accessibilityElement(children: .combine)
-            }
-            .scrollContentBackground(.hidden)
-            .background(Color.mimiBg)
-            .navigationTitle("For \(servings) serving\(servings == 1 ? "" : "s")")
-            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }

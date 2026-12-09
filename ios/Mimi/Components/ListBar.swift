@@ -5,6 +5,7 @@ import MimiCore
 /// how many items are left, and the same register total the list shows. Tap to open the list.
 struct ListBar: View {
     @Environment(AppState.self) private var appState
+    @Environment(Router.self) private var router
 
     var body: some View {
         if let chosen = appState.meals.first(where: { $0.id == appState.chosenMealId }) {
@@ -16,7 +17,7 @@ struct ListBar: View {
             let total = Format.approxMoney(checkout(toBuy).registerCents)
 
             Button {
-                appState.showList = true
+                router.open(.list)
             } label: {
                 HStack(spacing: Space.md) {
                     MealPhotoView(meal: chosen, monogramSize: 16)

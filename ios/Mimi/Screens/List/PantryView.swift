@@ -43,7 +43,7 @@ struct PantryView: View {
                                     .foregroundStyle(Color.mimiInk)
                                 Spacer()
                                 Button("Remove") {
-                                    withAnimation(.snappy) { appState.pantry.set(name, false) }
+                                    withAnimation(Motion.settle) { appState.pantry.set(name, false) }
                                 }
                                 .mimiText(.label)
                                 .foregroundStyle(Color.mimiAction)
@@ -72,7 +72,7 @@ struct PantryView: View {
         let have = appState.pantry.has(name)
         let art = "pantry-" + name.lowercased().replacingOccurrences(of: " ", with: "-")
         return Button {
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { appState.pantry.toggle(name) }
+            withAnimation(Motion.celebrate) { appState.pantry.toggle(name) }
         } label: {
             VStack(spacing: 4) {
                 Image(art)

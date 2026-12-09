@@ -8,6 +8,7 @@ struct MealDetailView: View {
 
     @Environment(\.mealRepository) private var repository
     @Environment(AppState.self) private var appState
+    @Environment(Router.self) private var router
     @Environment(\.dismiss) private var dismiss
 
     @State private var phase: LoadPhase<Meal?> = .loading
@@ -90,7 +91,7 @@ struct MealDetailView: View {
                     .visualEffect { content, proxy in
                         let pull = max(0, proxy.frame(in: .scrollView(axis: .vertical)).minY)
                         return content
-                            .scaleEffect(1 + pull / 420, anchor: .bottom)
+                            .scaleEffect(1 + Stretch.rubberBand(pull, limit: 180) / 420, anchor: .bottom)
                     }
                     .containerRelativeFrame(.vertical) { height, _ in max(380, height * 0.6) }
                     .overlay {
@@ -172,10 +173,10 @@ struct MealDetailView: View {
         let isOnList = appState.chosenMealId == meal.id
         return Button {
             if isOnList {
-                appState.showList = true
+                router.open(.list)
             } else {
                 SoundEffects.shared.play(.pop)
-                appState.choose(meal.id)
+                router.listMade(offerReminder: appState.choose(meal.id))
             }
         } label: {
             // What the list will come to, said before the tap.
@@ -270,110 +271,5 @@ struct MealDetailView: View {
             .background(Color.mimiSurface, in: RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Color.mimiLine))
         }
-    }
-}
-
-/// Back and save on the meal photo: a solid cream circle, legible over any dish.
-private struct HeroCircleIcon: View {
-    var systemImage: String?
-    var icon: MimiIcon?
-    var tint: Color = .mimiInk
-
-    var body: some View {
-        Group {
-            if let icon {
-                MiIcon(icon, size: 19)
-            } else if let systemImage {
-                Image(systemName: systemImage).symbolSize(15, weight: .bold)
-            }
-        }
-            .foregroundStyle(tint)
-            .frame(width: 36, height: 36)
-            .background(Color.mimiSurface.opacity(0.94), in: Circle())
-            .cardShadow()
-            .frame(width: 44, height: 44)
-            .contentShape(Rectangle())
-    }
-}
-
-/// One step on the meal page's timeline.
-private struct StepRow: View {
-    let number: Int
-    let text: String
-    let isLast: Bool
-    let keywords: [String]
-
-    var body: some View {
-        HStack(alignment: .top, spacing: Space.md) {
-            VStack(spacing: 0) {
-                Text("\(number)")
-                    .font(.custom(MimiFont.chunky, size: 17, relativeTo: .headline))
-                    .foregroundStyle(Color.mimiOnDark)
-                    .frame(width: 34, height: 34)
-                    .background(Color.mimiActionFill, in: Circle())
-                if !isLast {
-                    VerticalLine()
-                        .stroke(Color.mimiAction.opacity(0.4), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [0.1, 7]))
-                        .frame(width: 3)
-                        .frame(maxHeight: .infinity)
-                        .padding(.vertical, 6)
-                }
-            }
-            .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: Space.sm) {
-                Text(highlighted)
-                    .mimiText(.body)
-                    .foregroundStyle(Color.mimiInk)
-                    .fixedSize(horizontal: false, vertical: true)
-                let cues = stepCues(text)
-                if !cues.isEmpty {
-                    HStack(spacing: 6) {
-                        ForEach(cues, id: \.self) { StepCueChip(cue: $0) }
-                    }
-                }
-            }
-            .padding(.top, 6)
-            .padding(.bottom, isLast ? 0 : Space.xl)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        // So the dotted line runs the full height of the step's text.
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Step \(number). \(text)")
-    }
-
-    private var highlighted: AttributedString {
-        var result = AttributedString(text)
-        for range in stepHighlightRanges(text, terms: keywords) {
-            if let attributed = Range(range, in: result) {
-                result[attributed].font = .custom("BricolageGrotesque-SemiBold", size: 15, relativeTo: .body)
-            }
-        }
-        return result
-    }
-}
-
-private struct VerticalLine: Shape {
-    func path(in rect: CGRect) -> Path {
-        Path { path in
-            path.move(to: CGPoint(x: rect.midX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
-        }
-    }
-}
-
-/// "2–3 min" on butter-yellow, "145°F" on tomato: the numbers a cook glances back for.
-private struct StepCueChip: View {
-    let cue: StepCue
-
-    var body: some View {
-        let isTime: Bool = { if case .time = cue { return true }; return false }()
-        Label { Text(cue.text) } icon: { MiIcon(isTime ? .timer : .flame, size: 13, relativeTo: .caption) }
-            .font(.custom("BricolageGrotesque-SemiBold", size: 12, relativeTo: .caption))
-            .foregroundStyle(isTime ? Color.mimiInk : Color.mimiAction)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background(isTime ? Color.mimiHighlight.opacity(0.3) : Color.mimiAction.opacity(0.12), in: Capsule())
     }
 }
