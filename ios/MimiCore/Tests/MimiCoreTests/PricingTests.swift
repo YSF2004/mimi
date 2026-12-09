@@ -87,9 +87,9 @@ final class PriceSourceLineTests: XCTestCase {
 final class PickPromiseTests: XCTestCase {
     func testEveryPickKeepsThePromiseInEveryRegion() {
         for region in [nil] + PriceRegion.allCases.map(Optional.some) {
-            let pairs = swapPairs(applyingRegion(Fixtures.meals, region))
-            XCTAssertGreaterThanOrEqual(Set(pairs.map(\.swap.id)).count, 15, "\(String(describing: region))")
-            XCTAssertTrue(pairs.allSatisfy { PickPromise.holds(for: $0.swap) })
+            let picks = pickableMeals(applyingRegion(Fixtures.meals, region))
+            XCTAssertGreaterThanOrEqual(picks.count, 15, "\(String(describing: region))")
+            XCTAssertTrue(picks.allSatisfy(PickPromise.holds(for:)))
         }
     }
 }

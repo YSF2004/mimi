@@ -25,15 +25,11 @@ final class PreferencesTests: XCTestCase {
         XCTAssertFalse(FoodGroup.redMeatPork.appears(in: meal("sesame-tofu-bowl")))
     }
 
-    func testSkippedFoodsNeverAppearOnEitherSideOfASwap() {
+    func testSkippedFoodsAreNeverPicked() {
         let prefs = Preferences(goal: .budget, skips: [.fishSeafood, .dairy])
-        let pairs = swapPairs(Fixtures.meals, preferences: prefs)
-        XCTAssertFalse(pairs.isEmpty)
-        for pair in pairs {
-            XCTAssertTrue(prefs.allows(pair.original), pair.original.name)
-            XCTAssertTrue(prefs.allows(pair.swap), pair.swap.name)
-        }
-        XCTAssertNotEqual(pairs.first?.original.id, "miso-salmon-bowl", "the salmon bowl is skipped, so it can't open Tonight")
+        let picks = pickableMeals(Fixtures.meals, preferences: prefs)
+        XCTAssertFalse(picks.isEmpty)
+        for meal in picks { XCTAssertTrue(prefs.allows(meal), meal.name) }
     }
 
     func testNewMealsLandInTheRightFoodGroups() {

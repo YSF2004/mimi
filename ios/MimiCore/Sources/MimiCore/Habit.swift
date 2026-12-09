@@ -55,15 +55,15 @@ public struct DinnerReminder: Hashable, Sendable {
     public let body: String
 }
 
-/// The reminder for `date`, naming that day's swap: "Thursday dinner: black bean tacos" /
-/// "About 30% less than chicken burrito bowl, ready in 15 min. Estimated prices."
-public func dinnerReminder(on date: Date, pair: SwapPair?, calendar: Calendar = .current) -> DinnerReminder {
+/// The reminder for `date`, naming that day's pick: "Thursday’s pick: black bean tacos" /
+/// "About $2.80 a serving, ready in 15 min. Estimated prices."
+public func dinnerReminder(on date: Date, meal: Meal?, calendar: Calendar = .current) -> DinnerReminder {
     let weekday = calendar.weekdaySymbols[calendar.component(.weekday, from: date) - 1]
-    guard let pair else {
+    guard let meal else {
         return DinnerReminder(title: "\(weekday)’s pick", body: "Today’s meal is ready to see.")
     }
     return DinnerReminder(
-        title: "\(weekday)’s pick: \(pair.swap.name.lowercased())",
-        body: "About \(Format.money(pair.swap.priceCentsPerServing)) a serving, ready in \(pair.swap.timeMinutes) min. Estimated prices."
+        title: "\(weekday)’s pick: \(meal.name.lowercased())",
+        body: "About \(Format.money(meal.priceCentsPerServing)) a serving, ready in \(meal.timeMinutes) min. Estimated prices."
     )
 }

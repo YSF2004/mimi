@@ -146,22 +146,13 @@ struct DiscoverView: View {
     }
 
     private func cravingRow(_ section: CravingSection) -> some View {
-        let low = Format.money(section.meals.first?.priceCentsPerServing ?? 0)
-        let high = Format.money(section.meals.last?.priceCentsPerServing ?? 0)
-
-        return VStack(alignment: .leading, spacing: Space.sm) {
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: 8) {
-                    CravingArt(craving: section.craving, size: 30)
-                    Text(section.craving.label)
-                        .font(.custom(MimiFont.chunky, size: 22, relativeTo: .title3))
-                        .foregroundStyle(Color.mimiInk)
-                        .accessibilityAddTraits(.isHeader)
-                }
-                // The price range in plain words; where the prices come from is said once, at the foot.
-                Text("\(low) to \(high) a serving")
-                    .mimiText(.bodySmall)
-                    .foregroundStyle(Color.mimiInkMuted)
+        VStack(alignment: .leading, spacing: Space.sm) {
+            HStack(spacing: 8) {
+                CravingArt(craving: section.craving, size: 30)
+                Text(section.craving.label)
+                    .font(.custom(MimiFont.chunky, size: 22, relativeTo: .title3))
+                    .foregroundStyle(Color.mimiInk)
+                    .accessibilityAddTraits(.isHeader)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: 14) {
@@ -319,7 +310,8 @@ struct DiscoverView: View {
         func norm(_ text: String) -> String { text.lowercased().replacingOccurrences(of: "-", with: " ") }
         let q = norm(query.trimmingCharacters(in: .whitespaces))
         let matches = meals.filter { meal in
-            guard appState.effectivePreferences.allows(meal) else { return false }
+            // Browse holds the same meals Mimi picks: allowed, and keeping the PickPromise.
+            guard appState.effectivePreferences.allows(meal), PickPromise.holds(for: meal) else { return false }
             if showSaved && !appState.isSaved(meal.id) { return false }
             if fromKitchen && !appState.pantry.isEmpty {
                 // At least half of the meal is already at home.

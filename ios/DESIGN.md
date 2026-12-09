@@ -9,6 +9,9 @@
 > Mimi is about **meals**, not just dinner: breakfast dishes are picks too. The price is anchored by a
 > promise, not a comparison: `PickPromise` (under $5 a serving, at least 20g of protein) filters
 > every pick, so the claim stays true with the person's own prices and region.
+> Picks are meals, not swaps: `pickableMeals` is every allowed meal that keeps the promise, ordered
+> by the person's goal; `dailyRotation` takes the cravings in turn and `todaysPick` walks it one
+> day at a time (Choice, widget and reminder agree). Browse shows the same meals, by craving.
 
 Mimi is not a recipe app. It makes one decision every evening: *"you're craving X; here's the smarter version."*
 Every screen should feel like that decision is one gesture away. Generic recipe apps (HelloFresh, Yazio,

@@ -4,18 +4,6 @@ import XCTest
 final class ReceiptTests: XCTestCase {
     private func meal(_ id: String) -> Meal { Fixtures.meals.first { $0.id == id }! }
 
-    func testSwapPairsOpenOnFeaturedAndAllQualify() {
-        let pairs = swapPairs(Fixtures.meals)
-        XCTAssertEqual(pairs.first?.original.id, "miso-salmon-bowl")
-        XCTAssertEqual(pairs.first?.swap.id, "sesame-tofu-bowl")
-        XCTAssertGreaterThan(pairs.count, 1)
-        for pair in pairs {
-            let c = compareMeals(pair.original, pair.swap)
-            XCTAssertGreaterThanOrEqual(c.proteinRetainedPct, 70)
-            XCTAssertGreaterThan(c.priceSavingsCents, 0)
-        }
-    }
-
     func testReceiptFiguresComeFromTheData() {
         let salmon = meal("miso-salmon-bowl"), tofu = meal("sesame-tofu-bowl")
         let receipt = buildReceipt(original: salmon, swap: tofu, dateLabel: "TUE, DEC 01")

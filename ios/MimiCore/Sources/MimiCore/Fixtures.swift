@@ -35,6 +35,8 @@ private typealias US = USAveragePrices.Series
 
 public enum Fixtures {
     public static let featuredMealId = "miso-salmon-bowl"
+    /// The meal everyone's first day opens on.
+    public static let featuredPickId = "sesame-tofu-bowl"
 
     public static let meals: [Meal] = [
         Meal(

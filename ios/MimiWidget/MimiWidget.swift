@@ -4,7 +4,7 @@ import MimiCore
 
 /// Today's dinner on the home screen and lock screen. It reads the person's goal, skips and
 /// prices from the App Group snapshot the app writes, and picks the same dinner the app shows
-/// today (`tonightsPair`), refreshing at midnight.
+/// today (`todaysPick`), refreshing at midnight.
 @main
 struct MimiWidgets: WidgetBundle {
     var body: some Widget {
@@ -45,7 +45,7 @@ struct TonightProvider: TimelineProvider {
 
     private func entry(on date: Date, snapshot: WidgetSnapshot) -> TonightEntry {
         let meals = applyingUserPrices(applyingRegion(Fixtures.meals, snapshot.priceRegion), snapshot.userPrices)
-        let rotation = dailyRotation(swapPairs(meals, preferences: snapshot.preferences, pantry: snapshot.pantry ?? Pantry()))
-        return TonightEntry(date: date, meal: tonightsPair(rotation, on: date, from: snapshot.firstDay)?.swap)
+        let rotation = dailyRotation(pickableMeals(meals, preferences: snapshot.preferences, pantry: snapshot.pantry ?? Pantry()))
+        return TonightEntry(date: date, meal: todaysPick(rotation, on: date, from: snapshot.firstDay))
     }
 }

@@ -1,13 +1,66 @@
 import Foundation
 
-// MARK: Tonight's pick
+// MARK: Picks
 
-/// The swap for a given day. The app, the widget and the reminder all use this, so they always agree.
-/// It rotates once a day through `pairs` (normally `dailyRotation`), starting on the first pair on
-/// `start`: the person's first day, so everyone's first evening opens on the strongest swap.
-public func tonightsPair(_ pairs: [SwapPair], on date: Date, from start: Date? = nil, calendar: Calendar = .current) -> SwapPair? {
-    guard !pairs.isEmpty else { return nil }
-    return pairs[tonightsIndex(count: pairs.count, on: date, from: start, calendar: calendar)]
+/// Every meal Mimi may pick: allowed by the person's skips, keeping the PickPromise, best first
+/// for their goal (cheapest, most protein, or quickest). Among close calls, meals that use more of
+/// what's already at home come first.
+public func pickableMeals(_ meals: [Meal], preferences: Preferences = .standard, pantry: Pantry = Pantry()) -> [Meal] {
+    func primary(_ meal: Meal) -> Int {
+        switch preferences.goal {
+        case .budget: return -meal.priceCentsPerServing
+        case .protein: return Int(meal.proteinG.rounded())
+        case .speed: return -meal.timeMinutes
+        }
+    }
+    /// "Close enough to call it a tie": 25¢, 5g of protein or 5 minutes.
+    func band(_ value: Int) -> Int {
+        let width = preferences.goal == .budget ? 25 : 5
+        return Int((Double(value) / Double(width)).rounded(.down))
+    }
+    return preferences.filter(meals)
+        .filter(PickPromise.holds(for:))
+        .map { (meal: $0, home: pantryCoverage($0, pantry).have) }
+        .sorted { a, b in
+            let pa = primary(a.meal), pb = primary(b.meal)
+            if band(pa) != band(pb) { return band(pa) > band(pb) }
+            if a.home != b.home { return a.home > b.home }
+            if pa != pb { return pa > pb }
+            if a.meal.priceCentsPerServing != b.meal.priceCentsPerServing {
+                return a.meal.priceCentsPerServing < b.meal.priceCentsPerServing
+            }
+            return a.meal.id < b.meal.id
+        }
+        .map(\.meal)
+}
+
+/// The order the daily pick walks through: every pick, taking the cravings in turn so two days in
+/// a row never repeat one while there's a choice, each craving's best meal first. The featured meal
+/// opens it when it's a pick, so everyone's first day starts on the same strong meal.
+public func dailyRotation(_ picks: [Meal], featuredId: String? = Fixtures.featuredPickId) -> [Meal] {
+    var groups: [Craving: [Meal]] = [:]
+    var cravings: [Craving] = []
+    for meal in picks {
+        if groups[meal.craving] == nil { cravings.append(meal.craving) }
+        groups[meal.craving, default: []].append(meal)
+    }
+    var result: [Meal] = []
+    var round = 0
+    while result.count < picks.count {
+        for craving in cravings where round < groups[craving]!.count { result.append(groups[craving]![round]) }
+        round += 1
+    }
+    if let i = result.firstIndex(where: { $0.id == featuredId }), i > 0 {
+        result.insert(result.remove(at: i), at: 0)
+    }
+    return result
+}
+
+/// The meal for a given day. The app, the widget and the reminder all use this, so they always
+/// agree. It moves one step a day through `rotation`, starting on its first meal on `start`.
+public func todaysPick(_ rotation: [Meal], on date: Date, from start: Date? = nil, calendar: Calendar = .current) -> Meal? {
+    guard !rotation.isEmpty else { return nil }
+    return rotation[tonightsIndex(count: rotation.count, on: date, from: start, calendar: calendar)]
 }
 
 public func tonightsIndex(count: Int, on date: Date, from start: Date? = nil, calendar: Calendar = .current) -> Int {
@@ -16,38 +69,6 @@ public func tonightsIndex(count: Int, on date: Date, from start: Date? = nil, ca
     let dayZero = start ?? calendar.date(from: DateComponents(year: 2026, month: 12, day: 1)) ?? date
     let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: dayZero), to: calendar.startOfDay(for: date)).day ?? 0
     return (days % count + count) % count
-}
-
-/// The swaps the daily pick walks through: only ones that clearly pay off (at least `minSavingCents`
-/// a serving and `minSavingPct` percent), strongest first, taking the cravings in turn so two days
-/// in a row never repeat a craving. The first pair of `pairs` (the featured one) stays first when it
-/// qualifies. If skips and goals leave fewer than a week of strong swaps, every swap is used instead.
-public func dailyRotation(_ pairs: [SwapPair], minSavingCents: Int = 100, minSavingPct: Int = 25) -> [SwapPair] {
-    guard let featured = pairs.first else { return [] }
-    let saving = Dictionary(pairs.map { ($0, compareMeals($0.original, $0.swap)) }, uniquingKeysWith: { a, _ in a })
-    let strong = pairs.filter { saving[$0].map { $0.priceSavingsCents >= minSavingCents && $0.priceSavingsPct >= minSavingPct } ?? false }
-    let pool = strong.count >= 7 ? strong : pairs
-    func cents(_ p: SwapPair) -> Int { saving[p]?.priceSavingsCents ?? 0 }
-
-    var groups: [Craving: [SwapPair]] = [:]
-    for pair in pool { groups[pair.original.craving, default: []].append(pair) }
-    for key in groups.keys { groups[key]?.sort { cents($0) > cents($1) } }
-    let rank = Dictionary(uniqueKeysWithValues: Craving.allCases.enumerated().map { ($1, $0) })
-    let cravings = groups.keys.sorted {
-        let a = cents(groups[$0]![0]), b = cents(groups[$1]![0])
-        return a != b ? a > b : rank[$0]! < rank[$1]!
-    }
-    var result: [SwapPair] = []
-    var round = 0
-    while result.count < pool.count {
-        for craving in cravings where round < groups[craving]!.count { result.append(groups[craving]![round]) }
-        round += 1
-    }
-    if let i = result.firstIndex(of: featured), i > 0 {
-        result.remove(at: i)
-        result.insert(featured, at: 0)
-    }
-    return result
 }
 
 // MARK: This week

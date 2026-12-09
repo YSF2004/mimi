@@ -5,14 +5,6 @@ import XCTest
 final class CravingTests: XCTestCase {
     private func meal(_ id: String) -> Meal { Fixtures.meals.first { $0.id == id }! }
 
-    func testEverySwapStaysInTheSameCraving() {
-        for goal in Goal.allCases {
-            for pair in swapPairs(Fixtures.meals, preferences: Preferences(goal: goal)) {
-                XCTAssertEqual(pair.original.craving, pair.swap.craving, "\(goal): \(pair.original.name) -> \(pair.swap.name)")
-            }
-        }
-    }
-
     func testHeadlineSwapsUnderSaveTheMost() {
         // With real store prices, Greek chicken salad (US-average chicken breast) is already the
         // cheapest way to eat that craving at that protein, so it has no swap. That's the honest answer.

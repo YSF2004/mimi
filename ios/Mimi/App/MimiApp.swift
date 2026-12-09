@@ -72,7 +72,7 @@ struct RootView: View {
         // the person's current goal, skips, pantry and prices.
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase == .active else { return }
-            Task { await TonightReminder.refreshIfOn(pairs: appState.dailyPairs, firstDay: appState.firstDay) }
+            Task { await TonightReminder.refreshIfOn(meals: appState.dailyMeals, firstDay: appState.firstDay) }
         }
         .sensoryFeedback(.selection, trigger: appState.selectedTab)
         #if DEBUG
@@ -107,8 +107,8 @@ struct RootView: View {
             case "clear":
                 appState.chosenMealId = nil
             case let mode?:
-                if let pair = appState.pick(on: .now) {
-                    appState.choose(pair.swap.id)
+                if let meal = appState.pick(on: .now) {
+                    appState.choose(meal.id)
                     appState.pendingReminderOffer = false
                     if mode != "sheet" {
                         appState.showList = false
@@ -155,7 +155,7 @@ struct RootView: View {
                 .environment(appState)
         }
         .alert("Want today’s pick at 5pm?", isPresented: $appState.showReminderOffer) {
-            Button("Remind me") { Task { await TonightReminder.enable(pairs: appState.dailyPairs, firstDay: appState.firstDay) } }
+            Button("Remind me") { Task { await TonightReminder.enable(meals: appState.dailyMeals, firstDay: appState.firstDay) } }
             Button("Not now", role: .cancel) {}
         } message: {
             Text("One nudge a day, naming the dish. Turn it off in Settings anytime.")

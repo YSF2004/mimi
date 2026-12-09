@@ -10,7 +10,7 @@ struct WidgetGallery: View {
     @Environment(AppState.self) private var appState
 
     private var entry: TonightEntry {
-        TonightEntry(date: .now, meal: appState.pick(on: .now)?.swap)
+        TonightEntry(date: .now, meal: appState.pick(on: .now))
     }
 
     var body: some View {

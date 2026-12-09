@@ -42,8 +42,8 @@ public struct TasteProfile: Codable, Hashable, Sendable {
     }
 
     /// How much this swap suits the person: its craving plus the dish itself.
-    public func score(_ pair: SwapPair) -> Double {
-        (cravings[pair.swap.craving.rawValue] ?? 0) + (meals[pair.swap.id] ?? 0)
+    public func score(_ meal: Meal) -> Double {
+        (cravings[meal.craving.rawValue] ?? 0) + (meals[meal.id] ?? 0)
     }
 
     private func clamp(_ value: Double, _ low: Double, _ high: Double) -> Double { min(max(value, low), high) }
@@ -52,10 +52,10 @@ public struct TasteProfile: Codable, Hashable, Sendable {
 /// "For you": the feed reordered by taste. Today's pick stays first (it's what the widget
 /// shows); the rest are sorted by score, with the daily rotation as a gentle tie-break so the
 /// order still changes from day to day. With no signals yet, nothing moves.
-public func personalized(_ ordered: [SwapPair], by profile: TasteProfile) -> [SwapPair] {
+public func personalized(_ ordered: [Meal], by profile: TasteProfile) -> [Meal] {
     guard ordered.count > 2, !profile.isEmpty else { return ordered }
-    let rest = ordered.dropFirst().enumerated().map { (offset, pair) in
-        (pair, profile.score(pair) - Double(offset) * 0.15)
+    let rest = ordered.dropFirst().enumerated().map { (offset, meal) in
+        (meal, profile.score(meal) - Double(offset) * 0.15)
     }
     return [ordered[0]] + rest.sorted { $0.1 > $1.1 }.map(\.0)
 }

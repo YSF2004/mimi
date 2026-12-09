@@ -14,26 +14,20 @@ struct TonightView: View {
     @State private var showHint = false
     /// The feed's order for this visit. Re-sorted when preferences or the day change,
     /// never mid-scroll, so a page doesn't jump while you're looking at it.
-    @State private var frozen: [SwapPair]?
+    @State private var frozen: [Meal]?
     /// When the current page came on screen: a quick swipe past is a "not tonight".
     @State private var enteredAt = Date.now
     /// Height of the tab bar and home indicator. Pages fill the whole screen, so their buttons
     /// are lifted by this much to sit above the tab bar.
     @State private var bottomInset: CGFloat = 0
 
-    /// Today's pick first, then the rest in the order that suits this person best.
-    private func feed() -> [SwapPair] {
-        let pairs = swapPairs(appState.meals, preferences: appState.effectivePreferences, pantry: appState.pantry)
-        let rotation = appState.dailyPairs
-        guard !pairs.isEmpty, !rotation.isEmpty else { return [] }
+    /// Today's pick first, then every other pick in the order that suits this person best.
+    private func feed() -> [Meal] {
+        let rotation = appState.dailyMeals
+        guard !rotation.isEmpty else { return [] }
         let start = tonightsIndex(count: rotation.count, on: .now, from: appState.firstDay)
-        // Today's pick first, then the rest of the rotation, then every other dish Mimi picks. Each
-        // dish once.
-        let inRotation = Set(rotation)
-        let ordered = uniqueSwaps(Array(rotation[start...] + rotation[..<start]) + pairs.filter { !inRotation.contains($0) })
-        guard let first = ordered.first else { return [] }
-        let rest = personalized(Array(ordered.dropFirst()), by: appState.taste)
-        return [first] + rest
+        let ordered = Array(rotation[start...] + rotation[..<start])
+        return [ordered[0]] + personalized(Array(ordered.dropFirst()), by: appState.taste)
     }
 
     var body: some View {
@@ -48,12 +42,12 @@ struct TonightView: View {
     }
 
     private var feedScreen: some View {
-        let pairs = frozen ?? feed()
+        let picks = frozen ?? feed()
         let atEnd = position == Self.endId
-        let current = atEnd ? max(pairs.count - 1, 0) : (pairs.firstIndex { pageId($0) == position } ?? 0)
+        let current = atEnd ? max(picks.count - 1, 0) : (picks.firstIndex { pageId($0) == position } ?? 0)
 
         return ZStack(alignment: .top) {
-            if pairs.isEmpty {
+            if picks.isEmpty {
                 EmptyStateView(
                     title: "Nothing to pick today",
                     message: "Your skip list rules out every meal Mimi picks. Skip fewer foods to open more.",
@@ -65,15 +59,15 @@ struct TonightView: View {
             } else {
                 ScrollView(.vertical) {
                     LazyVStack(spacing: 0) {
-                        ForEach(Array(pairs.enumerated()), id: \.element.swap.id) { offset, pair in
-                            page(pair, total: pairs.count, number: offset + 1)
+                        ForEach(Array(picks.enumerated()), id: \.element.id) { offset, meal in
+                            page(meal, total: picks.count, number: offset + 1)
                                 .padding(.bottom, bottomInset)
                                 .containerRelativeFrame([.horizontal, .vertical])
-                                .id(pageId(pair))
+                                .id(pageId(meal))
                         }
                         FeedEndCard(
                             onBrowse: { appState.selectedTab = .browse },
-                            onRestart: { withAnimation(.snappy) { position = pairs.first.map(pageId) } }
+                            onRestart: { withAnimation(.snappy) { position = picks.first.map(pageId) } }
                         )
                         .padding(.bottom, bottomInset)
                         .containerRelativeFrame([.horizontal, .vertical])
@@ -96,8 +90,8 @@ struct TonightView: View {
 
             topBar
 
-            if !pairs.isEmpty {
-                FeedProgress(index: atEnd ? pairs.count - 1 : current, total: pairs.count)
+            if !picks.isEmpty {
+                FeedProgress(index: atEnd ? picks.count - 1 : current, total: picks.count)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
                     .padding(.trailing, 6)
                     .allowsHitTesting(false)
@@ -119,7 +113,7 @@ struct TonightView: View {
         .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId) }
         .onChange(of: position) { old, new in
             if new != nil { dismissHint() }
-            learnFromDwell(leaving: old, pairs: pairs)
+            learnFromDwell(leaving: old, picks: picks)
         }
         .task(id: feedKey) { frozen = feed() }
         // Re-runs when setup finishes, so the hint isn't shown behind the setup screen.
@@ -138,18 +132,18 @@ struct TonightView: View {
     }
 
     /// Under a second and a half on a page is a skip; lingering over six seconds is interest.
-    private func learnFromDwell(leaving id: String?, pairs: [SwapPair]) {
+    private func learnFromDwell(leaving id: String?, picks: [Meal]) {
         defer { enteredAt = .now }
-        guard let id, let pair = pairs.first(where: { pageId($0) == id }) else { return }
+        guard let id, let meal = picks.first(where: { pageId($0) == id }) else { return }
         let dwell = Date.now.timeIntervalSince(enteredAt)
         if dwell < 1.5 {
-            appState.noteTaste(.skipped, mealId: pair.swap.id)
+            appState.noteTaste(.skipped, mealId: meal.id)
         } else if dwell > 6 {
-            appState.noteTaste(.lingered, mealId: pair.swap.id)
+            appState.noteTaste(.lingered, mealId: meal.id)
         }
     }
 
-    private func pageId(_ pair: SwapPair) -> String { pair.swap.id }
+    private func pageId(_ meal: Meal) -> String { meal.id }
 
     // MARK: Top bar
 
@@ -193,16 +187,16 @@ struct TonightView: View {
 
     // MARK: A page
 
-    private func page(_ pair: SwapPair, total: Int, number: Int) -> some View {
+    private func page(_ meal: Meal, total: Int, number: Int) -> some View {
         FeedPage(
-            pair: pair,
-            isActive: position == pageId(pair) || (position == nil && number == 1),
-            isOnList: appState.chosenMealId == pair.swap.id,
+            meal: meal,
+            isActive: position == pageId(meal) || (position == nil && number == 1),
+            isOnList: appState.chosenMealId == meal.id,
             onOpen: {
-                appState.noteTaste(.opened, mealId: pair.swap.id)
-                openMeal = MealRoute(mealId: pair.swap.id)
+                appState.noteTaste(.opened, mealId: meal.id)
+                openMeal = MealRoute(mealId: meal.id)
             },
-            onChoose: { commit(pair) },
+            onChoose: { commit(meal) },
             onOpenList: { appState.showList = true }
         )
         .accessibilityAction(named: "Next meal") { step(by: 1, total: total, from: number - 1) }
@@ -210,18 +204,18 @@ struct TonightView: View {
     }
 
     private func step(by delta: Int, total: Int, from index: Int) {
-        let pairs = frozen ?? feed()
-        guard let target = pairs[safe: index + delta] else { return }
+        let picks = frozen ?? feed()
+        guard let target = picks[safe: index + delta] else { return }
         withAnimation(.snappy) { position = pageId(target) }
     }
 
     // MARK: Actions
 
     /// Make my list: the list slides up over the feed, so you never lose your place.
-    private func commit(_ pair: SwapPair) {
+    private func commit(_ meal: Meal) {
         dismissHint()
         SoundEffects.shared.play(.print)
-        appState.choose(pair.swap.id)
+        appState.choose(meal.id)
     }
 
     // MARK: First-run hint
@@ -260,7 +254,7 @@ struct TonightView: View {
 
 /// One dinner, full screen: the dish, what it costs a serving, and the one thing to do with it.
 private struct FeedPage: View {
-    let pair: SwapPair
+    let meal: Meal
     /// True while this page is the one on screen: its words rise in.
     let isActive: Bool
     /// Already on the list: the button opens the list instead of making it again.
@@ -277,7 +271,7 @@ private struct FeedPage: View {
         let still = reduceMotion
 
         ZStack(alignment: .bottom) {
-            MealPhotoView(meal: pair.swap, monogramSize: 96)
+            MealPhotoView(meal: meal, monogramSize: 96)
                 .scaleEffect(still ? 1 : (drift ? 1.2 : 1.1))
                 // The photo moves a little slower than the page as you swipe: depth.
                 .scrollTransition(.interactive, axis: .vertical) { content, phase in
@@ -345,7 +339,7 @@ private struct FeedPage: View {
             // One number on the page: what the dish costs a serving.
             Button(action: onOpen) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(Format.money(pair.swap.priceCentsPerServing))
+                    Text(Format.money(meal.priceCentsPerServing))
                         .font(.custom(MimiFont.chunky, size: 54, relativeTo: .largeTitle))
                         // Already poster-sized; growing it further pushes the page up under the
                         // title at the largest text sizes. The words beside it still scale.
@@ -361,12 +355,12 @@ private struct FeedPage: View {
                 }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("\(Format.money(pair.swap.priceCentsPerServing)) a serving")
+            .accessibilityLabel("\(Format.money(meal.priceCentsPerServing)) a serving")
             .accessibilityHint("Opens the dish")
             .rise(isActive, order: 0)
 
             Button(action: onOpen) {
-                Text(pair.swap.name)
+                Text(meal.name)
                     .font(.custom(MimiFont.chunky, size: 32, relativeTo: .title))
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .foregroundStyle(Color.mimiOnDark)
@@ -380,11 +374,11 @@ private struct FeedPage: View {
             .rise(isActive, order: 1)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(Format.number(pair.swap.proteinG))g protein · \(pair.swap.timeMinutes) min")
+                Text("\(Format.number(meal.proteinG))g protein · \(meal.timeMinutes) min")
                     .font(.custom("BricolageGrotesque-Medium", size: 15, relativeTo: .subheadline))
                     .foregroundStyle(Color.mimiOnDark.opacity(0.85))
                 // Where the price comes from, worded the same on every screen.
-                Text(priceSourceLine(meals: [pair.swap]))
+                Text(priceSourceLine(meals: [meal]))
                     .font(.custom("BricolageGrotesque-Medium", size: 13, relativeTo: .footnote))
                     .foregroundStyle(Color.mimiOnDark.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)
@@ -472,14 +466,14 @@ private struct FeedEndCard: View {
                 .foregroundStyle(Color.mimiOnDark)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            Text(PickPromise.sentence + " Browse has every meal Mimi knows.")
+            Text(PickPromise.sentence + " Browse lists them by craving.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                 .multilineTextAlignment(.center)
             Spacer()
             Button("Back to today’s pick", action: onRestart)
                 .buttonStyle(TonightButtonStyle(kind: .primary))
-            Button("Browse every meal", action: onBrowse)
+            Button("Browse by craving", action: onBrowse)
                 .buttonStyle(TonightButtonStyle(kind: .outline))
         }
         .padding(.horizontal, Space.xl)

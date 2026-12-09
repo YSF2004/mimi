@@ -92,7 +92,7 @@ struct OnboardingView: View {
     }
 
     /// Today's real pick: the same dish the feed will open on.
-    private var showcase: SwapPair? {
+    private var showcase: Meal? {
         appState.pick(on: .now)
     }
 
@@ -100,8 +100,8 @@ struct OnboardingView: View {
     @ViewBuilder private var backdrop: some View {
         ZStack {
             Color.mimiSurfaceInverse
-            if mode == .firstRun, let pair = showcase {
-                MealPhotoView(meal: pair.swap, monogramSize: 80)
+            if mode == .firstRun, let meal = showcase {
+                MealPhotoView(meal: meal, monogramSize: 80)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .clipped()
                     .blur(radius: step == 0 ? 0 : 22)
@@ -141,9 +141,9 @@ struct OnboardingView: View {
             Text("Mimi picks a meal you’ll want, with at least 20g of protein, and writes your grocery list.")
                 .mimiText(.body)
                 .foregroundStyle(Color.mimiOnDark.opacity(0.8))
-            if mode == .firstRun, let pair = showcase {
+            if mode == .firstRun, let meal = showcase {
                 // The photo's dish, in the same terms as every pick: what it costs a serving.
-                Text("Like \(pair.swap.name.lowercased()): about \(Format.money(pair.swap.priceCentsPerServing)) a serving, ready in \(pair.swap.timeMinutes) min. Estimated prices.")
+                Text("Like \(meal.name.lowercased()): about \(Format.money(meal.priceCentsPerServing)) a serving, ready in \(meal.timeMinutes) min. Estimated prices.")
                     .font(.custom("BricolageGrotesque-SemiBold", size: 15, relativeTo: .subheadline))
                     .foregroundStyle(Color.mimiHighlight)
                     .fixedSize(horizontal: false, vertical: true)

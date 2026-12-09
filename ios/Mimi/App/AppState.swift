@@ -181,15 +181,18 @@ final class AppState {
         if haveRowIds.contains(rowId) { haveRowIds.remove(rowId) } else { haveRowIds.insert(rowId) }
     }
 
-    /// The swaps the daily pick walks through: those allowed by the person's goal, foods to skip and
-    /// pantry that clearly pay off, cravings taken in turn. pick(on:) is that day's swap, on Tonight,
-    /// the widget and the reminder.
-    var dailyPairs: [SwapPair] {
-        dailyRotation(swapPairs(meals, preferences: effectivePreferences, pantry: pantry))
+    /// Every meal Mimi may pick for this person: allowed by their foods to skip, keeping the
+    /// PickPromise, best first for their goal. Choice and Browse both show exactly these.
+    var picks: [Meal] {
+        pickableMeals(meals, preferences: effectivePreferences, pantry: pantry)
     }
 
-    func pick(on date: Date) -> SwapPair? {
-        tonightsPair(dailyPairs, on: date, from: firstDay)
+    /// The order the daily pick walks through, cravings taken in turn. pick(on:) is that day's
+    /// meal, on Choice, the widget and the reminder.
+    var dailyMeals: [Meal] { dailyRotation(picks) }
+
+    func pick(on date: Date) -> Meal? {
+        todaysPick(dailyMeals, on: date, from: firstDay)
     }
 
     /// Hands the widget what it needs (goal, skips, prices) and refreshes it.
