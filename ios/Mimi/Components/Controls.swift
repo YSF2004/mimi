@@ -23,19 +23,19 @@ struct MealCardContent: View {
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(Format.money(meal.priceCentsPerServing))
-                        .font(.custom("BricolageGrotesque-SemiBold", size: 13, relativeTo: .footnote))
+                        .font(MimiFont.sans(13, .semibold, relativeTo: .footnote))
                         .monospacedDigit()
                         .foregroundStyle(Color.mimiSurfaceInverse)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
                         .background(Color.mimiPaper, in: Capsule())
                     Text(meal.name)
-                        .font(.custom(MimiFont.chunky, size: 19, relativeTo: .headline))
+                        .font(MimiFont.serif(19, relativeTo: .headline))
                         .foregroundStyle(Color.mimiOnDark)
                         .lineLimit(3)
                         .minimumScaleFactor(0.8)
                     Text("\(Format.number(meal.proteinG))g protein · \(meal.timeMinutes) min")
-                        .font(.custom("BricolageGrotesque-Medium", size: 12, relativeTo: .caption))
+                        .font(MimiFont.sans(12, .medium, relativeTo: .caption))
                         .foregroundStyle(Color.mimiOnDark.opacity(0.8))
                         .lineLimit(1)
                 }
@@ -154,6 +154,7 @@ struct GroceryRowView: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                 VStack(alignment: .trailing, spacing: 0) {
                     // What the packs cost at the register, so the rows add up to the total above.
                     Text(Format.money(plan?.cents ?? row.priceCents))
@@ -164,7 +165,7 @@ struct GroceryRowView: View {
                     if row.priceSource == .yours {
                         Text("Yours")
                             .mimiText(.bodySmall)
-                            .foregroundStyle(Color.mimiAccent)
+                            .foregroundStyle(Color.mimiInkMuted)
                     }
                 }
                 .fixedSize()
@@ -189,7 +190,7 @@ struct DoneStamp: View {
 
     var body: some View {
         Text("LIST DONE")
-            .font(.custom("IBMPlexMono-SemiBold", size: 22, relativeTo: .title3))
+            .font(MimiFont.sans(22, .heavy, relativeTo: .title3))
             .tracking(3)
         .foregroundStyle(Color.mimiAccent)
         .padding(.horizontal, Space.xl)

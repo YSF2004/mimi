@@ -34,14 +34,6 @@ targets:
         CFBundleDisplayName: mimi
         NSLocationWhenInUseUsageDescription: Mimi uses your approximate location once to find your state, so prices come from your region. Only the region is kept, on this iPhone.
         NSLocationDefaultAccuracyReduced: true
-        UIAppFonts:
-          - Fraunces-SemiBold.ttf
-          - Fraunces-SoftBlack.ttf
-          - BricolageGrotesque-Regular.ttf
-          - BricolageGrotesque-Medium.ttf
-          - BricolageGrotesque-SemiBold.ttf
-          - IBMPlexMono-Medium.ttf
-          - IBMPlexMono-SemiBold.ttf
         UILaunchScreen:
           UIColorName: LaunchBackground
           UIImageName: LaunchTomato
@@ -80,13 +72,12 @@ targets:
     platform: iOS
     sources:
       - path: MimiWidget
-      # Shared with the app: brand theme, logo and photos, wordmark, tomato, assets and fonts.
+      # Shared with the app: brand theme, logo and photos, wordmark, tomato and assets.
       - path: Mimi/Theme/Theme.swift
       - path: Mimi/Components/Brand.swift
       - path: Mimi/Components/WordmarkShapes.swift
       - path: Mimi/Components/TomatoMark.swift
       - path: Mimi/Resources/Assets.xcassets
-      - path: Mimi/Resources/Fonts
     dependencies:
       - package: MimiCore
     entitlements:
@@ -98,14 +89,6 @@ targets:
       path: MimiWidget/Info.plist
       properties:
         CFBundleDisplayName: mimi
-        UIAppFonts:
-          - Fraunces-SemiBold.ttf
-          - Fraunces-SoftBlack.ttf
-          - BricolageGrotesque-Regular.ttf
-          - BricolageGrotesque-Medium.ttf
-          - BricolageGrotesque-SemiBold.ttf
-          - IBMPlexMono-Medium.ttf
-          - IBMPlexMono-SemiBold.ttf
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

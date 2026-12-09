@@ -118,7 +118,7 @@ struct GroceryListView: View {
                 .plainRow()
 
             ProgressView(value: Double(split.toBuy.count - itemsLeft), total: Double(max(split.toBuy.count, 1)))
-                .tint(Color.mimiAccent)
+                .tint(Color.mimiInk)
                 .animation(Motion.settle, value: itemsLeft)
                 .accessibilityLabel("Items left")
                 .accessibilityValue(itemsLeft == 0 ? "All bought" : "\(itemsLeft) of \(split.toBuy.count)")

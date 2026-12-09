@@ -102,10 +102,10 @@ struct AboutView: View {
         }
     }
 
+    /// The wordmark's letters are drawn from Fraunces. Text is set in the system face and Georgia,
+    /// which ship with iOS (or Lyon Text, when a licensed copy is bundled).
     private let fonts: [(name: String, file: String)] = [
-        ("Fraunces", "OFL-Fraunces"),
-        ("Bricolage Grotesque", "OFL-BricolageGrotesque"),
-        ("IBM Plex Mono", "OFL-IBMPlexMono"),
+        ("Fraunces (the wordmark)", "OFL-Fraunces"),
     ]
 
     private func section(_ title: String, _ lines: [String]) -> some View {

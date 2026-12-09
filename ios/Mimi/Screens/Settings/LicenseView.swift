@@ -9,7 +9,7 @@ struct LicenseView: View {
     var body: some View {
         ScrollView {
             Text(licenseText)
-                .font(.custom("BricolageGrotesque-Medium", size: 12, relativeTo: .footnote))
+                .font(MimiFont.sans(12, .medium, relativeTo: .footnote))
                 .foregroundStyle(Color.mimiInk)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(Space.xl)

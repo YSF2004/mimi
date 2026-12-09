@@ -16,7 +16,9 @@ struct MimiApp: App {
                 .environment(appState)
                 .environment(router)
                 .environment(\.mealRepository, LocalMealRepository(meals: appState.meals, latency: .zero))
-                .tint(Color.mimiAction)
+                // Ink for system controls (tabs, Done, Back, toggles): tomato is kept for the one
+                // main action on each screen, so it always means "this one".
+                .tint(Color.mimiInk)
                 // Large text scales up to AX3. Past that, the receipt-style layouts stop
                 // being readable rather than getting more readable.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility3)
@@ -52,7 +54,7 @@ struct RootView: View {
                 TonightView()
                     .withMealDetailDestination()
             }
-            .tabItem { tabLabel("Choice", icon: "tab-tonight", tab: .tonight) }
+            .tabItem { tabLabel("Pick", icon: "tab-tonight", tab: .tonight) }
             .tag(AppTab.tonight)
 
             NavigationStack(path: $router.browsePath) {

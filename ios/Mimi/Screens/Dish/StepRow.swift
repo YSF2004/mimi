@@ -12,7 +12,7 @@ struct StepRow: View {
         HStack(alignment: .top, spacing: Space.md) {
             VStack(spacing: 0) {
                 Text("\(number)")
-                    .font(.custom(MimiFont.chunky, size: 17, relativeTo: .headline))
+                    .font(MimiFont.sans(17, .bold, relativeTo: .headline))
                     .foregroundStyle(Color.mimiOnDark)
                     .frame(width: 34, height: 34)
                     .background(Color.mimiActionFill, in: Circle())
@@ -52,7 +52,7 @@ struct StepRow: View {
         var result = AttributedString(text)
         for range in stepHighlightRanges(text, terms: keywords) {
             if let attributed = Range(range, in: result) {
-                result[attributed].font = .custom("BricolageGrotesque-SemiBold", size: 15, relativeTo: .body)
+                result[attributed].font = MimiFont.sans(15, .semibold, relativeTo: .body)
             }
         }
         return result

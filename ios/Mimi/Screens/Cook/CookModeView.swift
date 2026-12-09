@@ -82,7 +82,7 @@ struct CookModeView: View {
                 .clipShape(Circle())
                 .accessibilityHidden(true)
             Text(meal.name)
-                .font(.custom(MimiFont.serif, size: 16, relativeTo: .headline))
+                .font(MimiFont.serif(16, relativeTo: .headline))
                 .lineLimit(1)
             Spacer(minLength: 0)
 
@@ -127,7 +127,7 @@ struct CookModeView: View {
             VStack(alignment: .leading, spacing: Space.lg) {
                 HStack(alignment: .firstTextBaseline, spacing: Space.sm) {
                     Text("\(index + 1)")
-                        .font(.custom(MimiFont.chunky, size: 84, relativeTo: .largeTitle))
+                        .font(MimiFont.sans(84, .bold, relativeTo: .largeTitle))
                         .foregroundStyle(Color.mimiActionFill)
                     Text("OF \(steps.count)")
                         .mimiText(.eyebrow)
@@ -136,7 +136,7 @@ struct CookModeView: View {
                 .accessibilityHidden(true)
 
                 Text(highlighted(text))
-                    .font(.custom(MimiFont.serif, size: 28, relativeTo: .title))
+                    .font(MimiFont.serif(28, .regular, relativeTo: .title))
                     .lineSpacing(5)
                     .foregroundStyle(Color.mimiOnDark)
                     .fixedSize(horizontal: false, vertical: true)
@@ -159,7 +159,7 @@ struct CookModeView: View {
                                     .mimiText(.body)
                                 Spacer()
                                 Text(Format.quantity(item.quantity, unit: item.ingredient.unit))
-                                    .font(.custom("BricolageGrotesque-Medium", size: 14, relativeTo: .subheadline))
+                                    .font(MimiFont.sans(14, .medium, relativeTo: .subheadline))
                                     .foregroundStyle(Color.mimiHighlight)
                             }
                             .foregroundStyle(Color.mimiOnDark)
@@ -197,7 +197,7 @@ struct CookModeView: View {
                 startTimer(seconds: seconds, label: cue.text, step: index)
             } label: {
                 Label(running ? "\(cue.text) · running" : "Start \(cue.text) timer", systemImage: running ? "timer" : "play.fill")
-                    .font(.custom("BricolageGrotesque-SemiBold", size: 15, relativeTo: .subheadline))
+                    .font(MimiFont.sans(15, .semibold, relativeTo: .subheadline))
                     .foregroundStyle(Color.mimiSurfaceInverse)
                     .padding(.horizontal, Space.lg)
                     .frame(minHeight: 44)
@@ -207,7 +207,7 @@ struct CookModeView: View {
             .disabled(running)
         } else {
             Label { Text(cue.text) } icon: { MiIcon(.flame, size: 16, relativeTo: .subheadline) }
-                .font(.custom("BricolageGrotesque-SemiBold", size: 15, relativeTo: .subheadline))
+                .font(MimiFont.sans(15, .semibold, relativeTo: .subheadline))
                 .foregroundStyle(Color.mimiOnDark)
                 .padding(.horizontal, Space.lg)
                 .frame(minHeight: 44)
@@ -264,7 +264,7 @@ struct CookModeView: View {
             }
             .frame(height: 200)
             Text("Ready to eat")
-                .font(.custom(MimiFont.chunky, size: 40, relativeTo: .largeTitle))
+                .font(MimiFont.serif(40, relativeTo: .largeTitle))
                 .foregroundStyle(Color.mimiOnDark)
             Text("You made \(meal.name.lowercased()).")
                 .mimiText(.body)

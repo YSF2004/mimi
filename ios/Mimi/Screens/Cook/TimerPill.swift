@@ -22,10 +22,10 @@ struct TimerPill: View {
             .frame(width: 22, height: 22)
             VStack(alignment: .leading, spacing: 0) {
                 Text("STEP \(timer.step + 1)")
-                    .font(.custom("BricolageGrotesque-Medium", size: 11, relativeTo: .caption2))
+                    .font(MimiFont.sans(11, .medium, relativeTo: .caption2))
                     .opacity(0.7)
                 Text(done ? "Ready" : String(format: "%d:%02d", left / 60, left % 60))
-                    .font(.custom("BricolageGrotesque-SemiBold", size: 16, relativeTo: .headline))
+                    .font(MimiFont.sans(16, .semibold, relativeTo: .headline))
                     .monospacedDigit()
             }
             Button(action: onClose) {

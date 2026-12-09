@@ -58,11 +58,92 @@ extension UIColor {
     }
 }
 
-/// Font names. `chunky` is Fraunces 144pt SuperSoft Wonky Black, the face the wordmark is cut
-/// from: soft, round and hungry. Used for big headlines only; Fraunces SemiBold carries smaller titles.
+/// Mimi's two typefaces.
+///
+/// - **Sans:** the system face (SF Pro on iPhone). Everything you read to use the app: labels,
+///   body, numbers, buttons. Prices are set in it too, because a serif's old-style figures make
+///   "$1.80" bounce.
+/// - **Serif:** Lyon Text, when a licensed copy is bundled (add its files to `Resources/Fonts` and
+///   `UIAppFonts`), otherwise Georgia, which ships with iOS. Dish names and headings only: the menu voice.
+///
+/// Both scale with Dynamic Type relative to the text style they're given.
 enum MimiFont {
-    static let chunky = "Fraunces144ptSuperSoftWonky-Black"
-    static let serif = "Fraunces-SemiBold"
+    enum SerifWeight { case regular, bold }
+
+    /// Lyon Text's PostScript names, if the app bundles it; nil falls back to Georgia.
+    private static let lyon: (regular: String, bold: String)? = {
+        func first(_ names: [String]) -> String? { names.first { UIFont(name: $0, size: 12) != nil } }
+        guard let regular = first(["LyonText-Regular"]),
+              let bold = first(["LyonText-Bold", "LyonText-Semibold", "LyonText-SemiBold"])
+        else { return nil }
+        return (regular, bold)
+    }()
+
+    static func serifName(_ weight: SerifWeight) -> String {
+        switch weight {
+        case .regular: return lyon?.regular ?? "Georgia"
+        case .bold: return lyon?.bold ?? "Georgia-Bold"
+        }
+    }
+
+    /// The serif, scaled with `relativeTo`; nil keeps it at a fixed size (tiles sized to their frame).
+    static func serif(_ size: CGFloat, _ weight: SerifWeight = .bold, relativeTo style: Font.TextStyle? = .body) -> Font {
+        guard let style else { return .custom(serifName(weight), fixedSize: size) }
+        return .custom(serifName(weight), size: size, relativeTo: style)
+    }
+
+    /// The system sans. At a text style's own size it is that style (fully dynamic); at any other
+    /// size it is scaled by the same factor as the style.
+    static func sans(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: Font.TextStyle? = .body) -> Font {
+        guard let style else { return .system(size: size, weight: weight) }
+        if style.defaultSize == size { return .system(style, weight: weight) }
+        return .system(size: UIFontMetrics(forTextStyle: style.uiKit).scaledValue(for: size), weight: weight)
+    }
+
+    /// UIKit fonts for appearance proxies (navigation and tab bars).
+    static func uiSerif(_ size: CGFloat, _ style: UIFont.TextStyle) -> UIFont {
+        let base = UIFont(name: serifName(.bold), size: size) ?? .systemFont(ofSize: size, weight: .bold)
+        return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
+    }
+
+    static func uiSans(_ size: CGFloat, _ weight: UIFont.Weight, _ style: UIFont.TextStyle) -> UIFont {
+        UIFontMetrics(forTextStyle: style).scaledFont(for: .systemFont(ofSize: size, weight: weight))
+    }
+}
+
+private extension Font.TextStyle {
+    /// The size of each style at the default ("Large") text size.
+    var defaultSize: CGFloat {
+        switch self {
+        case .largeTitle: return 34
+        case .title: return 28
+        case .title2: return 22
+        case .title3: return 20
+        case .headline, .body: return 17
+        case .callout: return 16
+        case .subheadline: return 15
+        case .footnote: return 13
+        case .caption: return 12
+        case .caption2: return 11
+        default: return 17
+        }
+    }
+
+    var uiKit: UIFont.TextStyle {
+        switch self {
+        case .largeTitle: return .largeTitle
+        case .title: return .title1
+        case .title2: return .title2
+        case .title3: return .title3
+        case .headline: return .headline
+        case .callout: return .callout
+        case .subheadline: return .subheadline
+        case .footnote: return .footnote
+        case .caption: return .caption1
+        case .caption2: return .caption2
+        default: return .body
+        }
+    }
 }
 
 enum Radius {
@@ -81,28 +162,29 @@ enum Space {
     static let xxxl: CGFloat = 32
 }
 
-/// The nine text styles from the brand board. Each scales with Dynamic Type.
+/// Mimi's text styles. Serif for the menu voice (big headlines, titles, headings), the system sans
+/// for everything else. Each scales with Dynamic Type.
 enum MimiTextStyle {
     case display, title, heading, data, body, bodySmall, label, eyebrow, nav, receipt, receiptCaps
 
-    private var spec: (font: String, size: CGFloat, lineHeight: CGFloat, tracking: CGFloat, relativeTo: Font.TextStyle) {
+    private var spec: (font: Font, size: CGFloat, lineHeight: CGFloat, tracking: CGFloat) {
         switch self {
-        case .display: return (MimiFont.chunky, 34, 38, -0.5, .largeTitle)
-        case .title: return (MimiFont.chunky, 26, 30, -0.3, .title)
-        case .heading: return ("Fraunces-SemiBold", 20, 26, 0, .title3)
-        // Numbers in the text face with even-width digits; the typewriter face is for receipts only.
-        case .data: return ("BricolageGrotesque-SemiBold", 26, 32, -0.3, .title2)
-        case .body: return ("BricolageGrotesque-Regular", 17, 24, 0, .body)
-        case .bodySmall: return ("BricolageGrotesque-Regular", 15, 20, 0, .subheadline)
-        case .label: return ("BricolageGrotesque-SemiBold", 16, 21, 0, .callout)
-        case .eyebrow: return ("BricolageGrotesque-SemiBold", 13, 17, 0.9, .footnote)
-        case .nav: return ("BricolageGrotesque-Medium", 11, 14, 0, .caption2)
-        case .receipt: return ("IBMPlexMono-Medium", 13, 18, 0, .footnote)
-        case .receiptCaps: return ("IBMPlexMono-SemiBold", 12, 16, 0.72, .caption)
+        case .display: return (MimiFont.serif(34, relativeTo: .largeTitle), 34, 39, -0.4)
+        case .title: return (MimiFont.serif(26, relativeTo: .title), 26, 31, -0.2)
+        case .heading: return (MimiFont.serif(20, relativeTo: .title3), 20, 25, 0)
+        // Money and counts: the sans, with even-width digits (set in mimiText).
+        case .data: return (MimiFont.sans(26, .bold, relativeTo: .title2), 26, 31, -0.3)
+        case .body: return (MimiFont.sans(17, relativeTo: .body), 17, 22, 0)
+        case .bodySmall: return (MimiFont.sans(15, relativeTo: .subheadline), 15, 20, 0)
+        case .label: return (MimiFont.sans(16, .semibold, relativeTo: .callout), 16, 21, 0)
+        case .eyebrow: return (MimiFont.sans(13, .semibold, relativeTo: .footnote), 13, 17, 0.6)
+        case .nav: return (MimiFont.sans(11, .medium, relativeTo: .caption2), 11, 14, 0)
+        case .receipt: return (MimiFont.sans(13, .medium, relativeTo: .footnote), 13, 18, 0)
+        case .receiptCaps: return (MimiFont.sans(12, .semibold, relativeTo: .caption), 12, 16, 0.6)
         }
     }
 
-    var font: Font { Font.custom(spec.font, size: spec.size, relativeTo: spec.relativeTo) }
+    var font: Font { spec.font }
     var tracking: CGFloat { spec.tracking }
     var lineSpacing: CGFloat { max(0, spec.lineHeight - spec.size * 1.2) }
     var isUppercase: Bool { self == .eyebrow || self == .receiptCaps }
@@ -173,8 +255,7 @@ struct TicketButtonStyle: ButtonStyle {
         var body: some View {
             label
                 .labelStyle(.titleOnly)
-                .font(.custom(MimiFont.chunky, size: 18, relativeTo: .headline))
-                .tracking(-0.2)
+                .font(MimiFont.sans(17, .semibold, relativeTo: .headline))
                 .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                 .minimumScaleFactor(0.8)
                 .multilineTextAlignment(.center)
@@ -282,31 +363,25 @@ struct MimiPressStyle: ButtonStyle {
     }
 }
 
-/// System chrome in the brand: Fraunces titles on butter, Bricolage Grotesque tab labels with tomato for the
+/// System chrome in the brand: serif titles on butter, system tab labels with ink for the
 /// selected tab. Applied once at launch through UIKit appearance proxies.
 enum MimiAppearance {
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> UIColor {
         UIColor { $0.userInterfaceStyle == .dark ? UIColor(hex: dark) : UIColor(hex: light) }
     }
 
-    private static func font(_ name: String, _ size: CGFloat, _ style: UIFont.TextStyle) -> UIFont {
-        let base = UIFont(name: name, size: size) ?? .systemFont(ofSize: size, weight: .semibold)
-        return UIFontMetrics(forTextStyle: style).scaledFont(for: base)
-    }
-
     static func apply() {
         let ink = dynamic(0x2B1B14, 0xF8EBDD)
         let muted = dynamic(0x7B655A, 0xC2AC9E)
-        let tomato = dynamic(0xC8381F, 0xFF7A5C)
         let page = dynamic(0xFFF6EA, 0x140E0B)
         let surface = dynamic(0xFFFDF8, 0x201713)
         let line = dynamic(0xEFDFCC, 0x382A23)
 
         let titleAttributes: [NSAttributedString.Key: Any] = [
-            .font: font("Fraunces-SemiBold", 18, .headline), .foregroundColor: ink,
+            .font: MimiFont.uiSerif(18, .headline), .foregroundColor: ink,
         ]
         let largeTitleAttributes: [NSAttributedString.Key: Any] = [
-            .font: font("Fraunces-SemiBold", 34, .largeTitle), .foregroundColor: ink,
+            .font: MimiFont.uiSerif(34, .largeTitle), .foregroundColor: ink,
         ]
 
         let scrolled = UINavigationBarAppearance()
@@ -325,23 +400,24 @@ enum MimiAppearance {
         UINavigationBar.appearance().compactAppearance = scrolled
         UINavigationBar.appearance().scrollEdgeAppearance = atTop
 
-        let tabs = tabBar(background: surface, line: line, muted: muted, selected: tomato)
+        // Tomato is kept for the one main action on each screen; the selected tab is ink.
+        let tabs = tabBar(background: surface, line: line, muted: muted, selected: ink)
         UITabBar.appearance().standardAppearance = tabs
         UITabBar.appearance().scrollEdgeAppearance = tabs
 
         let segments = UISegmentedControl.appearance()
-        segments.selectedSegmentTintColor = UIColor(hex: 0xC8381F)
+        segments.selectedSegmentTintColor = ink
         segments.backgroundColor = surface
-        segments.setTitleTextAttributes([.font: font("BricolageGrotesque-SemiBold", 13, .footnote), .foregroundColor: UIColor(hex: 0xFFF4E6)], for: .selected)
-        segments.setTitleTextAttributes([.font: font("BricolageGrotesque-Medium", 13, .footnote), .foregroundColor: ink], for: .normal)
+        segments.setTitleTextAttributes([.font: MimiFont.uiSans(13, .semibold, .footnote), .foregroundColor: page], for: .selected)
+        segments.setTitleTextAttributes([.font: MimiFont.uiSans(13, .medium, .footnote), .foregroundColor: ink], for: .normal)
     }
 
     static func tabBar(background: UIColor, line: UIColor, muted: UIColor, selected: UIColor) -> UITabBarAppearance {
         let item = UITabBarItemAppearance()
         item.normal.iconColor = muted
-        item.normal.titleTextAttributes = [.font: font("BricolageGrotesque-Medium", 11, .caption2), .foregroundColor: muted]
+        item.normal.titleTextAttributes = [.font: MimiFont.uiSans(10, .medium, .caption2), .foregroundColor: muted]
         item.selected.iconColor = selected
-        item.selected.titleTextAttributes = [.font: font("BricolageGrotesque-SemiBold", 11, .caption2), .foregroundColor: selected]
+        item.selected.titleTextAttributes = [.font: MimiFont.uiSans(10, .semibold, .caption2), .foregroundColor: selected]
 
         let tabs = UITabBarAppearance()
         tabs.configureWithOpaqueBackground()

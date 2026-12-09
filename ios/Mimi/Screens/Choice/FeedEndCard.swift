@@ -11,7 +11,7 @@ struct FeedEndCard: View {
             Spacer()
             TomatoMark(size: 88)
             Text("That’s every pick")
-                .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
+                .font(MimiFont.serif(32, relativeTo: .largeTitle))
                 .foregroundStyle(Color.mimiOnDark)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)

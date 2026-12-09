@@ -54,7 +54,7 @@ struct MealPhotoView: View {
                                 menuCard(width: geo.size.width)
                             } else {
                                 Text(String(meal.name.prefix(1)))
-                                    .font(.custom("Fraunces-SemiBold", size: monogramSize))
+                                    .font(MimiFont.serif(monogramSize, relativeTo: nil))
                                     .foregroundStyle(Color.mimiOnDark.opacity(0.9))
                                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                             }
@@ -75,12 +75,12 @@ struct MealPhotoView: View {
                 .padding(8)
             VStack(alignment: .leading, spacing: 4) {
                 Text(meal.craving.label.uppercased())
-                    .font(.custom("BricolageGrotesque-SemiBold", size: max(10, min(width * 0.045, 13))))
+                    .font(MimiFont.sans(max(10, min(width * 0.045, 13)), .semibold, relativeTo: nil))
                     .tracking(1)
                     .foregroundStyle(Color.mimiOnDark.opacity(0.75))
                     .lineLimit(1)
                 Text(meal.name)
-                    .font(.custom("Fraunces-SemiBold", size: min(width * 0.11, 34)))
+                    .font(MimiFont.serif(min(width * 0.11, 34), relativeTo: nil))
                     .foregroundStyle(Color.mimiOnDark)
                     .lineLimit(3)
                     .minimumScaleFactor(0.7)

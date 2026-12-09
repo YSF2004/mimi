@@ -59,7 +59,7 @@ is built; all of it still needs a simulator pass.
 - When everything is checked, the list shows a small "Done" stamp in the receipt style. No confetti.
 
 ### 6. Placeholder cards that look designed
-- Use the meal's name set large in Fraunces on the craving's color, with a subtle paper texture. They should look like a menu card, not a missing image.
+- Use the meal's name set large in the serif on the craving's color, with a subtle paper texture. They should look like a menu card, not a missing image.
 
 ### 7. Dark mode
 - Add dark values for every color token in `Theme.swift`, and check every screen in dark mode.
@@ -101,7 +101,7 @@ Why the palette is warm:
 ## Brand marks
 - **Wordmark:** "mimi" in soft, chunky Fraunces Black; tomato-red i-dots, with one small basil leaf on the last i (`Logo`, vector shapes in `WordmarkShapes.swift`). The letters are espresso on light and cream on dark; the dots are always tomato.
 - **Tomato:** the app icon, and `TomatoMark` in the app. It appears only at the app's own moments: the setup welcome, loading (`TomatoLoader` breathes), empty states, errors (tipped over) and the end of a recipe. Don't scatter it as decoration.
-- **Food first, everywhere:** Tonight leads with a big swap photo, and the meal page has a 380pt hero with the name set over it. Browse cards have taller photos and two-line Fraunces titles.
+- **Food first, everywhere:** Tonight leads with a big swap photo, and the meal page has a 380pt hero with the name set over it. Browse cards have taller photos and two-line serif titles.
 
 ## Signature motion
 - **Receipt prints:** on Tonight, each new receipt feeds out from the top over about 0.55s (`ReceiptCard(prints: true)`). It's instant with Reduce Motion, and the shared image is always the full receipt.
@@ -110,7 +110,8 @@ Why the palette is warm:
 
 ## Borrowed from the best food apps (and made Mimi's)
 Studied real screens of Burger King, Uber Eats, Bene Bono and Frichti (Pablooo library), plus DoorDash's well-known patterns.
-- **Chunky display type** (Burger King's soft, heavy headings): big headlines use Fraunces 144pt SuperSoft Wonky Black (`MimiFont.chunky`), the face the wordmark is cut from. Long text, such as cook steps, stays in Fraunces SemiBold.
+- **Type: two faces.** The system sans (SF Pro) sets everything you read to use the app: labels, body, buttons and every number, prices included, with even-width digits. The serif sets dish names and headings, the menu voice: Lyon Text when a licensed copy is bundled (add the files to `Resources/Fonts` and `UIAppFonts`; `MimiFont` finds it by name), otherwise Georgia, which ships with iOS. Lyon Text is a commercial face and is not in the repo. The wordmark stays drawn from Fraunces (OFL).
+- **Tomato has one job:** the main action on each screen (Make my list, Start cooking, Get started). System controls, the selected tab, ticks, progress and the list bar are ink or espresso.
 - **Craving shortcuts** (DoorDash's cuisine row): round photos at the top of Browse jump to each craving row.
 - **Badges** (DoorDash's "Most loved"): "SMART PICK" in yolk on meals that are another meal's cheaper swap for your goal.
 - **Cart bar** (Burger King's "My cart", Bene Bono's struck-through total): a tomato `ListBar` on Browse showing your list, items left and $new ~~$old~~. Tap to open the list.

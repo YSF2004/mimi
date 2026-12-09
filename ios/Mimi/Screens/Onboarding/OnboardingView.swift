@@ -106,10 +106,18 @@ struct OnboardingView: View {
                     .clipped()
                     .blur(radius: step == 0 ? 0 : 22)
                     .overlay {
+                        // On the welcome the dish stays bright: shade only under the clock and
+                        // under the words. Behind the questions it dims to a warm blur.
                         LinearGradient(
-                            stops: [
-                                .init(color: Color.mimiSurfaceInverse.opacity(step == 0 ? 0.25 : 0.82), location: 0),
-                                .init(color: Color.mimiSurfaceInverse.opacity(step == 0 ? 0.05 : 0.86), location: 0.22),
+                            stops: step == 0 ? [
+                                .init(color: Color.mimiSurfaceInverse.opacity(0.35), location: 0),
+                                .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.16),
+                                .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.5),
+                                .init(color: Color.mimiSurfaceInverse.opacity(0.9), location: 0.7),
+                                .init(color: Color.mimiSurfaceInverse, location: 0.82),
+                            ] : [
+                                .init(color: Color.mimiSurfaceInverse.opacity(0.82), location: 0),
+                                .init(color: Color.mimiSurfaceInverse.opacity(0.86), location: 0.22),
                                 .init(color: Color.mimiSurfaceInverse.opacity(0.92), location: 0.44),
                                 .init(color: Color.mimiSurfaceInverse, location: 0.6),
                             ],
@@ -134,20 +142,12 @@ struct OnboardingView: View {
                     .padding(.leading, -Space.md)
             }
             Logo(size: 32, tone: .dark)
+            // The photo says the rest: one line, then Get started. The pick itself explains
+            // protein, prices and the list the first time it's on screen.
             Text("Good meals for\nunder $5 a serving.")
                 .mimiText(.display)
                 .foregroundStyle(Color.mimiOnDark)
                 .accessibilityAddTraits(.isHeader)
-            Text("Mimi picks a meal you’ll want, with at least 20g of protein, and writes your grocery list.")
-                .mimiText(.body)
-                .foregroundStyle(Color.mimiOnDark.opacity(0.8))
-            if mode == .firstRun, let meal = showcase {
-                // The photo's dish, in the same terms as every pick: what it costs a serving.
-                Text("Like \(meal.name.lowercased()): about \(Format.money(meal.priceCentsPerServing)) a serving, ready in \(meal.timeMinutes) min. Estimated prices.")
-                    .font(.custom("BricolageGrotesque-SemiBold", size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(Color.mimiHighlight)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         }
     }
 

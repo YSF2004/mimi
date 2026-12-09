@@ -151,9 +151,9 @@ struct TonightView: View {
     private var topBar: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
             HStack(spacing: Space.md) {
-                // Anchored to the day, like a menu: "Thursday dinner".
-                Text("\(Date.now.formatted(.dateTime.weekday(.wide)))’s pick")
-                    .font(.custom(MimiFont.chunky, size: 24, relativeTo: .title2))
+                // The same name as the tab and the widget: the pick.
+                Text("Today’s pick")
+                    .font(MimiFont.serif(24, relativeTo: .title2))
                     .foregroundStyle(Color.mimiOnDark)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)

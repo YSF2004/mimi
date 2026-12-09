@@ -35,7 +35,7 @@ struct ListBar: View {
                     }
                     Spacer(minLength: Space.sm)
                     Text(total)
-                        .font(.custom("BricolageGrotesque-SemiBold", size: 17, relativeTo: .headline))
+                        .font(MimiFont.sans(17, .semibold, relativeTo: .headline))
                         .monospacedDigit()
                         .foregroundStyle(Color.mimiOnDark)
                     Image(systemName: "chevron.up")
@@ -47,7 +47,8 @@ struct ListBar: View {
                 .padding(.leading, Space.sm)
                 .padding(.trailing, Space.md)
                 .padding(.vertical, Space.sm)
-                .background(Color.mimiActionFill, in: Capsule())
+                .background(Color.mimiSurfaceInverse, in: Capsule())
+                .overlay(Capsule().strokeBorder(Color.mimiOnDark.opacity(0.1)))
                 .shadow(color: Color.mimiSurfaceInverse.opacity(0.25), radius: 14, x: 0, y: 8)
             }
             .buttonStyle(MimiPressStyle())
@@ -56,6 +57,14 @@ struct ListBar: View {
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .padding(.horizontal, Space.lg)
             .padding(.bottom, Space.sm)
+            .background(alignment: .bottom) {
+                // The page fades out behind the bar, so headings slide under it instead of
+                // peeking out around its corners.
+                LinearGradient(colors: [Color.mimiBg.opacity(0), Color.mimiBg], startPoint: .top, endPoint: .center)
+                    .padding(.top, -Space.xl)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             .accessibilityLabel("Your list for \(chosen.name), \(left) items left, about \(total) at the register")
             .accessibilityHint("Opens the grocery list")
             .transition(.move(edge: .bottom).combined(with: .opacity))

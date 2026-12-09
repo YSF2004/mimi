@@ -13,7 +13,7 @@ struct TonightButtonStyle: ButtonStyle {
                 .makeBody(configuration: configuration)
         } else {
             configuration.label
-                .font(.custom(MimiFont.chunky, size: 17, relativeTo: .headline))
+                .font(MimiFont.sans(17, .semibold, relativeTo: .headline))
                 .foregroundStyle(Color.mimiOnDark)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 50)

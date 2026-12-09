@@ -111,7 +111,7 @@ struct DiscoverView: View {
             HStack(spacing: 8) {
                 CravingArt(craving: section.craving, size: 30)
                 Text(section.craving.label)
-                    .font(.custom(MimiFont.chunky, size: 22, relativeTo: .title3))
+                    .font(MimiFont.serif(22, relativeTo: .title3))
                     .foregroundStyle(Color.mimiInk)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -211,7 +211,7 @@ struct DiscoverView: View {
                 .overlay(alignment: .topTrailing) {
                     if !appState.savedMealIds.isEmpty && !showSaved {
                         Text("\(appState.savedMealIds.count)")
-                            .font(.custom("BricolageGrotesque-SemiBold", size: 11, relativeTo: .caption2))
+                            .font(MimiFont.sans(11, .semibold, relativeTo: .caption2))
                             .foregroundStyle(Color.mimiOnDark)
                             .padding(.horizontal, 5)
                             .frame(minWidth: 18, minHeight: 18)

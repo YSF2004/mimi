@@ -90,7 +90,7 @@ struct PantryView: View {
                     .scaleEffect(have ? 1.06 : 1)
                     .accessibilityHidden(true)
                 Text(name)
-                    .font(.custom("BricolageGrotesque-SemiBold", size: 13, relativeTo: .footnote))
+                    .font(MimiFont.sans(13, .semibold, relativeTo: .footnote))
                     .foregroundStyle(have ? Color.mimiInk : Color.mimiInkMuted)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)

@@ -52,8 +52,7 @@ struct FeedPage: View {
                     // climbs into the filters at the top.
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 Button(action: isOnList ? onOpenList : onChoose) {
-                    // What the list will come to, said before the tap, so $22 at the register is no surprise.
-                    Text(isOnList ? "On your list · Open it" : "Make my list · about \(Format.approxMoney(appState.registerCents(for: meal)))")
+                    Text(isOnList ? "On your list · Open it" : "Make my list")
                 }
                 .buttonStyle(TonightButtonStyle(kind: .primary))
                 .padding(.top, Space.lg)
@@ -86,7 +85,7 @@ struct FeedPage: View {
             Button(action: onOpen) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(Format.money(meal.priceCentsPerServing))
-                        .font(.custom(MimiFont.chunky, size: 54, relativeTo: .largeTitle))
+                        .font(MimiFont.sans(54, .bold, relativeTo: .largeTitle))
                         // Already poster-sized; growing it further pushes the page up under the
                         // title at the largest text sizes. The words beside it still scale.
                         .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -96,7 +95,7 @@ struct FeedPage: View {
                         .minimumScaleFactor(0.5)
                         .shadow(color: .black.opacity(0.45), radius: 12, y: 2)
                     Text("a serving")
-                        .font(.custom("BricolageGrotesque-Medium", size: 17, relativeTo: .headline))
+                        .font(MimiFont.sans(17, .medium, relativeTo: .headline))
                         .foregroundStyle(Color.mimiOnDark.opacity(0.8))
                 }
             }
@@ -107,7 +106,7 @@ struct FeedPage: View {
 
             Button(action: onOpen) {
                 Text(meal.name)
-                    .font(.custom(MimiFont.chunky, size: 32, relativeTo: .title))
+                    .font(MimiFont.serif(32, relativeTo: .title))
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .foregroundStyle(Color.mimiOnDark)
                     .multilineTextAlignment(.leading)
@@ -121,12 +120,18 @@ struct FeedPage: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(Format.number(meal.proteinG))g protein · \(meal.timeMinutes) min")
-                    .font(.custom("BricolageGrotesque-Medium", size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.85))
-                // Where the price comes from, worded the same on every screen.
+                    .font(MimiFont.sans(15, .medium, relativeTo: .subheadline))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.9))
+                // What the list comes to, in the same breath as the price a serving, so the
+                // store total is never a surprise. Then where the prices come from.
+                Text(appState.storeLine(for: meal))
+                    .font(MimiFont.sans(15, relativeTo: .subheadline))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.9))
+                    .padding(.top, Space.xs)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(priceSourceLine(meals: [meal]))
-                    .font(.custom("BricolageGrotesque-Medium", size: 13, relativeTo: .footnote))
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.65))
+                    .font(MimiFont.sans(13, .medium, relativeTo: .footnote))
+                    .foregroundStyle(Color.mimiOnDark.opacity(0.78))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .rise(isActive, order: 2)

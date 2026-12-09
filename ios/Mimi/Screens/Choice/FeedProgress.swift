@@ -1,7 +1,9 @@
 import SwiftUI
 import MimiCore
 
-/// Where you are in the feed: a slim track on the right edge with a segment that slides.
+/// Where you are in the feed: "2 of 9" and a slim track on the right edge. Both show while you
+/// swipe and fade once you settle, so a still page is only the dish (a track that stays reads as a
+/// stray scroll bar).
 struct FeedProgress: View {
     let index: Int
     let total: Int
@@ -13,7 +15,7 @@ struct FeedProgress: View {
         let segment = max(height / CGFloat(max(total, 1)), 10)
         HStack(spacing: 8) {
         Text("\(min(index + 1, total)) of \(total)")
-            .font(.custom("BricolageGrotesque-Medium", size: 12, relativeTo: .caption2))
+            .font(MimiFont.sans(12, .medium, relativeTo: .caption2))
             .foregroundStyle(Color.mimiOnDark)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
@@ -31,6 +33,7 @@ struct FeedProgress: View {
                     .offset(y: (height - segment) * CGFloat(index) / CGFloat(max(total - 1, 1)))
                     .animation(Motion.settle, value: index)
             }
+            .opacity(showCount ? 1 : 0)
         }
         // One element for the count and the track, so VoiceOver's frame isn't a 3pt sliver.
         .accessibilityElement(children: .ignore)

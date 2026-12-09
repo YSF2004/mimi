@@ -53,7 +53,7 @@ struct AtHomeSection: View {
                             withAnimation(Motion.settle) { appState.pantry.toggle(row.name) }
                         } label: {
                             Text(always ? "Always" : "Always?")
-                                .font(.custom("BricolageGrotesque-SemiBold", size: 12, relativeTo: .caption))
+                                .font(MimiFont.sans(12, .semibold, relativeTo: .caption))
                                 .foregroundStyle(always ? Color.mimiOnDark : Color.mimiAccent)
                                 .padding(.horizontal, 10)
                                 .frame(minHeight: 28)

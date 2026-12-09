@@ -110,7 +110,7 @@ struct MealDetailView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             // Just the name over the photo. How the photos were made is said once, in About.
                             Text(meal.name)
-                                .font(.custom(MimiFont.chunky, size: 32, relativeTo: .largeTitle))
+                                .font(MimiFont.serif(32, relativeTo: .largeTitle))
                                 .foregroundStyle(Color.mimiOnDark)
                                 .lineLimit(2)
                                 .minimumScaleFactor(0.8)
@@ -125,7 +125,7 @@ struct MealDetailView: View {
                 VStack(alignment: .leading, spacing: Space.xs) {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(Format.money(meal.priceCentsPerServing))
-                            .font(.custom(MimiFont.chunky, size: 44, relativeTo: .largeTitle))
+                            .font(MimiFont.sans(44, .bold, relativeTo: .largeTitle))
                             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                             .monospacedDigit()
                             .foregroundStyle(Color.mimiInk)
@@ -137,6 +137,12 @@ struct MealDetailView: View {
                     Text("\(Format.number(meal.proteinG))g protein · \(meal.kcal) kcal · \(meal.timeMinutes) min")
                         .mimiText(.body)
                         .foregroundStyle(Color.mimiInk)
+                    // The store total beside the price a serving, said before the tap.
+                    Text(appState.storeLine(for: meal))
+                        .mimiText(.body)
+                        .foregroundStyle(Color.mimiInk)
+                        .padding(.top, Space.xs)
+                        .fixedSize(horizontal: false, vertical: true)
                     Text(priceSourceLine(meals: [meal]))
                         .mimiText(.bodySmall)
                         .foregroundStyle(Color.mimiInkMuted)
@@ -179,8 +185,7 @@ struct MealDetailView: View {
                 router.listMade(offerReminder: appState.choose(meal.id))
             }
         } label: {
-            // What the list will come to, said before the tap.
-            Text(isOnList ? "On your list · Open it" : "Make my list · about \(Format.approxMoney(appState.registerCents(for: meal)))")
+            Text(isOnList ? "On your list · Open it" : "Make my list")
         }
         .buttonStyle(PrimaryButtonStyle())
         .padding(.horizontal, Space.xl)
@@ -205,12 +210,12 @@ struct MealDetailView: View {
             VStack(alignment: .leading, spacing: Space.lg) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("How to make it")
-                        .font(.custom(MimiFont.chunky, size: 26, relativeTo: .title2))
+                        .font(MimiFont.serif(26, relativeTo: .title2))
                         .foregroundStyle(Color.mimiInk)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: Space.sm)
                     Label { Text("\(meal.steps.count) steps · \(meal.timeMinutes) min") } icon: { MiIcon(.timer, size: 13, relativeTo: .caption) }
-                        .font(.custom("BricolageGrotesque-SemiBold", size: 12, relativeTo: .caption))
+                        .font(MimiFont.sans(12, .semibold, relativeTo: .caption))
                         .foregroundStyle(Color.mimiInkMuted)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The list's checkbox. Checking it fills the circle with tomato and the tick draws itself in;
+/// The list's checkbox. Checking it fills the circle with ink and the tick draws itself in;
 /// unchecking runs it back.
 struct TickBox: View {
     let isChecked: Bool
@@ -12,12 +12,12 @@ struct TickBox: View {
                 .strokeBorder(Color.mimiInkMuted, lineWidth: 2)
                 .opacity(isChecked ? 0 : 1)
             Circle()
-                .fill(Color.mimiAccent)
+                .fill(Color.mimiInk)
                 .scaleEffect(isChecked ? 1 : 0.4)
                 .opacity(isChecked ? 1 : 0)
             TickShape()
                 .trim(from: 0, to: isChecked ? 1 : 0)
-                .stroke(Color.mimiOnDark, style: StrokeStyle(lineWidth: size * 0.1, lineCap: .round, lineJoin: .round))
+                .stroke(Color.mimiBg, style: StrokeStyle(lineWidth: size * 0.1, lineCap: .round, lineJoin: .round))
                 .padding(size * 0.18)
         }
         .frame(width: size, height: size)
