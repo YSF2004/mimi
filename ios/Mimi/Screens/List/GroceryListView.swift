@@ -189,7 +189,7 @@ struct GroceryListView: View {
                 } label: {
                     Label { Text("Prices off? Enter what you pay") } icon: { MiIcon(.tag, size: 16, relativeTo: .subheadline) }
                         .mimiText(.label)
-                        .foregroundStyle(Color.mimiAction)
+                        .foregroundStyle(Color.mimiInk)
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(.plain)

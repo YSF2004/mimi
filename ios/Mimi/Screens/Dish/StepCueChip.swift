@@ -9,7 +9,7 @@ struct StepCueChip: View {
         let isTime: Bool = { if case .time = cue { return true }; return false }()
         Label { Text(cue.text) } icon: { MiIcon(isTime ? .timer : .flame, size: 13, relativeTo: .caption) }
             .font(MimiFont.sans(12, .semibold, relativeTo: .caption))
-            .foregroundStyle(isTime ? Color.mimiInk : Color.mimiAction)
+            .foregroundStyle(Color.mimiInk)
             .padding(.horizontal, 9)
             .padding(.vertical, 4)
             .background(isTime ? Color.mimiHighlight.opacity(0.3) : Color.mimiAction.opacity(0.12), in: Capsule())

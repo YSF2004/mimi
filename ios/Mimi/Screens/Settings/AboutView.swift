@@ -81,6 +81,14 @@ struct AboutView: View {
                     }
                     .mimiRow()
                 }
+                // Required by the free Icons8 licence: one visible, tappable link to icons8.com.
+                Link(destination: URL(string: "https://icons8.com")!) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Icons by Icons8").mimiText(.body).foregroundStyle(Color.mimiInk)
+                        Text("icons8.com").mimiText(.bodySmall).foregroundStyle(Color.mimiInkMuted)
+                    }
+                }
+                .mimiRow()
                 Text("Sounds were made for Mimi.")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInkMuted)

@@ -80,7 +80,6 @@ struct RegionPrompt: View {
         Button(action: open) {
             HStack(spacing: Space.sm) {
                 MiIcon(.tag, size: 17, relativeTo: .subheadline)
-                    .foregroundStyle(Color.mimiAccent)
                 Text("US average prices. Use your region’s")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInk)
@@ -106,7 +105,6 @@ struct PantryPrompt: View {
         Button(action: open) {
             HStack(spacing: Space.sm) {
                 MiIcon(.pantry, size: 17, relativeTo: .subheadline)
-                    .foregroundStyle(Color.mimiAccent)
                 Text("Rice or oil at home? Set up your pantry")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInk)
