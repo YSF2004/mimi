@@ -33,6 +33,26 @@ final class FlowTests: XCTestCase {
         print("FLOW back on the dish; list reopened")
     }
 
+    /// Settings opens from its launch arg, and About carries the Icons8 credit the free licence
+    /// requires: a visible, tappable link.
+    func testSettingsCredit() {
+        let app = launch(["-mimiSheet", "settings"])
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10), "-mimiSheet settings didn't open Settings")
+        app.buttons["About mimi"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["About"].waitForExistence(timeout: 5), "About didn't open")
+
+        // About is a lazy list: the credit row only exists once it's scrolled near.
+        let credit = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label BEGINSWITH 'Icons by Icons8'")).firstMatch
+        for _ in 0..<10 where !(credit.exists && credit.isHittable) { app.swipeUp() }
+        XCTAssertTrue(credit.exists && credit.isHittable, "About has no visible Icons8 credit")
+        print("FLOW credit element type: \(credit.elementType.rawValue)")
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.lifetime = .keepAlways
+        add(shot)
+        print("FLOW settings opened; credit visible: \(credit.label)")
+    }
+
     /// From Browse: the dish page has the same one button, and it makes the same list.
     func testDishToList() {
         let app = launch(["-mimiFresh", "YES", "-mimiMeal", "red-lentil-dal"])

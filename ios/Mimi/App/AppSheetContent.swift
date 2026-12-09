@@ -17,6 +17,8 @@ struct AppSheetContent: View {
             .presentationCornerRadius(28)
         case .preferences:
             OnboardingView(mode: .edit, initial: appState.effectivePreferences)
+        case .settings:
+            NavigationStack { SettingsView() }
         }
     }
 }

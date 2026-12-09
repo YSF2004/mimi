@@ -34,6 +34,7 @@ struct RootView: View {
     #if DEBUG
     @State private var debugCook: Meal?
     @State private var debugWidgets = false
+    @State private var debugAbout = false
     #endif
 
     /// Mimi's own tab icons: an outline when idle, filled when it's the tab you're on.
@@ -87,7 +88,7 @@ struct RootView: View {
         // -mimiMute YES (no sound effects),
         // -mimiSwap tab|sheet|today|clear (today's pick on the list: on the List tab, in its sheet, or closed on Choice; clear undoes it),
         // -mimiCheck <n> (first n rows checked, see GroceryListView), -mimiCook <meal id> (cook mode),
-        // -mimiOnboarding YES (first-run setup), -mimiSheet settings (see TonightView),
+        // -mimiOnboarding YES (first-run setup), -mimiSheet settings|about (Settings, or its About page, open),
         // -mimiPrices YES (Your prices, from the list), -mimiWidgets YES (every widget size, see WidgetGallery),
         // -mimiRegion northeast|midwest|south|west|us (where prices are for), -mimiServings <1–8>,
         // -mimiFresh YES (no dinner picked, no list)
@@ -123,6 +124,13 @@ struct RootView: View {
             if let id = defaults.string(forKey: "mimiCook") {
                 debugCook = appState.meals.first { $0.id == id }
             }
+            // Runs here, after onboarding is skipped, so the sheet isn't asked for under the
+            // first-run cover (which is why it once opened nothing from the pick's own onAppear).
+            switch defaults.string(forKey: "mimiSheet") {
+            case "settings": router.open(.settings)
+            case "about": debugAbout = true
+            default: break
+            }
             if defaults.bool(forKey: "mimiOnboarding") { appState.preferences = nil }
             if defaults.bool(forKey: "mimiWidgets") { debugWidgets = true }
             if let region = defaults.string(forKey: "mimiRegion") {
@@ -131,6 +139,7 @@ struct RootView: View {
         }
         .fullScreenCover(item: $debugCook) { CookModeView(meal: $0, servings: appState.servings).environment(appState).environment(router) }
         .fullScreenCover(isPresented: $debugWidgets) { WidgetGallery().environment(appState).environment(router) }
+        .fullScreenCover(isPresented: $debugAbout) { NavigationStack { AboutView() }.environment(appState).environment(router) }
         #endif
         // Widget taps and links: mimi://tonight
         .onOpenURL { _ in router.show(.tonight) }

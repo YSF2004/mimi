@@ -10,7 +10,7 @@
 #   -mimiTab browse|list   -mimiMeal <meal id>   (the dish page)
 #   -mimiSwap tab|sheet|today|clear   (today's pick on the list: on the List tab, in the sheet, or closed on Choice; clear undoes it)
 #   -mimiFresh YES   (no dinner picked, no list)
-#   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet settings   -mimiPrices YES   -mimiServings <1–8>
+#   -mimiCheck <n>   -mimiCook <meal id>   -mimiOnboarding YES   -mimiSheet settings|about   -mimiPrices YES   -mimiServings <1–8>
 #   -mimiWidgets YES   (every widget size)   -mimiRegion northeast|midwest|south|west|us
 #   ios/verify/shoot.sh uitest <Class[/test]>    one UI test, e.g. FlowTests (prints FLOW and VO lines)
 #   ios/verify/shoot.sh audit                    Apple's accessibility audit on the main screens (UI tests)

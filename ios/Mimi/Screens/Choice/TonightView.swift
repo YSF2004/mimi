@@ -11,7 +11,6 @@ struct TonightView: View {
     @State private var position: String?
     @State private var toast: Toast?
     @State private var openMeal: MealRoute?
-    @State private var showSettings = false
     @State private var showHint = false
     /// The feed's order for this visit. Re-sorted when preferences or the day change,
     /// never mid-scroll, so a page doesn't jump while you're looking at it.
@@ -33,13 +32,6 @@ struct TonightView: View {
 
     var body: some View {
         feedScreen
-            .sheet(isPresented: $showSettings) { NavigationStack { SettingsView() } }
-            #if DEBUG
-            // Screenshot hook (debug builds only): -mimiSheet settings opens Settings.
-            .onAppear {
-                if UserDefaults.standard.string(forKey: "mimiSheet") == "settings" { showSettings = true }
-            }
-            #endif
     }
 
     private var feedScreen: some View {
@@ -181,7 +173,7 @@ struct TonightView: View {
 
     /// Settings: everything set once and left alone.
     private var settingsButton: some View {
-        Button { showSettings = true } label: {
+        Button { router.open(.settings) } label: {
             Image(systemName: "gearshape")
                 .symbolSize(18, weight: .semibold)
                 .foregroundStyle(Color.mimiOnDark)

@@ -5,6 +5,8 @@ enum AppSheet: String, Identifiable {
     case list
     /// Goal and foods to skip.
     case preferences
+    /// Everything set once and left alone (opened from the pick's gear).
+    case settings
 
     var id: String { rawValue }
 }
