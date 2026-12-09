@@ -42,8 +42,6 @@ final class AppState {
     }
     /// Shows the grocery list as a sheet over whatever screen chose the meal; not persisted.
     var showList = false
-    /// The button the list sheet zooms out of (a zoomSource id), so the list grows from the tap.
-    var listSource = ""
     /// Shows the preferences sheet from Tonight; not persisted.
     var showPreferences = false
 
@@ -144,12 +142,6 @@ final class AppState {
             reminderOffered = true
             pendingReminderOffer = true
         }
-        showList = true
-    }
-
-    /// Opens the list, zooming out of the button with zoom id `source`.
-    func openList(from source: String) {
-        listSource = source
         showList = true
     }
 

@@ -197,7 +197,7 @@ struct TonightView: View {
                 openMeal = MealRoute(mealId: meal.id)
             },
             onChoose: { commit(meal) },
-            onOpenList: { appState.openList(from: "list-choice-\(meal.id)") }
+            onOpenList: { appState.showList = true }
         )
         .accessibilityAction(named: "Next meal") { step(by: 1, total: total, from: number - 1) }
         .accessibilityAction(named: "Previous meal") { step(by: -1, total: total, from: number - 1) }
@@ -215,7 +215,6 @@ struct TonightView: View {
     private func commit(_ meal: Meal) {
         dismissHint()
         SoundEffects.shared.play(.print)
-        appState.listSource = "list-choice-\(meal.id)"
         appState.choose(meal.id)
     }
 
@@ -308,7 +307,6 @@ private struct FeedPage: View {
                     Text(isOnList ? "On your list · Open it" : "Make my list · about \(Format.approxMoney(appState.registerCents(for: meal)))")
                 }
                 .buttonStyle(TonightButtonStyle(kind: .primary))
-                .zoomSource("list-choice-\(meal.id)")
                 .padding(.top, Space.lg)
                 .rise(isActive, order: 4)
             }

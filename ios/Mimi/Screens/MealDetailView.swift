@@ -172,10 +172,9 @@ struct MealDetailView: View {
         let isOnList = appState.chosenMealId == meal.id
         return Button {
             if isOnList {
-                appState.openList(from: "list-dish-\(meal.id)")
+                appState.showList = true
             } else {
                 SoundEffects.shared.play(.pop)
-                appState.listSource = "list-dish-\(meal.id)"
                 appState.choose(meal.id)
             }
         } label: {
@@ -183,7 +182,6 @@ struct MealDetailView: View {
             Text(isOnList ? "On your list · Open it" : "Make my list · about \(Format.approxMoney(appState.registerCents(for: meal)))")
         }
         .buttonStyle(PrimaryButtonStyle())
-        .zoomSource("list-dish-\(meal.id)")
         .padding(.horizontal, Space.xl)
         .padding(.top, Space.sm)
         .padding(.bottom, Space.sm)
