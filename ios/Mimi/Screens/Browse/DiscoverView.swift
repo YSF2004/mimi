@@ -50,7 +50,9 @@ struct DiscoverView: View {
         let sections = cravingSections(filtered)
 
         return ScrollView {
-            VStack(alignment: .leading, spacing: Space.xl) {
+            // Lazy: only the craving rows on screen are built. Building all twelve (about 36 photo
+            // cards) before the first frame left Browse blank for most of a second on first open.
+            LazyVStack(alignment: .leading, spacing: Space.xl) {
                 HStack {
                     Logo()
                     Spacer()
