@@ -28,7 +28,7 @@ The swap is matched to the craving, not to a diet: same kind of dinner, cheaper,
 
 ## Capabilities and Constraints
 
-- Native SwiftUI app for iPhone, iOS 17+, plus a WidgetKit widget. No account, no server; everything stays on the device.
+- Native SwiftUI app for iPhone, iOS 18+, plus a WidgetKit widget and a Live Activity for shopping. No account, no server; everything stays on the device.
 - 80 meals in 12 cravings. Prices in US dollars: BLS U.S. city averages, medians of real U.S. shelf prices from Open Prices (Open Food Facts), and labelled sample prices; people can enter their own prices.
 - Honesty rules from the original brief, binding:
   - Every price shows a small source and date label. Sample prices are never presented as live.

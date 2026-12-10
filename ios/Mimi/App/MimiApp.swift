@@ -3,8 +3,8 @@ import MimiCore
 
 @main
 struct MimiApp: App {
-    @State private var appState = AppState()
-    @State private var router = Router()
+    @State private var appState = AppState.shared
+    @State private var router = Router.shared
 
     init() {
         MimiAppearance.apply()
@@ -34,6 +34,7 @@ struct RootView: View {
     #if DEBUG
     @State private var debugCook: Meal?
     @State private var debugWidgets = false
+    @State private var debugActivity = false
     @State private var debugAbout = false
     /// The launch options apply once. The root appears again whenever a zoomed sheet closes, and
     /// -mimiFresh would otherwise wipe the list the person just made.
@@ -93,6 +94,7 @@ struct RootView: View {
         // -mimiCheck <n> (first n rows checked, see GroceryListView), -mimiCook <meal id> (cook mode),
         // -mimiOnboarding YES (first-run setup), -mimiSheet settings|about (Settings, or its About page, open),
         // -mimiPrices YES (Your prices, from the list), -mimiWidgets YES (every widget size, see WidgetGallery),
+        // -mimiActivity YES (the shop's Live Activity in every state, see ActivityGallery),
         // -mimiRegion northeast|midwest|south|west|us (where prices are for), -mimiServings <1–8>,
         // -mimiFresh YES (no dinner picked, no list)
         .onAppear {
@@ -138,16 +140,18 @@ struct RootView: View {
             }
             if defaults.bool(forKey: "mimiOnboarding") { appState.preferences = nil }
             if defaults.bool(forKey: "mimiWidgets") { debugWidgets = true }
+            if defaults.bool(forKey: "mimiActivity") { debugActivity = true }
             if let region = defaults.string(forKey: "mimiRegion") {
                 appState.priceRegion = PriceRegion(rawValue: region)
             }
         }
         .fullScreenCover(item: $debugCook) { CookModeView(meal: $0, servings: appState.servings).environment(appState).environment(router) }
         .fullScreenCover(isPresented: $debugWidgets) { WidgetGallery().environment(appState).environment(router) }
+        .fullScreenCover(isPresented: $debugActivity) { ActivityGallery().environment(appState).environment(router) }
         .fullScreenCover(isPresented: $debugAbout) { NavigationStack { AboutView() }.environment(appState).environment(router) }
         #endif
-        // Widget taps and links: mimi://tonight
-        .onOpenURL { _ in router.show(.tonight) }
+        // Widget taps and links: mimi://tonight, and mimi://list from the shop on the Lock Screen.
+        .onOpenURL { url in router.show(url.host == "list" ? .list : .tonight) }
         .sheet(item: $router.sheet, onDismiss: router.sheetDismissed) { sheet in
             AppSheetContent(sheet: sheet)
                 .environment(\.mealZoomNamespace, mealZoom)
