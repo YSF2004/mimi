@@ -30,14 +30,47 @@ struct MealZoomSource: ViewModifier {
     }
 }
 
-/// Makes a meal page zoom out of its card.
+/// Makes a meal page zoom out of its card. With no id, it opens the normal way.
 struct MealZoomDestination: ViewModifier {
-    let mealId: String
+    let mealId: String?
     @Environment(\.mealZoomNamespace) private var namespace
 
     func body(content: Content) -> some View {
-        if #available(iOS 18.0, *), let namespace {
+        if #available(iOS 18.0, *), let namespace, let mealId {
             content.navigationTransition(.zoom(sourceID: mealId, in: namespace))
+        } else {
+            content
+        }
+    }
+}
+
+private struct SheetZoomAllowedKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
+extension EnvironmentValues {
+    /// False inside the list sheet: a dish opened there must not become a second place for the
+    /// list to zoom back into.
+    var sheetZoomAllowed: Bool {
+        get { self[SheetZoomAllowedKey.self] }
+        set { self[SheetZoomAllowedKey.self] = newValue }
+    }
+}
+
+/// Marks a button as the place a sheet grows out of: the button turns into the sheet, and the
+/// sheet shrinks back into it. Zoom sources only take rounded rectangles, so the button's shape
+/// is given as its corner radius.
+struct SheetZoomSource: ViewModifier {
+    let id: String
+    let cornerRadius: CGFloat
+    @Environment(\.mealZoomNamespace) private var namespace
+    @Environment(\.sheetZoomAllowed) private var allowed
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *), let namespace, allowed {
+            content.matchedTransitionSource(id: id, in: namespace) { source in
+                source.clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            }
         } else {
             content
         }
@@ -47,6 +80,11 @@ struct MealZoomDestination: ViewModifier {
 extension View {
     /// Marks this view as the place a pushed page or a sheet zooms out of (iOS 18+).
     func zoomSource(_ id: String) -> some View { modifier(MealZoomSource(mealId: id)) }
-    /// Makes this page or sheet zoom out of the view marked with `id` (iOS 18+).
-    func zoomDestination(_ id: String) -> some View { modifier(MealZoomDestination(mealId: id)) }
+    /// Makes this page or sheet zoom out of the view marked with `id` (iOS 18+); nil opens it the
+    /// normal way.
+    func zoomDestination(_ id: String?) -> some View { modifier(MealZoomDestination(mealId: id)) }
+    /// Marks a button as the place a sheet grows out of, with the button's corners (iOS 18+).
+    func sheetZoomSource(_ id: String, cornerRadius: CGFloat) -> some View {
+        modifier(SheetZoomSource(id: id, cornerRadius: cornerRadius))
+    }
 }

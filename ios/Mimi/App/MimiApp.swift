@@ -35,6 +35,9 @@ struct RootView: View {
     @State private var debugCook: Meal?
     @State private var debugWidgets = false
     @State private var debugAbout = false
+    /// The launch options apply once. The root appears again whenever a zoomed sheet closes, and
+    /// -mimiFresh would otherwise wipe the list the person just made.
+    @State private var debugApplied = false
     #endif
 
     /// Mimi's own tab icons: an outline when idle, filled when it's the tab you're on.
@@ -93,6 +96,8 @@ struct RootView: View {
         // -mimiRegion northeast|midwest|south|west|us (where prices are for), -mimiServings <1–8>,
         // -mimiFresh YES (no dinner picked, no list)
         .onAppear {
+            guard !debugApplied else { return }
+            debugApplied = true
             let defaults = UserDefaults.standard
             if defaults.bool(forKey: "mimiMute") { SoundEffects.shared.isEnabled = false }
             if appState.preferences == nil, defaults.bool(forKey: "mimiSkipOnboarding") {

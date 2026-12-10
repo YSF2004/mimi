@@ -17,7 +17,7 @@ struct ListBar: View {
             let total = Format.approxMoney(checkout(toBuy).registerCents)
 
             Button {
-                router.open(.list)
+                router.open(.list, zoomingFrom: "list-bar")
             } label: {
                 HStack(spacing: Space.md) {
                     MealPhotoView(meal: chosen, monogramSize: 16)
@@ -52,6 +52,7 @@ struct ListBar: View {
                 .shadow(color: Color.mimiSurfaceInverse.opacity(0.25), radius: 14, x: 0, y: 8)
             }
             .buttonStyle(MimiPressStyle())
+            .sheetZoomSource("list-bar", cornerRadius: 28)
             // A floating bar over the page: at accessibility sizes it would cover the content it
             // floats over. VoiceOver reads the full label below at any size.
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)

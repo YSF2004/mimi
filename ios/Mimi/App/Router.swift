@@ -9,6 +9,8 @@ final class Router {
     var tab: AppTab = .tonight
     var browsePath = NavigationPath()
     var sheet: AppSheet?
+    /// The button the open sheet grew out of (iOS 18), so it shrinks back into it. Nil slides up.
+    var sheetZoomSource: String?
     /// The one-time "Remind me at 5pm?" question.
     var showReminderOffer = false
     /// Set by the first list; the reminder is offered once the list sheet closes.
@@ -19,7 +21,11 @@ final class Router {
     /// switch to their on-dark drawings (they're Icons8 files in fixed colours, not tinted).
     var darkTabBar = false
 
-    func open(_ sheet: AppSheet) {
+    /// Opens a sheet. With `zoomingFrom`, it grows out of the button marked with that id
+    /// (`sheetZoomSource`). Asking for the sheet that's already up changes nothing.
+    func open(_ sheet: AppSheet, zoomingFrom source: String? = nil) {
+        guard self.sheet != sheet else { return }
+        sheetZoomSource = source
         self.sheet = sheet
     }
 
@@ -35,14 +41,15 @@ final class Router {
 
     /// A list was just made: it slides up and plays its arrival. The first time, the reminder is
     /// offered once it closes.
-    func listMade(offerReminder: Bool) {
+    func listMade(offerReminder: Bool, zoomingFrom source: String? = nil) {
         if offerReminder { pendingReminderOffer = true }
         listJustMade = true
-        sheet = .list
+        open(.list, zoomingFrom: source)
     }
 
     /// The list sheet closed: ask about the reminder if it's due.
     func sheetDismissed() {
+        sheetZoomSource = nil
         guard pendingReminderOffer else { return }
         pendingReminderOffer = false
         showReminderOffer = true

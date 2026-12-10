@@ -33,6 +33,7 @@ struct FeedPage: View {
                 }
                 .buttonStyle(TonightButtonStyle(kind: .primary))
                 .listButtonVoiceNames(isOnList: isOnList)
+                .sheetZoomSource(Self.listZoomId(meal), cornerRadius: TicketShape().radius)
                 .padding(.top, Space.lg)
                 .rise(isActive, order: 4)
             }
@@ -83,6 +84,9 @@ struct FeedPage: View {
             }
             .contentShape(Rectangle())
     }
+
+    /// Where the list grows from on this page: its main button.
+    static func listZoomId(_ meal: Meal) -> String { "list-pick-\(meal.id)" }
 
     private var info: some View {
         VStack(alignment: .leading, spacing: Space.sm) {
