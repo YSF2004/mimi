@@ -34,7 +34,9 @@ struct DiscoverView: View {
         .animation(Motion.settle, value: appState.chosenMealId)
         .task(id: "\(attempt)-\(appState.pricesVersion)") {
             do {
-                phase = .loaded(try await repository.all())
+                let meals = try await repository.all()
+                // The meals fade in rather than cutting in over the empty page.
+                withAnimation(Motion.settle) { phase = .loaded(meals) }
             } catch {
                 phase = .failed
             }

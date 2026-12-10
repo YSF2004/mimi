@@ -2,7 +2,8 @@ import SwiftUI
 import MimiCore
 
 extension View {
-    /// Words rise into place, one after another, when their page arrives.
+    /// Words rise into place, one after another, when their page arrives, and step out of the
+    /// way quickly when it's left.
     func rise(_ active: Bool, order: Int) -> some View {
         modifier(Rise(active: active, order: order))
     }
@@ -17,6 +18,6 @@ struct Rise: ViewModifier {
         content
             .opacity(active || reduceMotion ? 1 : 0)
             .offset(y: active || reduceMotion ? 0 : 18)
-            .animation(reduceMotion ? nil : Motion.reveal.delay(active ? Double(order) * 0.06 : 0), value: active)
+            .animation(reduceMotion ? nil : active ? Motion.reveal.delay(Double(order) * 0.06) : Motion.leave, value: active)
     }
 }

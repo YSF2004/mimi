@@ -282,7 +282,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     }
 }
 
-/// Mimi's four movements. Every animation in the app is one of these, so the whole app moves like
+/// Mimi's five movements. Every animation in the app is one of these, so the whole app moves like
 /// one thing. Springs are set by feel (how long, how much bounce), not by physics constants, and
 /// all of them can be interrupted midway: a new change starts from wherever the last one is.
 /// With Reduce Motion on, each becomes a short ease with no bounce; big movements (words rising,
@@ -300,6 +300,9 @@ enum Motion {
     static var reveal: Animation { reduced ? calm : .spring(duration: 0.55, bounce: 0.12) }
     /// A moment worth marking: the list-done stamp, the burst, a staple added to the pantry.
     static var celebrate: Animation { reduced ? calm : .spring(duration: 0.6, bounce: 0.38) }
+    /// Something steps out of the way, fast, so what takes its place is seen alone: the pick's
+    /// words as its photo zooms into the dish page.
+    static var leave: Animation { .easeOut(duration: 0.14) }
 }
 
 /// Mimi's main buttons have a darker lip under them, like a real key. Pressing pushes the face

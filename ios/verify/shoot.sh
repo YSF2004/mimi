@@ -14,6 +14,9 @@
 #   -mimiWidgets YES   (every widget size)   -mimiRegion northeast|midwest|south|west|us
 #   ios/verify/shoot.sh uitest <Class[/test]>    one UI test, e.g. FlowTests (prints FLOW and VO lines)
 #   ios/verify/shoot.sh audit                    Apple's accessibility audit on the main screens (UI tests)
+#   ios/verify/shoot.sh tour                     record the simulator while MimiUITests/TransitionTour walks
+#                                                through the transitions; each one becomes a contact sheet,
+#                                                verify/shots/tour-NN-<step>.png (12 frames a second)
 #   Onboarding is skipped, app sounds are muted and the simulator's audio helper is stopped automatically. Set SHOT_WAIT=5 for a longer wait before the screenshot.
 set -e
 SIM=CF95A60F-A896-4037-8401-70874F9835BB
@@ -54,6 +57,24 @@ if [[ "$1" == "uitest" ]]; then
   taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
     -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd test -only-testing:MimiUITests/$2 2>&1 \
     | grep -E "^(FLOW|VO|AUDIT|REVIEW) |error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)" || true
+  exit 0
+fi
+if [[ "$1" == "tour" ]]; then
+  # Stills can't show motion: record the whole tour, then cut each step's first 2 seconds into frames.
+  mkdir -p verify/shots
+  rm -f verify/shots/tour*(N)
+  xcrun simctl io $SIM recordVideo --codec=h264 --force verify/shots/tour.mp4 2> verify/shots/tour.log &
+  recorder=$!
+  # The video's first second is when recording really starts, not when the command ran.
+  for i in {1..50}; do grep -q "Recording started" verify/shots/tour.log 2>/dev/null && break; sleep 0.2; done
+  start=$(python3 -c 'import time; print(time.time())')
+  TEST_RUNNER_MIMI_TOUR=1 taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
+    -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd test -only-testing:MimiUITests/TransitionTour 2>&1 \
+    | grep -E "^TOUR |error:|Test Case .*(passed|failed|skipped)" | tee verify/shots/tour.txt || true
+  kill -INT $recorder; wait $recorder 2>/dev/null || true
+  # Kept for a closer look later: swift verify/frames.swift … $(awk '/^START/{print $2}' verify/shots/tour.txt) …
+  echo "START $start" >> verify/shots/tour.txt
+  swift verify/frames.swift verify/shots/tour.mp4 verify/shots/tour.txt $start verify/shots 2>&1 | grep -E "^FRAMES|error" || true
   exit 0
 fi
 if [[ "$1" == "audit" ]]; then

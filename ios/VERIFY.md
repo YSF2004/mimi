@@ -39,6 +39,12 @@ Use light mode unless the step says otherwise.
 10. Dark mode: repeat Tonight, Browse, List and Meal detail.
 11. Largest Dynamic Type (accessibility XXL): repeat Tonight and List.
 12. Widget: add it to the home screen in small and medium sizes. Then open `mimi://tonight` with `xcrun simctl openurl`.
+13. Motion: run `ios/verify/shoot.sh tour`. It records the simulator while `MimiUITests/TransitionTour` walks
+    through the transitions (the feed, photo to dish and back, the list growing out of its button and
+    shrinking back, a tick, Browse, the list bar), then cuts each one into a contact sheet,
+    `ios/verify/shots/tour-NN-<step>.png`, 12 frames a second. Look for words shown twice in a crossfade,
+    flashes, hard cuts and anything that jumps. For a closer look at one moment, run `verify/frames.swift`
+    again with `FRAMES_ONLY`, `FRAMES_FPS`, `FRAMES_FROM` and `FRAMES_SPAN` (see the top of the script).
 
 ## 3. Report
 

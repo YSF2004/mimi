@@ -189,7 +189,9 @@ struct TonightView: View {
     private func page(_ meal: Meal, total: Int, number: Int) -> some View {
         FeedPage(
             meal: meal,
-            isActive: position == pageId(meal) || (position == nil && number == 1),
+            // The words step aside while the dish is open, so only the photo zooms into it (no
+            // price and name shown twice in the crossfade), and rise again on the way back.
+            isActive: openMeal == nil && (position == pageId(meal) || (position == nil && number == 1)),
             isOnList: appState.chosenMealId == meal.id,
             onOpen: {
                 appState.noteTaste(.opened, mealId: meal.id)

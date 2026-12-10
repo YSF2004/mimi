@@ -6,8 +6,11 @@ enum LoadPhase<Value> {
     case failed
 }
 
+/// Shows only when loading takes long enough to notice. Most loads are local and finish in a
+/// moment: a loader that flashes for half a second reads as a glitch, not as progress.
 struct LoadingStateView: View {
     var label: String = "Loading…"
+    @State private var shown = false
 
     var body: some View {
         VStack(spacing: Space.md) {
@@ -18,6 +21,12 @@ struct LoadingStateView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 64)
+        .opacity(shown ? 1 : 0)
+        .accessibilityHidden(!shown)
+        .task {
+            try? await Task.sleep(for: .milliseconds(600))
+            withAnimation(Motion.settle) { shown = true }
+        }
     }
 }
 
