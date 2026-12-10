@@ -16,34 +16,11 @@ struct FeedPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let still = reduceMotion
-
         ZStack(alignment: .bottom) {
-            MealPhotoView(meal: meal, monogramSize: 96)
-                .scaleEffect(still ? 1 : 1.1)
-                // The photo moves a little slower than the page as you swipe: depth.
-                .scrollTransition(.interactive, axis: .vertical) { content, phase in
-                    content.offset(y: still ? 0 : phase.value * 90)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .clipped()
-                .overlay {
-                    // Only as much shade as the words need; the food gets the rest.
-                    LinearGradient(
-                        stops: [
-                            .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.38),
-                            .init(color: Color.mimiSurfaceInverse.opacity(0.7), location: 0.56),
-                            .init(color: Color.mimiSurfaceInverse.opacity(0.92), location: 0.72),
-                            .init(color: Color.mimiSurfaceInverse.opacity(0.97), location: 1),
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                }
-                .contentShape(Rectangle())
-                // Tapping the photo zooms it into the dish page.
+            // Tapping the photo zooms it into the dish page. VoiceOver opens the dish from its name.
+            Button(action: onOpen) { photo }
+                .buttonStyle(MimiPressStyle(squish: false))
                 .zoomSource("choice-\(meal.id)")
-                .onTapGesture { onOpen() }
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 0) {
@@ -55,6 +32,7 @@ struct FeedPage: View {
                     Text(isOnList ? "On your list · Open it" : "Make my list")
                 }
                 .buttonStyle(TonightButtonStyle(kind: .primary))
+                .listButtonVoiceNames(isOnList: isOnList)
                 .padding(.top, Space.lg)
                 .rise(isActive, order: 4)
             }
@@ -77,6 +55,33 @@ struct FeedPage: View {
             }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// The dish, edge to edge. It moves a little slower than the page as you swipe.
+    private var photo: some View {
+        let still = reduceMotion
+        return MealPhotoView(meal: meal, monogramSize: 96)
+            .scaleEffect(still ? 1 : 1.1)
+            // The photo moves a little slower than the page as you swipe: depth.
+            .scrollTransition(.interactive, axis: .vertical) { content, phase in
+                content.offset(y: still ? 0 : phase.value * 90)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+            .overlay {
+                // Only as much shade as the words need; the food gets the rest.
+                LinearGradient(
+                    stops: [
+                        .init(color: Color.mimiSurfaceInverse.opacity(0), location: 0.38),
+                        .init(color: Color.mimiSurfaceInverse.opacity(0.7), location: 0.56),
+                        .init(color: Color.mimiSurfaceInverse.opacity(0.92), location: 0.72),
+                        .init(color: Color.mimiSurfaceInverse.opacity(0.97), location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            .contentShape(Rectangle())
     }
 
     private var info: some View {
@@ -117,6 +122,7 @@ struct FeedPage: View {
             .accessibilityLabel("\(meal.name), \(Format.money(meal.priceCentsPerServing)) a serving")
             .accessibilityAddTraits(.isHeader)
             .accessibilityHint("Opens the dish")
+            .accessibilityInputLabels([meal.name])
             .rise(isActive, order: 1)
 
             VStack(alignment: .leading, spacing: 2) {

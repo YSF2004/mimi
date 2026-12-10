@@ -38,6 +38,8 @@ struct PriceSourcesButton<Label: View>: View {
         }
         .buttonStyle(MimiPressStyle())
         .accessibilityHint("Shows where the prices come from")
+        // The button reads the whole price sentence; Voice Control needs something short.
+        .accessibilityInputLabels(["Prices", "Where prices come from"])
         .sheet(isPresented: $showing) { PriceSourcesView(summary: summary) }
     }
 }

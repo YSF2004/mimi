@@ -13,18 +13,22 @@ struct AtHomeSection: View {
     var body: some View {
         if !rows.isEmpty {
             VStack(spacing: 0) {
+                let worth = Format.money(rows.reduce(0) { $0 + $1.priceCents })
                 HStack {
                     Text("Already at home")
                         .mimiText(.heading)
                         .foregroundStyle(Color.mimiInkMuted)
-                        .accessibilityAddTraits(.isHeader)
                     Spacer()
-                    Text(Format.money(rows.reduce(0) { $0 + $1.priceCents }))
+                    Text(worth)
                         .mimiText(.label)
                         .foregroundStyle(Color.mimiInkMuted)
                 }
                 .padding(.top, Space.md)
                 .padding(.bottom, Space.xs)
+                // One heading that says what the number is, not a bare price on its own.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Already at home, \(worth) worth")
+                .accessibilityAddTraits(.isHeader)
 
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     if index > 0 { Divider().overlay(Color.mimiLine) }

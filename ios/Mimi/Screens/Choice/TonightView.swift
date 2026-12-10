@@ -219,21 +219,24 @@ struct TonightView: View {
 
     // MARK: First-run hint
 
+    /// Tapping the tip puts it away early.
     private var hintPill: some View {
-        HStack(spacing: Space.sm) {
-            Image(systemName: "hand.point.up.left")
-                .symbolSize(15, weight: .semibold)
-                .accessibilityHidden(true)
-            Text("Swipe up for another meal.")
-                .mimiText(.label)
+        Button(action: dismissHint) {
+            HStack(spacing: Space.sm) {
+                Image(systemName: "hand.point.up.left")
+                    .symbolSize(15, weight: .semibold)
+                    .accessibilityHidden(true)
+                Text("Swipe up for another meal.")
+                    .mimiText(.label)
+            }
+            .foregroundStyle(Color.mimiOnDark)
+            .padding(.horizontal, Space.lg)
+            .padding(.vertical, Space.sm)
+            .background(Color.mimiSurfaceInverse.opacity(0.8), in: Capsule())
         }
-        .foregroundStyle(Color.mimiOnDark)
-        .padding(.horizontal, Space.lg)
-        .padding(.vertical, Space.sm)
-        .background(Color.mimiSurfaceInverse.opacity(0.8), in: Capsule())
+        .buttonStyle(MimiPressStyle())
+        .accessibilityHint("Hides this tip")
         .frame(maxWidth: .infinity)
-        .onTapGesture { dismissHint() }
-        .accessibilityAddTraits(.isStaticText)
     }
 
     private func runHint() async {

@@ -168,6 +168,8 @@ struct DiscoverView: View {
             MealCardContent(meal: meal)
         }
         .buttonStyle(.plain)
+        // The card reads name, price and protein; Voice Control only needs the name.
+        .accessibilityInputLabels([meal.name])
     }
 
     private var searchField: some View {
@@ -226,6 +228,7 @@ struct DiscoverView: View {
         .buttonStyle(MimiPressStyle())
         .sensoryFeedback(.selection, trigger: showSaved)
         .accessibilityLabel(showSaved ? "Back to all meals" : "Saved meals, \(appState.savedMealIds.count)")
+        .accessibilityInputLabels(showSaved ? ["All meals", "Back to all meals"] : ["Saved", "Saved meals"])
     }
 
     private var filterChips: some View {

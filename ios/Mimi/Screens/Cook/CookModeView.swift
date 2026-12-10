@@ -96,6 +96,7 @@ struct CookModeView: View {
             }
             .buttonStyle(MimiPressStyle())
             .accessibilityLabel("Ingredients for \(servings) serving\(servings == 1 ? "" : "s")")
+            .accessibilityInputLabels(["Ingredients"])
         }
         .foregroundStyle(Color.mimiOnDark)
         .padding(.top, Space.sm)
@@ -294,6 +295,7 @@ struct CookModeView: View {
                 }
             }
             .buttonStyle(TonightButtonStyle(kind: .primary))
+            .accessibilityInputLabels(isDone ? ["Done"] : step == steps.count - 1 ? ["Finish"] : ["Next step", "Next"])
         }
     }
 }

@@ -178,6 +178,8 @@ struct GroceryRowView: View {
         .sensoryFeedback(.selection, trigger: isChecked)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isChecked ? .isSelected : [])
+        // The row reads the name, pack and price; Voice Control only needs the name.
+        .accessibilityInputLabels([row.name])
         .accessibilityHint(isChecked ? "Marks as not bought" : "Marks as bought")
     }
 }

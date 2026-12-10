@@ -67,6 +67,7 @@ struct ListBar: View {
             }
             .accessibilityLabel("Your list for \(chosen.name), \(left) items left, about \(total) at the register")
             .accessibilityHint("Opens the grocery list")
+            .accessibilityInputLabels(["Your list", "Open list"])
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }

@@ -341,11 +341,13 @@ struct Tactile<S: Shape>: ViewModifier {
 /// The "squish": pressed controls shrink a little and spring back, like a real button.
 struct Pressable: ViewModifier {
     let isPressed: Bool
+    /// False for edge-to-edge things (a full-screen photo), which only darken a touch.
+    var squish = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
-            .scaleEffect(isPressed && !reduceMotion ? 0.96 : 1)
+            .scaleEffect(isPressed && squish && !reduceMotion ? 0.96 : 1)
             .brightness(isPressed ? -0.04 : 0)
             // Down instantly, back with a soft settle.
             .animation(isPressed ? nil : Motion.release, value: isPressed)
@@ -353,13 +355,16 @@ struct Pressable: ViewModifier {
 }
 
 extension View {
-    func pressable(_ isPressed: Bool) -> some View { modifier(Pressable(isPressed: isPressed)) }
+    func pressable(_ isPressed: Bool, squish: Bool = true) -> some View { modifier(Pressable(isPressed: isPressed, squish: squish)) }
 }
 
 /// For icon buttons, chips and cards that draw their own look but should still squish.
 struct MimiPressStyle: ButtonStyle {
+    /// False for edge-to-edge things (a full-screen photo), which only darken a touch.
+    var squish = true
+
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.pressable(configuration.isPressed)
+        configuration.label.pressable(configuration.isPressed, squish: squish)
     }
 }
 

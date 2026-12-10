@@ -53,7 +53,7 @@ if [[ "$1" == "uitest" ]]; then
   # One UI test class or method, e.g. FlowTests or FlowTests/testSwapToList.
   taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
     -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd test -only-testing:MimiUITests/$2 2>&1 \
-    | grep -E "^(FLOW|VO) |error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)" || true
+    | grep -E "^(FLOW|VO|AUDIT|REVIEW) |error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)" || true
   exit 0
 fi
 if [[ "$1" == "audit" ]]; then

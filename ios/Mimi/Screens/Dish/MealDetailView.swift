@@ -82,6 +82,7 @@ struct MealDetailView: View {
                 .buttonStyle(MimiPressStyle())
                 .sensoryFeedback(.selection, trigger: appState.isSaved(mealId))
                 .accessibilityLabel(appState.isSaved(mealId) ? "Remove from saved" : "Save this meal")
+                .accessibilityInputLabels(appState.isSaved(mealId) ? ["Unsave", "Remove from saved"] : ["Save", "Save this meal"])
             }
         }
         .task(id: "\(mealId)-\(attempt)-\(appState.pricesVersion)") {
@@ -227,6 +228,7 @@ struct MealDetailView: View {
             Text(isOnList ? "On your list · Open it" : "Make my list")
         }
         .buttonStyle(PrimaryButtonStyle())
+        .listButtonVoiceNames(isOnList: isOnList)
         .padding(.horizontal, Space.xl)
         .padding(.top, Space.sm)
         .padding(.bottom, Space.sm)

@@ -21,7 +21,8 @@ final class AccessibilityAuditTests: XCTestCase {
         // Text size is capped at Accessibility 3 on purpose (MimiApp), so the Dynamic Type check
         // flags every label for not growing past it; that one is left out.
         try app.performAccessibilityAudit(for: .all.subtracting(.dynamicType)) { issue in
-            let element = issue.element.map { "'\($0.label)'" } ?? "-"
+            // Label, kind and place, so an issue can be found on screen without guessing.
+            let element = issue.element.map { "'\($0.label)' \($0.elementType.rawValue) at \(Int($0.frame.minX)),\(Int($0.frame.minY)) \(Int($0.frame.width))x\(Int($0.frame.height))" } ?? "-"
             if issue.auditType == .contrast || issue.auditType == .textClipped {
                 print("REVIEW \(screen) | \(issue.compactDescription) | \(element)")
             } else {

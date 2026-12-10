@@ -44,5 +44,7 @@ struct TimerPill: View {
         .animation(Motion.settle, value: done)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(done ? "Step \(timer.step + 1) timer done" : "Step \(timer.step + 1) timer, \(left / 60) minutes \(left % 60) seconds left")
+        // The spoken label changes every second; Voice Control needs a name that holds still.
+        .accessibilityInputLabels(done ? ["Dismiss timer", "Timer"] : ["Cancel timer", "Timer"])
     }
 }
