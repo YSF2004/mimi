@@ -217,18 +217,20 @@ struct MealDetailView: View {
 
     private func actionBar(_ meal: Meal) -> some View {
         let isOnList = appState.chosenMealId == meal.id
+        let zoomId = "list-dish-\(router.tab)-\(meal.id)"
         return Button {
             if isOnList {
-                router.open(.list)
+                router.open(.list, zoomingFrom: zoomId)
             } else {
                 SoundEffects.shared.play(.pop)
-                router.listMade(offerReminder: appState.choose(meal.id))
+                router.listMade(offerReminder: appState.choose(meal.id), zoomingFrom: zoomId)
             }
         } label: {
             Text(isOnList ? "On your list · Open it" : "Make my list")
         }
         .buttonStyle(PrimaryButtonStyle())
         .listButtonVoiceNames(isOnList: isOnList)
+        .sheetZoomSource(zoomId, cornerRadius: TicketShape().radius)
         .padding(.horizontal, Space.xl)
         .padding(.top, Space.sm)
         .padding(.bottom, Space.sm)

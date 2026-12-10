@@ -196,7 +196,7 @@ struct TonightView: View {
                 openMeal = MealRoute(mealId: meal.id)
             },
             onChoose: { commit(meal) },
-            onOpenList: { router.open(.list) }
+            onOpenList: { router.open(.list, zoomingFrom: FeedPage.listZoomId(meal)) }
         )
         .accessibilityAction(named: "Next meal") { step(by: 1, total: total, from: number - 1) }
         .accessibilityAction(named: "Previous meal") { step(by: -1, total: total, from: number - 1) }
@@ -214,7 +214,7 @@ struct TonightView: View {
     private func commit(_ meal: Meal) {
         dismissHint()
         SoundEffects.shared.play(.print)
-        router.listMade(offerReminder: appState.choose(meal.id))
+        router.listMade(offerReminder: appState.choose(meal.id), zoomingFrom: FeedPage.listZoomId(meal))
     }
 
     // MARK: First-run hint
