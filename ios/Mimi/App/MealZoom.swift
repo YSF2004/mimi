@@ -57,10 +57,9 @@ extension EnvironmentValues {
     }
 }
 
-/// Marks a button as the place a sheet grows out of. The source is a clear shape behind the
-/// button, not the button itself: a zoom source isn't redrawn while its sheet is up, and the
-/// first try left the pick's button saying "Make my list" after the list was made. Zoom sources
-/// only take rounded rectangles, so the button's shape is given as its corner radius.
+/// Marks a button as the place a sheet grows out of: the button turns into the sheet, and the
+/// sheet shrinks back into it. Zoom sources only take rounded rectangles, so the button's shape
+/// is given as its corner radius.
 struct SheetZoomSource: ViewModifier {
     let id: String
     let cornerRadius: CGFloat
@@ -69,12 +68,8 @@ struct SheetZoomSource: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *), let namespace, allowed {
-            let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            content.background {
-                shape.fill(Color.clear)
-                    .matchedTransitionSource(id: id, in: namespace) { source in
-                        source.clipShape(shape)
-                    }
+            content.matchedTransitionSource(id: id, in: namespace) { source in
+                source.clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             }
         } else {
             content
