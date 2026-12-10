@@ -67,9 +67,8 @@ public func listShareText(meal: Meal, servings: Int, list: GroceryList) -> Strin
         lines.append(group.aisle.rawValue)
         for row in group.rows {
             // The same price the list shows: what the packs cost at the register.
-            let plan = packPlan(for: row)
-            let buy = plan?.text(needed: row.quantity) ?? Format.quantity(row.quantity, unit: row.unit)
-            lines.append("☐ \(row.name), \(buy) · \(Format.money(plan?.cents ?? row.priceCents))")
+            let cents = packPlan(for: row)?.cents ?? row.priceCents
+            lines.append("☐ \(row.name), \(row.buyText) · \(Format.money(cents))")
         }
         lines.append("")
     }

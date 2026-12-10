@@ -46,6 +46,13 @@ Use light mode unless the step says otherwise.
     flashes, hard cuts and anything that jumps. For a closer look at one moment, run `verify/frames.swift`
     again with `FRAMES_ONLY`, `FRAMES_FPS`, `FRAMES_FROM` and `FRAMES_SPAN` (see the top of the script).
 
+14. Lock Screen: run `ios/verify/shoot.sh uitest LiveActivityTests`. It ticks off an item in the app,
+    opens Notification Center, taps **Got it** on the shop's Live Activity, and checks that the app's
+    list counts it. Screenshots: `ios/verify/shots/live-activity-lockscreen*.png`. For every state
+    side by side, take `shoot.sh activity -mimiSkipOnboarding YES -mimiActivity YES`.
+15. Siri: in the simulator, ask "What’s today’s pick in mimi". The answer names the dish and says its
+    price is estimated, with the month.
+
 ## 3. Report
 
 Write `ios/verify/REPORT.md` with these four parts:

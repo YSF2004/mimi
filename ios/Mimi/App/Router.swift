@@ -6,10 +6,13 @@ import SwiftUI
 @MainActor
 @Observable
 final class Router {
+    /// The one the app shows, for Siri and Shortcuts.
+    static let shared = Router()
+
     var tab: AppTab = .tonight
     var browsePath = NavigationPath()
     var sheet: AppSheet?
-    /// The button the open sheet grew out of (iOS 18), so it shrinks back into it. Nil slides up.
+    /// The button the open sheet grew out of, so it shrinks back into it. Nil slides up.
     var sheetZoomSource: String?
     /// The one-time "Remind me at 5pm?" question.
     var showReminderOffer = false

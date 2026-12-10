@@ -1,7 +1,6 @@
 import SwiftUI
 
-// Tapping a meal card zooms the card into the meal page (iOS 18+), like the App Store and
-// Photos. On iOS 17 the normal push is used.
+// Tapping a meal card zooms the card into the meal page, like the App Store and Photos.
 
 private struct MealZoomNamespaceKey: EnvironmentKey {
     static let defaultValue: Namespace.ID? = nil
@@ -20,7 +19,7 @@ struct MealZoomSource: ViewModifier {
     @Environment(\.mealZoomNamespace) private var namespace
 
     func body(content: Content) -> some View {
-        if #available(iOS 18.0, *), let namespace {
+        if let namespace {
             content.matchedTransitionSource(id: mealId, in: namespace) { source in
                 source.clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
@@ -36,7 +35,7 @@ struct MealZoomDestination: ViewModifier {
     @Environment(\.mealZoomNamespace) private var namespace
 
     func body(content: Content) -> some View {
-        if #available(iOS 18.0, *), let namespace, let mealId {
+        if let namespace, let mealId {
             content.navigationTransition(.zoom(sourceID: mealId, in: namespace))
         } else {
             content
@@ -67,7 +66,7 @@ struct SheetZoomSource: ViewModifier {
     @Environment(\.sheetZoomAllowed) private var allowed
 
     func body(content: Content) -> some View {
-        if #available(iOS 18.0, *), let namespace, allowed {
+        if let namespace, allowed {
             content.matchedTransitionSource(id: id, in: namespace) { source in
                 source.clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
             }
@@ -78,12 +77,12 @@ struct SheetZoomSource: ViewModifier {
 }
 
 extension View {
-    /// Marks this view as the place a pushed page or a sheet zooms out of (iOS 18+).
+    /// Marks this view as the place a pushed page or a sheet zooms out of.
     func zoomSource(_ id: String) -> some View { modifier(MealZoomSource(mealId: id)) }
-    /// Makes this page or sheet zoom out of the view marked with `id` (iOS 18+); nil opens it the
+    /// Makes this page or sheet zoom out of the view marked with `id`; nil opens it the
     /// normal way.
     func zoomDestination(_ id: String?) -> some View { modifier(MealZoomDestination(mealId: id)) }
-    /// Marks a button as the place a sheet grows out of, with the button's corners (iOS 18+).
+    /// Marks a button as the place a sheet grows out of, with the button's corners.
     func sheetZoomSource(_ id: String, cornerRadius: CGFloat) -> some View {
         modifier(SheetZoomSource(id: id, cornerRadius: cornerRadius))
     }

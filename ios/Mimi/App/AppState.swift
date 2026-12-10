@@ -8,10 +8,14 @@ import WidgetKit
 @MainActor
 @Observable
 final class AppState {
-    var servings: Int { didSet { save(); refreshCatalog() } }
+    /// The one the app shows. Siri, Shortcuts and the Lock Screen's Got it reach it here, since
+    /// they run in the app's process but outside its views.
+    static let shared = AppState()
+
+    var servings: Int { didSet { save(); refreshCatalog(); syncShoppingTrip() } }
     /// Today's dinner: the grocery list is built from it.
-    var chosenMealId: String? { didSet { save() } }
-    var checkedRowIds: Set<String> { didSet { save() } }
+    var chosenMealId: String? { didSet { save(); syncShoppingTrip() } }
+    var checkedRowIds: Set<String> { didSet { save(); syncShoppingTrip() } }
     var savedMealIds: [String] { didSet { save() } }
     /// Whether we've already offered the daily reminder (offered once, after the first list).
     var reminderOffered: Bool { didSet { save() } }
@@ -32,9 +36,9 @@ final class AppState {
     /// The Census region the person shops in, so prices come from the closest data (nil: U.S. averages).
     var priceRegion: PriceRegion? { didSet { save(); syncWidget(); refreshCatalog() } }
     /// What the person always keeps at home; left off every list. Meal prices don't change.
-    var pantry: Pantry { didSet { save(); syncWidget(); refreshCatalog() } }
+    var pantry: Pantry { didSet { save(); syncWidget(); refreshCatalog(); syncShoppingTrip() } }
     /// Rows marked "already at home" for today's list.
-    var haveRowIds: Set<String> { didSet { save() } }
+    var haveRowIds: Set<String> { didSet { save(); syncShoppingTrip() } }
     /// What the person seems to like, for "For you". Learned on this device only.
     var taste: TasteProfile { didSet { save() } }
     /// The day Mimi was first opened: the daily pick starts its rotation here, so everyone's
@@ -112,6 +116,8 @@ final class AppState {
         refreshCatalog()
         if snapshot?.firstDay == nil { save() }
         syncWidget()
+        // Picks up a shop left on the Lock Screen when Mimi last closed.
+        syncShoppingTrip()
     }
 
     /// Teaches "For you" something about a dish.
@@ -164,6 +170,23 @@ final class AppState {
         } else {
             checkedRowIds.insert(rowId)
         }
+    }
+
+    /// Ticks a row off, from the Lock Screen. Never unticks: two quick taps tick it once.
+    func markBought(_ rowId: String) {
+        guard !checkedRowIds.contains(rowId) else { return }
+        checkedRowIds.insert(rowId)
+    }
+
+    /// Hands the shop's Live Activity what's left on today's list, in aisle order.
+    private func syncShoppingTrip() {
+        guard let meal = chosenMealId.flatMap({ id in meals.first { $0.id == id } }) else {
+            ShoppingTrip.sync(nil)
+            return
+        }
+        let split = splitList(buildList([meal], servings: servings), haveRowIds: haveRowIds, pantry: pantry)
+        let progress = shoppingProgress(toBuy: split.toBuy, checked: checkedRowIds)
+        ShoppingTrip.sync(ShoppingTrip.Trip(mealId: meal.id, mealName: meal.name, progress: progress))
     }
 
     func isSaved(_ mealId: String) -> Bool {

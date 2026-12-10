@@ -57,6 +57,15 @@ is built; all of it still needs a simulator pass.
 - Header: a progress bar plus "4 of 9 · $3.12 left".
 - Rows: larger tap targets, swipe to check. Checked rows already sink to the bottom of their aisle with a haptic.
 - When everything is checked, the list shows a small "Done" stamp in the receipt style. No confetti.
+- **On the Lock Screen** (Live Activity, `ShoppingTrip`): it starts when the first item is ticked off,
+  which is when you're in the store. It shows "4 of 9 left", the next item in aisle order, and a tomato
+  **Got it** that ticks that item off without unlocking. It has no prices; the list has them, with
+  their source. When everything's bought it says "All bought. Time to cook." and clears after 15
+  minutes. It ends at once if the dinner changes or every tick is undone. The Dynamic Island shows
+  the tomato and "4 left". To review every state, launch with `-mimiActivity YES`.
+- **Siri and Shortcuts** (`MimiShortcuts`): "What’s today’s pick in mimi" says the dish and its price
+  a serving, "estimated for <month>". "Make my mimi list" puts today’s pick on the list, unless a
+  dinner is already there, and opens it. "Open my mimi list" opens the List tab.
 
 ### 6. Placeholder cards that look designed
 - Use the meal's name set large in the serif on the craving's color, with a subtle paper texture. They should look like a menu card, not a missing image.
@@ -105,7 +114,7 @@ Why the palette is warm:
 
 ## Signature motion
 - **Receipt prints:** on Tonight, each new receipt feeds out from the top over about 0.55s (`ReceiptCard(prints: true)`). It's instant with Reduce Motion, and the shared image is always the full receipt.
-- **Card zoom:** a Browse card zooms into its meal page on iOS 18 and later (`MealZoomSource` / `MealZoomDestination`). iOS 17 uses the normal push.
+- **Card zoom:** a Browse card zooms into its meal page (`MealZoomSource` / `MealZoomDestination`).
 - **Setup skip tiles:** big food tiles (emoji, name, "ON THE MENU" / "SKIPPING"). Skipping fades the tile, strikes the name through in yolk and gives a selection tick.
 
 ## Borrowed from the best food apps (and made Mimi's)

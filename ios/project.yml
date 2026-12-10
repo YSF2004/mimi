@@ -2,7 +2,7 @@ name: Mimi
 options:
   bundleIdPrefix: com.ysf2004
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "18.0"
   createIntermediateGroups: true
 settings:
   base:
@@ -18,8 +18,11 @@ targets:
     platform: iOS
     sources:
       - path: Mimi
-      # The widget's view, so debug builds can show it in the widget gallery.
+      # The widget's and the shop's views, so debug builds can show them in a gallery, and the
+      # shop's Live Activity type and Got it intent, which the app runs.
       - path: MimiWidget/TonightWidgetView.swift
+      - path: MimiWidget/ShoppingActivity.swift
+      - path: MimiWidget/ShoppingActivityView.swift
     dependencies:
       - package: MimiCore
       - target: MimiWidget
@@ -34,6 +37,7 @@ targets:
         CFBundleDisplayName: mimi
         NSLocationWhenInUseUsageDescription: Mimi uses your approximate location once to find your state, so prices come from your region. Only the region is kept, on this iPhone.
         NSLocationDefaultAccuracyReduced: true
+        NSSupportsLiveActivities: true
         UILaunchScreen:
           UIColorName: LaunchBackground
           UIImageName: LaunchTomato
@@ -95,6 +99,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ysf2004.mimi.widget
         TARGETED_DEVICE_FAMILY: "1"
+        # Shared files leave out what only the app can do (GotItIntent's tick runs in the app).
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) MIMI_WIDGET"
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 schemes:

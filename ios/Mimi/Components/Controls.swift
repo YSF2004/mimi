@@ -133,7 +133,7 @@ struct GroceryRowView: View {
 
     /// "1 block (14 oz)", or the recipe amount when Mimi doesn't know the pack.
     private var buyText: some View {
-        Text(plan?.text(needed: row.quantity) ?? Format.quantity(row.quantity, unit: row.unit))
+        Text(row.buyText)
             .mimiText(.bodySmall)
             .foregroundStyle(Color.mimiInkMuted)
     }
