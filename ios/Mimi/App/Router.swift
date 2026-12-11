@@ -9,7 +9,7 @@ final class Router {
     /// The one the app shows, for Siri and Shortcuts.
     static let shared = Router()
 
-    var tab: AppTab = .tonight
+    var tab: AppTab = .pick
     var browsePath = NavigationPath()
     var sheet: AppSheet?
     /// The button the open sheet grew out of, so it shrinks back into it. Nil slides up.

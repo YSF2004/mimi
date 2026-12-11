@@ -294,7 +294,7 @@ struct CookModeView: View {
                     step += 1
                 }
             }
-            .buttonStyle(TonightButtonStyle(kind: .primary))
+            .buttonStyle(PrimaryButtonStyle())
             .accessibilityInputLabels(isDone ? ["Done"] : step == steps.count - 1 ? ["Finish"] : ["Next step", "Next"])
         }
     }

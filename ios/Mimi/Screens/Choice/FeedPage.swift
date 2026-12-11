@@ -31,7 +31,7 @@ struct FeedPage: View {
                 Button(action: isOnList ? onOpenList : onChoose) {
                     Text(isOnList ? "On your list · Open it" : "Make my list")
                 }
-                .buttonStyle(TonightButtonStyle(kind: .primary))
+                .buttonStyle(PrimaryButtonStyle())
                 .listButtonVoiceNames(isOnList: isOnList)
                 .sheetZoomSource(Self.listZoomId(meal), cornerRadius: TicketShape().radius)
                 .padding(.top, Space.lg)

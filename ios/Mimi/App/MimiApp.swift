@@ -59,8 +59,8 @@ struct RootView: View {
                 TonightView()
                     .withMealDetailDestination()
             }
-            .tabItem { tabLabel("Pick", icon: "tab-pick", tab: .tonight) }
-            .tag(AppTab.tonight)
+            .tabItem { tabLabel("Pick", icon: "tab-pick", tab: .pick) }
+            .tag(AppTab.pick)
 
             NavigationStack(path: $router.browsePath) {
                 DiscoverView()
@@ -149,7 +149,7 @@ struct RootView: View {
         .fullScreenCover(isPresented: $debugAbout) { NavigationStack { AboutView() }.environment(appState).environment(router) }
         #endif
         // Widget taps and links: mimi://tonight, and mimi://list from the shop on the Lock Screen.
-        .onOpenURL { url in router.show(url.host == "list" ? .list : .tonight) }
+        .onOpenURL { url in router.show(url.host == "list" ? .list : .pick) }
         .sheet(item: $router.sheet, onDismiss: router.sheetDismissed) { sheet in
             AppSheetContent(sheet: sheet)
                 .environment(\.mealZoomNamespace, mealZoom)

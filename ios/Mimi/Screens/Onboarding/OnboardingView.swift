@@ -48,7 +48,7 @@ struct OnboardingView: View {
             }
 
             Button(primaryTitle) { advance() }
-                .buttonStyle(TonightButtonStyle(kind: .primary))
+                .buttonStyle(PrimaryButtonStyle())
         }
         .padding(.horizontal, Space.xl)
         .padding(.vertical, Space.lg)
@@ -214,7 +214,7 @@ struct OnboardingView: View {
                 .foregroundStyle(Color.mimiOnDark.opacity(0.85))
 
             Label {
-                Text("This hides meals by ingredient. It isn’t an allergy filter, so always check labels.")
+                Text("Not an allergy filter. Always check labels.")
             } icon: {
                 Image(systemName: "exclamationmark.triangle")
             }
