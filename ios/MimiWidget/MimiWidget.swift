@@ -5,12 +5,14 @@ import MimiCore
 
 /// Today's dinner on the home screen and lock screen. It reads the person's goal, skips and
 /// prices from the App Group snapshot the app writes, and picks the same dinner the app shows
-/// today (`todaysPick`), refreshing at midnight. The shop in progress is a Live Activity.
+/// today (`todaysPick`), refreshing at midnight. The shop in progress is a Live Activity, and
+/// Control Center gets an "Open my list" control.
 @main
 struct MimiWidgets: WidgetBundle {
     var body: some Widget {
         TonightWidget()
         ShoppingLiveActivity()
+        ListControl()
     }
 }
 

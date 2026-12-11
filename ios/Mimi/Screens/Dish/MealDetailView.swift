@@ -69,13 +69,12 @@ struct MealDetailView: View {
                 } label: {
                     if hasHero {
                         HeroCircleIcon(
-                            icon: appState.isSaved(mealId) ? .heartFill : .heart,
-                            tint: appState.isSaved(mealId) ? Color.mimiAction : Color.mimiInk
+                            icon: appState.isSaved(mealId) ? .heartFill : .heart
                         )
                         .pop(trigger: appState.isSaved(mealId))
                     } else {
                         MiIcon(appState.isSaved(mealId) ? .heartFill : .heart, size: 20)
-                            .foregroundStyle(Color.mimiAction)
+                            .foregroundStyle(Color.mimiInk)
                             .pop(trigger: appState.isSaved(mealId))
                     }
                 }

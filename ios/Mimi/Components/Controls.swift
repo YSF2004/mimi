@@ -303,21 +303,18 @@ extension View {
     }
 }
 
-/// Mimi's icons: Icons8 "Puffy" (outline) and "Puffy Filled", listed in ios/icons8.json. Each file
-/// is downloaded in the colour it ships in (ink on light, cream on dark), because the free Icons8
-/// licence doesn't allow altered copies; the app shows them as drawn and never tints them.
+/// Mimi's icons: Phosphor (MIT, phosphoricons.com), bold for icons beside text and fill for a
+/// chosen state. They're vector templates, so they take the colour around them like a symbol.
 /// Apple's symbols stay for universal controls: back, close, share, search, checkmarks.
 enum MimiIcon: String {
     case pantry = "mi-pantry", pantryFill = "mi-pantry-fill"
     case tag = "mi-tag"
     case heart = "mi-heart", heartFill = "mi-heart-fill"
     case timer = "mi-timer", flame = "mi-flame"
-    /// Cream at all times, for cook mode's dark page.
-    case flameCream = "mi-flame-cream"
 }
 
 /// One of Mimi's icons at `size` points, growing with the person's text size like a symbol.
-/// It keeps its own colour: a foregroundStyle around it doesn't change it.
+/// It's drawn in the current foregroundStyle.
 struct MiIcon: View {
     let icon: MimiIcon
     @ScaledMetric private var size: CGFloat
@@ -329,7 +326,7 @@ struct MiIcon: View {
 
     var body: some View {
         Image(icon.rawValue)
-            .renderingMode(.original)
+            .renderingMode(.template)
             .resizable()
             .scaledToFit()
             .frame(width: size, height: size)

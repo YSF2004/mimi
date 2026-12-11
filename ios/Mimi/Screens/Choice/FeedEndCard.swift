@@ -21,7 +21,7 @@ struct FeedEndCard: View {
                 .multilineTextAlignment(.center)
             Spacer()
             Button("Back to today’s pick", action: onRestart)
-                .buttonStyle(TonightButtonStyle(kind: .primary))
+                .buttonStyle(PrimaryButtonStyle())
             Button("Browse by craving", action: onBrowse)
                 .buttonStyle(TonightButtonStyle(kind: .outline))
         }

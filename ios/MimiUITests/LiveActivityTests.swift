@@ -28,6 +28,9 @@ final class LiveActivityTests: XCTestCase {
 
         let gotIt = springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Got it'")).firstMatch
         XCTAssertTrue(gotIt.waitForExistence(timeout: 8), "No shop on the Lock Screen")
+        // A fresh install asks once whether Mimi may show Live Activities.
+        let allow = springboard.buttons["Allow"]
+        if allow.waitForExistence(timeout: 2) { allow.tap() }
         let count = springboard.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' left'")).firstMatch
         let before = count.exists ? count.label : ""
         print("FLOW on the Lock Screen: \(before) · \(gotIt.label)")

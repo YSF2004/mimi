@@ -1,36 +1,8 @@
 {
   "images": [
     {
-      "filename": "tab-list-fill@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "tab-list-fill-dark@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
-    },
-    {
-      "filename": "tab-list-fill@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
-    },
-    {
-      "appearances": [
-        {
-          "appearance": "luminosity",
-          "value": "dark"
-        }
-      ],
-      "filename": "tab-list-fill-dark@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename": "tab-list-fill.svg",
+      "idiom": "universal"
     }
   ],
   "info": {
@@ -38,6 +10,7 @@
     "version": 1
   },
   "properties": {
-    "template-rendering-intent": "original"
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "template"
   }
 }

@@ -3,28 +3,31 @@
 Paste into App Store Connect. Character limits are Apple's; the counts below were checked.
 
 **Name** (30): mimi
-**Subtitle** (30): Cheaper swaps for any craving
+**Subtitle** (30): Good dinners under $5
 **Category:** Food & Drink
 **Age rating:** 4+
 **Price:** Free
 
 **Promotional text** (170):
-Want fajitas tonight? Mimi shows a cheaper dinner of the same kind that keeps most of the protein, makes the grocery list, and times each step while you cook.
+One good dinner a day for under $5 a serving, with at least 20g of protein. Mimi makes the grocery list and keeps your shop on the Lock Screen.
 
 **Description** (4000):
-Mimi suggests a cheaper version of the dinner you want. A burger is swapped for another burger and a curry for another curry, never for something unrelated. Every swap costs less and keeps at least 70% of the protein. Mimi shows you the numbers, for example "save $1.48, keep 75% of the protein".
+Mimi picks one good dinner a day. Every pick costs under $5 a serving at estimated prices and has at least 20g of protein. Tap Make my list and Mimi writes the grocery list, sorted by aisle, with what it comes to at the store in whole packs.
 
-TONIGHT
-Tonight is a full-screen feed of swaps, one dish per screen. Swipe up for the next one, double-tap to save it, and tap Swap it to get the grocery list. "For you" puts the kinds of dinners you save and cook nearer the top. That learning stays on your phone, and you can reset it.
+TODAY'S PICK
+One dinner, full screen, with its price a serving, protein and time. Not feeling it? Swipe for another, or browse 80 meals across 12 kinds of dinner: Japanese bowls, Tex-Mex, chili and stew, Greek salads, stir fry, steak night, grain bowls, pasta, curry, burgers, breakfast for dinner and soup.
 
 THE GROCERY LIST
-The list is sorted by aisle, and you swipe to check things off. Mark what you already have at home and Mimi leaves it off. The screen stays awake while you shop. The grocery list is always free.
+Sorted by aisle, with packs the way the store sells them and about what you'll pay at the register. Swipe to check things off, or mark what's already at home and Mimi leaves it off. The grocery list is always free.
+
+ON YOUR LOCK SCREEN
+While you shop, the next item and how many are left stay on the Lock Screen and in the Dynamic Island. Tap Got it without opening the app.
 
 COOKING
-Every meal has short steps. Cook mode shows one step at a time. Tap a time in a step to start a timer, and you'll see only the ingredients that step needs.
+Short steps, one at a time in cook mode, with a timer for timed steps and only the ingredients that step needs.
 
-80 MEALS, 12 KINDS OF DINNER
-Japanese bowls, Tex-Mex, chili, Greek salads, stir fries, steak night, grain bowls, pasta, curry, burgers, breakfast for dinner and soup.
+SIRI, WIDGETS AND CONTROLS
+Ask Siri for today's pick or to make your list. Put today's pick on your Home Screen or Lock Screen, and add Open my list to Control Center.
 
 WHERE THE PRICES COME FROM
 Some prices are U.S. city averages from the Bureau of Labor Statistics. Others are the median of real U.S. shelf prices that people logged in Open Prices, from Open Food Facts. The rest are sample prices and are labelled as samples. Every price shows its source and date, and you can enter what you pay at your own store.
@@ -35,22 +38,22 @@ No account, no ads and no tracking. Everything stays on your iPhone.
 Protein and calories are estimates. Mimi doesn't give medical or dietary advice. Check labels for allergens.
 
 **Keywords** (100, comma-separated, no spaces after commas):
-meal planner,grocery list,budget meals,cheap dinner,protein,recipes,meal swap,cooking,food budget
+meal planner,grocery list,budget meals,cheap dinner,high protein,recipes,cooking,food budget
 
 **Support URL:** your own page, for example the GitHub repo's README or a simple site.
 **Privacy policy URL:** host `privacy-policy.md`, for example with GitHub Pages from this repo.
 
 ## App Privacy (nutrition label)
-Answer **"Data Not Collected"**. Mimi has no account, no analytics, no ads and no servers. It stores the person's swaps, saved meals, lists, prices, taste profile and settings only on the device, as declared in `Mimi/Resources/PrivacyInfo.xcprivacy`.
+Answer **"Data Not Collected"**. Mimi has no account, no analytics, no ads and no servers. It keeps the person's picks, saved meals, list, prices and settings only on the device, and shares them with its own widget through an App Group on the same iPhone. Both are declared in `Mimi/Resources/PrivacyInfo.xcprivacy` and `MimiWidget/PrivacyInfo.xcprivacy`.
 
 ## Screenshots
-Required: 6.9" iPhone (1320 × 2868), for example the iPhone 16 or 17 Pro Max simulator. Suggested set, in order:
-1. Tonight: a full-screen dish with its savings chips
-2. The "+$1.48 saved tonight" stamp after Swap it
-3. Browse: craving rings and photo tiles
-4. A meal page with its numbered steps
-5. Cook mode with a timer running
-6. The grocery list, sorted by aisle
+Required: 6.9" iPhone (1320 × 2868), from the iPhone 16 Pro Max simulator. Ready in `AppStore/screenshots/` (store-01 … store-06, JPEG), in this order:
+1. Today's pick, full screen, with its price a serving and "Est. prices"
+2. The dish page: what you'll need and the steps
+3. The grocery list with its store total in whole packs
+4. Cook mode with a timer
+5. Browse: cravings and meal photos
+6. The shop on the Lock Screen (Live Activity)
 
 ## Review notes (for App Review)
-No login needed. Prices are estimates: U.S. city averages from BLS (public data, via FRED), medians of user-logged U.S. shelf prices from Open Prices (Open Food Facts, ODbL), and labelled sample prices. Meal photos are AI-generated illustrations and are labelled "Illustrative photo" in the app. Reminders are optional local notifications.
+No login needed. Prices are estimates: U.S. city averages from BLS (public data, via FRED), medians of user-logged U.S. shelf prices from Open Prices (Open Food Facts, ODbL), and labelled sample prices. Meal photos are AI-generated illustrations and are labelled "Illustrative photo" in the app. Reminders are optional local notifications. The Live Activity starts once the first item on a list is checked off. Icons are Phosphor (MIT), with the licence in About.

@@ -64,25 +64,18 @@ struct AboutView: View {
             ])
 
             Section {
-                ForEach(fonts, id: \.file) { font in
+                // Each licence's full text, as the font and icon licences ask.
+                ForEach(licenses, id: \.file) { item in
                     NavigationLink {
-                        LicenseView(title: font.name, file: font.file)
+                        LicenseView(title: item.name, file: item.file)
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(font.name).mimiText(.body).foregroundStyle(Color.mimiInk)
-                            Text("SIL Open Font License 1.1").mimiText(.bodySmall).foregroundStyle(Color.mimiInkMuted)
+                            Text(item.name).mimiText(.body).foregroundStyle(Color.mimiInk)
+                            Text(item.license).mimiText(.bodySmall).foregroundStyle(Color.mimiInkMuted)
                         }
                     }
                     .mimiRow()
                 }
-                // Required by the free Icons8 licence: one visible, tappable link to icons8.com.
-                Link(destination: URL(string: "https://icons8.com")!) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Icons by Icons8").mimiText(.body).foregroundStyle(Color.mimiInk)
-                        Text("icons8.com").mimiText(.bodySmall).foregroundStyle(Color.mimiInkMuted)
-                    }
-                }
-                .mimiRow()
                 Text("Sounds were made for Mimi.")
                     .mimiText(.bodySmall)
                     .foregroundStyle(Color.mimiInkMuted)
@@ -106,8 +99,9 @@ struct AboutView: View {
 
     /// The wordmark's letters are drawn from Fraunces. Text is set in the system face and Georgia,
     /// which ship with iOS (or Lyon Text, when a licensed copy is bundled).
-    private let fonts: [(name: String, file: String)] = [
-        ("Fraunces (the wordmark)", "OFL-Fraunces"),
+    private let licenses: [(name: String, file: String, license: String)] = [
+        ("Fraunces (the wordmark)", "OFL-Fraunces", "SIL Open Font License 1.1"),
+        ("Phosphor Icons", "MIT-Phosphor", "MIT License"),
     ]
 
     private func section(_ title: String, _ lines: [String]) -> some View {

@@ -208,7 +208,7 @@ struct CookModeView: View {
             .buttonStyle(MimiPressStyle())
             .disabled(running)
         } else {
-            Label { Text(cue.text) } icon: { MiIcon(.flameCream, size: 16, relativeTo: .subheadline) }
+            Label { Text(cue.text) } icon: { MiIcon(.flame, size: 16, relativeTo: .subheadline) }
                 .font(MimiFont.sans(15, .semibold, relativeTo: .subheadline))
                 .foregroundStyle(Color.mimiOnDark)
                 .padding(.horizontal, Space.lg)
@@ -294,7 +294,7 @@ struct CookModeView: View {
                     step += 1
                 }
             }
-            .buttonStyle(TonightButtonStyle(kind: .primary))
+            .buttonStyle(PrimaryButtonStyle())
             .accessibilityInputLabels(isDone ? ["Done"] : step == steps.count - 1 ? ["Finish"] : ["Next step", "Next"])
         }
     }

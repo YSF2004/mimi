@@ -9,7 +9,7 @@ final class Router {
     /// The one the app shows, for Siri and Shortcuts.
     static let shared = Router()
 
-    var tab: AppTab = .tonight
+    var tab: AppTab = .pick
     var browsePath = NavigationPath()
     var sheet: AppSheet?
     /// The button the open sheet grew out of, so it shrinks back into it. Nil slides up.
@@ -20,9 +20,6 @@ final class Router {
     var pendingReminderOffer = false
     /// True from making a list until the list has played its arrival (the total counting up).
     var listJustMade = false
-    /// True while the pick's dark page is on screen and the tab bar is espresso: the tab icons
-    /// switch to their on-dark drawings (they're Icons8 files in fixed colours, not tinted).
-    var darkTabBar = false
 
     /// Opens a sheet. With `zoomingFrom`, it grows out of the button marked with that id
     /// (`sheetZoomSource`). Asking for the sheet that's already up changes nothing.

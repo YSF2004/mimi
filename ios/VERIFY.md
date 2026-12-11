@@ -39,6 +39,9 @@ Use light mode unless the step says otherwise.
 10. Dark mode: repeat Tonight, Browse, List and Meal detail.
 11. Largest Dynamic Type (accessibility XXL): repeat Tonight and List.
 12. Widget: add it to the home screen in small and medium sizes. Then open `mimi://tonight` with `xcrun simctl openurl`.
+    Tap the medium widget's **Make my list** (or open `mimi://make-list`): it makes today's list, or opens the
+    list that's already there. Switch the Home Screen to Tinted (long-press, Edit, Customize): photos stay
+    photos, in grey and the tint, and the app icon turns to its tinted tomato; Dark shows the dark icon.
 13. Motion: run `ios/verify/shoot.sh tour`. It records the simulator while `MimiUITests/TransitionTour` walks
     through the transitions (the feed, photo to dish and back, the list growing out of its button and
     shrinking back, a tick, Browse, the list bar), then cuts each one into a contact sheet,
@@ -52,6 +55,8 @@ Use light mode unless the step says otherwise.
     side by side, take `shoot.sh activity -mimiSkipOnboarding YES -mimiActivity YES`.
 15. Siri: in the simulator, ask "What’s today’s pick in mimi". The answer names the dish and says its
     price is estimated, with the month.
+16. Control Center: add **Open my list** (Control Center, Add a Control, mimi). Tapping it opens the
+    List tab.
 
 ## 3. Report
 

@@ -45,7 +45,7 @@ struct GroceryListView: View {
                     title: "No list yet",
                     message: "Pick today’s meal and its groceries land here, sorted by aisle.",
                     actionTitle: "See today’s pick",
-                    action: { router.show(.tonight) },
+                    action: { router.show(.pick) },
                     art: "empty-list"
                 )
             case .loaded(let chosen?):
@@ -202,14 +202,13 @@ struct GroceryListView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .toolbar {
-            ToolbarItem(placement: showsHeader ? .topBarLeading : .primaryAction) {
+            ToolbarItem(placement: .primaryAction) {
                 ShareLink(
                     item: listShareText(meal: chosen, servings: servings, list: GroceryList(rows: split.toBuy, totalCents: split.toBuyCents)),
                     subject: Text("Mimi list: \(chosen.name)")
                 ) {
-                    Image(systemName: "square.and.arrow.up")
+                    Label("Share list", systemImage: "square.and.arrow.up")
                 }
-                .accessibilityLabel("Share list")
             }
         }
         .environment(\.defaultMinListRowHeight, 0)

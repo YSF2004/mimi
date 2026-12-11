@@ -41,15 +41,13 @@ struct RootView: View {
     @State private var debugApplied = false
     #endif
 
-    /// Mimi's own tab icons: an outline when idle, filled when it's the tab you're on.
+    /// The tab icons: an outline when idle, filled when it's the tab you're on. Templates, so the
+    /// tab bar colours them (muted and ink, or cream on the pick's espresso bar).
     private func tabLabel(_ title: String, icon: String, tab: AppTab) -> some View {
         Label {
             Text(title)
         } icon: {
-            // Icons8 Puffy, in the colour each state ships in: muted outline, ink when filled
-            // (cream and light muted on the pick's espresso bar).
-            Image((router.tab == tab ? "\(icon)-fill" : icon) + (router.darkTabBar ? "-ondark" : ""))
-                .renderingMode(.original)
+            Image(router.tab == tab ? "\(icon)-fill" : icon)
         }
     }
 
@@ -61,8 +59,8 @@ struct RootView: View {
                 TonightView()
                     .withMealDetailDestination()
             }
-            .tabItem { tabLabel("Pick", icon: "tab-tonight", tab: .tonight) }
-            .tag(AppTab.tonight)
+            .tabItem { tabLabel("Pick", icon: "tab-pick", tab: .pick) }
+            .tag(AppTab.pick)
 
             NavigationStack(path: $router.browsePath) {
                 DiscoverView()
@@ -151,7 +149,14 @@ struct RootView: View {
         .fullScreenCover(isPresented: $debugAbout) { NavigationStack { AboutView() }.environment(appState).environment(router) }
         #endif
         // Widget taps and links: mimi://tonight, and mimi://list from the shop on the Lock Screen.
-        .onOpenURL { url in router.show(url.host == "list" ? .list : .tonight) }
+        // Links from the widgets and the Live Activity: mimi://list, mimi://make-list, else the pick.
+        .onOpenURL { url in
+            switch url.host {
+            case "list": router.show(.list)
+            case "make-list": MakeListIntent.makeTodaysList()
+            default: router.show(.pick)
+            }
+        }
         .sheet(item: $router.sheet, onDismiss: router.sheetDismissed) { sheet in
             AppSheetContent(sheet: sheet)
                 .environment(\.mealZoomNamespace, mealZoom)

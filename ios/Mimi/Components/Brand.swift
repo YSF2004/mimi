@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 import MimiCore
 
 /// The "mimi" wordmark: soft, chunky Fraunces letters, tomato i-dots, and one leaf on the last i. Drawn as vector
@@ -41,6 +42,7 @@ struct MealPhotoView: View {
                 case .asset(let name):
                     Image(name)
                         .resizable()
+                        .widgetAccentedRenderingMode(.accentedDesaturated)
                         .scaledToFill()
                 case .gradient(let from, let to):
                     GeometryReader { geo in

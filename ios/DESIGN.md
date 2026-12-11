@@ -66,6 +66,15 @@ is built; all of it still needs a simulator pass.
 - **Siri and Shortcuts** (`MimiShortcuts`): "What’s today’s pick in mimi" says the dish and its price
   a serving, "estimated for <month>". "Make my mimi list" puts today’s pick on the list, unless a
   dinner is already there, and opens it. "Open my mimi list" opens the List tab.
+- **Control Center** (`ListControl`): "Open my list" for Control Center, the Lock Screen and the
+  Action button, so the list is one tap away in the store. It runs `OpenListIntent`, which the app and
+  the widget share (`MimiWidget/ListControl.swift`).
+- **Widgets**: the medium widget carries the screen's one action, a tomato **Make my list**
+  (`mimi://make-list`), run by the same routine as Siri's (`MakeListIntent.makeTodaysList`), so it
+  opens the list it already has instead of replacing it. On a tinted Home Screen the photos stay
+  photos, desaturated in the tint (`widgetAccentedRenderingMode`), and the meal name takes the accent.
+- **App icon**: the tomato on cream, plus iOS 18's dark variant (the tomato on transparent, iOS adds
+  the dark backdrop) and tinted variant (grayscale, leaves darker than the body, on black).
 
 ### 6. Placeholder cards that look designed
 - Use the meal's name set large in the serif on the craving's color, with a subtle paper texture. They should look like a menu card, not a missing image.
@@ -121,7 +130,7 @@ Why the palette is warm:
 Studied real screens of Burger King, Uber Eats, Bene Bono and Frichti (Pablooo library), plus DoorDash's well-known patterns.
 - **Type: two faces.** The system sans (SF Pro) sets everything you read to use the app: labels, body, buttons and every number, prices included, with even-width digits. The serif sets dish names and headings, the menu voice: Lyon Text when a licensed copy is bundled (add the files to `Resources/Fonts` and `UIAppFonts`; `MimiFont` finds it by name), otherwise Georgia, which ships with iOS. Lyon Text is a commercial face and is not in the repo. The wordmark stays drawn from Fraunces (OFL).
 - **Tomato has one job:** the main action on each screen (Make my list, Start cooking, Get started). System controls, the selected tab, ticks, progress and the list bar are ink or espresso.
-- **Icons: Icons8 Puffy, one pack.** Outline for idle, Puffy Filled for selected or saved (tabs, heart, pantry); `ios/icons8.json` locks the pack and every icon id, so a new icon comes from the same pack. Free licence: each PNG is downloaded already in its colour (ink, cream in dark mode, muted for idle tabs) and shown as drawn, never tinted in code, and About carries the "Icons by Icons8" link (the App Store description needs it too). Food art (cravings, pantry) stays Mimi's own drawings.
+- **Icons: Phosphor, one family (MIT, phosphoricons.com).** Vector templates in the asset catalog, tinted in code like symbols. Tabs use the regular weight when idle and fill when selected; icons beside text use bold, and a chosen state (saved heart) uses fill. The Pick tab is Mimi's own tomato, drawn on Phosphor's 256 grid at its 16-unit stroke so it sits with the others. About shows the MIT licence text (`Resources/Licenses/MIT-Phosphor.txt`). Apple's symbols stay for universal controls (back, close, share, search, checkmarks). Food art (cravings, pantry) stays Mimi's own drawings.
 - **Empty-state drawings: one set of four.** `empty-list` (a kraft bag with only a receipt), `empty-plate` (a bare plate, fork, knife and one tomato), `empty-search` (a magnifier over an empty bowl), `empty-saved` (an empty recipe box under an outlined heart). Flat shapes with thick espresso outlines in the brand's kraft, cream, tomato and mustard, made with Figma's AI vector illustration in the "Mimi empty states" Figma file, so they're Mimi's own art with no licence strings, and About says they were made with AI. They're opaque art on a transparent background and read on cream and espresso alike, so there's no dark variant. Renders came off a grey canvas; `ios/verify/matte.py` removes it, un-blending the anti-aliased edge so there's no grey halo, and writes the @2x/@3x PNGs. A new empty state gets a fifth drawing in the same prompt style, not a different look.
 - **Craving shortcuts** (DoorDash's cuisine row): round photos at the top of Browse jump to each craving row.
 - **Badges** (DoorDash's "Most loved"): "SMART PICK" in yolk on meals that are another meal's cheaper swap for your goal.
