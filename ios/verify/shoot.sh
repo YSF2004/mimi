@@ -42,20 +42,21 @@ xcrun simctl boot $SIM 2>/dev/null || true
 # Nothing here needs sound (the app is muted too), so stop it now and again after each launch.
 silence() { pkill -9 -f SimAudioProcessorService 2>/dev/null || true; }
 silence
+# Builds run at full speed. MIMI_GENTLE=1 runs them at background priority on 2 cores instead:
+# slower, but a full-speed build can starve coreaudiod and make the speakers crackle.
+if [[ -n "$MIMI_GENTLE" ]]; then XB=(taskpolicy -b xcodebuild -jobs 2); else XB=(xcodebuild); fi
 if [[ "$1" == "build" ]]; then
   # Regenerate Mimi.xcodeproj from project.yml (XcodeGen, installed in ~/.local/bin), so new files are picked up.
   XCODEGEN=$(command -v xcodegen || echo "$HOME/.local/bin/xcodegen")
   [[ -x "$XCODEGEN" ]] && "$XCODEGEN" generate --quiet --spec project.yml
-  # taskpolicy -b: background QoS (efficiency cores, throttled I/O), and only 2 jobs. Slower, but a
-  # full-speed build on every core starves coreaudiod and makes the speakers crackle.
-  taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
+  "${XB[@]}" -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
     -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd -quiet build 2>&1 | grep -E "error" | head -20 || true
   xcrun simctl install $SIM /tmp/mimi-dd/Build/Products/Debug-iphonesimulator/Mimi.app
   exit 0
 fi
 if [[ "$1" == "uitest" ]]; then
   # One UI test class or method, e.g. FlowTests or FlowTests/testSwapToList.
-  taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
+  "${XB[@]}" -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
     -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd test -only-testing:MimiUITests/$2 2>&1 \
     | grep -E "^(FLOW|VO|AUDIT|REVIEW) |error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)" || true
   exit 0
@@ -69,7 +70,7 @@ if [[ "$1" == "tour" ]]; then
   # The video's first second is when recording really starts, not when the command ran.
   for i in {1..50}; do grep -q "Recording started" verify/shots/tour.log 2>/dev/null && break; sleep 0.2; done
   start=$(python3 -c 'import time; print(time.time())')
-  TEST_RUNNER_MIMI_TOUR=1 taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
+  TEST_RUNNER_MIMI_TOUR=1 "${XB[@]}" -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
     -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd test -only-testing:MimiUITests/TransitionTour 2>&1 \
     | grep -E "^TOUR |error:|Test Case .*(passed|failed|skipped)" | tee verify/shots/tour.txt || true
   kill -INT $recorder; wait $recorder 2>/dev/null || true
@@ -82,7 +83,7 @@ if [[ "$1" == "audit" ]]; then
   # Apple's accessibility audit on each main screen (MimiUITests). AUDIT lines are real issues;
   # REVIEW lines (contrast, clipped text) are pixel checks to confirm by eye.
   shift
-  taskpolicy -b xcodebuild -jobs 2 -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
+  "${XB[@]}" -project Mimi.xcodeproj -scheme Mimi -configuration Debug \
     -destination "id=$SIM" -derivedDataPath /tmp/mimi-dd test -only-testing:MimiUITests "$@" 2>&1 \
     | grep -E "AUDIT|REVIEW|error:|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)|Executed" || true
   exit 0
