@@ -73,7 +73,8 @@ struct OnboardingView: View {
                     .frame(minHeight: 44)
             }
             Spacer()
-            if mode == .firstRun {
+            // Not on the welcome photo: there only the yolk dot showed, like a stray mark.
+            if mode == .firstRun && step > 0 {
                 HStack(spacing: 6) {
                     ForEach(0..<3) { index in
                         Capsule()
@@ -86,6 +87,7 @@ struct OnboardingView: View {
                 .contentShape(Rectangle())
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Step \(step + 1) of 3")
+                .transition(.opacity)
             }
         }
         .frame(minHeight: 44)

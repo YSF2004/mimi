@@ -4,6 +4,7 @@ import MimiCore
 struct DiscoverView: View {
     @Environment(\.mealRepository) private var repository
     @Environment(AppState.self) private var appState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var phase: LoadPhase<[Meal]> = .loading
     @State private var attempt = 0
@@ -126,6 +127,12 @@ struct DiscoverView: View {
                     ForEach(section.meals) { meal in
                         mealCard(meal)
                             .frame(width: 168)
+                            // Cards ease in from the row's edges as it scrolls; still with Reduce Motion.
+                            .scrollTransition(.interactive, axis: .horizontal) { [still = reduceMotion] card, phase in
+                                card
+                                    .scaleEffect(still || phase.isIdentity ? 1 : 0.93)
+                                    .opacity(still || phase.isIdentity ? 1 : 0.7)
+                            }
                     }
                 }
                 .scrollTargetLayout()
