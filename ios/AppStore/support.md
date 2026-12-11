@@ -45,4 +45,4 @@ Mimi has no account and no tracking. Everything you enter stays on your iPhone. 
 
 ## Contact
 
-Questions or feedback: [contact email or page, added before release].
+Questions or feedback: [aitaddiyoussef1@gmail.com](mailto:aitaddiyoussef1@gmail.com). You can also tap Send feedback in Settings › About mimi.
