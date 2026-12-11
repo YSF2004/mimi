@@ -58,11 +58,12 @@ struct AtHomeSection: View {
                         } label: {
                             Text(always ? "Always" : "Always?")
                                 .font(MimiFont.sans(12, .semibold, relativeTo: .caption))
-                                .foregroundStyle(always ? Color.mimiOnDark : Color.mimiAccent)
+                                .foregroundStyle(always ? Color.mimiInk : Color.mimiInkMuted)
                                 .padding(.horizontal, 10)
                                 .frame(minHeight: 28)
-                                .background(always ? Color.mimiAccentFill : Color.clear, in: Capsule())
-                                .overlay(Capsule().strokeBorder(Color.mimiAccent, lineWidth: always ? 0 : 1))
+                                // Quiet ink, not tomato: tomato is kept for the page's main action.
+                                .background(always ? Color.mimiInk.opacity(0.08) : Color.clear, in: Capsule())
+                                .overlay(Capsule().strokeBorder(Color.mimiLine, lineWidth: always ? 0 : 1))
                                 .frame(minHeight: 44)
                         }
                         .buttonStyle(MimiPressStyle())

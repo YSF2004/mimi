@@ -6,6 +6,9 @@ struct GroceryListView: View {
     @Environment(AppState.self) private var appState
     @Environment(Router.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Ticked rows sink to the bottom of their aisle a beat after the tick lands, so the tick is
+    /// seen in place and quick ticks settle together. Nil until the list first appears.
+    @State private var sunkRowIds: Set<String>?
 
     @State private var phase: LoadPhase<Meal?> = .loading
     @State private var attempt = 0
@@ -218,6 +221,11 @@ struct GroceryListView: View {
         .onChange(of: itemsLeft) { old, new in
             if old > 0 && new == 0 { SoundEffects.shared.play(.stamp) }
         }
+        .task(id: appState.checkedRowIds) {
+            if sunkRowIds != nil && !reduceMotion { try? await Task.sleep(for: .milliseconds(450)) }
+            guard !Task.isCancelled else { return }
+            withAnimation(Motion.settle) { sunkRowIds = appState.checkedRowIds }
+        }
     }
 
     private func toggle(_ rowId: String) {
@@ -228,8 +236,8 @@ struct GroceryListView: View {
     @ViewBuilder
     private func aisleSection(_ group: AisleGroup) -> some View {
         let left = group.rows.filter { !appState.checkedRowIds.contains($0.id) }.count
-        let ordered = group.rows.filter { !appState.checkedRowIds.contains($0.id) }
-            + group.rows.filter { appState.checkedRowIds.contains($0.id) }
+        let sunk = sunkRowIds ?? appState.checkedRowIds
+        let ordered = group.rows.filter { !sunk.contains($0.id) } + group.rows.filter { sunk.contains($0.id) }
 
         Section {
             Text(group.aisle.rawValue)

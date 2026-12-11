@@ -7,6 +7,7 @@ struct TonightView: View {
     @Environment(AppState.self) private var appState
     @Environment(Router.self) private var router
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var onScreen = false
 
     @State private var position: String?
     @State private var toast: Toast?
@@ -102,11 +103,14 @@ struct TonightView: View {
         // bottom edge. (Set through MimiAppearance: a toolbarBackground here would drop the brand's
         // tab fonts and colors.)
         .onAppear {
-            DispatchQueue.main.async { MimiAppearance.setTabBar(dark: true) }
+            onScreen = true
+            syncTabBar()
         }
         .onDisappear {
-            MimiAppearance.setTabBar(dark: false)
+            onScreen = false
+            syncTabBar()
         }
+        .onChange(of: router.tab) { syncTabBar() }
         .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId).zoomDestination("choice-\($0.mealId)") }
         .onChange(of: position) { old, new in
             if new != nil { dismissHint() }
@@ -251,5 +255,12 @@ struct TonightView: View {
         guard showHint || !appState.swipeHintSeen else { return }
         withAnimation(Motion.settle) { showHint = false }
         appState.swipeHintSeen = true
+    }
+
+    /// Espresso only while the pick is the page showing. Decided when the block runs, not when it
+    /// was queued: switching tabs could leave a late "dark" behind, and the bar stayed espresso on
+    /// Browse and List.
+    private func syncTabBar() {
+        DispatchQueue.main.async { MimiAppearance.setTabBar(dark: onScreen && router.tab == .pick) }
     }
 }

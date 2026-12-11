@@ -126,6 +126,8 @@ Why the palette is warm:
 ## Signature motion
 - **Receipt prints:** on Tonight, each new receipt feeds out from the top over about 0.55s (`ReceiptCard(prints: true)`). It's instant with Reduce Motion, and the shared image is always the full receipt.
 - **Card zoom:** a Browse card zooms into its meal page (`MealZoomSource` / `MealZoomDestination`).
+- **Ticks land, then sink:** a ticked item stays put while the tick lands, then slides to the bottom of its aisle about 0.45s later, so quick ticks settle together. It sinks at once with Reduce Motion.
+- **Browse rows breathe:** cards ease in from a row's edges as it scrolls (0.93 scale, 0.7 opacity at the edge). They stay still with Reduce Motion.
 - **Setup skip tiles:** big food tiles (emoji, name, "ON THE MENU" / "SKIPPING"). Skipping fades the tile, strikes the name through in yolk and gives a selection tick.
 
 ## Borrowed from the best food apps (and made Mimi's)
