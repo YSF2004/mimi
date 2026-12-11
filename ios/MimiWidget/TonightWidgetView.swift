@@ -101,23 +101,38 @@ struct TonightWidgetView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
             VStack(alignment: .leading, spacing: 4) {
-                Logo(size: 18, tone: .dark)
+                HStack(alignment: .firstTextBaseline) {
+                    Logo(size: 18, tone: .dark)
+                    Spacer(minLength: 0)
+                    Text("TODAY")
+                        .mimiText(.receiptCaps)
+                        .foregroundStyle(Color.mimiHighlight)
+                }
                 Spacer(minLength: 0)
-                Text("Today’s pick")
-                    .mimiText(.bodySmall)
-                    .foregroundStyle(Color.mimiOnDark.opacity(0.75))
-                    .lineLimit(1)
                 Text(entry.meal?.name ?? "Open Mimi for today’s pick")
                     .font(MimiFont.serif(19, relativeTo: .headline))
                     .foregroundStyle(Color.mimiOnDark)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
+                    .widgetAccentable()
                 if let price = entry.priceLine {
                     Text(price)
                         .font(MimiFont.sans(11, .semibold, relativeTo: .caption))
                         .foregroundStyle(Color.mimiHighlight)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
+                }
+                if entry.meal != nil {
+                    // Opens the app with today's pick on the list (or the list it already has).
+                    Link(destination: URL(string: "mimi://make-list")!) {
+                        Text("Make my list")
+                            .font(MimiFont.sans(13, .semibold, relativeTo: .footnote))
+                            .foregroundStyle(Color.mimiOnDark)
+                            .padding(.horizontal, Space.md)
+                            .frame(minHeight: 30)
+                            .background(Color.mimiActionFill, in: Capsule())
+                    }
+                    .padding(.top, 2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

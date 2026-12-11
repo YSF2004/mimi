@@ -43,6 +43,13 @@ struct MakeListIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        Self.makeTodaysList()
+        return .result()
+    }
+
+    /// Also run by the medium widget's "Make my list" link (mimi://make-list).
+    @MainActor
+    static func makeTodaysList() {
         let state = AppState.shared
         let router = Router.shared
         if state.chosenMealId != nil {
@@ -50,22 +57,10 @@ struct MakeListIntent: AppIntent {
         } else if let meal = state.pick(on: .now) {
             router.listMade(offerReminder: state.choose(meal.id))
         }
-        return .result()
     }
 }
 
-/// Opens the List tab.
-struct OpenListIntent: AppIntent {
-    static let title: LocalizedStringResource = "Open my list"
-    static let description = IntentDescription("Opens your grocery list.")
-    static let openAppWhenRun = true
-
-    @MainActor
-    func perform() async throws -> some IntentResult {
-        Router.shared.show(.list)
-        return .result()
-    }
-}
+// "Open my list" (OpenListIntent) is in MimiWidget/ListControl.swift, shared with the control.
 
 struct MimiShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {

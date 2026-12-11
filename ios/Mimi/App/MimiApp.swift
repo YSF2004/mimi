@@ -149,7 +149,14 @@ struct RootView: View {
         .fullScreenCover(isPresented: $debugAbout) { NavigationStack { AboutView() }.environment(appState).environment(router) }
         #endif
         // Widget taps and links: mimi://tonight, and mimi://list from the shop on the Lock Screen.
-        .onOpenURL { url in router.show(url.host == "list" ? .list : .pick) }
+        // Links from the widgets and the Live Activity: mimi://list, mimi://make-list, else the pick.
+        .onOpenURL { url in
+            switch url.host {
+            case "list": router.show(.list)
+            case "make-list": MakeListIntent.makeTodaysList()
+            default: router.show(.pick)
+            }
+        }
         .sheet(item: $router.sheet, onDismiss: router.sheetDismissed) { sheet in
             AppSheetContent(sheet: sheet)
                 .environment(\.mealZoomNamespace, mealZoom)

@@ -23,6 +23,7 @@ targets:
       - path: MimiWidget/TonightWidgetView.swift
       - path: MimiWidget/ShoppingActivity.swift
       - path: MimiWidget/ShoppingActivityView.swift
+      - path: MimiWidget/ListControl.swift
     dependencies:
       - package: MimiCore
       - target: MimiWidget
