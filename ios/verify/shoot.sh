@@ -17,9 +17,10 @@
 #   ios/verify/shoot.sh tour                     record the simulator while MimiUITests/TransitionTour walks
 #                                                through the transitions; each one becomes a contact sheet,
 #                                                verify/shots/tour-NN-<step>.png (12 frames a second)
-#   Onboarding is skipped, app sounds are muted and the simulator's audio helper is stopped automatically. Set SHOT_WAIT=5 for a longer wait before the screenshot.
+#   Onboarding is skipped, app sounds are muted and the simulator's audio helper is stopped automatically. Set SHOT_WAIT=5 for a longer wait before the screenshot, SHOT_FULL=1 for full size.
 set -e
-SIM=CF95A60F-A896-4037-8401-70874F9835BB
+# Another simulator with SIM=<udid>, e.g. the iPhone 16 Pro Max for App Store screenshots.
+SIM=${SIM:-CF95A60F-A896-4037-8401-70874F9835BB}
 APP_ID=com.ysf2004.mimi
 cd "${0:A:h}/.."
 if [[ "$1" == "done" ]]; then
@@ -94,5 +95,6 @@ silence
 sleep ${SHOT_WAIT:-3}
 silence
 xcrun simctl io $SIM screenshot verify/shots/$name.png >/dev/null 2>&1
-sips -Z 900 verify/shots/$name.png >/dev/null
+# Smaller for design review; SHOT_FULL=1 keeps full size (App Store screenshots).
+[ -n "$SHOT_FULL" ] || sips -Z 900 verify/shots/$name.png >/dev/null
 echo verify/shots/$name.png

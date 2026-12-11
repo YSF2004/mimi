@@ -66,6 +66,15 @@ is built; all of it still needs a simulator pass.
 - **Siri and Shortcuts** (`MimiShortcuts`): "What’s today’s pick in mimi" says the dish and its price
   a serving, "estimated for <month>". "Make my mimi list" puts today’s pick on the list, unless a
   dinner is already there, and opens it. "Open my mimi list" opens the List tab.
+- **Control Center** (`ListControl`): "Open my list" for Control Center, the Lock Screen and the
+  Action button, so the list is one tap away in the store. It runs `OpenListIntent`, which the app and
+  the widget share (`MimiWidget/ListControl.swift`).
+- **Widgets**: the medium widget carries the screen's one action, a tomato **Make my list**
+  (`mimi://make-list`), run by the same routine as Siri's (`MakeListIntent.makeTodaysList`), so it
+  opens the list it already has instead of replacing it. On a tinted Home Screen the photos stay
+  photos, desaturated in the tint (`widgetAccentedRenderingMode`), and the meal name takes the accent.
+- **App icon**: the tomato on cream, plus iOS 18's dark variant (the tomato on transparent, iOS adds
+  the dark backdrop) and tinted variant (grayscale, leaves darker than the body, on black).
 
 ### 6. Placeholder cards that look designed
 - Use the meal's name set large in the serif on the craving's color, with a subtle paper texture. They should look like a menu card, not a missing image.

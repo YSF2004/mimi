@@ -47,7 +47,7 @@ meal planner,grocery list,budget meals,cheap dinner,high protein,recipes,cooking
 Answer **"Data Not Collected"**. Mimi has no account, no analytics, no ads and no servers. It keeps the person's picks, saved meals, list, prices and settings only on the device, and shares them with its own widget through an App Group on the same iPhone. Both are declared in `Mimi/Resources/PrivacyInfo.xcprivacy` and `MimiWidget/PrivacyInfo.xcprivacy`.
 
 ## Screenshots
-Required: 6.9" iPhone (1320 × 2868), from the iPhone 16 Pro Max simulator. In order:
+Required: 6.9" iPhone (1320 × 2868), from the iPhone 16 Pro Max simulator. Ready in `AppStore/screenshots/` (store-01 … store-06, JPEG), in this order:
 1. Today's pick, full screen, with its price a serving and "Est. prices"
 2. The dish page: what you'll need and the steps
 3. The grocery list with its store total in whole packs
