@@ -53,10 +53,12 @@ Use light mode unless the step says otherwise.
     opens Notification Center, taps **Got it** on the shop's Live Activity, and checks that the app's
     list counts it. Screenshots: `ios/verify/shots/live-activity-lockscreen*.png`. For every state
     side by side, take `shoot.sh activity -mimiSkipOnboarding YES -mimiActivity YES`.
-15. Siri: in the simulator, ask "What’s today’s pick in mimi". The answer names the dish and says its
-    price is estimated, with the month.
-16. Control Center: add **Open my list** (Control Center, Add a Control, mimi). Tapping it opens the
-    List tab.
+15. Ways in from outside the app: run `ios/verify/shoot.sh uitest SurfacesTests`. It opens
+    mimi://make-list, asks Siri "What’s today’s pick in mimi" (the answer names the dish and says its
+    price is estimated, with the month) and "Make my list in mimi" (it says the dish is on your list),
+    adds **Open my list** to Control Center and the medium widget to the Home Screen if they aren't
+    there, and checks that each one leads to the list. The first Siri question accepts the one-time
+    "Turn on mimi shortcuts with Siri?" card.
 
 ## 3. Report
 

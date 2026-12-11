@@ -2,9 +2,10 @@ import AppIntents
 import SwiftUI
 import MimiCore
 
-// Siri, Shortcuts and Spotlight: three things Mimi does without a tap. "What’s today’s pick",
-// "Make my list" and "Open my list". They run in the app and go through the same AppState and
-// Router calls as the buttons do.
+// Siri, Shortcuts and Spotlight: "What’s today’s pick" and "Make my list", answered without opening
+// the app. They run in the app's process and go through the same AppState calls as the buttons do.
+// Siri wouldn't run an intent that opens the app by voice ("Sorry, I can't help with that", iOS 18.6
+// simulator), so "Open my list" is for Control Center and the Shortcuts app, not a Siri phrase.
 
 /// Says today’s dinner and its estimated price a serving, with a small card.
 struct TodaysPickIntent: AppIntent {
@@ -34,20 +35,24 @@ struct TodaysPickIntent: AppIntent {
     }
 }
 
-/// Puts today’s pick on the list and opens it. If a dinner is already on the list, it just opens
-/// that list: a spoken request never throws away what's been ticked off.
+/// Puts today’s pick on the list and says so. If a dinner is already on the list, it keeps that
+/// list: a spoken request never throws away what's been ticked off.
 struct MakeListIntent: AppIntent {
     static let title: LocalizedStringResource = "Make my list"
-    static let description = IntentDescription("Puts today’s pick on your list and opens it.")
-    static let openAppWhenRun = true
+    static let description = IntentDescription("Puts today’s pick on your list.")
 
     @MainActor
-    func perform() async throws -> some IntentResult {
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let state = AppState.shared
+        let hadList = state.chosenMealId != nil
         Self.makeTodaysList()
-        return .result()
+        guard let id = state.chosenMealId, let meal = state.meals.first(where: { $0.id == id }) else {
+            return .result(dialog: "Open Mimi to see today’s pick.")
+        }
+        return .result(dialog: hadList ? "\(meal.name) is already on your list." : "\(meal.name) is on your list.")
     }
 
-    /// Also run by the medium widget's "Make my list" link (mimi://make-list).
+    /// Also run by the medium widget's "Make my list" link (mimi://make-list), which opens the app.
     @MainActor
     static func makeTodaysList() {
         let state = AppState.shared
@@ -60,7 +65,6 @@ struct MakeListIntent: AppIntent {
     }
 }
 
-// "Open my list" (OpenListIntent) is in MimiWidget/ListControl.swift, shared with the control.
 
 struct MimiShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
@@ -77,20 +81,12 @@ struct MimiShortcuts: AppShortcutsProvider {
         AppShortcut(
             intent: MakeListIntent(),
             phrases: [
-                "Make my \(.applicationName) list",
+                // Not "Make my Mimi list": Siri hears that as a Reminders list called Mimi.
                 "Make my list in \(.applicationName)",
+                "Make today's list in \(.applicationName)",
             ],
             shortTitle: "Make my list",
             systemImageName: "cart"
-        )
-        AppShortcut(
-            intent: OpenListIntent(),
-            phrases: [
-                "Open my \(.applicationName) list",
-                "Show my \(.applicationName) list",
-            ],
-            shortTitle: "Open my list",
-            systemImageName: "list.bullet"
         )
     }
 

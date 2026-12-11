@@ -64,8 +64,10 @@ is built; all of it still needs a simulator pass.
   minutes. It ends at once if the dinner changes or every tick is undone. The Dynamic Island shows
   the tomato and "4 left". To review every state, launch with `-mimiActivity YES`.
 - **Siri and Shortcuts** (`MimiShortcuts`): "What’s today’s pick in mimi" says the dish and its price
-  a serving, "estimated for <month>". "Make my mimi list" puts today’s pick on the list, unless a
-  dinner is already there, and opens it. "Open my mimi list" opens the List tab.
+  a serving, "estimated for <month>". "Make my list in mimi" puts today’s pick on the list, unless a
+  dinner is already there, and says "<dish> is on your list" without opening the app. Not "Make my
+  mimi list": Siri hears that as a Reminders list. Siri wouldn't run an intent that opens the app by
+  voice ("Sorry, I can't help with that"), so Open my list is in Control Center and Shortcuts only.
 - **Control Center** (`ListControl`): "Open my list" for Control Center, the Lock Screen and the
   Action button, so the list is one tap away in the store. It runs `OpenListIntent`, which the app and
   the widget share (`MimiWidget/ListControl.swift`).
