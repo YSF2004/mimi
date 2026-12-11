@@ -12,12 +12,14 @@
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>
 		<dict>
-			<!-- UserDefaults holds the person's own swaps, saved meals, prices and settings. -->
+			<!-- UserDefaults holds the person's own picks, saved meals, list, prices and settings (CA92.1),
+			     and the App Group store the app shares with its own widget (1C8F.1). -->
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>CA92.1</string>
+				<string>1C8F.1</string>
 			</array>
 		</dict>
 	</array>
