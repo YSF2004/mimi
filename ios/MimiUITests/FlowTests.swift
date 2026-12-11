@@ -83,8 +83,8 @@ final class FlowTests: XCTestCase {
         print("FLOW price note opened the sources sheet")
     }
 
-    /// Settings opens from its launch arg, and About carries the Icons8 credit the free licence
-    /// requires: a visible, tappable link.
+    /// Settings opens from its launch arg, and About lists the icon licence (Phosphor, MIT), which
+    /// opens its full text.
     func testSettingsCredit() {
         let app = launch(["-mimiSheet", "settings"])
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 10), "-mimiSheet settings didn't open Settings")
@@ -93,9 +93,9 @@ final class FlowTests: XCTestCase {
 
         // About is a lazy list: the credit row only exists once it's scrolled near.
         let credit = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label BEGINSWITH 'Icons by Icons8'")).firstMatch
+            .matching(NSPredicate(format: "label BEGINSWITH 'Phosphor Icons'")).firstMatch
         for _ in 0..<10 where !(credit.exists && credit.isHittable) { app.swipeUp() }
-        XCTAssertTrue(credit.exists && credit.isHittable, "About has no visible Icons8 credit")
+        XCTAssertTrue(credit.exists && credit.isHittable, "About has no visible Phosphor licence")
         print("FLOW credit element type: \(credit.elementType.rawValue)")
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.lifetime = .keepAlways

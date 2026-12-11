@@ -102,11 +102,9 @@ struct TonightView: View {
         // bottom edge. (Set through MimiAppearance: a toolbarBackground here would drop the brand's
         // tab fonts and colors.)
         .onAppear {
-            router.darkTabBar = true
             DispatchQueue.main.async { MimiAppearance.setTabBar(dark: true) }
         }
         .onDisappear {
-            router.darkTabBar = false
             MimiAppearance.setTabBar(dark: false)
         }
         .navigationDestination(item: $openMeal) { MealDetailView(mealId: $0.mealId).zoomDestination("choice-\($0.mealId)") }

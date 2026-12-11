@@ -214,7 +214,7 @@ struct DiscoverView: View {
             withAnimation(Motion.settle) { showSaved.toggle() }
         } label: {
             MiIcon(showSaved ? .heartFill : .heart, size: 24)
-                .foregroundStyle(showSaved ? Color.mimiAction : Color.mimiInk)
+                .foregroundStyle(Color.mimiInk)
                 .frame(width: 44, height: 44)
                 .overlay(alignment: .topTrailing) {
                     if !appState.savedMealIds.isEmpty && !showSaved {

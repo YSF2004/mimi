@@ -41,15 +41,13 @@ struct RootView: View {
     @State private var debugApplied = false
     #endif
 
-    /// Mimi's own tab icons: an outline when idle, filled when it's the tab you're on.
+    /// The tab icons: an outline when idle, filled when it's the tab you're on. Templates, so the
+    /// tab bar colours them (muted and ink, or cream on the pick's espresso bar).
     private func tabLabel(_ title: String, icon: String, tab: AppTab) -> some View {
         Label {
             Text(title)
         } icon: {
-            // Icons8 Puffy, in the colour each state ships in: muted outline, ink when filled
-            // (cream and light muted on the pick's espresso bar).
-            Image((router.tab == tab ? "\(icon)-fill" : icon) + (router.darkTabBar ? "-ondark" : ""))
-                .renderingMode(.original)
+            Image(router.tab == tab ? "\(icon)-fill" : icon)
         }
     }
 
@@ -61,7 +59,7 @@ struct RootView: View {
                 TonightView()
                     .withMealDetailDestination()
             }
-            .tabItem { tabLabel("Pick", icon: "tab-tonight", tab: .tonight) }
+            .tabItem { tabLabel("Pick", icon: "tab-pick", tab: .tonight) }
             .tag(AppTab.tonight)
 
             NavigationStack(path: $router.browsePath) {
