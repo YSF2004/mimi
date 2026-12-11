@@ -91,7 +91,12 @@ final class FlowTests: XCTestCase {
         app.buttons["About mimi"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["About"].waitForExistence(timeout: 5), "About didn't open")
 
-        // About is a lazy list: the credit row only exists once it's scrolled near.
+        // About is a lazy list: rows only exist once they're scrolled near.
+        let feedback = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Send feedback'")).firstMatch
+        for _ in 0..<8 where !(feedback.exists && feedback.isHittable) { app.swipeUp() }
+        XCTAssertTrue(feedback.exists && feedback.isHittable, "About has no Send feedback link")
+
         let credit = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH 'Phosphor Icons'")).firstMatch
         for _ in 0..<10 where !(credit.exists && credit.isHittable) { app.swipeUp() }
