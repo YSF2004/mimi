@@ -25,7 +25,7 @@ The decision is made for you, and the numbers are honest. Mimi doesn't offer a f
 - **List:** today's grocery list by aisle with an estimated checkout total. Things always at home are left off.
 - **Cook:** one step at a time, tap-to-start timers, screen stays awake.
 - **Browse:** every meal, by craving.
-- **Outside the app:** Home Screen and Lock Screen widgets (the medium one can make the list), a shopping Live Activity on the Lock Screen and in the Dynamic Island, a Control Center control that opens the list, Siri and Shortcuts ("What's today's pick in Mimi", "Make my Mimi list"), and an optional 5pm reminder.
+- **Outside the app:** Home Screen and Lock Screen widgets (the medium one can make the list), a shopping Live Activity on the Lock Screen and in the Dynamic Island, a Control Center control that opens the list, Siri and Shortcuts ("What's today's pick in Mimi", "Make my list in Mimi", answered without opening the app), and an optional 5pm reminder.
 - Used one-handed, often with busy hands, in kitchens and stores.
 
 ## Capabilities and Constraints

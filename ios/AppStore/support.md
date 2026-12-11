@@ -35,7 +35,7 @@ Things you always have, like oil, salt and spices, can be marked as at home in S
 
 **Daily reminder:** Mimi can remind you of today's pick at 5pm. Turn it off anytime in the Settings app, under Notifications.
 
-**Siri and Shortcuts:** say "What's today's pick in Mimi" or "Make my Mimi list". Both are also in the Shortcuts app.
+**Siri and Shortcuts:** say "What's today's pick in Mimi" or "Make my list in Mimi". The first time, iOS asks to turn on Mimi's shortcuts with Siri. Both are also in the Shortcuts app.
 
 **Control Center:** open Control Center, tap **+**, then **Add a Control**, and choose **Open my list** from Mimi.
 
