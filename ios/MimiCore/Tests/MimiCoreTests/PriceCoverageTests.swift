@@ -5,7 +5,7 @@ import XCTest
 /// measured data is recent enough for the "Est. prices, <month>" label to be fair.
 final class PriceCoverageTests: XCTestCase {
     /// Sample-priced ingredients may only go down. Lower it when a refresh replaces more samples.
-    private let maxSampleIngredients = 36
+    private let maxSampleIngredients = 35
 
     /// Measured prices older than this many months fail the build: time to run the fetch tools.
     private let maxMonthsOld = 4

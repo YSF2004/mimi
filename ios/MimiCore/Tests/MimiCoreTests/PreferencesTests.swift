@@ -46,7 +46,8 @@ final class PreferencesTests: XCTestCase {
     func testRepositoryHonoursPreferences() async throws {
         let repo = LocalMealRepository(latency: .zero)
         let swap = try await repo.bestSwap(for: meal("turkey-chili"), preferences: Preferences(goal: .protein))
-        XCTAssertEqual(swap?.id, "three-bean-chili")
+        // White chicken chili: chicken breast at the BLS price, 55 g protein.
+        XCTAssertEqual(swap?.id, "white-chicken-chili")
     }
 
     func testPreferencesRoundTripThroughJSON() throws {

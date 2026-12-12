@@ -22,7 +22,7 @@ final class GroceryExtrasTests: XCTestCase {
         XCTAssertTrue(text.contains("Sesame tofu bowl · 2 servings"))
         XCTAssertTrue(text.contains("Firm tofu, 1 block (14 oz) · $2.40"))
         XCTAssertTrue(text.contains("Estimated at the register: \(Format.approxMoney(checkout(list.rows).registerCents))"))
-        XCTAssertTrue(text.contains("US avg (BLS, \(USAveragePrices.periodLabel)) + sample prices (\(samplePriceMonth))"))
+        XCTAssertTrue(text.contains("US avg (BLS, \(USAveragePrices.periodLabel)) + store prices (Open Prices, \(StorePrices.periodLabel)) + sample prices (\(samplePriceMonth))"))
         XCTAssertEqual(text.split(separator: "\n").filter { $0.hasPrefix("☐ ") }.count, list.rows.count)
     }
 }
