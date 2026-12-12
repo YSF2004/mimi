@@ -23,11 +23,11 @@ public enum RecipeSteps {
             "Press the tofu between towels for 10 minutes, then cut it into cubes.",
             "Fry the tofu in a little oil over medium-high heat, turning, until golden on all sides, about 10 minutes.",
             "Warm the edamame in boiling water for 2 minutes and drain.",
-            "Toss the tofu with the sesame sauce. Top the rice with tofu, shredded carrot and edamame.",
+            "Grate the carrot. Toss the tofu with the sesame sauce, then top the rice with tofu, carrot and edamame.",
         ],
         "teriyaki-chicken-bowl": [
             "Cook the rice, or warm leftover rice.",
-            "Sear the chicken thighs in a hot oiled pan, 5–6 minutes per side, until they reach 165°F.",
+            "Sear the chicken breast in a hot oiled pan, 6–7 minutes per side, until it reaches 165°F.",
             "Pour in the teriyaki sauce and let it bubble for a minute, turning the chicken to glaze it.",
             "Slice the chicken, cucumber and scallion.",
             "Top the rice with chicken and cucumber, spoon over the pan glaze, and finish with scallion and sesame seeds.",
@@ -76,7 +76,7 @@ public enum RecipeSteps {
             "Fill the tortillas with steak, onion and salsa, and squeeze over the lime.",
         ],
         "chicken-tinga-tacos": [
-            "Simmer the chicken thighs in water for 15–18 minutes, until they reach 165°F, then shred them with two forks.",
+            "Simmer the chicken breast in water for 15–18 minutes, until it reaches 165°F, then shred it with two forks.",
             "Slice the onion and soften it in a little oil for 4 minutes.",
             "Add the crushed tomatoes and the chopped chipotle in adobo, and simmer for 5 minutes.",
             "Stir in the shredded chicken and simmer 5 minutes more, until saucy.",
@@ -353,7 +353,7 @@ public enum RecipeSteps {
 
         // Soup
         "chicken-tortilla-soup": [
-            "Simmer the chicken thighs in the broth for 15–18 minutes, until they reach 165°F. Lift them out and shred them.",
+            "Simmer the chicken breast in the broth for 15–18 minutes, until it reaches 165°F. Lift it out and shred it.",
             "Add the crushed tomatoes and rinsed black beans to the broth and simmer for 5 minutes.",
             "Meanwhile, cut the tortillas into strips and bake or dry-fry them until crisp.",
             "Return the chicken to the pot and season.",
@@ -442,7 +442,7 @@ public enum RecipeSteps {
         ],
         "white-chicken-chili": [
             "Dice the onion and soften it in a little oil for 4 minutes with the chili spice blend.",
-            "Add the chicken thighs and broth and simmer for 15–18 minutes, until the chicken reaches 165°F.",
+            "Add the chicken breast and broth and simmer for 15–18 minutes, until the chicken reaches 165°F.",
             "Lift out the chicken, shred it and return it to the pot.",
             "Stir in the rinsed white beans and simmer 10 minutes more, mashing a few to thicken.",
             "Serve topped with cheddar and a spoonful of sour cream.",
@@ -561,8 +561,8 @@ public enum RecipeSteps {
         ],
         "chicken-shawarma-bowl": [
             "Cook the rice, or warm leftover rice.",
-            "Rub the chicken thighs with the warm spice blend, oil and salt.",
-            "Sear or grill them for 5–6 minutes per side, until they reach 165°F. Rest, then slice.",
+            "Rub the chicken breast with the warm spice blend, oil and salt.",
+            "Sear or grill it for 6–7 minutes per side, until it reaches 165°F. Rest, then slice.",
             "Chop the cucumber and tomato.",
             "Top the rice with chicken, cucumber and tomato, and spoon over the tzatziki.",
         ],

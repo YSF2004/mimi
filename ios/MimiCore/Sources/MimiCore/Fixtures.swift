@@ -61,7 +61,7 @@ public enum Fixtures {
             ingredients: [
                 ing("tofu-firm", "Firm tofu", 200, "g", 120),
                 usAvg("rice-2", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
-                ing("carrot-1", "Shredded carrot", 50, "g", 20),
+                ing("carrot-1", "Carrot", 50, "g", 20),
                 ing("edamame-1", "Edamame", 60, "g", 70),
                 ing("sesame-sauce", "Sesame sauce", 1, "tbsp", 22),
             ],
@@ -221,18 +221,18 @@ public enum Fixtures {
         ),
         Meal(
             id: "teriyaki-chicken-bowl", name: "Teriyaki chicken bowl",
-            description: "Glazed chicken thigh over rice with cucumber, scallion and sesame.",
+            description: "Glazed chicken breast over rice with cucumber, scallion and sesame.",
             photo: .asset("photo-teriyaki-chicken-bowl"), tags: [.highProtein, .quick, .under8],
-            timeMinutes: 20, proteinG: 34, kcal: 590,
+            timeMinutes: 20, proteinG: 39, kcal: 590,
             ingredients: [
-                ing("chicken-thigh-1", "Chicken thigh", 160, "g", 230),
+                usAvg("chicken-breast-teriyaki-chicken-bowl", "Chicken breast", 160, "g", US.chickenBreast),
                 usAvg("rice-6", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
                 ing("cucumber-3", "Cucumber", 60, "g", 25),
                 ing("scallion-2", "Scallion", 1, "", 10),
                 ing("teriyaki-1", "Teriyaki sauce", 2, "tbsp", 60),
                 ing("sesame-seeds-1", "Sesame seeds", 1, "tsp", 18),
             ],
-            note: "Chicken thigh instead of salmon, with the same rice and cucumber.", craving: .japaneseBowl
+            note: "Chicken breast instead of salmon, with the same rice and cucumber.", craving: .japaneseBowl
         ),
         Meal(
             id: "black-bean-burrito-bowl", name: "Black bean & egg burrito bowl",
@@ -362,18 +362,18 @@ public enum Fixtures {
         ),
         Meal(
             id: "chicken-tinga-tacos", name: "Chicken tinga tacos",
-            description: "Chicken thigh simmered in chipotle tomato sauce, in corn tortillas.",
+            description: "Chicken breast simmered in chipotle tomato sauce, in corn tortillas.",
             photo: .asset("photo-chicken-tinga-tacos"), tags: [.highProtein, .under8],
-            timeMinutes: 30, proteinG: 35, kcal: 420,
+            timeMinutes: 30, proteinG: 39, kcal: 420,
             ingredients: [
-                ing("chicken-thigh-chicken-tinga-tacos", "Chicken thigh", 150, "g", 216),
+                usAvg("chicken-breast-chicken-tinga-tacos", "Chicken breast", 150, "g", US.chickenBreast),
                 ing("corn-tortilla-chicken-tinga-tacos", "Corn tortilla", 3, "", 30),
                 ing("crushed-tomatoes-chicken-tinga-tacos", "Crushed tomatoes", 100, "g", 23),
                 ing("onion-chicken-tinga-tacos", "Onion", 30, "g", 10),
                 ing("chipotle-in-adobo-chicken-tinga-tacos", "Chipotle in adobo", 1, "tbsp", 25),
                 ing("lime-wedge-chicken-tinga-tacos", "Lime wedge", 1, "", 10),
             ],
-            note: "Chicken thigh in a chipotle tomato sauce.", craving: .texMex
+            note: "Chicken breast in a chipotle tomato sauce.", craving: .texMex
         ),
         Meal(
             id: "black-bean-tacos", name: "Black bean tacos",
@@ -629,11 +629,11 @@ public enum Fixtures {
         ),
         Meal(
             id: "butter-chicken", name: "Butter chicken",
-            description: "Chicken thigh in a spiced tomato-butter sauce with cream, over rice.",
+            description: "Chicken breast in a spiced tomato-butter sauce with cream, over rice.",
             photo: .asset("photo-butter-chicken"), tags: [.highProtein, .under8],
-            timeMinutes: 35, proteinG: 39, kcal: 700,
+            timeMinutes: 35, proteinG: 44, kcal: 700,
             ingredients: [
-                ing("chicken-thigh-butter-chicken", "Chicken thigh", 160, "g", 230),
+                usAvg("chicken-breast-butter-chicken", "Chicken breast", 160, "g", US.chickenBreast),
                 usAvg("cooked-rice-butter-chicken", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
                 ing("crushed-tomatoes-butter-chicken", "Crushed tomatoes", 100, "g", 23),
                 usAvg("butter-butter-chicken", "Butter", 1, "tbsp", US.butter, gramsPerUnit: 14.2),
@@ -641,7 +641,7 @@ public enum Fixtures {
                 ing("curry-powder-butter-chicken", "Curry powder", 1, "tsp", 10),
                 ing("garlic-butter-chicken", "Garlic", 2, "cloves", 15),
             ],
-            note: "Chicken thigh in a tomato, butter and cream sauce.", craving: .curry
+            note: "Chicken breast in a tomato, butter and cream sauce.", craving: .curry
         ),
         Meal(
             id: "thai-green-shrimp-curry", name: "Thai green shrimp curry",
@@ -761,11 +761,11 @@ public enum Fixtures {
         ),
         Meal(
             id: "chicken-tortilla-soup", name: "Chicken tortilla soup",
-            description: "Chicken thigh, black beans and tomato in broth with tortilla strips and avocado.",
+            description: "Chicken breast, black beans and tomato in broth with tortilla strips and avocado.",
             photo: .asset("photo-chicken-tortilla-soup"), tags: [.highProtein, .under8],
-            timeMinutes: 35, proteinG: 45, kcal: 610,
+            timeMinutes: 35, proteinG: 49, kcal: 610,
             ingredients: [
-                ing("chicken-thigh-chicken-tortilla-soup", "Chicken thigh", 150, "g", 216),
+                usAvg("chicken-breast-chicken-tortilla-soup", "Chicken breast", 150, "g", US.chickenBreast),
                 usAvg("black-beans-chicken-tortilla-soup", "Black beans", 100, "g", US.beansDried, cookedYield: 2.4),
                 ing("crushed-tomatoes-chicken-tortilla-soup", "Crushed tomatoes", 100, "g", 23),
                 ing("chicken-broth-chicken-tortilla-soup", "Chicken broth", 300, "ml", 78),
@@ -773,7 +773,7 @@ public enum Fixtures {
                 ing("avocado-chicken-tortilla-soup", "Avocado", 0.5, "", 55),
                 ing("lime-wedge-chicken-tortilla-soup", "Lime wedge", 1, "", 10),
             ],
-            note: "Chicken thigh and black beans in a tomato broth.", craving: .soup
+            note: "Chicken breast and black beans in a tomato broth.", craving: .soup
         ),
         Meal(
             id: "chicken-noodle-soup", name: "Chicken noodle soup",
@@ -924,11 +924,11 @@ public enum Fixtures {
         ),
         Meal(
             id: "white-chicken-chili", name: "White chicken chili",
-            description: "Chicken thigh and white beans simmered in broth with cumin, cheddar and sour cream.",
+            description: "Chicken breast and white beans simmered in broth with cumin, cheddar and sour cream.",
             photo: .asset("photo-white-chicken-chili"), tags: [.highProtein, .under8],
-            timeMinutes: 35, proteinG: 51, kcal: 560,
+            timeMinutes: 35, proteinG: 55, kcal: 560,
             ingredients: [
-                ing("chicken-thigh-white-chicken-chili", "Chicken thigh", 150, "g", 216),
+                usAvg("chicken-breast-white-chicken-chili", "Chicken breast", 150, "g", US.chickenBreast),
                 usAvg("white-beans-white-chicken-chili", "White beans", 150, "g", US.beansDried, cookedYield: 2.4),
                 ing("onion-white-chicken-chili", "Onion", 40, "g", 13),
                 ing("chicken-broth-white-chicken-chili", "Chicken broth", 200, "ml", 52),
@@ -936,7 +936,7 @@ public enum Fixtures {
                 usAvg("cheddar-white-chicken-chili", "Cheddar", 20, "g", US.cheddar),
                 ing("sour-cream-white-chicken-chili", "Sour cream", 1, "tbsp", 8),
             ],
-            note: "Chicken thigh and white beans in broth, no tomato.", craving: .chiliStew
+            note: "Chicken breast and white beans in broth, no tomato.", craving: .chiliStew
         ),
         Meal(
             id: "chickpea-tomato-stew", name: "Chickpea & tomato stew",
@@ -985,18 +985,18 @@ public enum Fixtures {
         ),
         Meal(
             id: "kung-pao-chicken", name: "Kung pao chicken",
-            description: "Chicken thigh with peanuts and peppers in a glossy, spicy sauce over rice.",
+            description: "Chicken breast with peanuts and peppers in a glossy, spicy sauce over rice.",
             photo: .asset("photo-kung-pao-chicken"), tags: [.highProtein, .under8],
-            timeMinutes: 25, proteinG: 42, kcal: 610,
+            timeMinutes: 25, proteinG: 46, kcal: 610,
             ingredients: [
-                ing("chicken-thigh-kung-pao-chicken", "Chicken thigh", 150, "g", 216),
+                usAvg("chicken-breast-kung-pao-chicken", "Chicken breast", 150, "g", US.chickenBreast),
                 ing("peanuts-kung-pao-chicken", "Peanuts", 20, "g", 20),
                 ing("bell-pepper-kung-pao-chicken", "Bell pepper", 60, "g", 34),
                 usAvg("cooked-rice-kung-pao-chicken", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
                 ing("ginger-soy-sauce-kung-pao-chicken", "Ginger-soy sauce", 1, "tbsp", 20),
                 ing("garlic-kung-pao-chicken", "Garlic", 2, "cloves", 15),
             ],
-            note: "Chicken thigh with peanuts and peppers.", craving: .wok
+            note: "Chicken breast with peanuts and peppers.", craving: .wok
         ),
         Meal(
             id: "vegetable-lo-mein", name: "Vegetable lo mein",
@@ -1193,18 +1193,18 @@ public enum Fixtures {
         ),
         Meal(
             id: "chicken-shawarma-bowl", name: "Chicken shawarma bowl",
-            description: "Spiced chicken thigh over rice with cucumber, tomato and tzatziki.",
+            description: "Spiced chicken breast over rice with cucumber, tomato and tzatziki.",
             photo: .asset("photo-chicken-shawarma-bowl"), tags: [.highProtein, .under8],
-            timeMinutes: 30, proteinG: 39, kcal: 530,
+            timeMinutes: 30, proteinG: 44, kcal: 530,
             ingredients: [
-                ing("chicken-thigh-chicken-shawarma-bowl", "Chicken thigh", 160, "g", 230),
+                usAvg("chicken-breast-chicken-shawarma-bowl", "Chicken breast", 160, "g", US.chickenBreast),
                 usAvg("cooked-rice-chicken-shawarma-bowl", "Cooked rice", 180, "g", US.riceUncooked, cookedYield: 2.6),
                 ing("cucumber-chicken-shawarma-bowl", "Cucumber", 60, "g", 25),
                 usAvg("tomato-chicken-shawarma-bowl", "Tomato", 60, "g", US.tomatoes),
                 ing("tzatziki-chicken-shawarma-bowl", "Tzatziki", 2, "tbsp", 40),
                 ing("warm-spice-blend-chicken-shawarma-bowl", "Warm spice blend", 1, "tsp", 10),
             ],
-            note: "Spiced chicken thigh over rice with tzatziki.", craving: .grainBowl
+            note: "Spiced chicken breast over rice with tzatziki.", craving: .grainBowl
         ),
         Meal(
             id: "falafel-grain-bowl", name: "Chickpea falafel bowl",
