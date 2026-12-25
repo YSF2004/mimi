@@ -6,6 +6,9 @@ import MimiCore
 // the app. They run in the app's process and go through the same AppState calls as the buttons do.
 // Siri wouldn't run an intent that opens the app by voice ("Sorry, I can't help with that", iOS 18.6
 // simulator), so "Open my list" is for Control Center and the Shortcuts app, not a Siri phrase.
+// iOS 27 Siri doesn't pass spoken "make … list" requests to Mimi either: it treats them as its own
+// list requests and answers "Sorry, I can't help with that". So the card under today's pick has a
+// Make my list button, which runs MakeListIntent without opening the app.
 
 /// Says today’s dinner and its estimated price a serving, with a small card.
 struct TodaysPickIntent: AppIntent {
@@ -21,7 +24,7 @@ struct TodaysPickIntent: AppIntent {
         let price = Format.money(meal.priceCentsPerServing)
         return .result(
             dialog: "Today’s pick is \(meal.name). \(price) a serving, \(Self.spokenSource(meal)).",
-            view: PickSnippet(entry: entry)
+            view: PickSnippet(entry: entry, onList: AppState.shared.chosenMealId == meal.id)
         )
     }
 
@@ -93,9 +96,11 @@ struct MimiShortcuts: AppShortcutsProvider {
     static let shortcutTileColor: ShortcutTileColor = .red
 }
 
-/// The card under Siri's answer: the dish, its photo, and the price with its source month.
+/// The card under Siri's answer: the dish, its photo, the price with its source month, and Make my
+/// list (the card's one action, so it's tomato), or "On your list" once it's there.
 struct PickSnippet: View {
     let entry: TonightEntry
+    var onList = false
 
     var body: some View {
         HStack(spacing: Space.md) {
@@ -104,23 +109,43 @@ struct PickSnippet: View {
                     .frame(width: 72, height: 72)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Today’s pick")
-                    .font(MimiFont.sans(13, .semibold, relativeTo: .footnote))
-                    .foregroundStyle(.secondary)
-                Text(entry.meal?.name ?? "Open Mimi")
-                    .font(MimiFont.serif(19, relativeTo: .headline))
-                    .lineLimit(2)
-                if let price = entry.priceLine {
-                    Text(price)
-                        .font(MimiFont.sans(13, relativeTo: .footnote))
-                        .monospacedDigit()
+            VStack(alignment: .leading, spacing: Space.sm) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Today’s pick")
+                        .font(MimiFont.sans(13, .semibold, relativeTo: .footnote))
                         .foregroundStyle(.secondary)
+                    Text(entry.meal?.name ?? "Open Mimi")
+                        .font(MimiFont.serif(19, relativeTo: .headline))
+                        .lineLimit(2)
+                    if let price = entry.priceLine {
+                        Text(price)
+                            .font(MimiFont.sans(13, relativeTo: .footnote))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                if entry.meal != nil {
+                    if onList {
+                        Label("On your list", systemImage: "checkmark")
+                            .font(MimiFont.sans(13, .semibold, relativeTo: .footnote))
+                            .foregroundStyle(.secondary)
+                    } else {
+                        // Runs in the background: the list is made without opening Mimi.
+                        Button(intent: MakeListIntent()) {
+                            Text("Make my list")
+                                .font(MimiFont.sans(13, .semibold, relativeTo: .footnote))
+                                .foregroundStyle(Color.mimiOnDark)
+                                .padding(.horizontal, Space.md)
+                                .frame(minHeight: 30)
+                                .background(Color.mimiActionFill, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(Space.lg)
-        .accessibilityElement(children: .combine)
     }
 }

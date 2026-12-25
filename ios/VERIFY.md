@@ -55,8 +55,8 @@ Use light mode unless the step says otherwise.
     side by side, take `shoot.sh activity -mimiSkipOnboarding YES -mimiActivity YES`.
 15. Ways in from outside the app: run `ios/verify/shoot.sh uitest SurfacesTests`. It opens
     mimi://make-list, asks Siri "What’s today’s pick in mimi" (the answer names the dish and says its
-    price is estimated, with the month) and "Make my list in mimi" (it says the dish is on your list),
-    adds **Open my list** to Control Center and the medium widget to the Home Screen if they aren't
+    price is estimated, with the month), taps **Make my list** on Siri's card under that answer (skipped
+    where Siri draws only the spoken answer, as the simulator does), adds **Open my list** to Control Center and the medium widget to the Home Screen if they aren't
     there, and checks that each one leads to the list. The first Siri question accepts the one-time
     "Turn on mimi shortcuts with Siri?" card.
 

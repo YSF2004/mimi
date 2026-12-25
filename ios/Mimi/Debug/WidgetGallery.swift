@@ -3,7 +3,7 @@ import SwiftUI
 import WidgetKit
 import MimiCore
 
-/// Every widget size, drawn in the app for design reviews (-mimiWidgets YES). It approximates the
+/// Every widget size and Siri's today's pick card, drawn in the app for design reviews (-mimiWidgets YES). It approximates the
 /// home screen and lock screen around the widget: the real system adds the margins and the
 /// container background, so this does the same by hand. Debug builds only.
 struct WidgetGallery: View {
@@ -37,6 +37,13 @@ struct WidgetGallery: View {
                 TonightWidgetView(entry: entry, familyOverride: .accessoryRectangular)
                     .foregroundStyle(.white)
                     .frame(width: 172, height: 76, alignment: .leading)
+                label("Siri card")
+                // Siri's own platter is approximated with a material; before and after Make my list.
+                ForEach([false, true], id: \.self) { onList in
+                    PickSnippet(entry: entry, onList: onList)
+                        .frame(width: 364, alignment: .leading)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                }
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)

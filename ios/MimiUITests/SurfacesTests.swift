@@ -42,26 +42,34 @@ final class SurfacesTests: XCTestCase {
         XCUIDevice.shared.press(.home)
     }
 
-    /// "Make my list in Mimi": Siri puts today's pick on the list without opening the app, and says so.
-    func testCSiriMakeList() {
-        var missed: [String] = []
-        for phrase in ["Make my list in Mimi", "Make today's list in Mimi"] {
-            launch(fresh: true)
-            XCUIDevice.shared.press(.home)
-            var answer: String?
-            _ = askSiri(phrase) {
-                answer = findLabel(matching: NSPredicate(format: "label CONTAINS[c] 'on your list'"), timeout: 12)
-                return answer != nil
-            }
-            print("FLOW Siri \"\(phrase)\": \(answer ?? "no answer")")
-            if answer == nil { dump("siri-list-\(missed.count + 1)"); missed.append(phrase); continue }
-            saveShot("siri-make-list")
-            XCUIDevice.shared.press(.home)
-            app.activate()
-            app.tabBars.buttons["List"].tap()
-            expectList("Siri \(phrase), then the List tab")
+    /// Make my list on Siri's today's pick card: today's pick goes on the list without opening the app.
+    /// (iOS 27 Siri answers a spoken "Make my list in Mimi" with "Sorry, I can't help with that", so the
+    /// card's button is the way to make the list from Siri.) Skipped where Siri doesn't draw the card.
+    func testCSiriMakeList() throws {
+        launch(fresh: true)
+        XCUIDevice.shared.press(.home)
+        var shown: String?
+        _ = askSiri("What's today's pick in Mimi") {
+            shown = findLabel(matching: NSPredicate(format: "label CONTAINS[c] 'pick is' OR label CONTAINS[c] 'a serving'"), timeout: 15)
+            return shown != nil
         }
-        XCTAssertTrue(missed.isEmpty, "Siri didn't make the list: \(missed)")
+        saveShot("siri-card")
+        guard shown != nil else {
+            dump("siri-card")
+            return XCTFail("Siri didn't show today's pick")
+        }
+        // The simulator's Siri draws only the spoken answer, never Mimi's card; a device draws both.
+        guard let button = siriCardButton("Make my list", timeout: 5) else {
+            throw XCTSkip("Siri answered without drawing Mimi's card, so there's no Make my list button to tap")
+        }
+        button.tap()
+        let changed = findLabel(matching: NSPredicate(format: "label CONTAINS[c] 'on your list'"), timeout: 6)
+        print("FLOW Siri card Make my list: \(changed ?? "card unchanged"), Mimi \(app.state == .runningForeground ? "opened" : "stayed closed")")
+        saveShot("siri-make-list")
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        app.tabBars.buttons["List"].tap()
+        expectList("Siri card Make my list, then the List tab")
     }
 
     /// The Open my list control in Control Center, added once if it isn't there.
@@ -217,16 +225,38 @@ final class SurfacesTests: XCTestCase {
         return false
     }
 
+    /// A button on Siri's card, not the Home Screen widget's own Make my list button.
+    private func siriCardButton(_ label: String, timeout: TimeInterval) -> XCUIElement? {
+        let deadline = Date().addingTimeInterval(timeout)
+        repeat {
+            for root in siriRoots {
+                let named = NSPredicate(format: "label == %@", label)
+                let button = root.buttons.matching(named).firstMatch
+                if button.exists { return button }
+                let any = root.descendants(matching: .any).matching(named).firstMatch
+                if any.exists { print("FLOW Siri card's \(label) is a \(any.elementType.rawValue), not a button"); return any }
+            }
+            sleep(1)
+        } while Date() < deadline
+        return nil
+    }
+
     private func element(labelContains text: String) -> XCUIElement {
         springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
     }
 
-    /// Siri's answer can be drawn by SpringBoard, Siri's view service, or (iOS 27) the Siri app.
+    /// Where Siri draws its answer: its window on SpringBoard, its view service, or (iOS 27) the Siri
+    /// app. Never the whole of SpringBoard: the Home Screen widget shows the same "$2.40 a serving" line.
+    private var siriRoots: [XCUIElement] {
+        [springboard.windows.matching(identifier: "siri-interface-window").firstMatch]
+            + ([siri, siriApp].filter { $0.state != .notRunning } as [XCUIElement])
+    }
+
     private func findLabel(matching predicate: NSPredicate, timeout: TimeInterval) -> String? {
         let deadline = Date().addingTimeInterval(timeout)
         repeat {
-            for host in [springboard, siri, siriApp] where host.state != .notRunning {
-                let match = host.descendants(matching: .any).matching(predicate).firstMatch
+            for root in siriRoots {
+                let match = root.descendants(matching: .any).matching(predicate).firstMatch
                 if match.exists { return match.label }
             }
             sleep(1)

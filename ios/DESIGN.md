@@ -68,6 +68,9 @@ is built; all of it still needs a simulator pass.
   dinner is already there, and says "<dish> is on your list" without opening the app. Not "Make my
   mimi list": Siri hears that as a Reminders list. Siri wouldn't run an intent that opens the app by
   voice ("Sorry, I can't help with that"), so Open my list is in Control Center and Shortcuts only.
+  iOS 27 Siri answers a spoken "Make my list in mimi" the same way (it treats it as its own list
+  request), so the card under today's pick has one tomato **Make my list** button that runs
+  `MakeListIntent` without opening the app, and says "On your list" once it's there.
 - **Control Center** (`ListControl`): "Open my list" for Control Center, the Lock Screen and the
   Action button, so the list is one tap away in the store. It runs `OpenListIntent`, which the app and
   the widget share (`MimiWidget/ListControl.swift`).
