@@ -17,6 +17,8 @@ struct MealDetailView: View {
     /// The height you can see above the button bar, and the height of the price facts under the
     /// photo: the photo is sized from these so the page rests on a clean edge.
     @State private var viewport: CGFloat = 0
+    /// The whole screen's height, bars included; the photo's limits are shares of it.
+    @State private var screen: CGFloat = 0
     @State private var factsHeight: CGFloat = 0
 
     /// The meal is already in memory, so the dish shows on the first frame of the zoom instead of
@@ -194,6 +196,7 @@ struct MealDetailView: View {
         // its content starts above it, at the top edge the photo runs under. So what you see is
         // the frame plus that top area.
         .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top } action: { viewport = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height + $0.safeAreaInsets.top + $0.safeAreaInsets.bottom } action: { screen = $0 }
         // The one thing to do with a dish, always in reach. Cooking sits under the steps.
         .safeAreaInset(edge: .bottom, spacing: 0) { actionBar(meal) }
         .fullScreenCover(item: $cookingMeal) { CookModeView(meal: $0, servings: appState.servings) }
@@ -205,13 +208,14 @@ struct MealDetailView: View {
     /// The photo reaches down so the price facts end just above the button bar's soft edge and
     /// the description starts under the bar: at rest the page ends on a clean edge, never on a
     /// half-faded line. Kept between 45% and 72% of the screen (very large text scrolls instead);
-    /// 60% until the first measure.
+    /// 60% until the first measure. The screen is measured, not taken from the container: from
+    /// iOS 26 the container stops at the button bar, which made 72% of it too short for the photo.
     private func heroHeight(_ container: CGFloat) -> CGFloat {
-        guard viewport > 0, factsHeight > 0 else { return max(380, container * 0.6) }
+        guard viewport > 0, factsHeight > 0, screen > 0 else { return max(380, container * 0.6) }
         // The card overlaps the photo by its corner radius, then pads its top; the description
         // follows the facts after the card's spacing, which is also the fade's height.
         let fit = viewport - Space.xxl - factsHeight - Space.xl + Radius.card
-        return min(max(fit, container * 0.45), container * 0.72)
+        return min(max(fit, screen * 0.45), screen * 0.72)
     }
 
     private func actionBar(_ meal: Meal) -> some View {
