@@ -5,8 +5,13 @@ extension MimiAppearance {
     /// The tab bar in the page's colors: espresso under the pick's dark, full-screen food, so the page
     /// runs to the bottom edge; the usual cream everywhere else. The selected tab is cream or ink,
     /// never tomato: tomato is kept for the page's main action.
+    /// From iOS 26 the bar is Liquid Glass: it already floats over the page and follows light or dark
+    /// mode, ignoring the background color, so it keeps the usual colors there. The cream selected tab
+    /// would hardly show on light glass.
     @MainActor
     static func setTabBar(dark: Bool) {
+        var dark = dark
+        if #available(iOS 26, *) { dark = false }
         let tabs = dark
             ? tabBar(background: UIColor(hex: 0x1F1511), line: UIColor(hex: 0x382A23),
                      muted: UIColor(hex: 0xC2AC9E), selected: UIColor(hex: 0xFFF4E6))

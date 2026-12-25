@@ -19,7 +19,8 @@
 #                                                verify/shots/tour-NN-<step>.png (12 frames a second)
 #   Onboarding is skipped, app sounds are muted and the simulator's audio helper is stopped automatically. Set SHOT_WAIT=5 for a longer wait before the screenshot, SHOT_FULL=1 for full size.
 set -e
-# Another simulator with SIM=<udid>, e.g. the iPhone 16 Pro Max for App Store screenshots.
+# Another simulator with SIM=<udid>, e.g. the iPhone 16 Pro Max for App Store screenshots, or the
+# iPhone 18 Pro on iOS 27.2 (31CEBAB2-2570-4DD3-A2C0-6EF13EE2582F) to see the Liquid Glass look.
 SIM=${SIM:-CF95A60F-A896-4037-8401-70874F9835BB}
 APP_ID=com.ysf2004.mimi
 cd "${0:A:h}/.."
