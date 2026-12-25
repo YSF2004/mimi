@@ -7,6 +7,8 @@ final class SurfacesTests: XCTestCase {
     private let app = XCUIApplication()
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     private let siri = XCUIApplication(bundleIdentifier: "com.apple.SiriViewService")
+    /// From iOS 27 Siri is an app of its own, and draws its answers there.
+    private let siriApp = XCUIApplication(bundleIdentifier: "com.apple.siri")
     private var itemsLeft: XCUIElement { app.progressIndicators["Items left"] }
 
     override func setUp() {
@@ -52,7 +54,7 @@ final class SurfacesTests: XCTestCase {
                 return answer != nil
             }
             print("FLOW Siri \"\(phrase)\": \(answer ?? "no answer")")
-            if answer == nil { missed.append(phrase); continue }
+            if answer == nil { dump("siri-list-\(missed.count + 1)"); missed.append(phrase); continue }
             saveShot("siri-make-list")
             XCUIDevice.shared.press(.home)
             app.activate()
@@ -219,11 +221,11 @@ final class SurfacesTests: XCTestCase {
         springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
     }
 
-    /// Siri's answer can be drawn by SpringBoard or by Siri's own view service.
+    /// Siri's answer can be drawn by SpringBoard, Siri's view service, or (iOS 27) the Siri app.
     private func findLabel(matching predicate: NSPredicate, timeout: TimeInterval) -> String? {
         let deadline = Date().addingTimeInterval(timeout)
         repeat {
-            for host in [springboard, siri] where host.state != .notRunning {
+            for host in [springboard, siri, siriApp] where host.state != .notRunning {
                 let match = host.descendants(matching: .any).matching(predicate).firstMatch
                 if match.exists { return match.label }
             }
@@ -234,7 +236,7 @@ final class SurfacesTests: XCTestCase {
 
     /// Prints what's on screen, so a step that can't find its button shows what is there.
     private func dump(_ tag: String, in host: XCUIApplication? = nil) {
-        let hosts = host.map { [$0] } ?? [springboard, siri].filter { $0.state != .notRunning }
+        let hosts = host.map { [$0] } ?? [springboard, siri, siriApp].filter { $0.state != .notRunning }
         for host in hosts {
             let lines = host.debugDescription.split(separator: "\n").filter { $0.contains("label:") || $0.contains("identifier:") }
             for line in lines.prefix(70) { print("DUMP \(tag) \(line.trimmingCharacters(in: .whitespaces))") }
